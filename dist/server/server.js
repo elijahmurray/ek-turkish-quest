@@ -34,7 +34,9 @@ async function settle(hold, actual) {
   reserved -= hold.usd; roll(); spent += actual;
 }
 const tts = require('./tts')({ tryReserve, settle, ipOf });
-const page = () => fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace('<head>', `<head><script>window.EK_PROXY="/api/sample"${tts.enabled ? ';window.EK_TTS="/api/tts"' : ''}${acc ? ';window.EK_ACCOUNTS=1' : ''}</script>`);
+// Commit Railway is serving (shown in Ayarlar next to the build stamp), so it's clear what's live.
+const DEPLOY = (process.env.RAILWAY_GIT_COMMIT_SHA || '').slice(0, 7);
+const page = () => fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace('<head>', `<head><script>window.EK_PROXY="/api/sample"${tts.enabled ? ';window.EK_TTS="/api/tts"' : ''}${acc ? ';window.EK_ACCOUNTS=1' : ''}${DEPLOY ? `;window.EK_DEPLOY=${JSON.stringify(DEPLOY)}` : ''}</script>`);
 const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && req.url === '/api/budget') {
     let b; try { b = acc ? await acc.budget() : (roll(), { day, spentUsd: +spent.toFixed(6), budgetUsd: BUDGET }); } catch (e) { res.writeHead(500); return res.end('{}'); }

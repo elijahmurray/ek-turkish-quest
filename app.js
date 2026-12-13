@@ -23,23 +23,24 @@ const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11
 
 /* ---------------- state ---------------- */
 const FOCUS0 = ['glue', 'script', 'mak_ma', 'aorist', 'lazim', 'dik', 'ki', 'causative'];
+/* a starter script anyone can say: no name, no city, no job. A player's own lines replace it from the Me view. */
 const SCRIPT0 = [
-  ['Merhaba, ben Elijah.', 'Hi, I’m Elijah.'], ['Miami’de yaşıyorum.', 'I live in Miami.'],
-  ['Bir teknoloji şirketinin kurucu ortağıyım.', 'I’m a co-founder of a tech company.'], ['Şirkette teknik taraftan sorumluyum.', 'I run the technical side at the company.'],
-  ['Finans şirketleri için yapay zekâ ile veri altyapısı kuruyoruz.', 'We build AI data infrastructure for finance firms.'],
-  ['İki yıldan fazladır Türkçe öğreniyorum.', 'I’ve been learning Turkish for more than two years.'], ['Türkçem mükemmel değil ama her gün gelişiyor.', 'My Turkish isn’t perfect, but it gets better every day.'],
-  ['Boş zamanlarımda satranç oynamayı seviyorum.', 'In my free time I like playing chess.'], ['Bilim kurgu filmlerine bayılırım.', 'I love sci-fi movies.'],
+  ['Merhaba, memnun oldum.', 'Hi, nice to meet you.'], ['Türkçe öğreniyorum.', 'I’m learning Turkish.'],
+  ['Türkçem mükemmel değil ama her gün gelişiyor.', 'My Turkish isn’t perfect, but it gets better every day.'],
   ['Yavaş konuşursan her şeyi anlarım.', 'If you speak slowly, I understand everything.'],
+  ['Tekrar eder misin?', 'Could you say that again?'], ['Bu kelime ne demek?', 'What does this word mean?'],
 ].map(([tr, en]) => ({ tr, en }));
-let S = { cards: {}, settings: { newPerDay: 10, focus: [...FOCUS0], interests: 'tech startups, Miami, chess, sci-fi, fitness, travel', auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', script: SCRIPT0, v: 2, t: 0 }, log: {} };
+let S = { cards: {}, settings: { newPerDay: 10, focus: [...FOCUS0], interests: '', auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', script: SCRIPT0, v: 2, t: 0 }, log: {} };
 try {
   const o = JSON.parse(localStorage.getItem('ek.v1') || 'null');
   if (o && o.cards) {
     S.cards = o.cards; S.log = o.log || {};
     S.settings = { ...S.settings, ...o.settings };
-    if (!o.settings || o.settings.v !== 2) { S.settings.focus = [...new Set(['glue', 'script', ...(S.settings.focus || [])])]; S.settings.v = 2; S.settings.script = S.settings.script || SCRIPT0; }
+    migrateSettings(o.settings);
   }
 } catch (e) {}
+/* old settings (v1) get the glue and script focus; runs on the local save and again on a save that came from the cloud */
+function migrateSettings(raw) { if (!raw || raw.v !== 2) { S.settings.focus = [...new Set(['glue', 'script', ...(S.settings.focus || [])])]; S.settings.v = 2; S.settings.script = S.settings.script || SCRIPT0; } }
 const saveLocal = () => { try { localStorage.setItem('ek.v1', JSON.stringify(S)); } catch (e) {} };
 
 let DB = null, UID = null, SYNC = 'local', SAMPLE = null, SAMPLE_ST = 'wait', TTS = null, DICT = null;
@@ -55,9 +56,72 @@ const persistCard = c => { saveLocal(); push(cardDoc(c.id), JSON.parse(JSON.stri
 const persistSettings = () => { S.settings.t = Date.now(); saveLocal(); push('settings', JSON.parse(JSON.stringify(S.settings))); };
 function persistLog() { const k = Object.keys(S.log).sort(); while (k.length > 120) delete S.log[k.shift()]; saveLocal(); push('log', { days: S.log, t: Date.now() }); }
 
+/* how far a save has got: a save that hasn't finished the intro, or is clearly behind, never replaces one that has */
+const qCount = g => Object.values((g && g.q) || {}).filter(v => v === 'done').length;
+function saveBehind(a, b, aReset, bT) {
+  if (!b || !b.intro) return false;
+  if (aReset && aReset > (bT || 0)) return false; /* a deliberate “new game” made after b was saved */
+  if (!a || !a.intro) return true;
+  return qCount(a) < qCount(b) && (a.xp || 0) < (b.xp || 0);
+}
+/* merge the cloud docs into S. Returns whether the local settings should be pushed back. */
+function mergeRemote(remote) {
+  let pushSettings = !remote.settings, took = false;
+  const r = remote.settings;
+  if (r) {
+    const lt = S.settings.t || 0, rt = r.t || 0, lg = S.settings.game, rg = r.game;
+    const lBehind = saveBehind(lg, rg, S.settings.reset, rt), rBehind = saveBehind(rg, lg, r.reset, lt);
+    if (rt > lt ? !rBehind : lBehind) { S.settings = { ...S.settings, ...r, game: r.game }; migrateSettings(r); took = true; }
+    else if (rt > lt) { S.settings.t = Date.now(); pushSettings = true; } /* the cloud is newer but behind: keep this progress and put it back */
+    else if (lt > rt) pushSettings = true;
+  }
+  for (const [id, r] of Object.entries(remote)) {
+    if (!r || id === 'settings') continue;
+    if (id === 'log') {
+      for (const [k, v] of Object.entries(r.days || {})) {
+        const l = S.log[k] || {}; const m = {};
+        for (const f of new Set([...Object.keys(l), ...Object.keys(v || {})])) m[f] = Math.max(l[f] || 0, (v || {})[f] || 0);
+        S.log[k] = m;
+      }
+    } else if (r.id) {
+      const l = S.cards[r.id];
+      if (r.del) { if (l && (r.t || 0) > (l.t || 0)) delete S.cards[r.id]; }
+      else if (!l || (r.t || 0) > (l.t || 0)) S.cards[r.id] = { ...r };
+    }
+  }
+  return { pushSettings, took };
+}
+/* after a merge: old-save fixes again, the player's name in the quests, and a world rebuilt from the merged save */
+function afterMerge() {
+  if (typeof migrateSave === 'function') migrateSave();
+  if (typeof applyIdentity === 'function') applyIdentity();
+  if (W) {
+    if (W.ro) W.ro.disconnect();
+    W = null; DLG = null; const gw = $('#gwrap'); if (gw) gw.remove();
+    if (BOOTED && VIEW === 'world') render();
+  }
+}
+/* one try at reading the cloud save; null means this runtime has no cloud save at all */
+async function cloudRead(cl) {
+  const [user, db] = await Promise.all([cl.use('user'), cl.use('db')]);
+  if (!user || !db) return null;
+  const uid = await user.id(); if (!uid) return null;
+  const snap = await db.collection(`data/users/${uid}`).get();
+  return { db, uid, snap };
+}
+const CLOUD_TRIES = [8000, 12000, 16000];
+let BOOTED = false, BOOTST = { try: 0, skip: null };
+function bootScreen() {
+  const m = $('#main'); if (!m || BOOTED) return;
+  document.body.classList.add('game', 'inworld');
+  const n = BOOTST.try;
+  m.innerHTML = `<div class="wrap boot"><div class="bootc"><p class="lead">${n ? 'Tekrar deniyoruz…' : 'Yükleniyor…'}</p><p class="note">${n ? `Your save is slow to load — trying again (${n + 1}/${CLOUD_TRIES.length}).` : 'Loading your save…'}</p>${n ? '<button class="btn line" id="bootLocal">Bu cihazda oyna <small>· Play on this device</small></button>' : ''}</div></div>`;
+  const b = $('#bootLocal'); if (b) b.addEventListener('click', () => { if (BOOTST.skip) BOOTST.skip(); });
+}
+function bootWorld() { if (BOOTED) return; BOOTED = true; route(); }
 async function initCloud() {
   const cl = window.claude;
-  if (!cl || typeof cl.use !== 'function') { SAMPLE_ST = 'none'; refresh(); return; }
+  if (!cl || typeof cl.use !== 'function') { SAMPLE_ST = 'none'; bootWorld(); refresh(); return; }
   cl.use('sample').then(s => { SAMPLE = s; SAMPLE_ST = s ? 'ok' : 'none'; refresh(); }, () => { SAMPLE_ST = 'none'; refresh(); });
   cl.use('tts').then(t => { TTS = t; refresh(); }, () => {});
   cl.use('dictation').then(d => {
@@ -65,37 +129,47 @@ async function initCloud() {
     d.onPartial(({ text }) => dictText(text, false)); d.onFinal(({ text }) => dictText(text, true));
     d.onState(({ state }) => dictState(state)); refresh();
   }, () => {});
+  /* standalone (shim.js): saves stay in this browser, start right away as before */
+  if (window.ekStandaloneBox) { bootWorld(); return; }
+  /* the world and the intro wait for the cloud save, so a fresh local save can't start (and win) first */
+  const boot = setTimeout(bootScreen, 250);
+  let got = null, failed = false;
+  for (let i = 0; i < CLOUD_TRIES.length; i++) {
+    BOOTST.try = i; if (i) bootScreen();
+    let tm = null;
+    const r = await Promise.race([
+      cloudRead(cl).then(v => ({ v }), e => ({ e })),
+      new Promise(res => { tm = setTimeout(() => res({ e: 'timeout' }), CLOUD_TRIES[i]); }),
+      new Promise(res => { BOOTST.skip = () => res({ skip: 1 }); }),
+    ]);
+    clearTimeout(tm); BOOTST.skip = null;
+    if (r.skip) { failed = true; break; }
+    if (!r.e) { got = r.v; break; }
+    if (i === CLOUD_TRIES.length - 1) failed = true;
+    else await wait(1000 * (i + 1));
+  }
+  clearTimeout(boot);
+  if (!got) {
+    SYNC = failed ? 'error' : 'local';
+    bootWorld();
+    if (failed) setTimeout(() => toast('Couldn’t reach your account — playing on this device for now.'), 600);
+    return;
+  }
   try {
-    const [user, db] = await Promise.all([cl.use('user'), cl.use('db')]);
-    if (!user || !db) return;
-    UID = await user.id(); if (!UID) return;
-    const snap = await Promise.race([db.collection(`data/users/${UID}`).get(), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 10000))]);
-    DB = db;
+    const { db, uid, snap } = got;
+    UID = uid; DB = db;
     const remote = {};
     for (const d of snap.docs || []) remote[d.id] = typeof d.data === 'function' ? d.data() : d.data;
-    for (const [id, r] of Object.entries(remote)) {
-      if (!r) continue;
-      if (id === 'settings') { if ((r.t || 0) > (S.settings.t || 0)) S.settings = { ...S.settings, ...r }; }
-      else if (id === 'log') {
-        for (const [k, v] of Object.entries(r.days || {})) {
-          const l = S.log[k] || {}; const m = {};
-          for (const f of new Set([...Object.keys(l), ...Object.keys(v || {})])) m[f] = Math.max(l[f] || 0, (v || {})[f] || 0);
-          S.log[k] = m;
-        }
-      } else if (r.id) {
-        const l = S.cards[r.id];
-        if (r.del) { if (l && (r.t || 0) > (l.t || 0)) delete S.cards[r.id]; }
-        else if (!l || (r.t || 0) > (l.t || 0)) S.cards[r.id] = { ...r };
-      }
-    }
+    const { pushSettings } = mergeRemote(remote);
     SYNC = 'cloud'; saveLocal();
+    afterMerge();
     if (!(snap.metadata && snap.metadata.fromCache)) {
       for (const c of Object.values(S.cards)) { const r = remote[cardDoc(c.id)]; if (!r || (c.t || 0) > (r.t || 0)) persistCard(c); }
-      if (!remote.settings || (S.settings.t || 0) > (remote.settings.t || 0)) push('settings', JSON.parse(JSON.stringify(S.settings)));
+      if (pushSettings) push('settings', JSON.parse(JSON.stringify(S.settings)));
       persistLog();
     }
-    refresh();
   } catch (e) { SYNC = DB ? 'cloud' : 'local'; }
+  bootWorld(); refresh();
 }
 
 /* ---------------- audio ---------------- */
@@ -268,7 +342,7 @@ function setView(v) {
   render(true);
 }
 function leaving(v) { clearTimeout(sayTimer); stopSpeech(); if (v === 'hands' && HF) HF.tok = null; if (DSTATE === 'listening') DICT?.stop().catch(() => {}); }
-function go(v) { if (location.hash !== '#' + v) location.hash = v; else setView(v); }
+function go(v) { if (!BOOTED) return; if (location.hash !== '#' + v) location.hash = v; else setView(v); }
 function route() { const h = location.hash.slice(1); setView(TABS.includes(h) ? h : 'world'); }
 function refresh() { if (VIEW === 'world') { hud(); return; } if (!FULL.includes(VIEW) || VIEW === 'conv') { const m = $('#main'), y = m.scrollTop; render(); m.scrollTop = y; } }
 function render(top) {
@@ -473,7 +547,6 @@ function sayCheck() {
   const d = lev(a, b), sim = 1 - d / Math.max(a.length, b.length, 1);
   c.reveal = true; answer(sim >= .85 ? 'right' : sim >= .6 ? 'close' : 'wrong'); say(c.u.tr);
 }
-function lev(a, b) { const m = a.length, n = b.length; let p = [...Array(n + 1).keys()]; for (let i = 1; i <= m; i++) { const q = [i]; for (let j = 1; j <= n; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[n]; }
 function vSummary() {
   const r = SES.res, ok = r.filter(x => x.g !== 'again').length, rules = [...new Set(r.map(x => unitOf(x.id)?.rule).filter(Boolean))];
   return `<div class="wrap"><p class="lead">Round done</p><h1 class="pg">${ok} of ${r.length} on the first try</h1>
@@ -660,8 +733,14 @@ async function mnemonic() {
 }
 
 /* ---------------- Claude plumbing ---------------- */
-const persona = () => `You are a Turkish tutor and conversation partner for an English-speaking adult ${({ new: 'who is a complete beginner on day one: use very short, very simple Turkish (2–6 words), only the most common words, and always keep English support close', some: 'at A1–A2 level: keep your Turkish short and simple, mostly present and past tense' })[game().start] || 'at A2/B1 level working toward B2'}. They want to become conversational.${game().gender ? ` The learner is a ${game().gender === 'f' ? 'woman' : 'man'}: when it’s natural, address them that way (e.g. kızım/abla for a woman, oğlum/abi for a man).` : ''} They like plain, simple explanations and an English analogy before any formal rule.`;
-function claudeErr(e) { const c = e && e.code; return c === 'not_granted' ? 'Claude access was turned off for this page.' : c === 'rate_limited' ? 'Too many requests just now — try again in a minute.' : 'Claude couldn’t answer that one.'; }
+const persona = () => `You are a Turkish tutor and conversation partner for an English-speaking adult ${({ new: 'who is a complete beginner on day one: use very short, very simple Turkish (2–6 words), only the most common words, and always keep English support close', some: 'at A1–A2 level: keep your Turkish short and simple, mostly present and past tense' })[game().start] || 'at A2/B1 level working toward B2'}. They want to become conversational.${game().name ? ` Their name is ${game().name}${game().from ? `, and they are from ${game().from}` : ''}.` : ''}${game().gender ? ` The learner is a ${game().gender === 'f' ? 'woman' : 'man'}: when it’s natural, address them that way (e.g. kızım/abla for a woman, oğlum/abi for a man).` : ''} They like plain, simple explanations and an English analogy before any formal rule.`;
+function claudeErr(e) {
+  const c = e && e.code;
+  /* the standalone server's limits: the day's AI budget resets at midnight UTC, the per-player limit within the hour */
+  if (c === 'rate_limited' && e.daily) { const at = new Date(); at.setUTCHours(24, 0, 0, 0); return `Köy bugün dinleniyor, yapay zekâ yarın döner. · The village is resting for today: AI is back at ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. Training still works offline.`; }
+  if (c === 'rate_limited') return e.hourly ? 'Çok fazla istek. · Too many requests from you this hour — try again within the hour.' : 'Çok fazla istek. · Too many requests just now — try again in a little while.';
+  return c === 'not_granted' ? 'Claude access was turned off for this page.' : c === 'timeout' ? 'Claude took too long to answer.' : 'Claude couldn’t answer that one.';
+}
 function parseJSON(t) { const s = String(t || ''); const a = s.indexOf('{'), b = s.lastIndexOf('}'); return JSON.parse(s.slice(a, b + 1)); }
 async function askJSON(prompt, modelTier = 'default') {
   if (!SAMPLE) throw { code: 'unavailable' };
@@ -796,7 +875,8 @@ function vMe() {
     <div class="sec"><h3>Everything you’re learning</h3><input type="text" id="deckQ" placeholder="Search" value="${esc(DECKQ)}">
       <ul class="card-list">${list.map(c => { const [a, b] = cardLabel(c); return `<li><div>${esc(a)}<small>${esc(ruleName(c.rule))}${b ? ' · ' + esc(b) : ''}</small></div><span class="note">${dueIn(c)}</span><button class="x ${ARM === c.id ? 'arm' : ''}" data-act="del" data-id="${esc(c.id)}" aria-label="Delete">${ARM === c.id ? 'Sure?' : '×'}</button></li>`; }).join('') || '<li class="note">Nothing yet — finish a round and things show up here.</li>'}</ul></div>
     <div class="sec"><h3>Backup</h3><div class="row"><button class="btn alt sm" data-act="copy">Copy backup</button><button class="btn line sm" data-act="g-sbk">UI storybook (QA)</button><button class="btn line sm" data-act="reset">${ARM === 'reset' ? 'Tap again — this erases everything' : 'Start a new game'}</button></div>
-      <textarea id="restore" placeholder="Paste a backup here to restore it" style="margin-top:10px;min-height:70px"></textarea><button class="btn alt sm" style="margin-top:8px" data-act="restore">Restore</button></div></div>`;
+      <textarea id="restore" placeholder="Paste a backup here to restore it" style="margin-top:10px;min-height:70px"></textarea><button class="btn alt sm" style="margin-top:8px" data-act="restore">Restore</button></div>
+    <p class="note" style="margin:14px 0 0">Sürüm · Build ${esc(typeof EK_BUILD === 'string' ? EK_BUILD : 'dev')}${window.EK_DEPLOY ? ` · live ${esc(window.EK_DEPLOY)}` : ''}</p></div>`;
 }
 
 /*__GAME__*/
@@ -879,7 +959,7 @@ document.addEventListener('click', e => {
     case 'del': if (ARM !== id) { ARM = id; render(); } else { delete S.cards[id]; ARM = null; saveLocal(); push(cardDoc(id), { id, del: 1, t: Date.now() }); render(); } break;
     case 'reset': if (ARM !== 'reset') { ARM = 'reset'; render(); } else {
       const ids = Object.keys(S.cards), keep = { interests: S.settings.interests, script: S.settings.script };
-      S.cards = {}; S.log = {}; S.settings = { newPerDay: 10, focus: [...FOCUS0], auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', v: 2, t: 0, ...keep };
+      S.cards = {}; S.log = {}; S.settings = { newPerDay: 10, focus: [...FOCUS0], auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', v: 2, t: 0, reset: Date.now(), ...keep };
       ARM = null; ids.forEach(i => push(cardDoc(i), { id: i, del: 1, t: Date.now() })); persistSettings(); persistLog();
       W = null; DLG = null; TIPQ = []; try { localStorage.removeItem('ek.gloss'); } catch (e) {}
       toast('New game started.'); go('world'); } break;
@@ -901,6 +981,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'askQ') TOOLS.askQ = e.target.value;
 });
 document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return; /* Cmd/Ctrl/Alt shortcuts belong to the browser */
   if (worldKey(e)) { e.preventDefault(); return; }
   if (navKey(e)) { e.preventDefault(); return; }
   if (e.key === 'Enter' && e.target.id === 'gIn') { e.preventDefault(); DLG && npcTurn(e.target.value.trim()); return; }
@@ -909,7 +990,6 @@ document.addEventListener('keydown', e => {
   else if (e.target.id === 'labType') { e.preventDefault(); document.querySelector('[data-act="lab-type"]').click(); }
   else if (VIEW === 'session' && SES && !SES.done && SES.cur.fb && !/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)) { e.preventDefault(); nextItem(); }
 });
-window.addEventListener('hashchange', route);
-route();
+window.addEventListener('hashchange', () => { if (BOOTED) route(); });
 initCloud();
 }

@@ -12,6 +12,7 @@ const SBK = [
   ['Intro · the nazar', () => ({ kind: 'intro', page: 1 })],
   ['Intro · arrival', () => ({ kind: 'intro', page: 2 })],
   ['Start · who are you', () => ({ kind: 'who' })],
+  ['Your name · askName()', () => ({ kind: 'name' })],
   ['Start · how much Turkish', () => ({ kind: 'start' })],
   ['Start · career', () => ({ kind: 'career' })],
   ['Story · narration', () => ({ kind: 'cut', b: STORY.find(s => s.id === 'nhouse') || STORY[0], i: 0 })],
@@ -72,7 +73,7 @@ function closeStorybook() { const bar = $('#sbk'); if (bar) bar.hidden = true; i
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sbk]'); if (!b) return; e.stopPropagation(); const v = b.dataset.sbk; if (v === 'x') closeStorybook(); else sbkShow(SBI + +v); }, true);
 document.addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA/.test(e.target.tagName) && !(W && W.sbk)) return;
-  if (e.key === '`' && VIEW === 'world') { e.preventDefault(); e.stopPropagation(); if (W && W.sbk) closeStorybook(); else openStorybook(); return; }
+  if (e.key === '`' && VIEW === 'world' && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); if (W && W.sbk) closeStorybook(); else openStorybook(); return; }
   if (!W || !W.sbk) return;
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); sbkShow(SBI + (e.key === 'ArrowRight' ? 1 : -1)); }
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeStorybook(); }

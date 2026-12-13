@@ -5,7 +5,8 @@ const CAREERS = {
   chef: { t: 'Aşçı', en: 'Chef', blurb: 'Learn the recipes and open your own meyhane in Istanbul.', goal: 'Open a meyhane in Karaköy', look: { shirt: '#f4f1ea', apron: '#e05a47', pants: '#2f3546' } },
 };
 const careerLook = c => { const [k, gd] = String(c).split(':'), f = (gd || game().gender) === 'f'; return { ...PLAYER, ...(CAREERS[k] || CAREERS.ent).look, ...(k === 'chef' ? { pack: null } : {}), ...(f ? { long: 1, stache: null } : {}) }; };
-const myLook = () => careerLook(game().career || 'ent');
+// The bag on your back is Nermin's pouch, so only wear it once Ayşe has given it to you.
+const myLook = () => { const l = careerLook(game().career || 'ent'); return game().pouch ? l : { ...l, pack: null }; };
 const myId = () => 'me-' + (game().career || 'ent') + (game().gender === 'f' ? ':f' : '');
 const CAREER_Q4 = { ent: ['Bir teknoloji şirketim var. Yazılım yapıyoruz.', 'I have a tech company. We make software.', 'Vay be! Ben de büyüyünce yazılımcı olmak istiyorum!', 'Wow! I want to be a programmer when I grow up!'],
   mus: ['Müzisyenim! Bağlama ve gitar çalıyorum.', 'I’m a musician! I play bağlama and guitar.', 'Vay be! Bana bir şarkı çalar mısın?', 'Wow! Will you play me a song?'],
@@ -147,7 +148,7 @@ function drawCat(x, cx, cy) {
   const c = W.cat; if (!c) return;
   const X = Math.round(c.px) - cx, Y = Math.round(c.py) - cy;
   x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(X + 3, Y + 13, 11, 2);
-  x.drawImage(catSprite(c.dir, c.moving ? (c.anim * 8 | 0) : 0), X - 1, Y + 3);
+  x.drawImage(catSprite(c.dir, c.moving ? (c.anim * 8 | 0) % CATLEG.length : 0), X - 1, Y + 3);
 }
 function nearestOrbHint() {
   const p = W.pl, open = SPOTS.filter(s => s.m === CURMAP && spotLive(s)); if (!open.length) return null;
@@ -159,8 +160,8 @@ const CAT_LINES = [['Miyav. Sıkıldım. Hadi bir şey yapalım.', 'Meow. I’m 
 
 /* boss: the muhtar's interview */
 const BOSS = [
-  ['Adınız ne?', 'What’s your name?', ['Benim adım Elijah.', 'Ben iyiyim.', 'Adınız çok güzel.']],
-  ['Nerelisiniz?', 'Where are you from?', ['Amerikalıyım.', 'İstanbul’a gidiyorum.', 'Evet, öyleyim.']],
+  ['Adınız ne?', 'What’s your name?', ['Memnun oldum.', 'Ben iyiyim.', 'Adınız çok güzel.']],
+  ['Nerelisiniz?', 'Where are you from?', ['Çok uzaktan geliyorum.', 'İstanbul’a gidiyorum.', 'Evet, öyleyim.']],
   ['Ne iş yapıyorsunuz?', 'What do you do?', { ent: ['Kendi şirketimi kuruyorum.', 'Müzisyenim, gitar çalarım.', 'İşim yok, teşekkürler.'], mus: ['Müzisyenim, bağlama çalarım.', 'Kendi şirketimi kuruyorum.', 'İşim yok, teşekkürler.'], chef: ['Aşçıyım, yemek yaparım.', 'Müzisyenim, bağlama çalarım.', 'İşim yok, teşekkürler.'] }],
   ['Ne zamandır Türkçe öğreniyorsunuz?', 'How long have you been learning Turkish?', ['İki yıldan fazladır.', 'Yarın başlayacağım.', 'Türkçe çok güzel bir dil.']],
   ['İstanbul’da nerede kalacaksınız?', 'Where will you stay in Istanbul?', ['Bir arkadaşımın evinde kalacağım.', 'Dün orada kaldım.', 'Kalmak istemiyorum.']],

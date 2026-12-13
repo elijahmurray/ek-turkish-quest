@@ -807,6 +807,20 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
 .encres span{font-size:13px;font-weight:800;color:#1f4f8f;background:#dcebfa;border:2px solid #3a7fd5;border-radius:6px;padding:2px 7px}
 #dlg .dbox.teach .tl{margin:8px 0 6px}#dlg .dbox.teach .tcard{margin:0 0 6px}#dlg .dbox.teach .tn{font-size:13px;color:var(--mute2);margin:0 0 8px}
 </style>
+<style>
+/* askName(): name and home */
+#dlg .whof{margin:8px 0 6px}
+#dlg .whof label{display:flex;align-items:baseline;gap:6px;margin:8px 0 0;color:var(--ink2)}
+#dlg .whof label b{font-size:16px;font-weight:800}#dlg .whof label small{font-size:13px;font-weight:500;color:var(--mute2)}
+#dlg .whof .inrow{margin-top:4px}
+#dlg .whof input{font-size:16px;font-weight:600}
+/* waiting for the cloud save */
+.boot .bootc{max-width:340px;margin:28vh auto 0;padding:18px 20px;text-align:center;background:#fdf3dc;border:3px solid #5b3a24;border-radius:8px;color:#3b2a20}
+.boot .bootc .lead{font-size:20px;font-weight:800;margin:0 0 4px;color:#3b2a20}
+.boot .bootc .note{font-size:14px;font-weight:500;color:#8a6e55;margin:0}
+.boot .bootc .btn{margin-top:14px;min-height:40px;font-size:15px;font-weight:800;background:#f3e2bd;color:#5b3a24;border:2px solid #5b3a24;border-radius:8px}
+.boot .bootc .btn small{font-weight:500;color:#8a6e55;margin-left:4px}
+</style>
 <script>
 /* Standalone runtime: stands in for the Claude artifact runtime outside claude.ai.
    AI calls go straight from the browser to the Anthropic API with the player's own key,
@@ -815,16 +829,33 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
   if (window.claude && typeof window.claude.use === 'function') return;
   const KEY = 'ek.ai';
   const cfg = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
+  /* one request with a 20s timeout; the body read counts too. A network failure or a 5xx gets one retry, a 429 never */
+  const TIMEOUT = window.EK_TIMEOUT || 20000;
+  async function once(url, init) {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), TIMEOUT);
+    try {
+      const r = await fetch(url, { ...init, signal: ac.signal });
+      let j = null; try { j = await r.json(); } catch (e) { if (ac.signal.aborted) throw e; }
+      return { status: r.status, ok: r.ok, j };
+    } catch (e) { throw { code: ac.signal.aborted ? 'timeout' : 'network' }; } finally { clearTimeout(t); }
+  }
+  async function send(url, init) {
+    let r = await once(url, init).catch(e => e);
+    if (r.code === 'network' || r.status >= 500) { await new Promise(f => setTimeout(f, 800)); r = await once(url, init).catch(e => e); }
+    if (r.code) throw r;
+    return r;
+  }
   async function call(prompt) {
     const c = cfg();
     const px = c.proxy || window.EK_PROXY;
     if (!c.key && px) {
-      const r = await fetch(px, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt }) });
-      if (r.status === 429) throw { code: 'rate_limited' };
+      const r = await send(px, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt }) });
+      /* the proxy says "daily limit" when the day's budget is spent (back at midnight UTC); a bare 429 is the per-hour limit */
+      if (r.status === 429) throw { code: 'rate_limited', daily: /daily limit/i.test((r.j && r.j.error) || ''), hourly: !/daily limit/i.test((r.j && r.j.error) || '') };
       if (!r.ok) throw { code: 'error' };
-      const j = await r.json(); return j.text || '';
+      return (r.j && r.j.text) || '';
     }
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
+    const r = await send('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': c.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
       body: JSON.stringify({ model: c.model || 'claude-haiku-5-5', max_tokens: 1200, messages: [{ role: 'user', content: prompt }] }),
@@ -832,8 +863,7 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
     if (r.status === 401 || r.status === 403) throw { code: 'not_granted' };
     if (r.status === 429) throw { code: 'rate_limited' };
     if (!r.ok) throw { code: 'error' };
-    const j = await r.json();
-    return (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    return ((r.j && r.j.content) || []).filter(b => b.type === 'text').map(b => b.text).join('');
   }
   function sample() {
     const f = async (prompt, opts = {}) => { const text = await call(prompt); if (opts.onText) opts.onText({ text, delta: text }); return { text, truncated: false }; };
@@ -1583,6 +1613,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 
 </script>
 <script>
+const EK_BUILD = '2026-12-13 22:54 · a4e46da*';
 {
 const E = EK;
 const $ = s => document.querySelector(s);
@@ -1608,23 +1639,24 @@ const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11
 
 /* ---------------- state ---------------- */
 const FOCUS0 = ['glue', 'script', 'mak_ma', 'aorist', 'lazim', 'dik', 'ki', 'causative'];
+/* a starter script anyone can say: no name, no city, no job. A player's own lines replace it from the Me view. */
 const SCRIPT0 = [
-  ['Merhaba, ben Elijah.', 'Hi, I’m Elijah.'], ['Miami’de yaşıyorum.', 'I live in Miami.'],
-  ['Bir teknoloji şirketinin kurucu ortağıyım.', 'I’m a co-founder of a tech company.'], ['Şirkette teknik taraftan sorumluyum.', 'I run the technical side at the company.'],
-  ['Finans şirketleri için yapay zekâ ile veri altyapısı kuruyoruz.', 'We build AI data infrastructure for finance firms.'],
-  ['İki yıldan fazladır Türkçe öğreniyorum.', 'I’ve been learning Turkish for more than two years.'], ['Türkçem mükemmel değil ama her gün gelişiyor.', 'My Turkish isn’t perfect, but it gets better every day.'],
-  ['Boş zamanlarımda satranç oynamayı seviyorum.', 'In my free time I like playing chess.'], ['Bilim kurgu filmlerine bayılırım.', 'I love sci-fi movies.'],
+  ['Merhaba, memnun oldum.', 'Hi, nice to meet you.'], ['Türkçe öğreniyorum.', 'I’m learning Turkish.'],
+  ['Türkçem mükemmel değil ama her gün gelişiyor.', 'My Turkish isn’t perfect, but it gets better every day.'],
   ['Yavaş konuşursan her şeyi anlarım.', 'If you speak slowly, I understand everything.'],
+  ['Tekrar eder misin?', 'Could you say that again?'], ['Bu kelime ne demek?', 'What does this word mean?'],
 ].map(([tr, en]) => ({ tr, en }));
-let S = { cards: {}, settings: { newPerDay: 10, focus: [...FOCUS0], interests: 'tech startups, Miami, chess, sci-fi, fitness, travel', auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', script: SCRIPT0, v: 2, t: 0 }, log: {} };
+let S = { cards: {}, settings: { newPerDay: 10, focus: [...FOCUS0], interests: '', auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', script: SCRIPT0, v: 2, t: 0 }, log: {} };
 try {
   const o = JSON.parse(localStorage.getItem('ek.v1') || 'null');
   if (o && o.cards) {
     S.cards = o.cards; S.log = o.log || {};
     S.settings = { ...S.settings, ...o.settings };
-    if (!o.settings || o.settings.v !== 2) { S.settings.focus = [...new Set(['glue', 'script', ...(S.settings.focus || [])])]; S.settings.v = 2; S.settings.script = S.settings.script || SCRIPT0; }
+    migrateSettings(o.settings);
   }
 } catch (e) {}
+/* old settings (v1) get the glue and script focus; runs on the local save and again on a save that came from the cloud */
+function migrateSettings(raw) { if (!raw || raw.v !== 2) { S.settings.focus = [...new Set(['glue', 'script', ...(S.settings.focus || [])])]; S.settings.v = 2; S.settings.script = S.settings.script || SCRIPT0; } }
 const saveLocal = () => { try { localStorage.setItem('ek.v1', JSON.stringify(S)); } catch (e) {} };
 
 let DB = null, UID = null, SYNC = 'local', SAMPLE = null, SAMPLE_ST = 'wait', TTS = null, DICT = null;
@@ -1640,9 +1672,72 @@ const persistCard = c => { saveLocal(); push(cardDoc(c.id), JSON.parse(JSON.stri
 const persistSettings = () => { S.settings.t = Date.now(); saveLocal(); push('settings', JSON.parse(JSON.stringify(S.settings))); };
 function persistLog() { const k = Object.keys(S.log).sort(); while (k.length > 120) delete S.log[k.shift()]; saveLocal(); push('log', { days: S.log, t: Date.now() }); }
 
+/* how far a save has got: a save that hasn't finished the intro, or is clearly behind, never replaces one that has */
+const qCount = g => Object.values((g && g.q) || {}).filter(v => v === 'done').length;
+function saveBehind(a, b, aReset, bT) {
+  if (!b || !b.intro) return false;
+  if (aReset && aReset > (bT || 0)) return false; /* a deliberate “new game” made after b was saved */
+  if (!a || !a.intro) return true;
+  return qCount(a) < qCount(b) && (a.xp || 0) < (b.xp || 0);
+}
+/* merge the cloud docs into S. Returns whether the local settings should be pushed back. */
+function mergeRemote(remote) {
+  let pushSettings = !remote.settings, took = false;
+  const r = remote.settings;
+  if (r) {
+    const lt = S.settings.t || 0, rt = r.t || 0, lg = S.settings.game, rg = r.game;
+    const lBehind = saveBehind(lg, rg, S.settings.reset, rt), rBehind = saveBehind(rg, lg, r.reset, lt);
+    if (rt > lt ? !rBehind : lBehind) { S.settings = { ...S.settings, ...r, game: r.game }; migrateSettings(r); took = true; }
+    else if (rt > lt) { S.settings.t = Date.now(); pushSettings = true; } /* the cloud is newer but behind: keep this progress and put it back */
+    else if (lt > rt) pushSettings = true;
+  }
+  for (const [id, r] of Object.entries(remote)) {
+    if (!r || id === 'settings') continue;
+    if (id === 'log') {
+      for (const [k, v] of Object.entries(r.days || {})) {
+        const l = S.log[k] || {}; const m = {};
+        for (const f of new Set([...Object.keys(l), ...Object.keys(v || {})])) m[f] = Math.max(l[f] || 0, (v || {})[f] || 0);
+        S.log[k] = m;
+      }
+    } else if (r.id) {
+      const l = S.cards[r.id];
+      if (r.del) { if (l && (r.t || 0) > (l.t || 0)) delete S.cards[r.id]; }
+      else if (!l || (r.t || 0) > (l.t || 0)) S.cards[r.id] = { ...r };
+    }
+  }
+  return { pushSettings, took };
+}
+/* after a merge: old-save fixes again, the player's name in the quests, and a world rebuilt from the merged save */
+function afterMerge() {
+  if (typeof migrateSave === 'function') migrateSave();
+  if (typeof applyIdentity === 'function') applyIdentity();
+  if (W) {
+    if (W.ro) W.ro.disconnect();
+    W = null; DLG = null; const gw = $('#gwrap'); if (gw) gw.remove();
+    if (BOOTED && VIEW === 'world') render();
+  }
+}
+/* one try at reading the cloud save; null means this runtime has no cloud save at all */
+async function cloudRead(cl) {
+  const [user, db] = await Promise.all([cl.use('user'), cl.use('db')]);
+  if (!user || !db) return null;
+  const uid = await user.id(); if (!uid) return null;
+  const snap = await db.collection(`data/users/${uid}`).get();
+  return { db, uid, snap };
+}
+const CLOUD_TRIES = [8000, 12000, 16000];
+let BOOTED = false, BOOTST = { try: 0, skip: null };
+function bootScreen() {
+  const m = $('#main'); if (!m || BOOTED) return;
+  document.body.classList.add('game', 'inworld');
+  const n = BOOTST.try;
+  m.innerHTML = `<div class="wrap boot"><div class="bootc"><p class="lead">${n ? 'Tekrar deniyoruz…' : 'Yükleniyor…'}</p><p class="note">${n ? `Your save is slow to load — trying again (${n + 1}/${CLOUD_TRIES.length}).` : 'Loading your save…'}</p>${n ? '<button class="btn line" id="bootLocal">Bu cihazda oyna <small>· Play on this device</small></button>' : ''}</div></div>`;
+  const b = $('#bootLocal'); if (b) b.addEventListener('click', () => { if (BOOTST.skip) BOOTST.skip(); });
+}
+function bootWorld() { if (BOOTED) return; BOOTED = true; route(); }
 async function initCloud() {
   const cl = window.claude;
-  if (!cl || typeof cl.use !== 'function') { SAMPLE_ST = 'none'; refresh(); return; }
+  if (!cl || typeof cl.use !== 'function') { SAMPLE_ST = 'none'; bootWorld(); refresh(); return; }
   cl.use('sample').then(s => { SAMPLE = s; SAMPLE_ST = s ? 'ok' : 'none'; refresh(); }, () => { SAMPLE_ST = 'none'; refresh(); });
   cl.use('tts').then(t => { TTS = t; refresh(); }, () => {});
   cl.use('dictation').then(d => {
@@ -1650,37 +1745,47 @@ async function initCloud() {
     d.onPartial(({ text }) => dictText(text, false)); d.onFinal(({ text }) => dictText(text, true));
     d.onState(({ state }) => dictState(state)); refresh();
   }, () => {});
+  /* standalone (shim.js): saves stay in this browser, start right away as before */
+  if (window.ekStandaloneBox) { bootWorld(); return; }
+  /* the world and the intro wait for the cloud save, so a fresh local save can't start (and win) first */
+  const boot = setTimeout(bootScreen, 250);
+  let got = null, failed = false;
+  for (let i = 0; i < CLOUD_TRIES.length; i++) {
+    BOOTST.try = i; if (i) bootScreen();
+    let tm = null;
+    const r = await Promise.race([
+      cloudRead(cl).then(v => ({ v }), e => ({ e })),
+      new Promise(res => { tm = setTimeout(() => res({ e: 'timeout' }), CLOUD_TRIES[i]); }),
+      new Promise(res => { BOOTST.skip = () => res({ skip: 1 }); }),
+    ]);
+    clearTimeout(tm); BOOTST.skip = null;
+    if (r.skip) { failed = true; break; }
+    if (!r.e) { got = r.v; break; }
+    if (i === CLOUD_TRIES.length - 1) failed = true;
+    else await wait(1000 * (i + 1));
+  }
+  clearTimeout(boot);
+  if (!got) {
+    SYNC = failed ? 'error' : 'local';
+    bootWorld();
+    if (failed) setTimeout(() => toast('Couldn’t reach your account — playing on this device for now.'), 600);
+    return;
+  }
   try {
-    const [user, db] = await Promise.all([cl.use('user'), cl.use('db')]);
-    if (!user || !db) return;
-    UID = await user.id(); if (!UID) return;
-    const snap = await Promise.race([db.collection(`data/users/${UID}`).get(), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 10000))]);
-    DB = db;
+    const { db, uid, snap } = got;
+    UID = uid; DB = db;
     const remote = {};
     for (const d of snap.docs || []) remote[d.id] = typeof d.data === 'function' ? d.data() : d.data;
-    for (const [id, r] of Object.entries(remote)) {
-      if (!r) continue;
-      if (id === 'settings') { if ((r.t || 0) > (S.settings.t || 0)) S.settings = { ...S.settings, ...r }; }
-      else if (id === 'log') {
-        for (const [k, v] of Object.entries(r.days || {})) {
-          const l = S.log[k] || {}; const m = {};
-          for (const f of new Set([...Object.keys(l), ...Object.keys(v || {})])) m[f] = Math.max(l[f] || 0, (v || {})[f] || 0);
-          S.log[k] = m;
-        }
-      } else if (r.id) {
-        const l = S.cards[r.id];
-        if (r.del) { if (l && (r.t || 0) > (l.t || 0)) delete S.cards[r.id]; }
-        else if (!l || (r.t || 0) > (l.t || 0)) S.cards[r.id] = { ...r };
-      }
-    }
+    const { pushSettings } = mergeRemote(remote);
     SYNC = 'cloud'; saveLocal();
+    afterMerge();
     if (!(snap.metadata && snap.metadata.fromCache)) {
       for (const c of Object.values(S.cards)) { const r = remote[cardDoc(c.id)]; if (!r || (c.t || 0) > (r.t || 0)) persistCard(c); }
-      if (!remote.settings || (S.settings.t || 0) > (remote.settings.t || 0)) push('settings', JSON.parse(JSON.stringify(S.settings)));
+      if (pushSettings) push('settings', JSON.parse(JSON.stringify(S.settings)));
       persistLog();
     }
-    refresh();
   } catch (e) { SYNC = DB ? 'cloud' : 'local'; }
+  bootWorld(); refresh();
 }
 
 /* ---------------- audio ---------------- */
@@ -1853,7 +1958,7 @@ function setView(v) {
   render(true);
 }
 function leaving(v) { clearTimeout(sayTimer); stopSpeech(); if (v === 'hands' && HF) HF.tok = null; if (DSTATE === 'listening') DICT?.stop().catch(() => {}); }
-function go(v) { if (location.hash !== '#' + v) location.hash = v; else setView(v); }
+function go(v) { if (!BOOTED) return; if (location.hash !== '#' + v) location.hash = v; else setView(v); }
 function route() { const h = location.hash.slice(1); setView(TABS.includes(h) ? h : 'world'); }
 function refresh() { if (VIEW === 'world') { hud(); return; } if (!FULL.includes(VIEW) || VIEW === 'conv') { const m = $('#main'), y = m.scrollTop; render(); m.scrollTop = y; } }
 function render(top) {
@@ -2058,7 +2163,6 @@ function sayCheck() {
   const d = lev(a, b), sim = 1 - d / Math.max(a.length, b.length, 1);
   c.reveal = true; answer(sim >= .85 ? 'right' : sim >= .6 ? 'close' : 'wrong'); say(c.u.tr);
 }
-function lev(a, b) { const m = a.length, n = b.length; let p = [...Array(n + 1).keys()]; for (let i = 1; i <= m; i++) { const q = [i]; for (let j = 1; j <= n; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[n]; }
 function vSummary() {
   const r = SES.res, ok = r.filter(x => x.g !== 'again').length, rules = [...new Set(r.map(x => unitOf(x.id)?.rule).filter(Boolean))];
   return `<div class="wrap"><p class="lead">Round done</p><h1 class="pg">${ok} of ${r.length} on the first try</h1>
@@ -2245,8 +2349,14 @@ async function mnemonic() {
 }
 
 /* ---------------- Claude plumbing ---------------- */
-const persona = () => `You are a Turkish tutor and conversation partner for an English-speaking adult ${({ new: 'who is a complete beginner on day one: use very short, very simple Turkish (2–6 words), only the most common words, and always keep English support close', some: 'at A1–A2 level: keep your Turkish short and simple, mostly present and past tense' })[game().start] || 'at A2/B1 level working toward B2'}. They want to become conversational.${game().gender ? ` The learner is a ${game().gender === 'f' ? 'woman' : 'man'}: when it’s natural, address them that way (e.g. kızım/abla for a woman, oğlum/abi for a man).` : ''} They like plain, simple explanations and an English analogy before any formal rule.`;
-function claudeErr(e) { const c = e && e.code; return c === 'not_granted' ? 'Claude access was turned off for this page.' : c === 'rate_limited' ? 'Too many requests just now — try again in a minute.' : 'Claude couldn’t answer that one.'; }
+const persona = () => `You are a Turkish tutor and conversation partner for an English-speaking adult ${({ new: 'who is a complete beginner on day one: use very short, very simple Turkish (2–6 words), only the most common words, and always keep English support close', some: 'at A1–A2 level: keep your Turkish short and simple, mostly present and past tense' })[game().start] || 'at A2/B1 level working toward B2'}. They want to become conversational.${game().name ? ` Their name is ${game().name}${game().from ? `, and they are from ${game().from}` : ''}.` : ''}${game().gender ? ` The learner is a ${game().gender === 'f' ? 'woman' : 'man'}: when it’s natural, address them that way (e.g. kızım/abla for a woman, oğlum/abi for a man).` : ''} They like plain, simple explanations and an English analogy before any formal rule.`;
+function claudeErr(e) {
+  const c = e && e.code;
+  /* the standalone server's limits: the day's AI budget resets at midnight UTC, the per-player limit within the hour */
+  if (c === 'rate_limited' && e.daily) { const at = new Date(); at.setUTCHours(24, 0, 0, 0); return `Köy bugün dinleniyor, yapay zekâ yarın döner. · The village is resting for today: AI is back at ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. Training still works offline.`; }
+  if (c === 'rate_limited') return e.hourly ? 'Çok fazla istek. · Too many requests from you this hour — try again within the hour.' : 'Çok fazla istek. · Too many requests just now — try again in a little while.';
+  return c === 'not_granted' ? 'Claude access was turned off for this page.' : c === 'timeout' ? 'Claude took too long to answer.' : 'Claude couldn’t answer that one.';
+}
 function parseJSON(t) { const s = String(t || ''); const a = s.indexOf('{'), b = s.lastIndexOf('}'); return JSON.parse(s.slice(a, b + 1)); }
 async function askJSON(prompt, modelTier = 'default') {
   if (!SAMPLE) throw { code: 'unavailable' };
@@ -2381,7 +2491,8 @@ function vMe() {
     <div class="sec"><h3>Everything you’re learning</h3><input type="text" id="deckQ" placeholder="Search" value="${esc(DECKQ)}">
       <ul class="card-list">${list.map(c => { const [a, b] = cardLabel(c); return `<li><div>${esc(a)}<small>${esc(ruleName(c.rule))}${b ? ' · ' + esc(b) : ''}</small></div><span class="note">${dueIn(c)}</span><button class="x ${ARM === c.id ? 'arm' : ''}" data-act="del" data-id="${esc(c.id)}" aria-label="Delete">${ARM === c.id ? 'Sure?' : '×'}</button></li>`; }).join('') || '<li class="note">Nothing yet — finish a round and things show up here.</li>'}</ul></div>
     <div class="sec"><h3>Backup</h3><div class="row"><button class="btn alt sm" data-act="copy">Copy backup</button><button class="btn line sm" data-act="g-sbk">UI storybook (QA)</button><button class="btn line sm" data-act="reset">${ARM === 'reset' ? 'Tap again — this erases everything' : 'Start a new game'}</button></div>
-      <textarea id="restore" placeholder="Paste a backup here to restore it" style="margin-top:10px;min-height:70px"></textarea><button class="btn alt sm" style="margin-top:8px" data-act="restore">Restore</button></div></div>`;
+      <textarea id="restore" placeholder="Paste a backup here to restore it" style="margin-top:10px;min-height:70px"></textarea><button class="btn alt sm" style="margin-top:8px" data-act="restore">Restore</button></div>
+    <p class="note" style="margin:14px 0 0">Sürüm · Build ${esc(typeof EK_BUILD === 'string' ? EK_BUILD : 'dev')}${window.EK_DEPLOY ? ` · live ${esc(window.EK_DEPLOY)}` : ''}</p></div>`;
 }
 
 /* ================= World: Çamlıköy (chapter 1) ================= */
@@ -2430,10 +2541,10 @@ const NPC = Object.fromEntries(NPCS.map(n => [n.id, n]));
 const QUESTS = [
   { id: 'q1', npc: 'ayse', lv: 1, xp: 80, title: 'Hoş geldin!', goal: 'Introduce yourself to Ayşe Teyze: your name and where you’re from.', success: 'the learner said their name and where they are from (any place)',
     open: ['Hoş geldin evladım! Ben Ayşe. Adın ne? Nerelisin?', 'Welcome, dear! I’m Ayşe. What’s your name? Where are you from?'],
-    opts: [['Ben Elijah. Amerikalıyım, Miami’den geliyorum.', 'I’m Elijah. I’m American, I’m coming from Miami.', 1], ['Hoş bulduk!', 'Glad to be here!', 0], ['Teşekkür ederim.', 'Thank you.', 0]],
-    win: ['Ne güzel! Hoş geldin Elijah. Evimiz senin evin.', 'How lovely! Welcome, Elijah. Our home is your home.'],
+    opts: [['Merhaba! Çok uzaktan geliyorum.', 'Hello! I come from far away.', 1], ['Hoş bulduk!', 'Glad to be here!', 0], ['Teşekkür ederim.', 'Thank you.', 0]],
+    win: ['Ne güzel! Hoş geldin. Evimiz senin evin.', 'How lovely! Welcome. Our home is your home.'],
     nudge: ['Hoş bulduk, güzel! Peki adın ne, nerelisin?', 'Glad you’re here! So what’s your name, where are you from?'],
-    learn: [['Nerelisin?', 'Where are you from?'], ['Miami’den geliyorum.', 'I’m coming from Miami.'], ['Evimiz senin evin.', 'Our home is your home.']] },
+    learn: [['Nerelisin?', 'Where are you from?'], ['Çok uzaktan geliyorum.', 'I come from far away.'], ['Evimiz senin evin.', 'Our home is your home.']] },
   { id: 'q2', npc: 'mehmet', giver: 'ayse', after: ['q1'], lv: 1, xp: 80, title: 'Ekmek', give: ['Evladım, bana bir iyilik yapar mısın? Fırından iki ekmek alır mısın?', 'Dear, could you do me a favor? Could you get two loaves from the bakery?'], accept: ['Tabii, hemen!', 'Sure, right away!'],
     goal: 'Buy two loaves of bread at the bakery and ask how much it is.', success: 'the learner asked for two loaves of bread (iki ekmek) and asked the price or paid',
     open: ['Günaydın! Buyurun, ne istersiniz?', 'Good morning! Go ahead, what would you like?'],
@@ -2838,7 +2949,7 @@ function walkToSpot(s) {
 }
 function tapWorld(e) {
   if (!W) return;
-  if (DLG) { if (['quest', 'chat'].includes(DLG.kind) && !DLG.busy) byeChat(); else if (['menu', 'cat', 'pmenu', 'thing'].includes(DLG.kind)) closeDlg(); return; }
+  if (DLG) { if (['quest', 'chat'].includes(DLG.kind)) byeChat(); else if (['menu', 'cat', 'pmenu', 'thing'].includes(DLG.kind)) closeDlg(); return; }
   if (e.pointerType === 'mouse') { kbHint(); return; }
   const r = W.cv.getBoundingClientRect();
   const ax = (e.clientX - r.left) * W.dpr / W.U + W.cam.x, ay = (e.clientY - r.top) * W.dpr / W.U + W.cam.y;
@@ -3038,11 +3149,12 @@ async function npcTurn(text) {
   const D = DLG; if (!D || D.busy || !text) return;
   const seen = !produce() || D.hint || !SAMPLE, copied = seen && (D.opts.some(o => E.loose(o.tr) === E.loose(text)) || !!(D.q && D.q.opts && D.q.opts.some(o => E.loose(o[0]) === E.loose(text))));
   D.showLog = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; dlgRender(); sfx('send');
+  const tok = D.tok = (D.tok || 0) + 1; /* leaving bumps D.tok, so a reply that arrives after that is dropped */
   const g = game(); g.stats.talk++; const hinted = !!D.hintNow; D.hintNow = 0;
   const payTurn = m => { m.hinted = hinted; m.xp = (hinted ? { 3: 3, 2: 2, 1: 1 } : { 3: 8, 2: 5, 1: 2 })[m.score] || 1; addXP(m.xp); };
   const local = D.q && D.q.opts.find(o => E.loose(o[0]) === E.loose(text));
   if (D.kind === 'quest' && (local || !SAMPLE)) {
-    await wait(450);
+    await wait(450); if (D.tok !== tok) return;
     D.msgs[D.msgs.length - 1].score = 1; payTurn(D.msgs[D.msgs.length - 1]);
     if (local && local[2]) return questWin(D.q.win);
     D.hint = 0; D.msgs.push({ who: 'npc', tr: D.q.nudge[0], en: D.q.nudge[1] }); D.opts = D.q.opts.filter(o => o !== local).map(o => ({ tr: o[0], en: o[1] }));
@@ -3062,10 +3174,10 @@ Reply with JSON only: {"goal_met": ${q ? 'true or false' : 'false'}, "english": 
 "english" is true when their last line is mostly English (or another language) instead of an attempt at Turkish. Then: react in character as if you didn’t quite understand (kindly, in simple Turkish, e.g. “Anlamadım… Türkçe söyler misin?”), set score 1, goal_met false, and put the Turkish they should have said in fix.better. The goal only counts when they actually did it in Turkish.
 "score" rates how well they said their last line, like a strict but fair teacher: 3 = natural, correct Turkish a local would say; 2 = clearly understood but with a slip or an unnatural choice; 1 = hard to understand, mostly English, or just one or two words.
 "praise": when there is no fix, one short English line on what they did well in their last line (e.g. 'Natural — that’s exactly how people say it.'); empty when there is a fix.
-"mood" is how their last message landed with you (rude, careless or nonsense: -1; fine: 0; warm, funny or real effort: 1; delightful: 2). "remember" is one short English note, from your point of view, about something new they told you or did that you would remember next time (e.g. 'He runs an AI company in Miami'), or empty. ${q ? 'Only when goal_met is true: "outcome" is one short English line on how it went, from your side (e.g. \'He talked me down to 350 lira\'), and "grade" is "great", "good" or "ok".' : 'Leave outcome and grade empty.'}
+"mood" is how their last message landed with you (rude, careless or nonsense: -1; fine: 0; warm, funny or real effort: 1; delightful: 2). "remember" is one short English note, from your point of view, about something new they told you or did that you would remember next time (e.g. 'They have a sister who plays the violin'), or empty. ${q ? 'Only when goal_met is true: "outcome" is one short English line on how it went, from your side (e.g. \'He talked me down to 350 lira\'), and "grade" is "great", "good" or "ok".' : 'Leave outcome and grade empty.'}
 "options" are three short, different things the learner could say next.${q ? ' When goal_met is true, your reply wraps up the scene warmly.' : ''}`;
   try {
-    const v = await askJSON(prompt);
+    const v = await askJSON(prompt); if (D.tok !== tok) return;
     const last = D.msgs[D.msgs.length - 1];
     if (v.fix && v.fix.better && E.loose(v.fix.better) !== E.loose(text)) {
       last.fix = { better: str(v.fix.better), note: str(v.fix.note) };
@@ -3083,7 +3195,12 @@ Reply with JSON only: {"goal_met": ${q ? 'true or false' : 'false'}, "english": 
     if (wrap) { D.ended = 1; markDaily(q); }
     D.opts = (Array.isArray(v.options) ? v.options : []).slice(0, 3).map(o => ({ tr: str(o && o.tr), en: str(o && o.en) })).filter(o => o.tr);
     sfx('reply'); if (S.settings.auto) say(rp.tr);
-  } catch (e) { D.err = claudeErr(e); D.opts = q ? q.opts.map(o => ({ tr: o[0], en: o[1] })) : []; }
+  } catch (e) {
+    if (D.tok !== tok) return;
+    D.err = claudeErr(e); D.opts = q ? q.opts.map(o => ({ tr: o[0], en: o[1] })) : [];
+    /* the unanswered line goes back into the box, so sending it again doesn't show it twice */
+    const m = D.msgs[D.msgs.length - 1]; if (m && m.who === 'me' && m.tr === text && !m.score) { D.msgs.pop(); D.draft = text; if (!(e && e.daily)) D.err += ' Tekrar gönder · Send it again.'; }
+  }
   D.busy = false; if (DLG === D) dlgRender();
 }
 function addXPday(n) { const L = day(); L.xp = (L.xp || 0) + n; persistLog(); }
@@ -3209,6 +3326,7 @@ function gameAct(a, t) {
     case 'g-tnext': { const D = DLG; if (D.then === 'menu') { DLG = { kind: 'menu', n: D.n }; dlgRender(); } else closeDlg(); break; }
     case 'g-encnext': { const n2 = DLG.n, t2 = teachNext(n2); if (t2) { DLG = { kind: 'teach', n: n2, t: t2, then: 'close' }; dlgRender(); sfx('pop'); } else closeDlg(); break; }
     case 'g-gender': { const g2 = game(); g2.gender = t.dataset.v; persistGame(); sfx('select'); closeDlg(); break; }
+    case 'g-name': nameSubmit(); break;
     case 'g-nap': { const g2 = game(); g2.nap = dkey(); persistGame(); restEnergy('nap', 2); toast('Biraz uyudun… +2 energy'); sfx('heal'); dlgRender(); hud(); break; }
     case 'g-nhint': openHint(); break;
     case 'g-sbk': openStorybook(); break;
@@ -3295,7 +3413,8 @@ const CAREERS = {
   chef: { t: 'Aşçı', en: 'Chef', blurb: 'Learn the recipes and open your own meyhane in Istanbul.', goal: 'Open a meyhane in Karaköy', look: { shirt: '#f4f1ea', apron: '#e05a47', pants: '#2f3546' } },
 };
 const careerLook = c => { const [k, gd] = String(c).split(':'), f = (gd || game().gender) === 'f'; return { ...PLAYER, ...(CAREERS[k] || CAREERS.ent).look, ...(k === 'chef' ? { pack: null } : {}), ...(f ? { long: 1, stache: null } : {}) }; };
-const myLook = () => careerLook(game().career || 'ent');
+// The bag on your back is Nermin's pouch, so only wear it once Ayşe has given it to you.
+const myLook = () => { const l = careerLook(game().career || 'ent'); return game().pouch ? l : { ...l, pack: null }; };
 const myId = () => 'me-' + (game().career || 'ent') + (game().gender === 'f' ? ':f' : '');
 const CAREER_Q4 = { ent: ['Bir teknoloji şirketim var. Yazılım yapıyoruz.', 'I have a tech company. We make software.', 'Vay be! Ben de büyüyünce yazılımcı olmak istiyorum!', 'Wow! I want to be a programmer when I grow up!'],
   mus: ['Müzisyenim! Bağlama ve gitar çalıyorum.', 'I’m a musician! I play bağlama and guitar.', 'Vay be! Bana bir şarkı çalar mısın?', 'Wow! Will you play me a song?'],
@@ -3437,7 +3556,7 @@ function drawCat(x, cx, cy) {
   const c = W.cat; if (!c) return;
   const X = Math.round(c.px) - cx, Y = Math.round(c.py) - cy;
   x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(X + 3, Y + 13, 11, 2);
-  x.drawImage(catSprite(c.dir, c.moving ? (c.anim * 8 | 0) : 0), X - 1, Y + 3);
+  x.drawImage(catSprite(c.dir, c.moving ? (c.anim * 8 | 0) % CATLEG.length : 0), X - 1, Y + 3);
 }
 function nearestOrbHint() {
   const p = W.pl, open = SPOTS.filter(s => s.m === CURMAP && spotLive(s)); if (!open.length) return null;
@@ -3449,8 +3568,8 @@ const CAT_LINES = [['Miyav. Sıkıldım. Hadi bir şey yapalım.', 'Meow. I’m 
 
 /* boss: the muhtar's interview */
 const BOSS = [
-  ['Adınız ne?', 'What’s your name?', ['Benim adım Elijah.', 'Ben iyiyim.', 'Adınız çok güzel.']],
-  ['Nerelisiniz?', 'Where are you from?', ['Amerikalıyım.', 'İstanbul’a gidiyorum.', 'Evet, öyleyim.']],
+  ['Adınız ne?', 'What’s your name?', ['Memnun oldum.', 'Ben iyiyim.', 'Adınız çok güzel.']],
+  ['Nerelisiniz?', 'Where are you from?', ['Çok uzaktan geliyorum.', 'İstanbul’a gidiyorum.', 'Evet, öyleyim.']],
   ['Ne iş yapıyorsunuz?', 'What do you do?', { ent: ['Kendi şirketimi kuruyorum.', 'Müzisyenim, gitar çalarım.', 'İşim yok, teşekkürler.'], mus: ['Müzisyenim, bağlama çalarım.', 'Kendi şirketimi kuruyorum.', 'İşim yok, teşekkürler.'], chef: ['Aşçıyım, yemek yaparım.', 'Müzisyenim, bağlama çalarım.', 'İşim yok, teşekkürler.'] }],
   ['Ne zamandır Türkçe öğreniyorsunuz?', 'How long have you been learning Turkish?', ['İki yıldan fazladır.', 'Yarın başlayacağım.', 'Türkçe çok güzel bir dil.']],
   ['İstanbul’da nerede kalacaksınız?', 'Where will you stay in Istanbul?', ['Bir arkadaşımın evinde kalacağım.', 'Dün orada kaldım.', 'Kalmak istemiyorum.']],
@@ -3660,7 +3779,7 @@ function travel(id) {
   if (DLG && DLG.timer) clearTimeout(DLG.timer); DLG = null;
   g.map = id; g.pos = { x: m.spawn[0], y: m.spawn[1] };
   useMap(id);
-  if (W) { W.st = paintStatic(); Object.assign(W.pl, { x: g.pos.x, y: g.pos.y, px: g.pos.x * 16, py: g.pos.y * 16, path: [], pend: null, face: 'down', moving: false }); W.cat = null; }
+  if (W) { W.st = paintStatic(); Object.assign(W.pl, { x: g.pos.x, y: g.pos.y, px: g.pos.x * 16, py: g.pos.y * 16, path: [], pend: null, face: 'down', moving: false }); W.cat = null; W.cam = { x: g.pos.x * 16 - W.vw / 2, y: g.pos.y * 16 - W.vh / 2 }; }
   persistGame(); sfx('ok');
   const d = $('#dlg'); if (d) d.hidden = true;
   if (id === 'liman' && !g.arrived2) { g.arrived2 = 1; persistGame(); DLG = { kind: 'arrive' }; setTimeout(() => dlgRender(), 300); }
@@ -4043,7 +4162,7 @@ const STORY = [
     ['n', 'Ama o büyük fırtınada kitabın sayfaları uçtu. Kelimeler her yere dağıldı.', 'But in the great storm, the book’s pages flew away. The words scattered everywhere.'],
     ['n', 'Al, bu onun kesesi. Kelimeleri bununla toplardı. Artık senin.', 'Here, this is her pouch. She gathered words with it. Now it’s yours.'],
     ['nar', 'You got <b>Nermin’s pouch</b>! It holds <b>5 wild words</b>. Words hide in tall grass, under rocks, in pots and bushes. Search them, then catch what jumps out.'] ],
-    after: () => { const g = game(); g.pouch = Math.max(g.pouch || 0, 5); setTimeout(() => tip('pouch'), 600); } },
+    after: () => { const g = game(); g.pouch = Math.max(g.pouch || 0, 5); SPR.clear(); setTimeout(() => tip('pouch'), 600); } },
   { id: 'tame', n: 'hasan', when: () => qDone('q3'), pages: [
     ['n', 'Nermin’in torunu ha? Biz onunla aynı okula giderdik.', 'Nermin’s grandchild, eh? We went to the same school, she and I.'],
     ['n', 'Yakaladığın kelimeler yabani. Onları evcilleştirmen lazım.', 'The words you catch are wild. You need to tame them.'],
@@ -4257,14 +4376,14 @@ const CHATS = [
 ];
 /* topics that fit the person — a fisherman talks fish, a baker talks bread */
 const MYCHATS = {
-  ayse: ['Ask how she makes her famous dolma', 'Ask what Nermin was like when they were young', 'Tell her about your home in Miami'],
+  ayse: ['Ask how she makes her famous dolma', 'Ask what Nermin was like when they were young', 'Tell her about the place you come from'],
   muhtar: ['Ask what the village needs most', 'Ask how long he has been the muhtar', 'Tell him why you came to Turkey'],
   erol: ['Ask about the busiest day on his route', 'Ask where he would go on holiday', 'Tell him where you would love to travel'],
   mehmet: ['Ask what time he starts baking', 'Ask which bread is his favorite', 'Tell him what you ate for breakfast'],
   hasan: ['Ask how the village has changed over the years', 'Ask how to make good Turkish tea', 'Tell him about your family'],
   huseyin: ['Ask what sells best in his shop', 'Ask what he does on his day off', 'Tell him what you need to buy this week'],
   ali: ['Ask which football team he supports', 'Ask what he wants to be when he grows up', 'Tell him about a sport you like'],
-  kemal: ['Ask what he caught today', 'Ask where the best fishing spot is', 'Tell him about the sea in Miami'],
+  kemal: ['Ask what he caught today', 'Ask where the best fishing spot is', 'Tell him about the sea or a lake near your home'],
   fadime: ['Ask what she grows in her garden', 'Ask for one of her recipes', 'Tell her about something you cooked recently'],
   yusuf: ['Ask how bees make honey', 'Ask if he has ever been stung', 'Tell him about a food you love'],
 };
@@ -4655,8 +4774,10 @@ const nkey = k => k.length === 1 ? k.toLowerCase() : k;
 const faceOf = ([dx, dy]) => dx < 0 ? 'left' : dx > 0 ? 'right' : dy < 0 ? 'up' : 'down';
 const sheetOpen = () => { const s = $('#sheet'); return !!(s && !s.hidden); };
 let HELD = [], KBT = 0;
-document.addEventListener('keyup', e => { const k = nkey(e.key); HELD = HELD.filter(h => h !== k); });
+/* macOS sends no keyup for keys let go while Cmd is down, so drop held keys whenever we might miss one */
+document.addEventListener('keyup', e => { const k = nkey(e.key); HELD = e.key === 'Meta' ? [] : HELD.filter(h => h !== k); });
 window.addEventListener('blur', () => { HELD = []; });
+document.addEventListener('visibilitychange', () => { HELD = []; });
 
 /* walking: the newest held direction wins; a step chains straight into the next so holding a key glides */
 function keyStep(p) {
@@ -4770,6 +4891,8 @@ function navKey(e) {
   if (e.target.matches && e.target.matches('input[type=range]') && arr && arr[0]) return false;
   if (k === 'Escape') {
     if (sheetOpen()) { $('#sheet').hidden = true; sfx('close'); afterAct(); return true; }
+    /* the letter and the setup questions only move forward with their own buttons: Esc would skip the whole onboarding */
+    if (VIEW === 'world' && DLG && ['intro', 'who', 'start', 'place', 'career'].includes(DLG.kind)) return true;
     if (VIEW === 'world' && DLG) { if (['quest', 'chat'].includes(DLG.kind)) byeChat(); else closeDlg(); return true; }
     const tw = $('.toworld'); if (tw) { tw.click(); return true; }
     return false;
@@ -4806,7 +4929,8 @@ function rankCard(D) {
   return `<div class="rank r${r}"><b>${({ uu: thumbUp(22) + thumbUp(22), u: thumbUp(22), d: thumbDown(22), dd: thumbDown(22) + thumbDown(22) })[r]}</b><div><span>${THUMB[r][1]}</span><small>${myScores(D).length} repl${myScores(D).length > 1 ? 'ies' : 'y'}${rankXP(D) ? ` · +${rankXP(D)} XP bonus` : ''}</small></div></div>`;
 }
 function byeChat() {
-  const D = DLG; if (!D || D.busy) return;
+  const D = DLG; if (!D) return;
+  if (D.busy) { D.busy = false; D.tok = (D.tok || 0) + 1; D.err = ''; } /* a hung reply never traps you: leave now, ignore it if it comes */
   if (!['quest', 'chat'].includes(D.kind) || !myScores(D).length) { const who = D.n ? D.n.name : ''; closeDlg(); if (who) toast(`${who}: Güle güle!`); say('Güle güle!'); return; }
   if (D.q && questState(D.q) === 'open') markStuck(D.q);
   D.rbonus = rankXP(D); if (D.rbonus) addXP(D.rbonus);
@@ -4940,7 +5064,7 @@ async function judgeReply(situ, npcLine, good, text) {
   try {
     const v = await askJSON(`A learner of Turkish is in this moment: ${situ}${npcLine ? `\nSomeone said to them: "${npcLine}"` : ''}\nA good reply would be something like: "${good}"\nThe learner replied: "${text}"\nIgnore spelling, missing Turkish letters and punctuation. Is their reply appropriate and understandable here? Reply with JSON only: {"ok": true or false, "better": "a natural reply close to what they tried", "note": "one short plain-English line"}`, 'quick');
     return { ok: !!v.ok, better: str(v.better), note: str(v.note) };
-  } catch (e) { return { ok: E.loose(text) === E.loose(good), better: good, note: '' }; }
+  } catch (e) { return { ok: E.loose(text) === E.loose(good), better: good, note: '', err: e || 1 }; }
 }
 async function typedReact(text) {
   const D = DLG; if (!D || !text || D.busy) return;
@@ -4954,7 +5078,7 @@ const typedResult = D => D.typed ? `<div class="me1"><span>Sen</span><em>${esc(D
 
 /* quick key: T shows the English for every line in the dialog */
 document.addEventListener('keydown', e => {
-  if (e.key !== 't' || /INPUT|TEXTAREA/.test(e.target.tagName) || !DLG) return;
+  if (e.key !== 't' || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName) || !DLG) return;
   const ds = [...document.querySelectorAll('#dlg details.en')]; if (!ds.length) return;
   const open = ds.some(d => !d.open); ds.forEach(d => { d.open = open; });
 });
@@ -5023,6 +5147,8 @@ function musicTick() {
   if (!musicOn()) { MUS.bus.gain.setTargetAtTime(0, ac.currentTime, .3); return; }
   MUS.bus.gain.setTargetAtTime(.5 * (S.settings.musicVol ?? 1), ac.currentTime, .4);
   const song = SONGS[MUSX || CURMAP] || SONGS.village, beat = 60 / song.bpm / 2;
+  /* after a pause (hidden tab, mic, another view) pick up from now instead of playing every missed beat at once */
+  if (MUS.next < ac.currentTime) MUS.next = ac.currentTime + .05;
   while (MUS.next < ac.currentTime + .35) {
     const i = MUS.step, bar = Math.floor(i / 8) % song.prog.length, ch = song.prog[bar], t = MUS.next, pos = i % 8;
     if (pos === 0 || pos === 4) blip(ac, MUS.bus, NOTE(song.root - 24 + ch[0] + (pos === 4 ? 7 : 0)), t, beat * 3.5, { type: 'triangle', vol: .11, attack: .01 });
@@ -5046,7 +5172,7 @@ function musicToggle() {
 }
 /* browsers only allow sound after the player does something */
 ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { audio(); musicStart(); }, { once: false, passive: true }));
-document.addEventListener('keydown', e => { if (e.key === 'n' && !/INPUT|TEXTAREA/.test(e.target.tagName) && VIEW === 'world') musicToggle(); });
+document.addEventListener('keydown', e => { if (e.key === 'n' && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|TEXTAREA/.test(e.target.tagName) && VIEW === 'world') musicToggle(); });
 
 /* ================= training in the world: one card at a time, at Nermin's desk (or your town's teacher) ================= */
 NPC.desk = { id: 'desk', desk: 1, x: 27, y: 5, name: 'Nermin’s desk', sub: 'her old house', where: 'in Nermin’s old house — east along the lane, past the beehives' };
@@ -5179,9 +5305,43 @@ const buildingAt = (x, y) => BLD.find(b => x >= b.x && x < b.x + b.w && y >= b.y
 
 /* who are you? — changes your sprite and how people address you */
 function dlgWho(D) {
+  if (D.kind === 'name') return dlgName(D);
   if (D.kind !== 'who') return '';
   return `<div class="plate solo">Sen kimsin?</div><p class="story">People in Turkey talk to you a little differently — <i>kızım</i> or <i>oğlum</i>, <i>abla</i> or <i>abi</i>.</p><div class="careers who"><button data-act="g-gender" data-v="f"><canvas class="pt" width="16" height="20" data-npc="me-ent:f"></canvas><b>Kadın</b><small>Woman</small></button><button data-act="g-gender" data-v="m"><canvas class="pt" width="16" height="20" data-npc="me-ent:m"></canvas><b>Erkek</b><small>Man</small></button></div>`;
 }
+
+/* the player's name and (optional) home. Not part of the setup flow: a later onboarding pass calls
+   setPlayerName(name, from) directly, or askName(then) to open a small dialog that asks for both. */
+const cleanWho = v => String(v || '').replace(/[<>"`{}\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+function setPlayerName(name, from) {
+  const g = game(), nm = cleanWho(name), fr = cleanWho(from);
+  if (!nm) return false;
+  g.name = nm; if (fr) g.from = fr; else delete g.from;
+  persistGame(); applyIdentity(); return true;
+}
+function askName(then) {
+  if (DLG && DLG.timer) clearTimeout(DLG.timer);
+  DLG = { kind: 'name', then: typeof then === 'function' ? then : null }; dlgRender(); sfx('pop');
+}
+function dlgName(D) {
+  const g = game(), nm = D.name != null ? D.name : g.name || '', fr = D.from != null ? D.from : g.from || '';
+  if (KB && !nm) setTimeout(() => { const el = $('#gName'); if (el && !el.value && document.activeElement !== el) focusEl(el); }, 80);
+  return `<div class="plate solo">Sen kimsin?</div>
+    <div class="whof"><label for="gName"><b>Adın ne?</b> <small>Your first name</small></label>
+    <div class="inrow"><input type="text" id="gName" value="${esc(nm)}" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Adın"></div>
+    <label for="gFrom"><b>Nerelisin?</b> <small>City or country · optional</small></label>
+    <div class="inrow"><input type="text" id="gFrom" value="${esc(fr)}" maxlength="24" autocomplete="address-level2" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Örn. Berlin"></div></div>
+    <div class="row end"><button class="btn co" data-act="g-name">Tamam ▶</button></div>`;
+}
+function nameDraft() { const D = DLG; if (!D || D.kind !== 'name') return; const a = $('#gName'), b = $('#gFrom'); if (a) D.name = a.value; if (b) D.from = b.value; }
+function nameSubmit() {
+  const D = DLG; if (!D || D.kind !== 'name') return;
+  nameDraft();
+  if (!setPlayerName(D.name, D.from)) { sfx('no'); toast('Adını yaz · Type your name'); const el = $('#gName'); if (el) focusEl(el); return; }
+  sfx('ok'); const then = D.then; closeDlg(); if (then) then();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && (e.target.id === 'gName' || e.target.id === 'gFrom') && DLG && DLG.kind === 'name') { e.preventDefault(); e.stopPropagation(); nameSubmit(); } }, true);
+document.addEventListener('input', e => { if (e.target && (e.target.id === 'gName' || e.target.id === 'gFrom')) nameDraft(); });
 
 /* the nazar glows when you’ve been wandering a while — tap it (or H) for a hint */
 function hintBtn() {
@@ -5378,6 +5538,7 @@ const SBK = [
   ['Intro · the nazar', () => ({ kind: 'intro', page: 1 })],
   ['Intro · arrival', () => ({ kind: 'intro', page: 2 })],
   ['Start · who are you', () => ({ kind: 'who' })],
+  ['Your name · askName()', () => ({ kind: 'name' })],
   ['Start · how much Turkish', () => ({ kind: 'start' })],
   ['Start · career', () => ({ kind: 'career' })],
   ['Story · narration', () => ({ kind: 'cut', b: STORY.find(s => s.id === 'nhouse') || STORY[0], i: 0 })],
@@ -5438,7 +5599,7 @@ function closeStorybook() { const bar = $('#sbk'); if (bar) bar.hidden = true; i
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sbk]'); if (!b) return; e.stopPropagation(); const v = b.dataset.sbk; if (v === 'x') closeStorybook(); else sbkShow(SBI + +v); }, true);
 document.addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA/.test(e.target.tagName) && !(W && W.sbk)) return;
-  if (e.key === '`' && VIEW === 'world') { e.preventDefault(); e.stopPropagation(); if (W && W.sbk) closeStorybook(); else openStorybook(); return; }
+  if (e.key === '`' && VIEW === 'world' && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); if (W && W.sbk) closeStorybook(); else openStorybook(); return; }
   if (!W || !W.sbk) return;
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); sbkShow(SBI + (e.key === 'ArrowRight' ? 1 : -1)); }
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeStorybook(); }
@@ -5447,16 +5608,18 @@ document.addEventListener('keydown', e => {
 /* ================= battle mode: boss interviews get their own Pokémon-style screen and music ================= */
 /* the muhtar only asks what the village taught you: name and home (Ayşe), Nermin (Hasan), work (Ali), tea, the village and Istanbul (asking around) */
 const BOSS2 = [
-  ['Adınız ne?', 'What’s your name?', ['Benim adım Elijah.', 'My name is Elijah.'], ['Ben iyiyim.', 'Adınız güzel.']],
-  ['Nerelisiniz?', 'Where are you from?', ['Amerika’dan geliyorum.', 'I’m from America.'], ['Ekmek, lütfen.', 'İstanbul’a gidiyorum.']],
+  ['Adınız ne?', 'What’s your name?', ['Benim adım …', 'My name is …'], ['Ben iyiyim.', 'Adınız güzel.']],
+  ['Nerelisiniz?', 'Where are you from?', ['Çok uzaktan geliyorum.', 'I come from far away.'], ['Ekmek, lütfen.', 'İstanbul’a gidiyorum.']],
   ['Ne iş yapıyorsunuz?', 'What do you do?', { ent: ['Ben girişimciyim. Bir şirket kuruyorum.', 'I’m an entrepreneur. I’m starting a company.'], mus: ['Ben müzisyenim. Bağlama çalıyorum.', 'I’m a musician. I play the bağlama.'], chef: ['Ben aşçıyım. Türk yemekleri yapıyorum.', 'I’m a chef. I cook Turkish food.'] }, ['Ne iş yapıyorsun?', 'Çay içiyorum.']],
   ['Nermin’i tanıyor musunuz?', 'Did you know Nermin?', ['O benim babaannem.', 'She’s my grandmother.'], ['Teşekkürler!', 'Bir çay, lütfen.']],
   ['Çay ister misiniz?', 'Would you like some tea?', ['Çay, lütfen. Şekersiz.', 'Tea, please. No sugar.'], ['Benim adım çay.', 'Ne kadar?']],
-  ['Köyümüzü sevdiniz mi?', 'Do you like our village?', ['Köyünüz çok güzel.', 'Your village is very beautiful.'], ['Hayır, ben Elijah.', 'İki ekmek, lütfen.']],
+  ['Köyümüzü sevdiniz mi?', 'Do you like our village?', ['Köyünüz çok güzel.', 'Your village is very beautiful.'], ['Hayır, teşekkürler.', 'İki ekmek, lütfen.']],
   ['Neden İstanbul’a gitmek istiyorsunuz?', 'Why do you want to go to Istanbul?', ['İstanbul’a gitmek istiyorum. Nermin’in sayfaları orada.', 'I want to go to Istanbul. Nermin’s pages are there.'], ['İstanbul’dan geldim.', 'Ne kadar?']],
 ];
 const bossRight = b => { const car = game().career || 'ent'; return Array.isArray(b[2]) ? b[2] : b[2][car] || b[2].ent; };
-const bossFocus = () => [...BOSS2.map(b => bossRight(b)[0]), ...['q1', 'q3', 'q4', 'q7'].flatMap(id => (teachFor(QMAP[id]) || []).map(x => x[0]))];
+/* “Adınız ne?” only once the game knows your name */
+const bossSet = () => BOSS2.filter(b => b !== BOSS2[0] || !!game().name);
+const bossFocus = () => [...bossSet().map(b => bossRight(b)[0]), ...['q1', 'q3', 'q4', 'q7'].flatMap(id => (teachFor(QMAP[id]) || []).map(x => x[0]))];
 /* how hard the fight is: beginners pick with English help, then pick on a timer, then answer in your own words */
 const bossMode = () => isNewbie() || tier() === 0 ? 'easy' : tier() >= 2 ? 'type' : 'pick';
 let MUSX = null;
@@ -5467,7 +5630,7 @@ function battleEl() {
 }
 function battleOff() { const b = $('#battle'); if (b) { b.hidden = true; b.innerHTML = ''; } document.body.classList.remove('inbattle'); if (MUSX === 'battle') musicSwitch(null); }
 function renderBattle(D) {
-  const b = battleEl(), first = b.hidden, mode = D.mode || bossMode(), c = D.cur || {};
+  const b = battleEl(), first = b.hidden, c = D.cur || {}, mode = c.pick ? 'pick' : D.mode || bossMode();
   if (first) { b.classList.remove('intro'); void b.offsetWidth; b.classList.add('intro'); document.body.classList.add('inbattle'); musicSwitch('battle'); sfx('wild'); }
   b.hidden = false;
   const conv = Math.round(100 * (D.max - D.hp) / D.max), hearts = [0, 1, 2].map(i => heartIcon(i < D.hearts, 16)).join('');
@@ -5498,7 +5661,7 @@ function renderBattle(D) {
 }
 /* the fight itself — same rules as before, now with modes */
 function bossStart2() {
-  const mode = bossMode(), set = BOSS2;
+  const mode = bossMode(), set = bossSet();
   if (DLG && DLG.timer) clearTimeout(DLG.timer);
   DLG = { kind: 'boss', n: NPC.muhtar, q: Q7, set, mode, order: shuffle(set.map((_, i) => i)), i: 0, hp: mode === 'easy' ? 5 : 6, max: mode === 'easy' ? 5 : 6, hearts: 3, phase: 'start' };
   dlgRender();
@@ -5507,9 +5670,20 @@ function bossAsk2() {
   const D = DLG, b = D.set[D.order[D.i % D.order.length]], r = bossRight(b);
   D.cur = { q: b[0], en: b[1], right: r[0], rightEn: r[1], opts: shuffle([r[0], ...b[3]]) }; D.phase = 'ask'; D.pick = null; D.typed = ''; D.k = (D.k || 0) + 1;
   dlgRender(); say(b[0]);
-  clearTimeout(D.timer); const k = D.k;
-  if (D.mode !== 'easy') D.timer = setTimeout(() => { if (DLG === D && D.k === k && D.phase === 'ask') bossPick2(null); }, D.mode === 'type' ? 30000 : 14000);
+  if (D.mode !== 'easy') bossTimer(D, D.mode === 'type' ? 30000 : 14000);
 }
+/* the answer clock: runs out into a miss, and stops while the tab is hidden */
+function bossTimer(D, ms) {
+  clearTimeout(D.timer); const k = D.k;
+  D.tFn = () => { if (DLG === D && D.k === k && D.phase === 'ask') bossPick2(null); };
+  D.tEnd = Date.now() + ms; D.tLeft = null; D.timer = setTimeout(D.tFn, ms);
+}
+document.addEventListener('visibilitychange', () => {
+  const D = DLG; if (!D || D.kind !== 'boss' || !D.tFn) return;
+  const bar = document.querySelector('#battle .bt-timer i');
+  if (document.hidden) { if (D.phase !== 'ask' || D.tLeft != null) return; clearTimeout(D.timer); D.tLeft = Math.max(0, D.tEnd - Date.now()); if (bar) bar.style.animationPlayState = 'paused'; }
+  else if (D.tLeft != null) { const ms = D.tLeft; D.tLeft = null; D.tEnd = Date.now() + ms; if (D.phase === 'ask') D.timer = setTimeout(D.tFn, ms); if (bar) bar.style.animationPlayState = 'running'; }
+});
 function bossPick2(v) {
   const D = DLG; if (!D || D.kind !== 'boss' || D.phase !== 'ask') return; clearTimeout(D.timer);
   D.pick = v; const ok = v === D.cur.right;
@@ -5530,7 +5704,7 @@ function bossNext(D) {
       Object.assign(D, { kind: 'boss', phase: 'victory', gain: game().xp - before, left, rune: won ? 'mak_ma' : null });
       DLG = D; dlgRender(); sfx('quest'); setTimeout(() => sfx('level'), 600); return;
     }
-    if (D.hearts <= 0) { D.phase = 'lost'; addXP(10); learnPhrases(BOSS2.map(b => bossRight(b))); dlgRender(); return; }
+    if (D.hearts <= 0) { D.phase = 'lost'; addXP(10); learnPhrases(bossSet().map(b => bossRight(b))); dlgRender(); return; }
     D.i++; bossAsk2();
   }
 }
@@ -5538,15 +5712,43 @@ async function bossType(v) {
   const D = DLG; v = (v || '').trim(); if (!D || D.kind !== 'boss' || D.phase !== 'ask' || !v) return;
   D.typed = v; D.phase = 'judging'; clearTimeout(D.timer); dlgRender();
   const j = E.loose(v) === E.loose(D.cur.right) ? { ok: true } : await judgeReply(`The village head is interviewing them before writing a letter of recommendation. He asked: "${D.cur.q}" (${D.cur.en}).`, D.cur.q, D.cur.right, v);
-  if (DLG !== D) return; D.phase = 'ask'; bossPick2(j.ok ? D.cur.right : '__miss__');
+  if (DLG !== D) return; D.phase = 'ask';
+  /* the judge couldn't be reached (limit or offline): no heart lost for a rewording, pick from the answers instead */
+  if (j.err && !j.ok) { D.cur.pick = 1; D.typed = ''; D.k++; toast('Seçeneklerden seç · AI is unavailable, pick an answer'); dlgRender(); bossTimer(D, 14000); return; }
+  bossPick2(j.ok ? D.cur.right : '__miss__');
 }
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'gBt') { e.preventDefault(); bossType(e.target.value); } }, true);
 
 /* battle music: A minor, faster, a little tense — never shrill */
 SONGS.battle = { bpm: 132, root: 57, prog: [[0, 3, 7], [-4, 0, 3], [-2, 2, 5], [-5, -1, 2]], tunes: [[12, 0, 15, 12, 10, 0, 7, 0, 8, 7, 5, 0, 7, 0, 3, 0], [7, 8, 10, 12, 15, 0, 12, 10, 8, 0, 7, 0, 5, 3, 2, 0], [12, 12, 0, 15, 14, 12, 10, 0, 12, 0, 10, 8, 7, 0, 0, 0]], form: [0, 1, 0, 2, -1, 1, 0, 2] };
 
-/* old saves: the bread hand-off and the bus ticket are part of the quests they follow now */
-(() => { const g = game(); if (g.q) { if (g.q.q2 === 'done') g.q.q2b = 'done'; if (g.q.q7 === 'done') g.q.q8 = 'done'; } })();
+/* old saves: the bread hand-off and the bus ticket are part of the quests they follow now.
+   Runs on the local save at load and again after a cloud save is merged in (app.js afterMerge). */
+function migrateSave() { const g = game(); if (g.q) { if (g.q.q2 === 'done') g.q.q2b = 'done'; if (g.q.q7 === 'done') g.q.q8 = 'done'; } }
+migrateSave();
+
+/* the player's own name and home in the lines they practise: Ayşe's welcome (q1) and the muhtar's first questions.
+   “Where from” uses the engine's ablative on a proper noun: Berlin’den, Paris’ten, New York’tan.
+   With no place given, “Çok uzaktan geliyorum” needs no suffix at all. */
+function fromAbl(place) {
+  const w = String(place || '').trim(); if (!w) return '';
+  try { return E.build({ w, en: w, kind: 'noun', proper: 1 }, ['abl']).w.replace(/'/g, '’'); } catch (e) { return ''; }
+}
+function identityLines() {
+  const g = game(), nm = String(g.name || '').trim(), fr = String(g.from || '').trim(), abl = fromAbl(fr);
+  const from = abl ? [`${abl} geliyorum.`, `I’m from ${fr}.`] : ['Çok uzaktan geliyorum.', 'I come from far away.'];
+  return { nm, from,
+    intro: nm ? [`Ben ${nm}. ${from[0]}`, `I’m ${nm}. ${from[1]}`] : [`Merhaba! ${from[0]}`, `Hello! ${from[1]}`],
+    win: nm ? [`Ne güzel! Hoş geldin ${nm}. Evimiz senin evin.`, `How lovely! Welcome, ${nm}. Our home is your home.`] : ['Ne güzel! Hoş geldin. Evimiz senin evin.', 'How lovely! Welcome. Our home is your home.'],
+    name: nm ? [`Benim adım ${nm}.`, `My name is ${nm}.`] : ['Benim adım …', 'My name is …'] };
+}
+function applyIdentity() {
+  const L = identityLines(), q1 = QMAP.q1;
+  q1.opts[0] = [L.intro[0], L.intro[1], 1]; q1.win = L.win; q1.learn[1] = L.from;
+  BOSS2[0][2] = L.name; BOSS2[1][2] = L.from;
+  BOSS[0][2][0] = L.name[0]; BOSS[1][2][0] = L.from[0];
+}
+applyIdentity();
 
 /* ================= tap any Turkish word for English ================= */
 const FW = { ve: 'and', ama: 'but', fakat: 'but', veya: 'or', ya: 'or / well', bir: 'a, one', çok: 'very, a lot', bu: 'this', şu: 'that', o: 'he, she, it, that', ben: 'I', sen: 'you', biz: 'we', siz: 'you (plural/polite)', onlar: 'they',
@@ -5595,9 +5797,11 @@ function glossify(root) {
 let GLO = null;
 new MutationObserver(() => { cancelAnimationFrame(GLO); GLO = requestAnimationFrame(() => { glossify(document.body); preScan(); }); }).observe(document.body, { childList: true, subtree: true });
 /* look up every word of a line in the background as soon as someone says it, so a tap is instant */
-const PRE = {}; let PREQ = [], PRET = null;
+const PRE = {}; let PREQ = [], PRET = null, PREOFF = 0;
+/* after a 429 or any failure, stop prefetching for 5 minutes so it doesn't eat the AI budget (a tap still looks a word up) */
+const preOff = () => Date.now() < PREOFF;
 function preScan() {
-  if (!SAMPLE) return;
+  if (!SAMPLE || preOff()) return;
   document.querySelectorAll('#dlg .trl, #dlg .story-tr, #sheet .trl').forEach(el => {
     if (el.dataset.pf || el.closest('button')) return;
     const sent = el.textContent.trim(); if (!sent) return; el.dataset.pf = '1';
@@ -5607,7 +5811,7 @@ function preScan() {
   if (PREQ.length && !PRET) PRET = setTimeout(preRun, 250);
 }
 function preRun() {
-  PRET = null; const batch = PREQ.splice(0, 6); if (!batch.length) return;
+  PRET = null; if (preOff()) { PREQ = []; return; } const batch = PREQ.splice(0, 6); if (!batch.length) return;
   const seen = new Set(), items = [];
   for (const b of batch) for (const w of b.words) { const k = E.lc(w); if (seen.has(k) || items.length >= 32) continue; seen.add(k); items.push({ w, k, sent: b.sent }); }
   if (!items.length) return;
@@ -5620,7 +5824,7 @@ function preRun() {
     })
     .finally(() => { items.forEach(i => { delete PRE[i.k]; }); if (PREQ.length) PRET = setTimeout(preRun, 150); });
   items.forEach(i => { PRE[i.k] = job; });
-  job.catch(() => {});
+  job.catch(() => { PREOFF = Date.now() + 5 * 60e3; PREQ = []; });
 }
 function closeGloss() { const b = $('#gloss'); if (b) { b.hidden = true; delete b.dataset.side; } GLM = null; document.querySelectorAll('.tw.on').forEach(x => x.classList.remove('on')); }
 async function openGloss(sp) {
@@ -5758,7 +5962,7 @@ document.addEventListener('click', e => {
     case 'del': if (ARM !== id) { ARM = id; render(); } else { delete S.cards[id]; ARM = null; saveLocal(); push(cardDoc(id), { id, del: 1, t: Date.now() }); render(); } break;
     case 'reset': if (ARM !== 'reset') { ARM = 'reset'; render(); } else {
       const ids = Object.keys(S.cards), keep = { interests: S.settings.interests, script: S.settings.script };
-      S.cards = {}; S.log = {}; S.settings = { newPerDay: 10, focus: [...FOCUS0], auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', v: 2, t: 0, ...keep };
+      S.cards = {}; S.log = {}; S.settings = { newPerDay: 10, focus: [...FOCUS0], auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', v: 2, t: 0, reset: Date.now(), ...keep };
       ARM = null; ids.forEach(i => push(cardDoc(i), { id: i, del: 1, t: Date.now() })); persistSettings(); persistLog();
       W = null; DLG = null; TIPQ = []; try { localStorage.removeItem('ek.gloss'); } catch (e) {}
       toast('New game started.'); go('world'); } break;
@@ -5780,6 +5984,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'askQ') TOOLS.askQ = e.target.value;
 });
 document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return; /* Cmd/Ctrl/Alt shortcuts belong to the browser */
   if (worldKey(e)) { e.preventDefault(); return; }
   if (navKey(e)) { e.preventDefault(); return; }
   if (e.key === 'Enter' && e.target.id === 'gIn') { e.preventDefault(); DLG && npcTurn(e.target.value.trim()); return; }
@@ -5788,8 +5993,7 @@ document.addEventListener('keydown', e => {
   else if (e.target.id === 'labType') { e.preventDefault(); document.querySelector('[data-act="lab-type"]').click(); }
   else if (VIEW === 'session' && SES && !SES.done && SES.cur.fb && !/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)) { e.preventDefault(); nextItem(); }
 });
-window.addEventListener('hashchange', route);
-route();
+window.addEventListener('hashchange', () => { if (BOOTED) route(); });
 initCloud();
 }
 
