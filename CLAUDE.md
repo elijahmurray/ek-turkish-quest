@@ -35,7 +35,7 @@ Useful scenarios: `shoot38` (village quest chain, patience, focused practice), `
 ## Ship
 
 - **Artifact:** publish `index.html` to the claude.ai artifact (slug `262cff09-d86c-4a15-9660-9d73c5621c31`, public).
-- **Standalone:** `dist/` is a ready GitHub Pages folder (`index.html`, `README.md`, `DESIGN.md`, `package.json`, `dist/server/server.js`). Railway: `npm start` with `ANTHROPIC_API_KEY`; optional `EK_MODEL`, `EK_CALLS_PER_HOUR`.
+- **Standalone:** `dist/` is a ready GitHub Pages folder (`index.html`, `README.md`, `DESIGN.md`, `package.json`, `dist/server/server.js`). Railway: `npm start` with `ANTHROPIC_API_KEY`; optional `EK_MODEL`, `EK_CALLS_PER_HOUR`, `EK_DAILY_BUDGET_USD` (total spend cap per UTC day, default 10), `EK_PRICE_IN_PER_MTOK` / `EK_PRICE_OUT_PER_MTOK` (defaults are Haiku 5.5 prices; change them with the model). Spend is at `GET /api/budget`. The counter is in memory and resets on redeploy/restart; the Anthropic console spend limit is the hard backstop.
 - Never embed an API key in the page.
 
 ## QA
