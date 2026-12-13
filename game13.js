@@ -1,0 +1,199 @@
+/* ================= training in the world: one card at a time, at Nermin's desk (or your town's teacher) ================= */
+NPC.desk = { id: 'desk', desk: 1, x: 27, y: 5, name: 'Nermin’s desk', sub: 'her old house', where: 'in Nermin’s old house — east along the lane, past the beehives' };
+function trainIds(max = 8) {
+  const out = [], add = id => { if (out.length < max && !out.includes(id) && unitOf(id)) out.push(id); };
+  shuffle(wildWords()).forEach(tr => add('z:' + tr));
+  Object.keys(game().seenW || {}).filter(tr => !caught(tr)).forEach(tr => add('n:' + tr));
+  dueCards(null).forEach(c => add(c.id));
+  shuffle(Object.keys(S.cards).filter(id => /^(z|p|f|w|n):/.test(id))).forEach(add);
+  shuffle(scriptIds()).forEach(add);
+  return shuffle(out);
+}
+/* what kind of thing it is, so “longing…” reads as a noun, not a sentence */
+const posOf = (id, u) => id.startsWith('z:') ? (E.loose(u.tr) === E.loose(id.slice(2)) ? 'noun' : 'noun + ending') : id.startsWith('n:') ? 'noun' : u.tr.trim().split(/\s+/).length > 1 ? 'phrase' : 'word';
+const posTag = (id, u) => `<span class="pos">${posOf(id, u)}</span>`;
+function trainMode(u, id) {
+  if (id && id.startsWith('f:')) return 'fix';
+  const nw = u.tr.trim().split(/\s+/).length;
+  if (nw <= 2 && u.en.split(/\s+/).length <= 5) return 'type';
+  if (DICT && Math.random() < .2) return 'say';
+  if (TTS && nw <= 5 && Math.random() < .35) return 'hear';
+  return 'pick';
+}
+function focusIds(list) { return shuffle(list.map(tr => 'p:' + hash(tr.replace(/___/g, '…'))).filter(id => unitOf(id))); }
+function trainStart(opt = {}) {
+  let ids = opt && opt.focus ? focusIds(opt.focus).slice(0, 8) : trainIds();
+  if (opt && opt.focus && ids.length < 8) ids = [...ids, ...trainIds().filter(id => !ids.includes(id))].slice(0, 8);
+  if (DLG) closeDlg();
+  if (!ids.length) { toast('Nothing to practice yet — catch some words first.'); return; }
+  DLG = { kind: 'train', ids, i: 0, right: 0, streak: 0, best: 0, xp: 0, calmed: 0, again: [] }; trainLoad(); dlgRender(); sfx('menu');
+}
+function trainLoad() {
+  const D = DLG, id = D.ids[D.i], u = unitOf(id);
+  Object.assign(D, { id, u, mode: trainMode(u, id), phase: 'ask', res: null, showTr: 0, heard: '' });
+  if (D.mode === 'pick') D.opts = shuffle([u.en, ...listenOpts(u)]);
+  if (D.mode === 'pick' || D.mode === 'hear') setTimeout(() => { if (DLG === D && D.phase === 'ask') say(u.tr); }, 300);
+}
+function trainAnswer(v, idk) {
+  const D = DLG; if (!D || D.kind !== 'train' || D.phase !== 'ask') return;
+  const u = D.u; let ok = false, close = false;
+  if (!idk) {
+    if (D.mode === 'pick') ok = v === u.en;
+    else { v = (v || '').trim(); if (!v) return; const a = E.loose(v), b = E.loose(u.tr), d = lev(a, b); ok = a === b || (b.length >= 5 && d <= (D.mode === 'hear' ? 2 : 1)); close = !ok && d <= 2; }
+  }
+  D.phase = 'res'; D.res = { ok, v: idk ? '' : v, close, idk, typo: ok && D.mode !== 'pick' && E.loose(v) !== E.loose(u.tr) };
+  trainGrade(ok);
+}
+function trainGrade(ok) {
+  const D = DLG, id = D.id, z = id.startsWith('z:') ? id.slice(2) : null, before = z ? mood(z).s : null;
+  record(id, D.u, ok ? 'good' : 'again');
+  if (z && mood(z).s > before) { D.calmed++; D.res.calm = 1; }
+  if (ok) { D.right++; D.streak++; D.best = Math.max(D.best, D.streak); D.xp += 4; addXP(4); sfx(D.streak >= 3 && D.streak % 3 === 0 ? 'catch' : 'ok'); }
+  else { D.streak = 0; sfx('no'); if (!D.again.includes(id) && D.ids.length < 12) { D.again.push(id); D.ids.push(id); } }
+  say(D.u.tr); dlgRender(); hud();
+}
+function trainNext() {
+  const D = DLG; D.i++;
+  if (D.i >= D.ids.length) { D.phase = 'done'; if (!D.again.length) { addXP(10); D.xp += 10; } sfx('quest'); dlgRender(); hud(); return; }
+  trainLoad(); dlgRender();
+}
+function trainSaid(text) {
+  const D = DLG; if (!D || D.kind !== 'train' || D.mode !== 'say' || D.phase !== 'ask') return;
+  const a = E.loose(text), b = E.loose(D.u.tr), sim = 1 - lev(a, b) / Math.max(a.length, b.length, 1);
+  if (sim < .45 && a.length < 2) { toast('Didn’t catch that — try again.'); return; }
+  D.phase = 'res'; D.res = { ok: sim >= .7, v: text, close: sim >= .55 }; trainGrade(sim >= .7);
+}
+function dlgTrain(D) {
+  if (D.kind !== 'train') return '';
+  const u = D.u, n = D.ids.length, pct = Math.round(100 * Math.min(D.i + (D.phase === 'ask' ? 0 : 1), n) / n);
+  const top = `<div class="trtop"><div class="plate solo">Çalışma</div><span class="trprog"><i style="width:${pct}%"></i></span><span class="trc">${Math.min(D.i + 1, n)}/${n}</span>${D.streak >= 2 ? `<span class="trs">${flameIcon()} ${D.streak}</span>` : ''}<button class="x" data-act="g-close" aria-label="Stop">×</button></div>`;
+  if (D.phase === 'done') return `${top}<div class="qdone"><p class="qd-t">Round complete</p><b class="qd-n">${D.right} of ${D.ids.length} right</b><div class="qd-r"><span>+${D.xp} XP</span>${D.calmed ? `<span>${D.calmed} word${D.calmed > 1 ? 's' : ''} calmer</span>` : ''}${D.best >= 3 ? `<span>${flameIcon()} best streak ${D.best}</span>` : ''}</div></div><div class="row end"><button class="btn alt" data-act="g-trstart">Bir tur daha</button><button class="btn co" data-act="g-close">Bitir ▶</button></div>`;
+  if (D.phase === 'res') {
+    const r = D.res, d = r.v && !r.ok && D.mode !== 'pick' ? wdiff(r.v, u.tr) : null;
+    const head = r.ok ? (r.typo ? 'Close enough!' : ['Doğru!', 'Harika!', 'Aferin!', 'Süper!'][D.i % 4]) : r.idk ? 'Şimdi biliyorsun' : r.close ? 'Çok yakın!' : 'Olmadı';
+    return `${top}<div class="trres ${r.ok ? 'ok' : 'no'}"><b class="trh">${head}</b>${d ? `<div class="me1"><span>Sen</span><em>${d.a}</em></div>` : r.v && !r.ok && D.mode === 'pick' ? `<div class="me1"><span>Sen</span><em><mark class="wx">${esc(r.v)}</mark></em></div>` : ''}<div class="wcard"><div><div class="cw">${esc(u.tr)}</div><small class="cwe">${D.mode === 'fix' ? 'the better way to say it' : esc(u.en)} ${D.mode === 'fix' ? '' : posTag(D.id, u)}</small></div>${spk(u.tr)}</div>${r.ok ? `<p class="note" style="text-align:center;margin:4px 0 0">${nextCheck(D.id, r.calm)}</p>` : ''}</div><div class="row end"><button class="btn co" data-act="g-trnext">Devam ▶</button></div>`;
+  }
+  const idk = '<button class="btn alt" data-act="g-tridk">Bilmiyorum</button>';
+  if (D.mode === 'type') return `${top}<div class="wcard hide"><div class="blk">${[...u.tr].map(c => c === ' ' ? '<i class="sp"></i>' : '<i></i>').join('')}</div></div><p class="wq">How do you say <b>“${esc(u.en)}”</b>? ${posTag(D.id, u)}</p><div class="inrow"><input type="text" id="gTr" placeholder="Type it in Turkish" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button class="send" data-act="g-trgo" aria-label="Check">${SEND}</button></div><div class="row wrow">${idk}</div>`;
+  if (D.mode === 'hear') return `${top}<p class="wq">Listen, then type what you hear</p><div class="trq">${spk(u.tr)}<button class="btn sm line" data-act="g-trslow">Slower</button></div><div class="inrow"><input type="text" id="gTr" placeholder="Type what you hear" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button class="send" data-act="g-trgo" aria-label="Check">${SEND}</button></div><div class="row wrow">${idk}</div>`;
+  if (D.mode === 'fix') return `${top}<p class="wq">Earlier you said:</p><div class="me1" style="max-width:520px;margin:0 auto 6px"><span>Sen</span><em>${esc(u.en)}</em></div>${u.why ? `<p class="note" style="text-align:center;margin:0 0 6px">${esc(u.why)}</p>` : ''}<p class="wq" style="margin-top:4px">How should it go?</p><div class="inrow"><input type="text" id="gTr" placeholder="Type the better version" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button class="send" data-act="g-trgo" aria-label="Check">${SEND}</button></div><div class="row wrow">${idk}</div>`;
+  if (D.mode === 'say') return `${top}<p class="wq">Say it out loud</p><div class="trq"><b class="trl">${esc(u.tr)}</b>${spk(u.tr)}</div><p class="note" style="text-align:center;margin:0">${esc(u.en)}</p><div class="trsay"><button class="mic big ${DSTATE === 'listening' ? 'on' : ''}" data-act="g-trsay" aria-label="Speak">${MIC}</button><span id="trHeard">${esc(D.heard || 'Tap the mic and say it')}</span></div><div class="row wrow"><button class="btn alt" data-act="g-trskip">Skip</button></div>`;
+  const hidden = TTS && !D.showTr;
+  return `${top}<p class="wq">${TTS ? 'Listen — what does it mean?' : 'What does it mean?'}</p><div class="trq">${TTS ? spk(u.tr) : ''}${hidden ? '<button class="btn sm line" data-act="g-trshow">Show text</button>' : `<b class="trl">${esc(u.tr)}</b>`}</div><div class="opts tropts">${D.opts.map((o, i) => `<button data-act="g-trpick" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="row wrow">${idk}</div>`;
+}
+function trainAct(a, t) {
+  switch (a) {
+    case 'g-trstart': trainStart(DLG && DLG.out && DLG.q ? { focus: (teachFor(DLG.q) || []).map(x => x[0]) } : {}); return true;
+    case 'g-trgo': trainAnswer($('#gTr')?.value); return true;
+    case 'g-trpick': trainAnswer(t.dataset.v); return true;
+    case 'g-tridk': trainAnswer(null, true); return true;
+    case 'g-trnext': trainNext(); return true;
+    case 'g-trshow': DLG.showTr = 1; dlgRender(); return true;
+    case 'g-trslow': say(DLG.u.tr, { slow: 1 }); return true;
+    case 'g-trskip': trainNext(); return true;
+    case 'g-trsay': micStart('train'); return true;
+  }
+  return false;
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'gTr') { e.preventDefault(); trainAnswer(e.target.value); } }, true);
+
+/* Nermin's desk: the village's place to practice */
+function dlgDesk(D) {
+  if (D.kind !== 'desk') return '';
+  const have = Object.keys(game().words || {}).length, all = myWords().length, w = wildWords().length;
+  return `<div class="dh"><span class="deskic">${bookIcon()}</span><div class="plate">Nermin’in masası<small>her old house</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
+    <p class="story">Dust everywhere, but her desk is just as she left it. Her Book of Words lies open — <b>${have} of ${all}</b> words written back in.</p>
+    <div class="opts"><button data-act="g-trstart"><b>Çalış</b><small>${w ? `${w} word${w > 1 ? 's' : ''} in your pouch need calming · ` : ''}8 cards</small></button>${qDone('q3') ? `<button data-act="g-trials"><b>Ek taşları</b><small>Stone trials · ${runeCount()} so far</small></button>` : ''}<button data-act="g-hands"><b>Dinle ve tekrarla</b><small>Hands-free: listen and repeat</small></button></div>`;
+}
+
+/* buildings: every door does something — even if it’s just “locked” */
+const DOORS = {
+  'village:2,3': ['Ayşe Teyze’nin evi', 'Your room is upstairs.', 'nap'],
+  'village:9,3': ['Muhtarlık', 'Kapalı. Muhtar Bey dışarıda. · Closed — the muhtar is outside.'],
+  'village:2,10': ['Çay bahçesi', 'Hasan Amca serves tea out front.'],
+  'village:15,10': ['Fırın', 'It smells amazing in there. Mehmet Usta sells at the door.'],
+  'village:30,17': ['Fadime Nine’nin evi', 'The door is open a crack. Something is simmering on the stove.'],
+};
+const LOCKED = [['Kapı kilitli.', 'The door is locked.'], ['Kimse yok mu?', 'Nobody home?'], ['İçeride biri horluyor…', 'Someone’s snoring inside…']];
+function openDoor(b) {
+  if (b.old && CURMAP === 'village') return enterNermin();
+  const d = DOORS[`${CURMAP}:${b.x},${b.y}`], l = LOCKED[(b.x + b.y) % LOCKED.length];
+  DLG = { kind: 'door', d: d || [l[0], l[1]], nap: d && d[2] === 'nap' }; dlgRender(); sfx('door');
+}
+function dlgDoor(D) {
+  if (D.kind !== 'door') return '';
+  const napped = game().nap === dkey();
+  return `<div class="plate solo">${esc(D.d[0])}</div><p class="story">${esc(D.d[1])}</p>${D.nap ? (napped ? '<p class="note">You already napped today.</p>' : energy() >= EMAX ? '<p class="note">You’re full of energy — no need to nap.</p>' : '<div class="opts"><button data-act="g-nap"><b>Biraz uyu</b><small>Take a nap · +2 energy, once a day</small></button></div>') : ''}<div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+}
+const buildingAt = (x, y) => BLD.find(b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h);
+
+/* who are you? — changes your sprite and how people address you */
+function dlgWho(D) {
+  if (D.kind !== 'who') return '';
+  return `<div class="plate solo">Sen kimsin?</div><p class="story">People in Turkey talk to you a little differently — <i>kızım</i> or <i>oğlum</i>, <i>abla</i> or <i>abi</i>.</p><div class="careers who"><button data-act="g-gender" data-v="f"><canvas class="pt" width="16" height="20" data-npc="me-ent:f"></canvas><b>Kadın</b><small>Woman</small></button><button data-act="g-gender" data-v="m"><canvas class="pt" width="16" height="20" data-npc="me-ent:m"></canvas><b>Erkek</b><small>Man</small></button></div>`;
+}
+
+/* the nazar glows when you’ve been wandering a while — tap it (or H) for a hint */
+function hintBtn() {
+  const w = $('#gwrap'); if (!w) return; let b = $('#gnz');
+  if (!b) { b = document.createElement('button'); b.id = 'gnz'; b.className = 'nzb'; b.dataset.act = 'g-nhint'; b.title = 'Your nazar glows — want a hint? (H)'; b.innerHTML = NAZAR; w.append(b); }
+  const o = objective(); b.hidden = !!DLG || !pillOn() || !!o.done;
+}
+function openHint() { if (DLG) return; const o = objective(); DLG = { kind: 'nhint', o }; dlgRender(); sfx('calm'); IDLE = 0; hintBtn(); }
+function dlgHint(D) {
+  if (D.kind !== 'nhint') return '';
+  const o = D.o;
+  return `<div class="nzrow">${NAZAR}<div><p class="story" style="margin:0"><b>Nazarın parlıyor…</b> Your nazar glows.</p><p class="story" style="margin:6px 0 0">${esc(o.text)}</p></div></div><div class="row end">${o.npc && !o.done ? '<button class="btn alt" data-act="g-hintgo">Beni götür</button>' : ''}<button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+}
+
+/* people stroll around their spot now and then */
+function npcWander(dt) {
+  if (!W || !W.pl) return;
+  const p = W.pl, nextP = p.path[0];
+  for (const n of NPCS) {
+    if (n.hx == null) { n.hx = n.x; n.hy = n.y; n.px = n.x * 16; n.py = n.y * 16; n.wt = 2 + Math.random() * 8; }
+    if (n.tx != null) {
+      const gx = n.tx * 16, gy = n.ty * 16, dx = gx - n.px, dy = gy - n.py, d = Math.hypot(dx, dy), sp = 26 * dt;
+      if (d <= sp) { n.px = gx; n.py = gy; n.tx = null; n.wt = 2.5 + Math.random() * 7; } else { n.px += dx / d * sp; n.py += dy / d * sp; n.anim = (n.anim || 0) + dt; }
+      continue;
+    }
+    if ((DLG && DLG.n === n) || n.stay || W.noWander) continue;
+    n.wt -= dt; if (n.wt > 0) continue; n.wt = 2 + Math.random() * 6;
+    if (Math.random() < .4) continue;
+    const far = Math.abs(n.x - n.hx) + Math.abs(n.y - n.hy);
+    const dirs = shuffle([[1, 0], [-1, 0], [0, 1], [0, -1]]).filter(([dx, dy]) => { const nx = n.x + dx, ny = n.y + dy, f2 = Math.abs(nx - n.hx) + Math.abs(ny - n.hy); return f2 <= 2 && (far < 2 || f2 < far) && !blocked(nx, ny) && !spotAt(nx, ny) && !(nx === p.x && ny === p.y) && !(nextP && nx === nextP[0] && ny === nextP[1]) && TER[ny][nx] !== 'h' && !(CURMAP === 'village' && nx === CATHOME.x && ny === CATHOME.y); });
+    const pick = far && Math.random() < .5 ? dirs.find(([dx, dy]) => Math.abs(n.x + dx - n.hx) + Math.abs(n.y + dy - n.hy) < far) || dirs[0] : dirs[0];
+    if (pick) { n.x += pick[0]; n.y += pick[1]; n.tx = n.x; n.ty = n.y; n.wface = faceOf(pick); }
+  }
+}
+const npcPx = n => [n.px != null ? n.px : n.x * 16, n.py != null ? n.py : n.y * 16];
+const npcWalking = n => n.tx != null;
+
+/* a few more little sounds */
+Object.assign(JINGLES, {
+  heal: [[67, .06, 'triangle'], [71, .06, 'triangle'], [74, .06, 'triangle'], [79, .16, 'triangle']],
+  heart: [[88, .05], [93, .1]],
+  travel: [[48, .12, 'triangle'], [55, .12, 'triangle'], [60, .3, 'square', 1.06]],
+  door: [[45, .05, 'triangle'], [0, .05], [45, .07, 'triangle']],
+  send: [[84, .03], [91, .05]],
+  reply: [[79, .03], [84, .04]],
+  pop: [[86, .04, 'triangle'], [93, .06, 'triangle']],
+});
+function noise(d, vol, freq) {
+  const ac = audio(); if (!ac || !S.settings.sfx) return;
+  const len = Math.floor(ac.sampleRate * d), buf = ac.createBuffer(1, len, ac.sampleRate), ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; g.gain.value = vol;
+  src.connect(f); f.connect(g); g.connect(ac._fx); src.start();
+}
+function stepSound(x, y) {
+  const t = (TER[y] || [])[x];
+  if (t === 'h') noise(.12, .22, 2400);
+  else if ('pqrd'.includes(t)) noise(.035, .07, 900);
+}
+
+/* plain words for spaced review: when will this come back? */
+function nextCheck(id, calmed) {
+  const c = S.cards[id], days = c && c.due ? Math.max(1, Math.round((c.due - Date.now()) / 864e5)) : 1;
+  return `${calmed ? 'Tamed — it no longer counts as wild in your pouch. ' : ''}You’ll see it again in ${days} day${days > 1 ? 's' : ''}.`;
+}

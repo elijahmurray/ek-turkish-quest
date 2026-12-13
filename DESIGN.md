@@ -1,0 +1,88 @@
+# Ek — design guideline
+
+Ek is a cozy pixel-art game first and a Turkish course second. Every screen should feel like part of the world.
+
+## Principles
+
+1. **One screen, no scrolling.** A dialog fits the phone screen. Results *replace* what was there; they never stack underneath.
+2. **Turkish first, English on demand.** Turkish is big and bold. English is smaller, muted, and usually hidden behind a tap, `T`, or a 3-second delay for brand-new players.
+3. **Show, don't instruct.** No goal text until the player is stuck. Hints come from the nazar or from villagers, not from popups.
+4. **Plain words.** Name things the way a player would, e.g. "You'll see it again in 3 days", not "spaced repetition interval". Pair a Turkish label with its English when the Turkish is unclear: `Hoşça kal · Leave`.
+5. **Everything is keyboard- and tap-friendly.** Every action has a key, and every key has a visible equivalent.
+
+## Never
+
+- **No emoji, anywhere** (no 👍 🔥 📖 ⚡). Draw icons as pixel art with `pxIcon` / `pxIcon2` (see `game14.js`). Typographic marks are fine: `▶ × ☰ · — …`.
+- No new fonts. No text over a busy background without a panel behind it.
+- No yellow or gold text on the paper background (low contrast). Gold is for borders and bars only.
+- No grades as letters (S/A/B). Use thumbs.
+
+## Type
+
+One family: **Figtree**. `--px` is Figtree 800 and is used for plates, buttons and the HUD.
+
+| Role | Size | Weight | Color |
+|---|---|---|---|
+| Turkish line (NPC, card word) | 20px (word card 32px) | 800 | ink |
+| Body / your line | 16px | 600 | ink |
+| English, notes, helper text | 13–14px | 500 | muted |
+| Micro labels (`HOW IT'S GOING`, `NOUN`) | 10.5–11px, uppercase, +0.06em | 800 | muted |
+| Plates / buttons | 14–16px | 800 | wood or white |
+
+No more than 3 sizes in one dialog.
+
+## Color
+
+| Token | Hex | Use |
+|---|---|---|
+| paper | `#fdf3dc` | dialog background |
+| paper2 | `#f3e2bd` | secondary buttons, your-line strip, word cards |
+| wood | `#5b3a24` | borders, plates, icons |
+| gold | `#e0c896` | thin borders, bar outlines |
+| ink | `#3b2a20` | main text |
+| muted | `#8a6e55` | English, notes, labels |
+| good | `#2a7a4f` | thumbs up, corrected words, "Doğru!" |
+| bad | `#c8352a` | your wrong words (wavy underline), thumbs down |
+| primary | `#c8442c` | the one primary button (`Devam ▶`) |
+| xp | `#3a7fd5` | XP bar only |
+| tea | `#c8551c` | energy glasses only |
+
+A dialog uses ink, muted, and at most one of good/bad.
+
+## Components
+
+- **Dialog box** (`#dlg .dbox`): wood border, paper fill, bottom of screen, max 74% height. Header = portrait + name plate + `×`. Conversations have no `×`; they use `Hoşça kal · Leave`.
+- **Plate** (`.plate.solo`): dark wood label with white text, top-left of a card. One per dialog.
+- **Options** (`.opts`): numbered rows (the number is the hotkey), dashed dividers, one line each where possible.
+- **Primary button**: bottom-right, red, `Devam ▶` or a verb. At most one per dialog.
+- **Secondary buttons**: paper2 fill, wood border, same height (40px).
+- **Input row**: mic · input · send, aligned to the dialog edges.
+- **Word card** (`.wcard`): word left (32px), meaning under it left-aligned with a `NOUN`/`PHRASE` tag, speaker on the right.
+- **Your line** (`.me1`): strip with a wood left border, small `SEN` label, mistakes in red, and on the right a pixel thumb plus `+N XP`.
+- **Correction** (`.fix1`): green left border, better version with changed words highlighted green, one-line note.
+- **Meters**: thin (6–8px) bars with a gold outline. XP is blue, progress and "how it's going" is green, energy is tea glasses.
+- **Toasts**: top of the screen, one short line.
+
+## HUD
+
+Top-left: `Lv N` + XP bar + tea-glass energy. Top-right: sound · Kese · ☰. The nazar hint button glows at left when the player is idle.
+
+## Keys
+
+| Key | Action |
+|---|---|
+| Arrows / WASD | Walk (hold to glide); in dialogs, move the highlight |
+| Space / Enter | Talk, search, look; confirm |
+| 1–9 | Pick an option |
+| Esc | Leave / back / open the bag |
+| H or Q | Nazar hint |
+| T | Show the English for every line in the dialog |
+| N | Music on/off |
+
+## Sound
+
+`sfx(kind)` → chiptune jingles in `game12.js` / `game13.js`. Every state change gets one: open, close, select, nav, catch, flee, quest, level, heart, heal, door, send, reply, pop. Keep them short and quiet. Music pauses while the mic is listening.
+
+## Checking
+
+Use the **storybook** (Ayarlar → UI storybook) to flip through every dialog and card type before shipping a visual change.

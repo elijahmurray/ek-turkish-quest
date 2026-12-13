@@ -1,0 +1,103 @@
+/* ================= battle mode: boss interviews get their own Pokémon-style screen and music ================= */
+/* the muhtar only asks what the village taught you: name and home (Ayşe), Nermin (Hasan), work (Ali), tea, the village and Istanbul (asking around) */
+const BOSS2 = [
+  ['Adınız ne?', 'What’s your name?', ['Benim adım Elijah.', 'My name is Elijah.'], ['Ben iyiyim.', 'Adınız güzel.']],
+  ['Nerelisiniz?', 'Where are you from?', ['Amerika’dan geliyorum.', 'I’m from America.'], ['Ekmek, lütfen.', 'İstanbul’a gidiyorum.']],
+  ['Ne iş yapıyorsunuz?', 'What do you do?', { ent: ['Ben girişimciyim. Bir şirket kuruyorum.', 'I’m an entrepreneur. I’m starting a company.'], mus: ['Ben müzisyenim. Bağlama çalıyorum.', 'I’m a musician. I play the bağlama.'], chef: ['Ben aşçıyım. Türk yemekleri yapıyorum.', 'I’m a chef. I cook Turkish food.'] }, ['Ne iş yapıyorsun?', 'Çay içiyorum.']],
+  ['Nermin’i tanıyor musunuz?', 'Did you know Nermin?', ['O benim babaannem.', 'She’s my grandmother.'], ['Teşekkürler!', 'Bir çay, lütfen.']],
+  ['Çay ister misiniz?', 'Would you like some tea?', ['Çay, lütfen. Şekersiz.', 'Tea, please. No sugar.'], ['Benim adım çay.', 'Ne kadar?']],
+  ['Köyümüzü sevdiniz mi?', 'Do you like our village?', ['Köyünüz çok güzel.', 'Your village is very beautiful.'], ['Hayır, ben Elijah.', 'İki ekmek, lütfen.']],
+  ['Neden İstanbul’a gitmek istiyorsunuz?', 'Why do you want to go to Istanbul?', ['İstanbul’a gitmek istiyorum. Nermin’in sayfaları orada.', 'I want to go to Istanbul. Nermin’s pages are there.'], ['İstanbul’dan geldim.', 'Ne kadar?']],
+];
+const bossRight = b => { const car = game().career || 'ent'; return Array.isArray(b[2]) ? b[2] : b[2][car] || b[2].ent; };
+const bossFocus = () => [...BOSS2.map(b => bossRight(b)[0]), ...['q1', 'q3', 'q4', 'q7'].flatMap(id => (teachFor(QMAP[id]) || []).map(x => x[0]))];
+/* how hard the fight is: beginners pick with English help, then pick on a timer, then answer in your own words */
+const bossMode = () => isNewbie() || tier() === 0 ? 'easy' : tier() >= 2 ? 'type' : 'pick';
+let MUSX = null;
+function musicSwitch(id) { MUSX = id; if (MUS) { MUS.step = 0; if (AC) MUS.next = Math.max(MUS.next, AC.currentTime + .05); } }
+function battleEl() {
+  let b = $('#battle'); if (b) return b;
+  b = document.createElement('div'); b.id = 'battle'; b.hidden = true; $('#gwrap').append(b); return b;
+}
+function battleOff() { const b = $('#battle'); if (b) { b.hidden = true; b.innerHTML = ''; } document.body.classList.remove('inbattle'); if (MUSX === 'battle') musicSwitch(null); }
+function renderBattle(D) {
+  const b = battleEl(), first = b.hidden, mode = D.mode || bossMode(), c = D.cur || {};
+  if (first) { b.classList.remove('intro'); void b.offsetWidth; b.classList.add('intro'); document.body.classList.add('inbattle'); musicSwitch('battle'); sfx('wild'); }
+  b.hidden = false;
+  const conv = Math.round(100 * (D.max - D.hp) / D.max), hearts = [0, 1, 2].map(i => heartIcon(i < D.hearts, 16)).join('');
+  let box = '';
+  if (D.phase === 'start') box = `<p class="bt-say"><b>${esc(D.n.name)}</b> seni sorguya çekiyor! <span>${esc(D.n.name)} starts the interview — convince him.</span></p><div class="bt-row"><button class="btn co" data-act="g-bgo">Başla ▶</button></div>`;
+  else if (D.phase === 'lost') box = `<p class="bt-say">Hmm… Henüz ikna olmadım. <span>I’m not convinced yet. Study a bit more, then come back.</span></p><div class="bt-row"><button class="btn alt" data-act="g-close">Sonra</button><button class="btn alt" data-act="g-train">Practice his questions</button><button class="btn co" data-act="g-boss">Tekrar ▶</button></div>`;
+  else if (D.phase === 'won') box = `<p class="bt-say good">İkna oldu! <span>He’s convinced.</span></p>`;
+  else if (D.phase === 'victory') box = `<p class="bt-win">Kazandın!</p><p class="bt-say" style="text-align:center">Tamam, ikna oldum! Mektubunu hemen yazıyorum. <span>All right, I’m convinced! I’m writing your letter right away.</span></p><div class="bt-loot"><span class="xp">+${D.gain} XP</span><span>${D.left} heart${D.left === 1 ? '' : 's'} left · +${50 * D.left} bonus</span><span>Muhtar’ın mektubu · the letter</span>${D.rune ? `<span>Ek taşı · ${esc(RUNES[D.rune])}</span>` : ''}</div><div class="bt-row"><button class="btn co" data-act="g-chapter">Devam ▶</button></div>`;
+  else {
+    const q = `<div class="bt-q">${spk(c.q)}<div><b class="trl">${esc(c.q)}</b>${mode === 'easy' ? `<small>${esc(c.en)}</small>` : ''}</div></div>`;
+    const timer = mode === 'easy' ? '' : `<div class="timer bt-timer" ${D.phase === 'ask' ? '' : 'data-off'}><i style="animation-name:${D.k % 2 ? 'tdrain' : 'tdrain2'};animation-duration:${mode === 'type' ? 30 : 14}s"></i></div>`;
+    const fb = D.phase === 'hit' ? `<p class="bt-fb good">Etkili! <span>He’s more convinced.</span></p>` : D.phase === 'miss' ? `<p class="bt-fb bad">Anlamadım… <span>Better: <b>${esc(c.right)}</b> — ${esc(c.rightEn || '')}</span></p><div class="bt-row"><button class="btn co" data-act="g-bnext">Devam ▶</button></div>` : '';
+    const answer = mode === 'type' && D.phase === 'ask'
+      ? `<div class="inrow"><input type="text" id="gBt" placeholder="Answer in Turkish" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="send" data-act="g-btype" aria-label="Answer">${SEND}</button></div>`
+      : mode === 'type' ? (D.typed ? `<div class="me1"><span>Sen</span><em>${esc(D.typed)}</em></div>` : '')
+        : `<div class="opts bt-opts">${c.opts.map(o => `<button data-act="g-bpick" data-v="${esc(o)}" class="${D.phase !== 'ask' ? (o === c.right ? 'ok' : o === D.pick ? 'no' : '') : ''}" ${D.phase !== 'ask' ? 'disabled' : ''}><b>${esc(o)}</b></button>`).join('')}</div>`;
+    box = `${timer}${q}${fb || answer}`;
+  }
+  b.innerHTML = `<div class="bt-stage ${D.phase === 'hit' ? 'hit' : D.phase === 'miss' ? 'miss' : ''}">
+    <div class="bt-card foe"><b>${esc(D.n.name)}</b><div class="bt-hp"><span>İKNA</span><i><b style="width:${conv}%"></b></i></div><small>convinced — fill it to get your letter</small></div>
+    <div class="bt-plat foe"></div><canvas class="bt-spr foe" width="80" height="100"></canvas>
+    <div class="bt-plat me"></div><canvas class="bt-spr me" width="80" height="100"></canvas>
+    <div class="bt-card me"><b>Sen <small style="display:inline;margin:0">· Lv ${level()}</small></b><div class="bt-hearts">${hearts}</div><small>a wrong answer costs a heart</small></div>
+  </div><div class="bt-box dbox">${box}</div>`;
+  const draw = (cv, id, look, face) => { if (!cv) return; const s = sprite(id, look, face, 0); cv.width = s.width * 5; cv.height = s.height * 5; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(s, 0, 0, s.width, s.height, 0, 0, cv.width, cv.height); };
+  draw(b.querySelector('.bt-spr.foe'), D.n.id, D.n.look, 'down'); draw(b.querySelector('.bt-spr.me'), myId(), myLook(), 'up');
+  if (D.phase === 'ask' && mode === 'type') setTimeout(() => { const i = $('#gBt'); if (i) i.focus(); }, 50);
+}
+/* the fight itself — same rules as before, now with modes */
+function bossStart2() {
+  const mode = bossMode(), set = BOSS2;
+  if (DLG && DLG.timer) clearTimeout(DLG.timer);
+  DLG = { kind: 'boss', n: NPC.muhtar, q: Q7, set, mode, order: shuffle(set.map((_, i) => i)), i: 0, hp: mode === 'easy' ? 5 : 6, max: mode === 'easy' ? 5 : 6, hearts: 3, phase: 'start' };
+  dlgRender();
+}
+function bossAsk2() {
+  const D = DLG, b = D.set[D.order[D.i % D.order.length]], r = bossRight(b);
+  D.cur = { q: b[0], en: b[1], right: r[0], rightEn: r[1], opts: shuffle([r[0], ...b[3]]) }; D.phase = 'ask'; D.pick = null; D.typed = ''; D.k = (D.k || 0) + 1;
+  dlgRender(); say(b[0]);
+  clearTimeout(D.timer); const k = D.k;
+  if (D.mode !== 'easy') D.timer = setTimeout(() => { if (DLG === D && D.k === k && D.phase === 'ask') bossPick2(null); }, D.mode === 'type' ? 30000 : 14000);
+}
+function bossPick2(v) {
+  const D = DLG; if (!D || D.kind !== 'boss' || D.phase !== 'ask') return; clearTimeout(D.timer);
+  D.pick = v; const ok = v === D.cur.right;
+  if (ok) { D.hp--; D.phase = 'hit'; sfx('catch'); } else { D.hearts--; D.phase = 'miss'; sfx('flee'); }
+  dlgRender(); if (!ok) { say(D.cur.right); learnPhrases([[D.cur.right, D.cur.rightEn]]); }
+  if (!ok) return;
+  setTimeout(() => bossNext(D), 1000);
+}
+/* after a miss you read the right answer, then press Devam when you're ready */
+function bossNext(D) {
+  {
+    if (DLG !== D) return;
+    if (D.hp <= 0) {
+      /* a boss pays like a boss: the quest, a bonus for every heart left, an Ek stone and the letter */
+      const before = game().xp, won = grantRune('mak_ma'), left = D.hearts;
+      questWin(['Tamam, ikna oldum! Mektubunu hemen yazıyorum. Yolun açık olsun!', 'All right, I’m convinced! I’m writing your letter right away. Safe travels!']);
+      addXP(50 * left);
+      Object.assign(D, { kind: 'boss', phase: 'victory', gain: game().xp - before, left, rune: won ? 'mak_ma' : null });
+      DLG = D; dlgRender(); sfx('quest'); setTimeout(() => sfx('level'), 600); return;
+    }
+    if (D.hearts <= 0) { D.phase = 'lost'; addXP(10); learnPhrases(BOSS2.map(b => bossRight(b))); dlgRender(); return; }
+    D.i++; bossAsk2();
+  }
+}
+async function bossType(v) {
+  const D = DLG; v = (v || '').trim(); if (!D || D.kind !== 'boss' || D.phase !== 'ask' || !v) return;
+  D.typed = v; D.phase = 'judging'; clearTimeout(D.timer); dlgRender();
+  const j = E.loose(v) === E.loose(D.cur.right) ? { ok: true } : await judgeReply(`The village head is interviewing them before writing a letter of recommendation. He asked: "${D.cur.q}" (${D.cur.en}).`, D.cur.q, D.cur.right, v);
+  if (DLG !== D) return; D.phase = 'ask'; bossPick2(j.ok ? D.cur.right : '__miss__');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'gBt') { e.preventDefault(); bossType(e.target.value); } }, true);
+
+/* battle music: A minor, faster, a little tense — never shrill */
+SONGS.battle = { bpm: 132, root: 57, prog: [[0, 3, 7], [-4, 0, 3], [-2, 2, 5], [-5, -1, 2]], tunes: [[12, 0, 15, 12, 10, 0, 7, 0, 8, 7, 5, 0, 7, 0, 3, 0], [7, 8, 10, 12, 15, 0, 12, 10, 8, 0, 7, 0, 5, 3, 2, 0], [12, 12, 0, 15, 14, 12, 10, 0, 12, 0, 10, 8, 7, 0, 0, 0]], form: [0, 1, 0, 2, -1, 1, 0, 2] };
+
+/* old saves: the bread hand-off and the bus ticket are part of the quests they follow now */
+(() => { const g = game(); if (g.q) { if (g.q.q2 === 'done') g.q.q2b = 'done'; if (g.q.q7 === 'done') g.q.q8 = 'done'; } })();

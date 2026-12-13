@@ -1,0 +1,130 @@
+# Ek — architecture
+
+This explains how the game is put together, so you can find things and change them safely. For visual rules see `DESIGN.md`; for problems and tech debt see `docs/AUDIT.md`.
+
+## 1. The big picture
+
+- **One HTML file.** `build.py` inlines the engine (`core.js`) and the app (`app.js` + `game*.js` + `gloss.js`) into `template.html`, which also holds all CSS. There are no dependencies, no bundler and no framework.
+- **Two runtimes.**
+  - **claude.ai artifact:** `window.claude.use(name)` gives the capabilities `sample` (ask Claude), `tts`, `dictation`, `db` (per-user cloud docs) and `user`.
+  - **Standalone:** `shim.js` provides the same `window.claude.use` surface. AI calls go straight to the Anthropic API with the player's own key (stored in localStorage `ek.ai`) or to a proxy (`server/server.js`). Saves stay in localStorage. TTS uses `speechSynthesis`, and there is no dictation.
+- **Everything degrades.** With no AI, conversations fall back to scripted multiple choice and lookups use only the local dictionary.
+- **The page started as a study app** (Today / Drills / Talk / Rules / Me views in `app.js`) and became a game. The app views still exist behind the game. "World" is the default view, and the tab bar is hidden.
+
+## 2. Files
+
+| File | What it holds |
+|---|---|
+| `template.html` | Markup shell and **all CSS**: base app styles, then the game skin, then many appended `<style>` blocks (later blocks override earlier ones). |
+| `core.js` | `EK` engine: Turkish morphology (`findRoot`, `build`, vowel harmony, consonant softening), curriculum units (`UNITS`, `UPOOL`, `RULE`), drill bank, `loose()` text normalizing. Tested by `test.js`. |
+| `app.js` | State `S` and persistence (localStorage `ek.v1` + cloud `db`), SRS (`record`, `grade`, `dueCards`, `addCustom`), XP and streak, routing (`go`, `VIEW`), the legacy app views (Today, Drill session, Hands-free, Talk, Rules, Me/settings), Claude plumbing (`askJSON`, `stream`, `persona`), dictation, and the global click/keydown handlers. `/*__GAME__*/` marks where the game code is inlined. |
+| `game.js` | World engine: village map, NPC list, `QUESTS`, `objective()`, markers, pixel art (`sprite`, `drawPerson`, `paintStatic`, houses), the loop (`loop`, `step`, `draw`), walking (`pathTo`, `tapWorld`), dialogs (`openNpc`, `dlgRender`, `closeDlg`), conversation turns (`npcTurn`, `questWin`), the bag, import, and `gameAct` (the switch for every `data-act="g-…"`). |
+| `game2.js` | Careers, the word list (`WORDS`/`WDX`) and word "evolution" chains, Ek stones (grammar runes), the cat Tarçın, the original boss data (`BOSS`), `dlg2` (catch-all dialog kinds), Kese sheet, `nextSetup` (what dialog should show next). |
+| `game3.js` | Map registry `MAPS`, Limanlı (chapter 2) map/NPCs/quests, `useMap`, `travel`, ride/ferry, look-tags (`objAt`, `showLook`), conversation header `dhead`, `exchange`, word diffs (`wdiff`), relationships/hearts (`bumpRel`), adaptive difficulty (`skill`, `tier`, `adapt`). |
+| `game4.js` | Story beats (`STORY`, cutscenes), energy, pouch and word moods (wild/calm/tame/loyal/restless), spots and tall grass, **wild-word catching** (type the Turkish), the pause menu, daily chat topics. |
+| `game5.js` | Istanbul: district picker, Kadıköy map, its quests and levels. |
+| `game6.js` | Onboarding: Nermin's letter, the nazar, arrival, import, first-time tips (`TIPS`, `tip()`). |
+| `game7.js` | The village's east side: Nermin's old house, olive grove, farm (Fadime), beekeeper (Yusuf), side quests and words. |
+| `game8.js` | Keyboard: held-key walking, Space/Enter interact, spatial focus navigation in dialogs (`navKey`, `navGo`, `autoFocus`). |
+| `game9.js` | Conversation grades (thumbs), the goodbye card, `byeChat`. |
+| `game10.js` | Learn-from-the-town (`TEACH`, `teachNext`, lesson cards), nudges, notes, idle detection, the shy cat, typed quick reactions, `T` key. |
+| `game12.js` | Chiptune audio: `chip(kind)` sound effects (`sfx` routes here) and the music sequencer (`SONGS`, sections and form). |
+| `game13.js` | **In-world training** (card types: type, pick, hear, say, fix), Nermin's desk dialog, doors (`DOORS`, `openDoor`), gender pick, the nazar hint button, NPC wandering, extra sounds and footsteps. |
+| `game14.js` | Pixel icons (`pxIcon`, `pxIcon2`: thumbs, hearts, tea glass, book, flame), your line in a chat (`myBadge`), patience hearts (`talkMeter`), the mute button. |
+| `game15.js` | Interior map for Nermin's house (`MAPS.nhouse`, custom painter), `enterMap`, `mapExit`. |
+| `game16.js` | Storybook QA tool. |
+| `game17.js` | Battle mode for boss interviews (`renderBattle`, `bossStart2`, `BOSS2`, modes, battle music) and old-save migration. |
+| `gloss.js` | Tap any Turkish word: local dictionary (`FW` + engine roots + game words), background prefetch of meanings with the quick model (`preScan`/`preRun`), the popup. |
+| `shim.js` | Standalone stand-in for `window.claude`. |
+| `server/server.js` | Railway proxy for AI calls with a per-IP hourly limit. |
+
+## 3. State and saves
+
+- `S = { cards, settings, log }` lives in memory, is mirrored to localStorage `ek.v1`, and syncs to the cloud `db` under `data/users/<uid>/`:
+  - `settings` (newest `t` wins)
+  - `log` (per-day stats, merged by max)
+  - one doc per card `c<hash(id)>` (newest `t` wins, `del:1` tombstones)
+- **Game save** = `S.settings.game` via `game()` / `persistGame()`. Main fields:
+
+| Field | Meaning |
+|---|---|
+| `intro`, `gender`, `start`, `career` | Onboarding choices (`start`: new / some / lots) |
+| `xp`, `sk` | XP (levels via `lvXP(n) = 100·n·(n−1)`), adaptive skill score (`tier()` = 0–4) |
+| `en`, `enDay`, `rest`, `nap` | Energy (tea glasses, max `EMAX` = 5), daily refill, one-per-day rests |
+| `q` | Quest states `{ id: 'done' }`; `given` marks quest hand-offs |
+| `words`, `seenW`, `fled`, `pouch` | Caught words, words seen but not caught, today's escapes, pouch size |
+| `phr`, `taught`, `stuck` | Phrases learned, lesson pieces taught per quest, quests the player struggled with |
+| `rel`, `enc`, `daily` | Hearts and memory notes per NPC, today's quick reactions, daily chats done |
+| `runes`, `dtier` | Ek stones (grammar), Istanbul district levels |
+| `map`, `pos` | Current map and tile |
+| `cat`, `catT`, `catDay` | Tarçın adopted, trust (0–3), last visit day |
+| `tips`, `seen`, `nhouse` | First-time tips shown, story beats seen, Nermin's house found |
+
+- **Cards** (`S.cards`, spaced repetition via `record(id, unit, 'good'|'again')`). The id prefix says where a card came from:
+  - `z:<word>` — a caught wild word. Its strength drives the word's mood and "evolution".
+  - `n:<word>` — seen in the wild but not caught yet.
+  - `p:<hash>` — a phrase learned from a quest or a villager.
+  - `f:<hash>` — your corrected line. `d.tr` is the better version, `d.en` is **what you originally said**, and `d.why` is the note. Training shows these as "fix-it" cards.
+  - `w:<hash>` — a word saved from the dictionary popup.
+  - `s:<hash>` — your personal script lines (legacy).
+  - Plain ids — engine curriculum units.
+
+## 4. The world
+
+- **Maps** live in `MAPS` (`village`, `liman`, `kadikoy`, `nhouse`). Each map has `TER` (tile codes), `SOLID`, `BLD` (buildings), `NPCS`, `DECOR` and `spawn`, plus optional `w`/`h`, `bus:false`, `parent` (interiors count as their parent for quests), `bg` and `paint` (custom painter). `useMap(id)` swaps the globals `TER/BLD/SOLID/NPCS/DECOR/MW/MH/CURMAP`.
+- **Tile codes:** `T` tree, `o` olive, `w` water, `g` grass, `f` flowers, `h` tall grass, `p` path, `r` road, `q` stone, `s` sand, `d` dock, `G` football field, `v` vegetable garden, `t` tea table, `F` fountain. In interiors: `k` floor, `W` wall, `X` frame, `D` door.
+- **Loop:** `loop → step(dt)` (walking, keys, camera) `→ npcWander → pillTick` (idle hint, cat placement) `→ draw()`. `paintStatic()` pre-renders the map, and dynamic things (people, spots, grass sway, water) draw each frame.
+- **Interaction:**
+  - Tap: walk to it, then act (`tapWorld`, `walkToNpc`, `walkToSpot`, `W.doorGo`). Mouse clicks on the map are ignored on desktop.
+  - Keyboard: face it and press Space (`interact()` in `game8.js`). Walking into a door opens it.
+- **Markers:** `!` = whoever is next in the story (`objective().npc`), `?` = level gate, `★` = daily request, `…` = has something to say.
+
+## 5. Quests and conversations
+
+- **Chapter 1 (village): five main quests.** `q1` Ayşe intro → `q2` bread (given by Ayşe) → `q3` tea + ask about Nermin (Hasan sets up the muhtar) → `q4` tell Ali your work → `q7` the muhtar's interview (boss).
+  - `q2b` and `q8` complete automatically.
+  - `q5` and `q6` are side quests.
+  - Winning `q7` shows the chapter card. Erol (bus stop) then drives you to Limanlı.
+- **A quest:** `{ id, npc, giver?, after[], lv, xp, title, goal, success, open, opts, win, nudge, learn, words?, side?, react?, boss? }`. `questState(q)` → `locked | give | gated | open | done`.
+- **Collect → train → use.** `TEACH[qid]` lists 3 phrase pieces per quest. Other villagers each teach one, on a lesson card (`teachNext`, `kind: 'teach'`). The quest shows *Notların* (pieces collected) and how many are missing. It's a soft gate: you can try anytime.
+- **A conversation turn** (`npcTurn`) sends Claude the role, relationship memory, quest goal and transcript, and asks for JSON:
+  - `goal_met`, `english`, `score` (1–3), `reply {tr,en}`
+  - `fix {better,note}` / `praise`
+  - `options`, `mood`, `remember`, `outcome`, `grade`
+- **Turn rules:**
+  - English or a 1-score reply costs a **patience heart** (3 per conversation). At 0 the person ends the chat, and the goodbye card offers focused practice.
+  - XP per reply: 8/5/2, or 3/2/1 after a hint.
+  - Suggestions are hidden behind **Hint** at `tier() ≥ 1`. Tapping one sends it.
+- **Quick reactions** (`enc`, `react`) are multiple choice by default. The setting "Type quick reactions too" makes them typed and judged by Claude.
+- **The boss** (`game17.js`, `BOSS2`) only asks what the village taught.
+  - Modes come from `tier()`: `easy` (English shown, no timer), `pick` (timer 14s), `type` (judged by Claude, 30s).
+  - A miss costs a heart, teaches the right answer and waits for Devam.
+  - Victory pays quest XP + 50 per heart left + an Ek stone + the letter.
+
+## 6. Words, energy, training
+
+- **Wild words:** sparkles and spots (rocks, pots, baskets…) or tall grass. You see the English and type the Turkish. A miss reveals the word, which escapes until tomorrow, and adds an `n:` card.
+- **Pouch:** wild + restless words count toward its size. You calm them only by **training**.
+- **Training** (`trainStart(opt)`) runs at Nermin's desk (walk into her house), at other towns' teachers, or from the bag → Nazar.
+  - 8 cards, picked by `trainIds()`: wild words first, then seen, due, phrases and fixes. `opt.focus` narrows to specific phrases.
+  - Card modes: `type`, `pick` (listen, keys 1–4), `hear` (type what you hear), `say` (mic), `fix` (correct your old line).
+- **Energy:** 5 tea glasses. Searching a spot or a wrong wild guess costs 1. Tea, food or a nap at Ayşe's restores it, and it refills daily.
+- **Levels:** `lvXP(n) = 100·n·(n−1)`. The village gates are Lv 2 for `q4` and `q7`.
+
+## 7. UI building blocks
+
+- **Dialogs** render into `#dlg` via `dlgRender()`, chosen by `DLG.kind`. `game.js` handles the core kinds and falls through to `dlgTeach || dlgBye || dlgCatTrust || dlgTrain || dlgDesk || dlgDoor || dlgWho || dlgHint || dlg2`.
+- **Boss** renders into `#battle` instead (`renderBattle`). **Panels** (Kese, journal, log) use `sheet(html)` → `#sheet`.
+- **Actions:** every button is `data-act="g-…"`, handled in `gameAct(a, t)`. Training actions `g-tr*` go to `trainAct`.
+- **Keys:**
+  - World keys: `worldKeys` in `game8.js`.
+  - Dialog keys: `navKey`. Arrows move focus spatially, Enter/Space picks, 1–9 picks options, Esc backs out.
+  - `T` shows the English, `H` gives a hint, `N` toggles music, `` ` `` opens the storybook.
+- **Sound:** `sfx(kind)` → `chip(kind)` (`JINGLES` in `game12.js` and `game13.js`). Music: `SONGS[MUSX || CURMAP]`; `MUSX = 'battle'` during boss fights. It pauses while the mic listens.
+- **Lookups** (`gloss.js`): every Turkish word in a dialog is wrapped in `.tw` and is clickable. Meanings are prefetched per line with the quick model and cached in localStorage `ek.gloss`.
+
+## 8. Claude usage
+
+- `askJSON(prompt, modelTier='default'|'quick')`. In the artifact the model is picked by claude.ai; standalone defaults to `claude-haiku-5-5` (`EK_MODEL` on the server).
+- **Prompts:** `persona()` (level and gender aware), `npcLevel()` (tier), `relPrompt(n)` (what this NPC remembers about you).
+- **Quick-tier calls:** word lookups, prefetch, judging typed reactions and boss answers.

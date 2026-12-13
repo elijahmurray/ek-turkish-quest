@@ -1,0 +1,6 @@
+index.html
+index_t.html
+shots/
+__pycache__/
+node_modules/
+.env

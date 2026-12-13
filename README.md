@@ -11,3 +11,13 @@ Villagers can talk freely, judge what you say and remember you. That needs Claud
 - **Host it with your key** — deploy this repo to Railway (or any Node 18+ host), set `ANTHROPIC_API_KEY`, and `npm start`. The server proxies AI calls with a per-IP hourly limit (`EK_CALLS_PER_HOUR`, default 120). Model: `EK_MODEL` (default `claude-haiku-5-5`).
 
 Without either, the game still works with scripted lines and multiple choice.
+
+## Developing
+
+Source lives in the repo root and builds into one HTML file. Start with `CLAUDE.md`, then `docs/ARCHITECTURE.md`. `docs/AUDIT.md` lists known issues and a suggested cleanup order.
+
+```bash
+python3 build.py               # index.html (artifact build)
+python3 build_standalone.py    # dist/ (GitHub Pages / Railway)
+python3 tests/run_all.py       # engine + browser regressions
+```

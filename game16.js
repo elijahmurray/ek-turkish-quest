@@ -1,0 +1,79 @@
+/* ================= storybook: flip through every dialog and card type for QA (Ayarlar → UI storybook, or the ` key) ================= */
+const SBK_W = () => WDX.deniz || WORDS[0];
+function sbkTeach(n, who, tr, en, k, total) {
+  return `<div class="teach"><p class="tl">${esc(n.name)} leans in</p>${line(`${dat(who.name)} şunu söyle:`, `Say this to ${who.name}:`, false)}<div class="tcard"><b class="trl">${esc(tr)}</b><small>${esc(en)}</small>${spk(tr.replace(/___/g, ''))}</div><p class="tn">${k} of ${total} pieces · ask around for the rest</p></div>`;
+}
+function sbkTrain(extra) {
+  return Object.assign({ kind: 'train', ids: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], i: 2, right: 2, streak: 2, best: 2, xp: 8, calmed: 0, again: [], phase: 'ask', id: 'z:deniz', u: { tr: 'deniz', en: 'sea' }, mode: 'type' }, extra);
+}
+const SBK_SAID = [{ who: 'npc', tr: 'Günaydın! Buyurun, ne istersiniz?', en: 'Good morning! What would you like?' }, { who: 'me', tr: 'Ne kadar bu ekmek?', score: 2, xp: 5, fix: { better: 'Bu ekmek ne kadar?', note: 'Put “bu ekmek” first — the thing comes before the question.' } }, { who: 'npc', tr: 'Tanesi on lira.', en: 'Ten lira each.' }];
+const SBK = [
+  ['Intro · the letter', () => ({ kind: 'intro', page: 0 })],
+  ['Intro · the nazar', () => ({ kind: 'intro', page: 1 })],
+  ['Intro · arrival', () => ({ kind: 'intro', page: 2 })],
+  ['Start · who are you', () => ({ kind: 'who' })],
+  ['Start · how much Turkish', () => ({ kind: 'start' })],
+  ['Start · career', () => ({ kind: 'career' })],
+  ['Story · narration', () => ({ kind: 'cut', b: STORY.find(s => s.id === 'nhouse') || STORY[0], i: 0 })],
+  ['Person · menu (Hasan)', () => ({ kind: 'menu', n: NPC.hasan, helpH: '' })],
+  ['Person · menu with a nudge', () => ({ kind: 'menu', n: NPC.huseyin, helpH: `<p class="nudge">Ayşe Teyze seni bekliyor. <span>Ayşe Teyze is waiting for you — ${esc(NPC.ayse.where)}.</span></p>` })],
+  ['Person · teaches you a piece', () => ({ kind: 'teach', n: NPC.mehmet, t: { tr: 'Benim adım ___.', en: 'My name is ___.', who: 'Ayşe Teyze', k: 2, total: 3 }, then: 'menu' })],
+  ['Quick reaction · ask', () => ({ kind: 'enc', n: NPC.mehmet, order: [0, 1, 2] })],
+  ['Quick reaction · result', () => ({ kind: 'enc', n: NPC.mehmet, order: [0, 1, 2], pick: ENC.mehmet[2][1], helpH: '' })],
+  ['Conversation · start', () => ({ kind: 'quest', n: NPC.mehmet, q: QMAP.q2, msgs: SBK_SAID.slice(0, 1), opts: [{ tr: 'İki ekmek, lütfen.', en: 'Two loaves, please.' }], draft: '' })],
+  ['Conversation · with a correction', () => ({ kind: 'quest', n: NPC.mehmet, q: QMAP.q2, msgs: SBK_SAID, opts: [{ tr: 'İki tane alayım.', en: 'I’ll take two.' }], draft: '' })],
+  ['Conversation · praise', () => ({ kind: 'quest', n: NPC.mehmet, q: QMAP.q2, msgs: [SBK_SAID[0], { who: 'me', tr: 'İki ekmek, lütfen.', score: 3, xp: 8, ok: 'Natural — exactly how a local would order.' }, SBK_SAID[2]], opts: [{ tr: 'Teşekkürler!', en: 'Thanks!' }], draft: '' })],
+  ['Conversation · hints shown', () => ({ kind: 'quest', n: NPC.mehmet, q: QMAP.q2, msgs: SBK_SAID, hint: 1, opts: [{ tr: 'İki tane alayım.', en: 'I’ll take two.' }, { tr: 'Çok pahalı!', en: 'Too expensive!' }, { tr: 'Peki, teşekkürler.', en: 'OK, thanks.' }], draft: '' })],
+  ['Conversation · whole log', () => ({ kind: 'quest', n: NPC.mehmet, q: QMAP.q2, msgs: SBK_SAID, showLog: 1, opts: [], draft: '' })],
+  ['Quest done · last line', () => ({ kind: 'reward', n: NPC.mehmet, q: QMAP.q2, win: ['Afiyet olsun!', 'Enjoy!'], msgs: SBK_SAID })],
+  ['Quest done · reward card', () => ({ kind: 'reward', n: NPC.mehmet, q: QMAP.q2, win: ['Afiyet olsun!', 'Enjoy!'], rshown: 1, msgs: SBK_SAID, grade: 'good', outcome: 'He bought two loaves and asked the price.', learned: 2, caught: ['ekmek'], rbonus: 10 })],
+  ['Leaving · chat summary', () => ({ kind: 'bye', n: NPC.mehmet, q: QMAP.q2, msgs: SBK_SAID, rbonus: 0 })],
+  ['Wild word · ask', () => ({ kind: 'wild', w: SBK_W(), src: 'spot', phase: 'ask' })],
+  ['Wild word · caught', () => ({ kind: 'wild', w: SBK_W(), src: 'spot', phase: 'caught' })],
+  ['Wild word · escaped', () => ({ kind: 'wild', w: SBK_W(), src: 'spot', phase: 'fled', tried: 'denis', close: 1 })],
+  ['Wild word · I don’t know', () => ({ kind: 'wild', w: SBK_W(), src: 'spot', phase: 'idk' })],
+  ['Wild word · pouch full', () => ({ kind: 'wild', w: SBK_W(), src: 'spot', phase: 'full' })],
+  ['Nermin’s desk', () => ({ kind: 'desk', n: NPC.desk })],
+  ['Training · type the word', () => sbkTrain({})],
+  ['Training · listen and pick', () => sbkTrain({ mode: 'pick', id: 'p:x', u: { tr: 'Türkçe bilen birini arıyoruz.', en: 'We’re looking for someone who knows Turkish.' }, opts: ['We’re looking for someone who knows Turkish.', 'After breakfast I work.', 'Get well soon.', 'One second, let me think.'], showTr: 1 })],
+  ['Training · type what you hear', () => sbkTrain({ mode: 'hear', id: 'p:y', u: { tr: 'Bir çay, lütfen.', en: 'A tea, please.' } })],
+  ['Training · say it', () => sbkTrain({ mode: 'say', id: 'p:z', u: { tr: 'Nasılsınız?', en: 'How are you?' } })],
+  ['Training · fix your line', () => sbkTrain({ mode: 'fix', id: 'f:x', u: { tr: 'Bu ekmek ne kadar?', en: 'Ne kadar bu ekmek?', why: 'Put “bu ekmek” first.' } })],
+  ['Training · right', () => sbkTrain({ phase: 'res', res: { ok: true, v: 'deniz' }, streak: 3 })],
+  ['Training · wrong', () => sbkTrain({ phase: 'res', res: { ok: false, v: 'denis', close: true } })],
+  ['Training · round done', () => sbkTrain({ phase: 'done', right: 7, xp: 38, calmed: 3, best: 5 })],
+  ['Door · locked', () => ({ kind: 'door', d: ['Kapı kilitli.', 'The door is locked.'] })],
+  ['Door · Ayşe’s house (nap)', () => ({ kind: 'door', d: ['Ayşe Teyze’nin evi', 'Your room is upstairs.', 'nap'], nap: true })],
+  ['Cat · winning her over', () => ({ kind: 'catjoin', order: [CATSAY[0], CATBAD[0]] })],
+  ['Nazar · hint', () => ({ kind: 'nhint', o: { text: `Talk to Ayşe Teyze — ${NPC.ayse.where}`, npc: 'ayse' } })],
+  ['Bag · pause menu', () => ({ kind: 'pmenu' })],
+  ['Panel · Kese', null, () => gameAct('g-sozdex', document.body)],
+  ['Panel · journal', null, () => gameAct('g-bag', document.body)],
+  ['Tip · first steps', null, () => { TIPQ = ['move']; const el = $('#tip'); if (el) el.hidden = true; showTipNext(); }],
+];
+let SBI = 0;
+function sbkShow(i) {
+  SBI = (i + SBK.length) % SBK.length;
+  const [name, make, run] = SBK[SBI];
+  const sh = $('#sheet'); if (sh) sh.hidden = true; const tp = $('#tip'); if (tp) tp.hidden = true; TIPQ = [];
+  if (DLG && DLG.timer) clearTimeout(DLG.timer);
+  DLG = null; const d = $('#dlg'); if (d) { d.hidden = true; d.innerHTML = ''; }
+  try { if (make) { DLG = make(); dlgRender(); } if (run) run(); } catch (e) { toast('Storybook: ' + e.message); }
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const bar = $('#sbk'); if (bar) bar.querySelector('span').textContent = `${SBI + 1}/${SBK.length} · ${name}`;
+}
+function openStorybook() {
+  if (VIEW !== 'world') { go('world'); return setTimeout(openStorybook, 400); }
+  W.sbk = 1; W.noWander = 1;
+  let bar = $('#sbk'); if (!bar) { bar = document.createElement('div'); bar.id = 'sbk'; bar.innerHTML = '<b>Storybook</b><span></span><button data-sbk="-1" aria-label="Previous">◀</button><button data-sbk="1" aria-label="Next">▶</button><button data-sbk="x" aria-label="Close">×</button>'; $('#gwrap').append(bar); }
+  bar.hidden = false; sbkShow(SBI);
+}
+function closeStorybook() { const bar = $('#sbk'); if (bar) bar.hidden = true; if (W) { W.sbk = 0; W.noWander = 0; } const sh = $('#sheet'); if (sh) sh.hidden = true; DLG = null; closeDlg(); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sbk]'); if (!b) return; e.stopPropagation(); const v = b.dataset.sbk; if (v === 'x') closeStorybook(); else sbkShow(SBI + +v); }, true);
+document.addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA/.test(e.target.tagName) && !(W && W.sbk)) return;
+  if (e.key === '`' && VIEW === 'world') { e.preventDefault(); e.stopPropagation(); if (W && W.sbk) closeStorybook(); else openStorybook(); return; }
+  if (!W || !W.sbk) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); sbkShow(SBI + (e.key === 'ArrowRight' ? 1 : -1)); }
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeStorybook(); }
+}, true);

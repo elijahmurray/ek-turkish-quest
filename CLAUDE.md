@@ -1,0 +1,51 @@
+# CLAUDE.md — Ek (Turkish quest)
+
+Ek is a cozy pixel-art RPG for learning Turkish by talking (Zelda/Pokémon/Stardew feel). It ships as **one self-contained HTML file** that runs either as a claude.ai artifact (uses the `window.claude` runtime) or standalone (GitHub Pages, with a small shim and an optional Node proxy).
+
+Read these first:
+- `docs/ARCHITECTURE.md` — how the code is organized, every system, the save format.
+- `DESIGN.md` — the visual and UX rules. **Follow it for every UI change** (one font, a fixed type scale, pixel icons only, no emoji).
+- `docs/AUDIT.md` — known problems, tech debt and the suggested audit plan.
+
+## Build
+
+```bash
+python3 build.py              # → index.html (artifact build)
+python3 build_standalone.py   # → dist/index.html (adds shim.js + PWA meta)
+```
+
+`build.py` concatenates: `template.html` ← `core.js` (at `/*__CORE__*/`) and `app.js` (at `/*__APP__*/`), and inside `app.js` the marker `/*__GAME__*/` is replaced by, in order:
+`game.js game2.js game3.js game4.js game5.js game6.js game7.js game8.js game9.js game10.js game12.js game13.js game14.js game15.js game16.js game17.js gloss.js`.
+**Order matters**: later files add to or wrap earlier ones. If you add a file, add it to `build.py` in the right place.
+
+Everything from `app.js` + the game files lives inside **one block scope** (`{ … }`), so top-level `function` declarations are block-scoped and visible to each other; `const`/`let` are in temporal dead zone until their line runs. Don't redeclare a function name in a later file. Patch the original or add a hook.
+
+## Test
+
+```bash
+node test.js                                   # 105 engine cases (Turkish morphology in core.js) — must print "bad 0"
+python3 tests/run_all.py                       # all Playwright regressions (needs Chrome at /usr/bin/google-chrome)
+python3 tests/shoot38.py                       # one scenario
+```
+
+The Playwright scripts load `index_t.html` (a copy of `index.html` with a `window.__ek = s => eval(s)` hook injected so tests can drive internals) and mock `window.claude` (see the `MOCK` string in `tests/shoot3.py`, extended in `tests/shoot12.py`). Each script prints `ERRORS []` on success. `shoot12.py` regenerates `index_t.html`, so run `build.py` first.
+
+Useful scenarios: `shoot38` (village quest chain, patience, focused practice), `shoot37` (boss battle, all difficulty modes), `shoot31` (training, doors, gender, wandering), `shoot35` (walk into Nermin's house), `shoot36` (flip through the whole storybook, screenshots to `shots/sbk-*`), `shoot25` (keyboard controls).
+
+## Ship
+
+- **Artifact:** publish `index.html` to the claude.ai artifact (slug `262cff09-d86c-4a15-9660-9d73c5621c31`, public).
+- **Standalone:** `dist/` is a ready GitHub Pages folder (`index.html`, `README.md`, `DESIGN.md`, `package.json`, `dist/server/server.js`). Railway: `npm start` with `ANTHROPIC_API_KEY`; optional `EK_MODEL`, `EK_CALLS_PER_HOUR`.
+- Never embed an API key in the page.
+
+## QA
+
+In the game, press **`** (backtick) or go to Ayarlar → *UI storybook (QA)*. It flips through 40+ dialog/card states with ← →. Check every visual change there on a phone width (390px) and a desktop width before shipping.
+
+## Conventions
+
+- Player-facing copy: Turkish first, English second (smaller, muted, often hidden). Plain words, no jargon.
+- Every action needs a keyboard path and a tap path (see the key table in `DESIGN.md`).
+- Every state change gets a short `sfx(kind)` (chiptune engine in `game12.js`).
+- Results replace content; never stack a second activity under the first (e.g. a lesson is its own card).
+- Keep dialogs inside one phone screen with no scrolling.
