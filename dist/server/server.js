@@ -21,7 +21,9 @@ const tryReserve = usd => { roll(); if (spent + reserved + usd > BUDGET) return 
 const settle = (held, actual) => { reserved -= held; roll(); spent += actual; };
 const ipOf = req => (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
 const tts = require('./tts')({ tryReserve, settle, ipOf });
-const page = () => fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace('<head>', `<head><script>window.EK_PROXY="/api/sample"${tts.enabled ? ';window.EK_TTS="/api/tts"' : ''}</script>`);
+// Commit Railway is serving (shown in Ayarlar next to the build stamp), so it's clear what's live.
+const DEPLOY = (process.env.RAILWAY_GIT_COMMIT_SHA || '').slice(0, 7);
+const page = () => fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace('<head>', `<head><script>window.EK_PROXY="/api/sample"${tts.enabled ? ';window.EK_TTS="/api/tts"' : ''}${DEPLOY ? `;window.EK_DEPLOY=${JSON.stringify(DEPLOY)}` : ''}</script>`);
 http.createServer(async (req, res) => {
   if (req.method === 'GET' && req.url === '/api/budget') {
     roll(); res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });

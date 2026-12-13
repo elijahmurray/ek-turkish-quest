@@ -1583,6 +1583,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 
 </script>
 <script>
+const EK_BUILD = '2026-12-13 22:51 · 5abf04b*';
 {
 const E = EK;
 const $ = s => document.querySelector(s);
@@ -2381,7 +2382,8 @@ function vMe() {
     <div class="sec"><h3>Everything you’re learning</h3><input type="text" id="deckQ" placeholder="Search" value="${esc(DECKQ)}">
       <ul class="card-list">${list.map(c => { const [a, b] = cardLabel(c); return `<li><div>${esc(a)}<small>${esc(ruleName(c.rule))}${b ? ' · ' + esc(b) : ''}</small></div><span class="note">${dueIn(c)}</span><button class="x ${ARM === c.id ? 'arm' : ''}" data-act="del" data-id="${esc(c.id)}" aria-label="Delete">${ARM === c.id ? 'Sure?' : '×'}</button></li>`; }).join('') || '<li class="note">Nothing yet — finish a round and things show up here.</li>'}</ul></div>
     <div class="sec"><h3>Backup</h3><div class="row"><button class="btn alt sm" data-act="copy">Copy backup</button><button class="btn line sm" data-act="g-sbk">UI storybook (QA)</button><button class="btn line sm" data-act="reset">${ARM === 'reset' ? 'Tap again — this erases everything' : 'Start a new game'}</button></div>
-      <textarea id="restore" placeholder="Paste a backup here to restore it" style="margin-top:10px;min-height:70px"></textarea><button class="btn alt sm" style="margin-top:8px" data-act="restore">Restore</button></div></div>`;
+      <textarea id="restore" placeholder="Paste a backup here to restore it" style="margin-top:10px;min-height:70px"></textarea><button class="btn alt sm" style="margin-top:8px" data-act="restore">Restore</button></div>
+    <p class="note" style="margin:14px 0 0">Sürüm · Build ${esc(typeof EK_BUILD === 'string' ? EK_BUILD : 'dev')}${window.EK_DEPLOY ? ` · live ${esc(window.EK_DEPLOY)}` : ''}</p></div>`;
 }
 
 /* ================= World: Çamlıköy (chapter 1) ================= */
