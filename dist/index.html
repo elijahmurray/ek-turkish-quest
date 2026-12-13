@@ -885,8 +885,9 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
     const px = c.proxy || window.EK_PROXY;
     if (!c.key && px) {
       const r = await send(px, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt }) });
-      /* the proxy says "daily limit" when the day's budget is spent (back at midnight UTC); a bare 429 is the per-hour limit */
-      if (r.status === 429) throw { code: 'rate_limited', daily: /daily limit/i.test((r.j && r.j.error) || ''), hourly: !/daily limit/i.test((r.j && r.j.error) || '') };
+      /* the proxy says "daily limit" when the day's budget is spent and "credits" when this player's daily credits are
+         (both back at midnight UTC); a bare 429 is the per-hour limit */
+      if (r.status === 429) { const er = (r.j && r.j.error) || ''; throw er === 'credits' ? { code: 'rate_limited', credits: true } : { code: 'rate_limited', daily: /daily limit/i.test(er), hourly: !/daily limit/i.test(er) }; }
       if (!r.ok) throw { code: 'error' };
       return (r.j && r.j.text) || '';
     }
@@ -962,6 +963,85 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
   };
   const use = window.claude.use;
   window.claude.use = async name => name === 'tts' ? tts : use(name);
+})();
+
+/* Standalone accounts: when the server has a database (it sets window.EK_ACCOUNTS), give the game the same
+   `user` and `db` capabilities the Claude app provides, backed by /api/save, so app.js's cloud sync (initCloud,
+   push/drain) saves to and loads from our server with no changes. The player is anonymous: an httpOnly cookie
+   the server sets on first need. Also exposes window.ekAccount for the save-code dialogs:
+     me()          -> { saved, creditsLeft }      creditsLeft is 0..1 of today's free allowance
+     saveCode()    -> { saved:true, code? }       `code` only the first time (show it once)
+     rotate()      -> { saved:true, code }        new code; the old one stops working, other browsers sign out
+     restore(code) -> { ok:true } | { ok:false, error:'invalid'|'slow down'|'offline' }
+                      On success the local copy (localStorage ek.v1) is cleared so the restored save wins;
+                      call location.reload() afterwards.
+   When an AI call is refused with 429 {"error":"credits"}, shim.js throws { code:'rate_limited', credits:true }
+   (claudeErr shows "Bugünlük kredin bitti…"); this file also fires a window event 'ek:credits' for any extra UI. */
+(function () {
+  if (!window.EK_ACCOUNTS || !window.claude || typeof window.claude.use !== 'function') return;
+  const J = { 'content-type': 'application/json' };
+  const api = async (method, url, body) => {
+    const r = await fetch(url, { method, credentials: 'same-origin', headers: body === undefined ? {} : J, body: body === undefined ? undefined : JSON.stringify(body) });
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    return { status: r.status, ok: r.ok, j };
+  };
+  // One player row per browser: make sure the cookie exists before the first write or paid call,
+  // so parallel first requests don't each create a player.
+  let sess = null;
+  // after a restore this page still holds the old player's game: don't let its queued writes reach the restored save
+  let switched = false;
+  const ensure = () => sess || (sess = api('POST', '/api/session').then(r => { if (!r.ok) throw 0; }).catch(e => { sess = null; throw { code: 'error' }; }));
+
+  const docId = path => String(path).split('/').filter(Boolean).pop();
+  const db = {
+    collection() {
+      return { async get() {
+        const r = await api('GET', '/api/save'); if (!r.ok) throw { code: 'error' };
+        return { docs: Object.entries(r.j.docs || {}).map(([id, data]) => ({ id, data: () => data })), metadata: { fromCache: false } };
+      } };
+    },
+    doc(path) {
+      const id = docId(path);
+      return {
+        async set(data) { if (switched) throw { code: 'error' }; await ensure(); const r = await api('PUT', '/api/save/doc/' + encodeURIComponent(id), data); if (!r.ok) throw { code: r.status === 413 ? 'too_big' : 'error' }; },
+        async get() { const r = await api('GET', '/api/save'); if (!r.ok) throw { code: 'error' }; const d = (r.j.docs || {})[id]; return { id, exists: d !== undefined, data: () => d }; },
+      };
+    },
+  };
+  const user = { id: async () => 'me' }; // the server knows who you are from the cookie; the path segment is ignored
+
+  const use = window.claude.use;
+  window.claude.use = async name => {
+    if (name === 'db') return db;
+    if (name === 'user') return user;
+    const cap = await use(name);
+    if (name === 'sample' && typeof cap === 'function') {
+      const f = async (prompt, opts) => {
+        await ensure().catch(() => {});
+        try { return await cap(prompt, opts); } catch (e) { if (e && e.credits) window.dispatchEvent(new CustomEvent('ek:credits')); throw e; }
+      };
+      if (cap.json) f.json = cap.json;
+      return f;
+    }
+    if (name === 'tts' && cap && cap.speak) {
+      return { ...cap, speak: async (t, o) => { await ensure().catch(() => {}); return cap.speak(t, o); } };
+    }
+    return cap;
+  };
+
+  window.ekAccount = {
+    async me() { const r = await api('GET', '/api/me'); if (!r.ok) throw { code: 'error' }; return r.j; },
+    async saveCode() { await ensure(); const r = await api('POST', '/api/save-code'); if (!r.ok) throw { code: 'error' }; return r.j; },
+    async rotate() { await ensure(); const r = await api('POST', '/api/save-code?rotate=1'); if (!r.ok) throw { code: 'error' }; return r.j; },
+    async restore(code) {
+      let r; try { r = await api('POST', '/api/restore', { code: String(code || '') }); } catch (e) { return { ok: false, error: 'offline' }; }
+      if (!r.ok) return { ok: false, error: r.status === 429 ? 'slow down' : 'invalid' };
+      switched = true;
+      try { localStorage.removeItem('ek.v1'); localStorage.removeItem('ek.gloss'); } catch (e) {}
+      sess = null;
+      return { ok: true };
+    },
+  };
 })();
 
 </script>
@@ -1648,7 +1728,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 
 </script>
 <script>
-const EK_BUILD = '2026-12-13 23:33 · b114213*';
+const EK_BUILD = '2026-12-13 23:33 · 85bd5ff*';
 {
 const E = EK;
 const $ = s => document.querySelector(s);
@@ -1780,8 +1860,9 @@ async function initCloud() {
     d.onPartial(({ text }) => dictText(text, false)); d.onFinal(({ text }) => dictText(text, true));
     d.onState(({ state }) => dictState(state)); refresh();
   }, () => {});
-  /* standalone (shim.js): saves stay in this browser, start right away as before */
-  if (window.ekStandaloneBox) { bootWorld(); return; }
+  /* standalone (shim.js): saves stay in this browser and the game starts right away, unless the server has
+     accounts (account-shim.js sets window.ekAccount and provides `db`): then wait for the cloud read like the artifact */
+  if (window.ekStandaloneBox && !window.ekAccount) { bootWorld(); return; }
   /* the world and the intro wait for the cloud save, so a fresh local save can't start (and win) first */
   const boot = setTimeout(bootScreen, 250);
   let got = null, failed = false;
@@ -2388,6 +2469,7 @@ const persona = () => `You are a Turkish tutor and conversation partner for an E
 function claudeErr(e) {
   const c = e && e.code;
   /* the standalone server's limits: the day's AI budget resets at midnight UTC, the per-player limit within the hour */
+  if (c === 'rate_limited' && e.credits) { const at = new Date(); at.setUTCHours(24, 0, 0, 0); return `Bugünlük kredin bitti, yarın yenilenir. · You’ve used today’s credits — they come back at ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. Training still works offline.`; }
   if (c === 'rate_limited' && e.daily) { const at = new Date(); at.setUTCHours(24, 0, 0, 0); return `Köy bugün dinleniyor, yapay zekâ yarın döner. · The village is resting for today: AI is back at ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. Training still works offline.`; }
   if (c === 'rate_limited') return e.hourly ? 'Çok fazla istek. · Too many requests from you this hour — try again within the hour.' : 'Çok fazla istek. · Too many requests just now — try again in a little while.';
   return c === 'not_granted' ? 'Claude access was turned off for this page.' : c === 'timeout' ? 'Claude took too long to answer.' : 'Claude couldn’t answer that one.';

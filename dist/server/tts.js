@@ -7,7 +7,7 @@
 // Voices: EK_TTS_VOICE_TR (default tr-TR-Chirp3-HD-Aoede), EK_TTS_VOICE_EN (default en-US-Chirp3-HD-Aoede).
 // Turkish voice list: https://docs.cloud.google.com/text-to-speech/docs/list-voices-and-types (checked 2026-12-13).
 // Cost: EK_TTS_PRICE_PER_MCHARS (default 30, roughly Chirp 3 HD's list price; WaveNet is ~4). Every synthesis is
-// charged against the same daily budget as the AI calls. Cached lines are free: each distinct line is paid for once
+// charged against the same daily budget as the AI calls (and, with DATABASE_URL, the player's daily credits). Cached lines are free: each distinct line is paid for once
 // per server process (or once ever with EK_TTS_CACHE_DIR on a persistent volume), and browsers cache the audio too.
 const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const E = process.env;
@@ -69,11 +69,16 @@ module.exports = function makeTts({ tryReserve, settle, ipOf }) {
       const ip = ipOf(req), now = Date.now(), h = (hits.get(ip) || []).filter(t => now - t < 3600e3);
       if (h.length >= PER_HOUR) return send(res, 429, {});
       const usd = text.length * PRICE / 1e6;
-      if (!tryReserve(usd)) return send(res, 429, { error: 'daily limit' });
-      h.push(now); hits.set(ip, h);
-      job = synth(text, lang, rate).then(buf => { settle(usd, usd); remember(k, buf); if (DIR) fs.writeFile(path.join(DIR, k + '.mp3'), buf, () => {}); return buf; },
-        e => { settle(usd, e.billed === false ? 0 : usd); throw e; }).finally(() => inflight.delete(k));
-      inflight.set(k, job);
+      let hold; try { hold = await tryReserve(usd, req, res); } catch (e) { console.error('reserve:', e.message); return send(res, 503, { error: 'unavailable' }); }
+      if (hold.error) return send(res, 429, { error: hold.error }); // 'credits' (this player's day is used up) or 'daily limit'
+      job = inflight.get(k); // someone else started this line while we were reserving: use theirs, give ours back
+      if (job) settle(hold, 0);
+      else {
+        h.push(now); hits.set(ip, h);
+        job = synth(text, lang, rate).then(buf => { settle(hold, usd); remember(k, buf); if (DIR) fs.writeFile(path.join(DIR, k + '.mp3'), buf, () => {}); return buf; },
+          e => { settle(hold, e.billed === false ? 0 : usd); throw e; }).finally(() => inflight.delete(k));
+        inflight.set(k, job);
+      }
     }
     try { ok(await job); } catch (e) { console.error(String(e.message || e)); send(res, 502, { error: 'tts failed' }); }
   }

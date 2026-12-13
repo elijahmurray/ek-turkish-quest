@@ -129,8 +129,9 @@ async function initCloud() {
     d.onPartial(({ text }) => dictText(text, false)); d.onFinal(({ text }) => dictText(text, true));
     d.onState(({ state }) => dictState(state)); refresh();
   }, () => {});
-  /* standalone (shim.js): saves stay in this browser, start right away as before */
-  if (window.ekStandaloneBox) { bootWorld(); return; }
+  /* standalone (shim.js): saves stay in this browser and the game starts right away, unless the server has
+     accounts (account-shim.js sets window.ekAccount and provides `db`): then wait for the cloud read like the artifact */
+  if (window.ekStandaloneBox && !window.ekAccount) { bootWorld(); return; }
   /* the world and the intro wait for the cloud save, so a fresh local save can't start (and win) first */
   const boot = setTimeout(bootScreen, 250);
   let got = null, failed = false;
@@ -737,6 +738,7 @@ const persona = () => `You are a Turkish tutor and conversation partner for an E
 function claudeErr(e) {
   const c = e && e.code;
   /* the standalone server's limits: the day's AI budget resets at midnight UTC, the per-player limit within the hour */
+  if (c === 'rate_limited' && e.credits) { const at = new Date(); at.setUTCHours(24, 0, 0, 0); return `Bugünlük kredin bitti, yarın yenilenir. · You’ve used today’s credits — they come back at ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. Training still works offline.`; }
   if (c === 'rate_limited' && e.daily) { const at = new Date(); at.setUTCHours(24, 0, 0, 0); return `Köy bugün dinleniyor, yapay zekâ yarın döner. · The village is resting for today: AI is back at ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. Training still works offline.`; }
   if (c === 'rate_limited') return e.hourly ? 'Çok fazla istek. · Too many requests from you this hour — try again within the hour.' : 'Çok fazla istek. · Too many requests just now — try again in a little while.';
   return c === 'not_granted' ? 'Claude access was turned off for this page.' : c === 'timeout' ? 'Claude took too long to answer.' : 'Claude couldn’t answer that one.';

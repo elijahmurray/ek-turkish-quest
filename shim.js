@@ -26,8 +26,9 @@
     const px = c.proxy || window.EK_PROXY;
     if (!c.key && px) {
       const r = await send(px, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt }) });
-      /* the proxy says "daily limit" when the day's budget is spent (back at midnight UTC); a bare 429 is the per-hour limit */
-      if (r.status === 429) throw { code: 'rate_limited', daily: /daily limit/i.test((r.j && r.j.error) || ''), hourly: !/daily limit/i.test((r.j && r.j.error) || '') };
+      /* the proxy says "daily limit" when the day's budget is spent and "credits" when this player's daily credits are
+         (both back at midnight UTC); a bare 429 is the per-hour limit */
+      if (r.status === 429) { const er = (r.j && r.j.error) || ''; throw er === 'credits' ? { code: 'rate_limited', credits: true } : { code: 'rate_limited', daily: /daily limit/i.test(er), hourly: !/daily limit/i.test(er) }; }
       if (!r.ok) throw { code: 'error' };
       return (r.j && r.j.text) || '';
     }
