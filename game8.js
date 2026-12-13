@@ -13,8 +13,10 @@ const nkey = k => k.length === 1 ? k.toLowerCase() : k;
 const faceOf = ([dx, dy]) => dx < 0 ? 'left' : dx > 0 ? 'right' : dy < 0 ? 'up' : 'down';
 const sheetOpen = () => { const s = $('#sheet'); return !!(s && !s.hidden); };
 let HELD = [], KBT = 0;
-document.addEventListener('keyup', e => { const k = nkey(e.key); HELD = HELD.filter(h => h !== k); });
+/* macOS sends no keyup for keys let go while Cmd is down, so drop held keys whenever we might miss one */
+document.addEventListener('keyup', e => { const k = nkey(e.key); HELD = e.key === 'Meta' ? [] : HELD.filter(h => h !== k); });
 window.addEventListener('blur', () => { HELD = []; });
+document.addEventListener('visibilitychange', () => { HELD = []; });
 
 /* walking: the newest held direction wins; a step chains straight into the next so holding a key glides */
 function keyStep(p) {
@@ -128,6 +130,8 @@ function navKey(e) {
   if (e.target.matches && e.target.matches('input[type=range]') && arr && arr[0]) return false;
   if (k === 'Escape') {
     if (sheetOpen()) { $('#sheet').hidden = true; sfx('close'); afterAct(); return true; }
+    /* the letter and the setup questions only move forward with their own buttons: Esc would skip the whole onboarding */
+    if (VIEW === 'world' && DLG && ['intro', 'who', 'start', 'place', 'career'].includes(DLG.kind)) return true;
     if (VIEW === 'world' && DLG) { if (['quest', 'chat'].includes(DLG.kind)) byeChat(); else closeDlg(); return true; }
     const tw = $('.toworld'); if (tw) { tw.click(); return true; }
     return false;
