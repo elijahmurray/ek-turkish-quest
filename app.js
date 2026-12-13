@@ -473,7 +473,6 @@ function sayCheck() {
   const d = lev(a, b), sim = 1 - d / Math.max(a.length, b.length, 1);
   c.reveal = true; answer(sim >= .85 ? 'right' : sim >= .6 ? 'close' : 'wrong'); say(c.u.tr);
 }
-function lev(a, b) { const m = a.length, n = b.length; let p = [...Array(n + 1).keys()]; for (let i = 1; i <= m; i++) { const q = [i]; for (let j = 1; j <= n; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[n]; }
 function vSummary() {
   const r = SES.res, ok = r.filter(x => x.g !== 'again').length, rules = [...new Set(r.map(x => unitOf(x.id)?.rule).filter(Boolean))];
   return `<div class="wrap"><p class="lead">Round done</p><h1 class="pg">${ok} of ${r.length} on the first try</h1>
@@ -661,7 +660,13 @@ async function mnemonic() {
 
 /* ---------------- Claude plumbing ---------------- */
 const persona = () => `You are a Turkish tutor and conversation partner for an English-speaking adult ${({ new: 'who is a complete beginner on day one: use very short, very simple Turkish (2–6 words), only the most common words, and always keep English support close', some: 'at A1–A2 level: keep your Turkish short and simple, mostly present and past tense' })[game().start] || 'at A2/B1 level working toward B2'}. They want to become conversational.${game().gender ? ` The learner is a ${game().gender === 'f' ? 'woman' : 'man'}: when it’s natural, address them that way (e.g. kızım/abla for a woman, oğlum/abi for a man).` : ''} They like plain, simple explanations and an English analogy before any formal rule.`;
-function claudeErr(e) { const c = e && e.code; return c === 'not_granted' ? 'Claude access was turned off for this page.' : c === 'rate_limited' ? 'Too many requests just now — try again in a minute.' : 'Claude couldn’t answer that one.'; }
+function claudeErr(e) {
+  const c = e && e.code;
+  /* the standalone server's limits: the day's AI budget resets at midnight UTC, the per-player limit within the hour */
+  if (c === 'rate_limited' && e.daily) { const at = new Date(); at.setUTCHours(24, 0, 0, 0); return `Köy bugün dinleniyor, yapay zekâ yarın döner. · The village is resting for today: AI is back at ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. Training still works offline.`; }
+  if (c === 'rate_limited') return e.hourly ? 'Çok fazla istek. · Too many requests from you this hour — try again within the hour.' : 'Çok fazla istek. · Too many requests just now — try again in a little while.';
+  return c === 'not_granted' ? 'Claude access was turned off for this page.' : c === 'timeout' ? 'Claude took too long to answer.' : 'Claude couldn’t answer that one.';
+}
 function parseJSON(t) { const s = String(t || ''); const a = s.indexOf('{'), b = s.lastIndexOf('}'); return JSON.parse(s.slice(a, b + 1)); }
 async function askJSON(prompt, modelTier = 'default') {
   if (!SAMPLE) throw { code: 'unavailable' };
@@ -901,6 +906,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'askQ') TOOLS.askQ = e.target.value;
 });
 document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return; /* Cmd/Ctrl/Alt shortcuts belong to the browser */
   if (worldKey(e)) { e.preventDefault(); return; }
   if (navKey(e)) { e.preventDefault(); return; }
   if (e.key === 'Enter' && e.target.id === 'gIn') { e.preventDefault(); DLG && npcTurn(e.target.value.trim()); return; }

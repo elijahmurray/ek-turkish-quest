@@ -45,9 +45,11 @@ function glossify(root) {
 let GLO = null;
 new MutationObserver(() => { cancelAnimationFrame(GLO); GLO = requestAnimationFrame(() => { glossify(document.body); preScan(); }); }).observe(document.body, { childList: true, subtree: true });
 /* look up every word of a line in the background as soon as someone says it, so a tap is instant */
-const PRE = {}; let PREQ = [], PRET = null;
+const PRE = {}; let PREQ = [], PRET = null, PREOFF = 0;
+/* after a 429 or any failure, stop prefetching for 5 minutes so it doesn't eat the AI budget (a tap still looks a word up) */
+const preOff = () => Date.now() < PREOFF;
 function preScan() {
-  if (!SAMPLE) return;
+  if (!SAMPLE || preOff()) return;
   document.querySelectorAll('#dlg .trl, #dlg .story-tr, #sheet .trl').forEach(el => {
     if (el.dataset.pf || el.closest('button')) return;
     const sent = el.textContent.trim(); if (!sent) return; el.dataset.pf = '1';
@@ -57,7 +59,7 @@ function preScan() {
   if (PREQ.length && !PRET) PRET = setTimeout(preRun, 250);
 }
 function preRun() {
-  PRET = null; const batch = PREQ.splice(0, 6); if (!batch.length) return;
+  PRET = null; if (preOff()) { PREQ = []; return; } const batch = PREQ.splice(0, 6); if (!batch.length) return;
   const seen = new Set(), items = [];
   for (const b of batch) for (const w of b.words) { const k = E.lc(w); if (seen.has(k) || items.length >= 32) continue; seen.add(k); items.push({ w, k, sent: b.sent }); }
   if (!items.length) return;
@@ -70,7 +72,7 @@ function preRun() {
     })
     .finally(() => { items.forEach(i => { delete PRE[i.k]; }); if (PREQ.length) PRET = setTimeout(preRun, 150); });
   items.forEach(i => { PRE[i.k] = job; });
-  job.catch(() => {});
+  job.catch(() => { PREOFF = Date.now() + 5 * 60e3; PREQ = []; });
 }
 function closeGloss() { const b = $('#gloss'); if (b) { b.hidden = true; delete b.dataset.side; } GLM = null; document.querySelectorAll('.tw.on').forEach(x => x.classList.remove('on')); }
 async function openGloss(sp) {

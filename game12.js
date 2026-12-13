@@ -56,6 +56,8 @@ function musicTick() {
   if (!musicOn()) { MUS.bus.gain.setTargetAtTime(0, ac.currentTime, .3); return; }
   MUS.bus.gain.setTargetAtTime(.5 * (S.settings.musicVol ?? 1), ac.currentTime, .4);
   const song = SONGS[MUSX || CURMAP] || SONGS.village, beat = 60 / song.bpm / 2;
+  /* after a pause (hidden tab, mic, another view) pick up from now instead of playing every missed beat at once */
+  if (MUS.next < ac.currentTime) MUS.next = ac.currentTime + .05;
   while (MUS.next < ac.currentTime + .35) {
     const i = MUS.step, bar = Math.floor(i / 8) % song.prog.length, ch = song.prog[bar], t = MUS.next, pos = i % 8;
     if (pos === 0 || pos === 4) blip(ac, MUS.bus, NOTE(song.root - 24 + ch[0] + (pos === 4 ? 7 : 0)), t, beat * 3.5, { type: 'triangle', vol: .11, attack: .01 });
@@ -79,4 +81,4 @@ function musicToggle() {
 }
 /* browsers only allow sound after the player does something */
 ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { audio(); musicStart(); }, { once: false, passive: true }));
-document.addEventListener('keydown', e => { if (e.key === 'n' && !/INPUT|TEXTAREA/.test(e.target.tagName) && VIEW === 'world') musicToggle(); });
+document.addEventListener('keydown', e => { if (e.key === 'n' && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|TEXTAREA/.test(e.target.tagName) && VIEW === 'world') musicToggle(); });

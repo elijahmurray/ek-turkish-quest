@@ -21,7 +21,7 @@ function battleEl() {
 }
 function battleOff() { const b = $('#battle'); if (b) { b.hidden = true; b.innerHTML = ''; } document.body.classList.remove('inbattle'); if (MUSX === 'battle') musicSwitch(null); }
 function renderBattle(D) {
-  const b = battleEl(), first = b.hidden, mode = D.mode || bossMode(), c = D.cur || {};
+  const b = battleEl(), first = b.hidden, c = D.cur || {}, mode = c.pick ? 'pick' : D.mode || bossMode();
   if (first) { b.classList.remove('intro'); void b.offsetWidth; b.classList.add('intro'); document.body.classList.add('inbattle'); musicSwitch('battle'); sfx('wild'); }
   b.hidden = false;
   const conv = Math.round(100 * (D.max - D.hp) / D.max), hearts = [0, 1, 2].map(i => heartIcon(i < D.hearts, 16)).join('');
@@ -61,9 +61,20 @@ function bossAsk2() {
   const D = DLG, b = D.set[D.order[D.i % D.order.length]], r = bossRight(b);
   D.cur = { q: b[0], en: b[1], right: r[0], rightEn: r[1], opts: shuffle([r[0], ...b[3]]) }; D.phase = 'ask'; D.pick = null; D.typed = ''; D.k = (D.k || 0) + 1;
   dlgRender(); say(b[0]);
-  clearTimeout(D.timer); const k = D.k;
-  if (D.mode !== 'easy') D.timer = setTimeout(() => { if (DLG === D && D.k === k && D.phase === 'ask') bossPick2(null); }, D.mode === 'type' ? 30000 : 14000);
+  if (D.mode !== 'easy') bossTimer(D, D.mode === 'type' ? 30000 : 14000);
 }
+/* the answer clock: runs out into a miss, and stops while the tab is hidden */
+function bossTimer(D, ms) {
+  clearTimeout(D.timer); const k = D.k;
+  D.tFn = () => { if (DLG === D && D.k === k && D.phase === 'ask') bossPick2(null); };
+  D.tEnd = Date.now() + ms; D.tLeft = null; D.timer = setTimeout(D.tFn, ms);
+}
+document.addEventListener('visibilitychange', () => {
+  const D = DLG; if (!D || D.kind !== 'boss' || !D.tFn) return;
+  const bar = document.querySelector('#battle .bt-timer i');
+  if (document.hidden) { if (D.phase !== 'ask' || D.tLeft != null) return; clearTimeout(D.timer); D.tLeft = Math.max(0, D.tEnd - Date.now()); if (bar) bar.style.animationPlayState = 'paused'; }
+  else if (D.tLeft != null) { const ms = D.tLeft; D.tLeft = null; D.tEnd = Date.now() + ms; if (D.phase === 'ask') D.timer = setTimeout(D.tFn, ms); if (bar) bar.style.animationPlayState = 'running'; }
+});
 function bossPick2(v) {
   const D = DLG; if (!D || D.kind !== 'boss' || D.phase !== 'ask') return; clearTimeout(D.timer);
   D.pick = v; const ok = v === D.cur.right;
@@ -92,7 +103,10 @@ async function bossType(v) {
   const D = DLG; v = (v || '').trim(); if (!D || D.kind !== 'boss' || D.phase !== 'ask' || !v) return;
   D.typed = v; D.phase = 'judging'; clearTimeout(D.timer); dlgRender();
   const j = E.loose(v) === E.loose(D.cur.right) ? { ok: true } : await judgeReply(`The village head is interviewing them before writing a letter of recommendation. He asked: "${D.cur.q}" (${D.cur.en}).`, D.cur.q, D.cur.right, v);
-  if (DLG !== D) return; D.phase = 'ask'; bossPick2(j.ok ? D.cur.right : '__miss__');
+  if (DLG !== D) return; D.phase = 'ask';
+  /* the judge couldn't be reached (limit or offline): no heart lost for a rewording, pick from the answers instead */
+  if (j.err && !j.ok) { D.cur.pick = 1; D.typed = ''; D.k++; toast('Seçeneklerden seç · AI is unavailable, pick an answer'); dlgRender(); bossTimer(D, 14000); return; }
+  bossPick2(j.ok ? D.cur.right : '__miss__');
 }
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'gBt') { e.preventDefault(); bossType(e.target.value); } }, true);
 

@@ -147,7 +147,7 @@ function drawCat(x, cx, cy) {
   const c = W.cat; if (!c) return;
   const X = Math.round(c.px) - cx, Y = Math.round(c.py) - cy;
   x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(X + 3, Y + 13, 11, 2);
-  x.drawImage(catSprite(c.dir, c.moving ? (c.anim * 8 | 0) : 0), X - 1, Y + 3);
+  x.drawImage(catSprite(c.dir, c.moving ? (c.anim * 8 | 0) % CATLEG.length : 0), X - 1, Y + 3);
 }
 function nearestOrbHint() {
   const p = W.pl, open = SPOTS.filter(s => s.m === CURMAP && spotLive(s)); if (!open.length) return null;

@@ -53,7 +53,7 @@ function travel(id) {
   if (DLG && DLG.timer) clearTimeout(DLG.timer); DLG = null;
   g.map = id; g.pos = { x: m.spawn[0], y: m.spawn[1] };
   useMap(id);
-  if (W) { W.st = paintStatic(); Object.assign(W.pl, { x: g.pos.x, y: g.pos.y, px: g.pos.x * 16, py: g.pos.y * 16, path: [], pend: null, face: 'down', moving: false }); W.cat = null; }
+  if (W) { W.st = paintStatic(); Object.assign(W.pl, { x: g.pos.x, y: g.pos.y, px: g.pos.x * 16, py: g.pos.y * 16, path: [], pend: null, face: 'down', moving: false }); W.cat = null; W.cam = { x: g.pos.x * 16 - W.vw / 2, y: g.pos.y * 16 - W.vh / 2 }; }
   persistGame(); sfx('ok');
   const d = $('#dlg'); if (d) d.hidden = true;
   if (id === 'liman' && !g.arrived2) { g.arrived2 = 1; persistGame(); DLG = { kind: 'arrive' }; setTimeout(() => dlgRender(), 300); }

@@ -5,6 +5,9 @@ CHROME = os.environ.get('CHROME') or None  # None = Playwright's bundled Chromiu
 import asyncio
 from playwright.async_api import async_playwright
 exec(open('tests/shoot12.py').read().split('async def main')[0])
+# the AI judge answers (a wrong typed answer is a real miss; an AI outage now falls back to picks, see shoot41)
+MOCK = MOCK.replace("else if (prompt.includes('keyword mnemonic'))", "else if (prompt.includes('Is their reply appropriate')) text = JSON.stringify({ok: false, better: '', note: ''});\n    else if (prompt.includes('keyword mnemonic'))", 1)
+assert 'Is their reply appropriate' in MOCK
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])

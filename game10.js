@@ -119,7 +119,7 @@ async function judgeReply(situ, npcLine, good, text) {
   try {
     const v = await askJSON(`A learner of Turkish is in this moment: ${situ}${npcLine ? `\nSomeone said to them: "${npcLine}"` : ''}\nA good reply would be something like: "${good}"\nThe learner replied: "${text}"\nIgnore spelling, missing Turkish letters and punctuation. Is their reply appropriate and understandable here? Reply with JSON only: {"ok": true or false, "better": "a natural reply close to what they tried", "note": "one short plain-English line"}`, 'quick');
     return { ok: !!v.ok, better: str(v.better), note: str(v.note) };
-  } catch (e) { return { ok: E.loose(text) === E.loose(good), better: good, note: '' }; }
+  } catch (e) { return { ok: E.loose(text) === E.loose(good), better: good, note: '', err: e || 1 }; }
 }
 async function typedReact(text) {
   const D = DLG; if (!D || !text || D.busy) return;
@@ -133,7 +133,7 @@ const typedResult = D => D.typed ? `<div class="me1"><span>Sen</span><em>${esc(D
 
 /* quick key: T shows the English for every line in the dialog */
 document.addEventListener('keydown', e => {
-  if (e.key !== 't' || /INPUT|TEXTAREA/.test(e.target.tagName) || !DLG) return;
+  if (e.key !== 't' || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName) || !DLG) return;
   const ds = [...document.querySelectorAll('#dlg details.en')]; if (!ds.length) return;
   const open = ds.some(d => !d.open); ds.forEach(d => { d.open = open; });
 });

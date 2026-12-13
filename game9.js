@@ -13,7 +13,8 @@ function rankCard(D) {
   return `<div class="rank r${r}"><b>${({ uu: thumbUp(22) + thumbUp(22), u: thumbUp(22), d: thumbDown(22), dd: thumbDown(22) + thumbDown(22) })[r]}</b><div><span>${THUMB[r][1]}</span><small>${myScores(D).length} repl${myScores(D).length > 1 ? 'ies' : 'y'}${rankXP(D) ? ` · +${rankXP(D)} XP bonus` : ''}</small></div></div>`;
 }
 function byeChat() {
-  const D = DLG; if (!D || D.busy) return;
+  const D = DLG; if (!D) return;
+  if (D.busy) { D.busy = false; D.tok = (D.tok || 0) + 1; D.err = ''; } /* a hung reply never traps you: leave now, ignore it if it comes */
   if (!['quest', 'chat'].includes(D.kind) || !myScores(D).length) { const who = D.n ? D.n.name : ''; closeDlg(); if (who) toast(`${who}: Güle güle!`); say('Güle güle!'); return; }
   if (D.q && questState(D.q) === 'open') markStuck(D.q);
   D.rbonus = rankXP(D); if (D.rbonus) addXP(D.rbonus);

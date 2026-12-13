@@ -452,7 +452,7 @@ function walkToSpot(s) {
 }
 function tapWorld(e) {
   if (!W) return;
-  if (DLG) { if (['quest', 'chat'].includes(DLG.kind) && !DLG.busy) byeChat(); else if (['menu', 'cat', 'pmenu', 'thing'].includes(DLG.kind)) closeDlg(); return; }
+  if (DLG) { if (['quest', 'chat'].includes(DLG.kind)) byeChat(); else if (['menu', 'cat', 'pmenu', 'thing'].includes(DLG.kind)) closeDlg(); return; }
   if (e.pointerType === 'mouse') { kbHint(); return; }
   const r = W.cv.getBoundingClientRect();
   const ax = (e.clientX - r.left) * W.dpr / W.U + W.cam.x, ay = (e.clientY - r.top) * W.dpr / W.U + W.cam.y;
@@ -630,11 +630,12 @@ async function npcTurn(text) {
   const D = DLG; if (!D || D.busy || !text) return;
   const seen = !produce() || D.hint || !SAMPLE, copied = seen && (D.opts.some(o => E.loose(o.tr) === E.loose(text)) || !!(D.q && D.q.opts && D.q.opts.some(o => E.loose(o[0]) === E.loose(text))));
   D.showLog = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; dlgRender(); sfx('send');
+  const tok = D.tok = (D.tok || 0) + 1; /* leaving bumps D.tok, so a reply that arrives after that is dropped */
   const g = game(); g.stats.talk++; const hinted = !!D.hintNow; D.hintNow = 0;
   const payTurn = m => { m.hinted = hinted; m.xp = (hinted ? { 3: 3, 2: 2, 1: 1 } : { 3: 8, 2: 5, 1: 2 })[m.score] || 1; addXP(m.xp); };
   const local = D.q && D.q.opts.find(o => E.loose(o[0]) === E.loose(text));
   if (D.kind === 'quest' && (local || !SAMPLE)) {
-    await wait(450);
+    await wait(450); if (D.tok !== tok) return;
     D.msgs[D.msgs.length - 1].score = 1; payTurn(D.msgs[D.msgs.length - 1]);
     if (local && local[2]) return questWin(D.q.win);
     D.hint = 0; D.msgs.push({ who: 'npc', tr: D.q.nudge[0], en: D.q.nudge[1] }); D.opts = D.q.opts.filter(o => o !== local).map(o => ({ tr: o[0], en: o[1] }));
@@ -657,7 +658,7 @@ Reply with JSON only: {"goal_met": ${q ? 'true or false' : 'false'}, "english": 
 "mood" is how their last message landed with you (rude, careless or nonsense: -1; fine: 0; warm, funny or real effort: 1; delightful: 2). "remember" is one short English note, from your point of view, about something new they told you or did that you would remember next time (e.g. 'He runs an AI company in Miami'), or empty. ${q ? 'Only when goal_met is true: "outcome" is one short English line on how it went, from your side (e.g. \'He talked me down to 350 lira\'), and "grade" is "great", "good" or "ok".' : 'Leave outcome and grade empty.'}
 "options" are three short, different things the learner could say next.${q ? ' When goal_met is true, your reply wraps up the scene warmly.' : ''}`;
   try {
-    const v = await askJSON(prompt);
+    const v = await askJSON(prompt); if (D.tok !== tok) return;
     const last = D.msgs[D.msgs.length - 1];
     if (v.fix && v.fix.better && E.loose(v.fix.better) !== E.loose(text)) {
       last.fix = { better: str(v.fix.better), note: str(v.fix.note) };
@@ -675,7 +676,12 @@ Reply with JSON only: {"goal_met": ${q ? 'true or false' : 'false'}, "english": 
     if (wrap) { D.ended = 1; markDaily(q); }
     D.opts = (Array.isArray(v.options) ? v.options : []).slice(0, 3).map(o => ({ tr: str(o && o.tr), en: str(o && o.en) })).filter(o => o.tr);
     sfx('reply'); if (S.settings.auto) say(rp.tr);
-  } catch (e) { D.err = claudeErr(e); D.opts = q ? q.opts.map(o => ({ tr: o[0], en: o[1] })) : []; }
+  } catch (e) {
+    if (D.tok !== tok) return;
+    D.err = claudeErr(e); D.opts = q ? q.opts.map(o => ({ tr: o[0], en: o[1] })) : [];
+    /* the unanswered line goes back into the box, so sending it again doesn't show it twice */
+    const m = D.msgs[D.msgs.length - 1]; if (m && m.who === 'me' && m.tr === text && !m.score) { D.msgs.pop(); D.draft = text; if (!(e && e.daily)) D.err += ' Tekrar gönder · Send it again.'; }
+  }
   D.busy = false; if (DLG === D) dlgRender();
 }
 function addXPday(n) { const L = day(); L.xp = (L.xp || 0) + n; persistLog(); }
