@@ -36,13 +36,17 @@ This explains how the game is put together, so you can find things and change th
 | `game17.js` | Battle mode for boss interviews (`renderBattle`, `bossStart2`, `BOSS2`, modes, battle music) and old-save migration. |
 | `gloss.js` | Tap any Turkish word: local dictionary (`FW` + engine roots + game words), background prefetch of meanings with the quick model (`preScan`/`preRun`), the popup. |
 | `shim.js` | Standalone stand-in for `window.claude`. |
-| `server/server.js` | Railway proxy for AI calls with a per-IP hourly limit. |
+| `tts-shim.js` | Standalone neural voice (`/api/tts`), browser voice on any error or 429. |
+| `account-shim.js` | Standalone accounts: `user`/`db` capabilities backed by `/api/save`, and `window.ekAccount`. Only when the server sets `window.EK_ACCOUNTS`. |
+| `server/server.js` | Railway proxy for AI calls with a per-IP hourly limit and the daily budget. |
+| `server/tts.js` | Google Cloud TTS proxy with a line cache. |
+| `server/accounts.js` | Postgres (only with `DATABASE_URL`): players, save codes, saves, credits. See §9. |
 
 ## 3. State and saves
 
 - `S = { cards, settings, log }` lives in memory, is mirrored to localStorage `ek.v1`, and syncs to the cloud `db` under `data/users/<uid>/`:
   - `settings` (newest `t` wins, except that a save without the intro, or with fewer quests *and* less XP, never replaces one that has more; a deliberate new game sets `settings.reset`)
-- The world waits for the cloud read (`initCloud`: 3 tries, 8/12/16 s, then local). After a merge, `afterMerge()` re-runs `migrateSettings`/`migrateSave`/`applyIdentity`. Standalone (`shim.js`) starts at once, local only.
+- The world waits for the cloud read (`initCloud`: 3 tries, 8/12/16 s, then local). After a merge, `afterMerge()` re-runs `migrateSettings`/`migrateSave`/`applyIdentity`. Standalone (`shim.js`) starts at once, local only, unless the server has accounts (`account-shim.js` sets `window.ekAccount` and provides `db`): then it waits for the cloud read like the artifact.
   - `log` (per-day stats, merged by max)
   - one doc per card `c<hash(id)>` (newest `t` wins, `del:1` tombstones)
 - **Game save** = `S.settings.game` via `game()` / `persistGame()`. Main fields:
@@ -130,3 +134,15 @@ This explains how the game is put together, so you can find things and change th
 - `askJSON(prompt, modelTier='default'|'quick')`. In the artifact the model is picked by claude.ai; standalone defaults to `claude-haiku-5-5` (`EK_MODEL` on the server).
 - **Prompts:** `persona()` (level and gender aware), `npcLevel()` (tier), `relPrompt(n)` (what this NPC remembers about you).
 - **Quick-tier calls:** word lookups, prefetch, judging typed reactions and boss answers.
+
+## 9. Standalone accounts and credits
+
+Only when the Node server has `DATABASE_URL`; without it the server keeps its in-memory budget and none of this exists (the page has no `window.EK_ACCOUNTS`, so `account-shim.js` does nothing and the game is local-only, as on a `file://` page).
+
+- **Player:** an httpOnly cookie `ek_p` (random 32 bytes, `SameSite=Lax`, `Secure` except on localhost). Only `sha256(token)` is stored. The row is created on first need (a save write, an AI call, a voice line, a save code); `GET /api/save` and `GET /api/me` never create one.
+- **Save code:** 6 lowercase words (consonant-vowel-consonant-vowel, ~77 bits), only `sha256` stored. `POST /api/save-code` shows it once (`?rotate=1` makes a new one, the old one stops working and other browsers are signed out). `POST /api/restore {code}` adds a session for this browser (input is forgiving: case, spaces, Turkish letters); 10 tries per IP per hour, generic `400 {"error":"invalid"}`.
+- **Saves:** `players.save` is one JSONB object of the game's docs (`settings`, `log`, `c<hash>`), `save_rev` goes up on every write. `PUT /api/save/doc/<id>` is what `db.doc(path).set()` does (2 MB total per player, JSON only). `account-shim.js` maps `collection().get()` to `GET /api/save`, so `initCloud`'s read/merge/`afterMerge` runs unchanged.
+- **Credits:** every `/api/sample` call and every uncached voice line reserves its worst case, then settles to the real cost, in one Postgres transaction that row-locks the day's `budget`, the player, `usage` and `ip_usage` (always in that order). Free allowance first (`EK_FREE_USD_PER_DAY`, also capped per IP at `EK_FREE_IP_MULT` ×), then `players.paid_usd`; the global `EK_DAILY_BUDGET_USD` is checked in the same transaction. Out of credits → `429 {"error":"credits"}` → shim.js throws `{code:'rate_limited', credits:true}` → `claudeErr` says “Bugünlük kredin bitti…”. Global budget → `429 {"error":"daily limit"}` as before.
+- **Tables:** `players` (token_hash, code_hash, save, save_rev, paid_usd), `sessions` (extra browsers), `usage` (player × UTC day: usd, free_usd), `ip_usage` (ip × day), `budget` (day), `payments` (scaffold for Stripe; nothing writes it yet), `migrations`.
+- **Client API for a later UI:** `window.ekAccount.me()` → `{saved, creditsLeft}`; `saveCode()` → `{saved, code?}`; `rotate()` → `{saved, code}`; `restore(code)` → `{ok}` or `{ok:false, error:'invalid'|'slow down'|'offline'}` (clears the local copy; reload afterwards).
+- **Tests:** `tests/server_accounts.js` (mocked upstreams, throwaway DB) and `tests/standalone_accounts.py` (Playwright against the server).
