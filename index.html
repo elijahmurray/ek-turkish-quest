@@ -363,7 +363,7 @@ details.en{margin:0}details.en summary{min-height:30px;font-size:14px}
 #gloss .gw{font-size:22px;flex:1;min-width:0;overflow-wrap:anywhere}#gloss .spk{width:40px;height:40px}#gloss .x{flex:none}
 #gloss .ge{font-size:17px;margin:4px 0 2px;font-weight:600}
 .gparts{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}.gparts span{display:flex;flex-direction:column;background:var(--soft);border-radius:8px;padding:3px 7px}.gparts span b{font-size:15px}.gparts span small{font-size:11px;color:var(--mute)}.gparts i{font-style:normal;color:var(--mute)}
-body:has(main.world) .toast{top:calc(72px + env(safe-area-inset-top));bottom:auto}
+body:has(main.world) .toast{top:calc(12px + env(safe-area-inset-top));bottom:auto}
 .hearts-s{display:block;color:#e0533a;font-size:12px;letter-spacing:1px;line-height:1.2}.hearts-s i{font-style:normal;color:var(--line)}
 .idiom{margin:10px 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,#f3b742 14%,var(--bg));border:1.5px solid #f3b742}.idiom small{color:var(--mute)}
 .outc{display:block;margin:2px 0 6px}.outc i{font-style:normal;font-weight:800;font-size:12px;padding:2px 8px;border-radius:99px;margin-right:6px;background:var(--soft)}
@@ -498,6 +498,24 @@ body.game .brand small{display:none}
 .wcard .cw{font-size:32px;font-weight:800}
 .wcard.r2{border-color:#3a68b0}.wcard.r2 .cw{color:#3a68b0}.wcard.r3{border-color:#e9a920;box-shadow:0 0 0 3px rgba(233,169,32,.3)}.wcard.r3 .cw{color:#b5801a}
 .ok1{font-size:13px;color:#2a8f7a;margin:-2px 0 8px;padding-left:2px}
+.wildl span i{font-style:normal;font-size:11px;color:#8a6e55;font-weight:600}.wildl span.rs{background:#fde3d6;border-color:#e0533a}
+.dx .tm{font-style:normal;font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 7px;background:#eee}.dx .tm.t0{background:#f9e3b0;color:#8a5a00}.dx .tm.tr{background:#fde3d6;color:#b23a1f}.dx .tm.t1{background:#e3f1ff;color:#2f5f9e}.dx .tm.t2{background:#dff3ea;color:#1f7a5e}.dx .tm.t3{background:#efe3ff;color:#6b3aa8}
+.imap{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.dist{display:flex;align-items:center;gap:10px;text-align:left;background:var(--paper2);border:2px solid var(--gold);border-radius:8px;padding:8px 10px;color:var(--ink2)}
+.dist .n{flex:none;width:26px;height:26px;border-radius:6px;background:var(--wood);color:var(--paper);display:grid;place-items:center;font-family:var(--px);font-weight:700}
+.dist .tx{flex:1;min-width:0;display:flex;flex-direction:column}.dist .tx b{font-size:15px}.dist .tx small{font-size:12px;color:var(--mute2);line-height:1.25}.dist .tx small.pg{color:#2a8f7a;font-weight:700}
+.dist .st{flex:none;font-family:var(--px);font-weight:600;font-size:13px;color:#c8442c}
+.dist.soon{opacity:.55}.dist.soon .st{color:var(--mute2)}.dist.here{border-color:#2a8f7a}.dist.here .st{color:#2a8f7a}
+.dbox .opts button small,.chs .ch small{white-space:normal!important;overflow:visible!important}
+.letter{background:#fffaf0;border:2px solid var(--gold);border-radius:6px;padding:10px 12px;margin:0 0 6px;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #f0dfba}
+.letter .ll{margin:0 0 7px;display:flex;flex-direction:column}.letter .ll .trl{font-size:17px;font-weight:700;font-style:italic;font-family:Georgia,'Times New Roman',serif}.letter .ll small{font-size:12px;color:var(--mute2)}.letter .ll.sig{text-align:right;margin-top:8px}
+.nazar{width:44px;height:44px;flex:none}.nzrow{display:flex;gap:12px;align-items:center;margin:0 0 8px}
+.tip{position:absolute;left:10px;right:10px;top:84px;z-index:7;display:flex;gap:10px;align-items:center;background:#fdf3dc;color:#3b2a20;border:3px solid #5b3a24;border-radius:8px;padding:8px 10px;box-shadow:0 4px 0 rgba(40,24,12,.35);animation:lkIn .2s ease-out}
+.tip[hidden],.tip.behind{display:none}.tip .nazar{width:32px;height:32px}.tip>div{flex:1;display:flex;flex-direction:column;font-size:13.5px;line-height:1.3}.tip b{font-family:var(--px);font-weight:600;font-size:15px}
+.tip button{flex:none;border:3px solid #5b3a24;border-radius:6px;background:#c8442c;color:#fff;font-weight:800;min-height:38px;padding:0 10px;box-shadow:0 2px 0 #5b3a24}
+.idk{display:block;margin:10px auto 0;background:none;border:0;color:var(--mute);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px;min-height:40px}
+.chs .ch.idk b{color:var(--mute2)}
+.imptx{width:100%;min-height:120px;border-radius:6px;border:3px solid var(--wood);background:#fffdf6;color:var(--ink2);padding:8px 10px;font:inherit;font-size:15px}
 .wildl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.wildl span{background:#f9e3b0;border:1.5px solid #e9a920;border-radius:99px;padding:3px 10px;font-weight:700}
 </style>
 <script>
@@ -1642,7 +1660,8 @@ function vSession() {
           : `<div class="count"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle class="run" cx="60" cy="60" r="52"/></svg><span>Say it<br>out loud</span></div>`}
         <button class="btn alt wide" data-act="reveal">Show me</button></div>`}`;
   }
-  return `<div class="wrap">${top}<button class="tag" data-act="rule-peek" data-id="${esc(u.rule)}">${esc(ruleName(u.rule))}</button><p class="lead">${LEADS[c.mode]}</p>${body}${fb && c.mode !== 'say' ? feedback() : ''}</div>`;
+  const idk = !fb && ['listen', 'pick', 'choice'].includes(c.mode) ? '<button class="idk" data-act="idk">Bilmiyorum — I don’t know</button>' : '';
+  return `<div class="wrap">${top}<button class="tag" data-act="rule-peek" data-id="${esc(u.rule)}">${esc(ruleName(u.rule))}</button><p class="lead">${LEADS[c.mode]}</p>${body}${idk}${fb && c.mode !== 'say' ? feedback() : ''}</div>`;
 }
 function opts(list, ans, tr) {
   const fb = SES.cur.fb;
@@ -1664,7 +1683,7 @@ function traceHTML(u) {
 function feedback() {
   const c = SES.cur, u = c.u, fb = c.fb, ok = fb.res === 'right';
   const why = u.kind === 'choice' ? u.why : u.why || (u.kind === 'form' ? `${ruleName(u.rule)}.` : '');
-  return `<div class="fb ${fb.res}"><div class="v">${ok ? 'Doğru!' : 'Not quite'}${fb.xp ? ` <span class="xp">+${fb.xp}</span>` : ''}</div>
+  return `<div class="fb ${fb.res}"><div class="v">${ok ? 'Doğru!' : fb.idk ? 'Here’s the answer' : 'Not quite'}${fb.xp ? ` <span class="xp">+${fb.xp}</span>` : ''}</div>
     ${u.kind !== 'choice' ? `<div class="answ"><b class="trl">${esc(u.tr)}</b>${spk(u.tr)}</div><p style="margin:0 0 6px">${esc(u.en)}</p>` : ''}
     ${why && (!ok || u.kind === 'choice') ? `<p class="mute" style="margin:6px 0 0">${nt(why)}</p>` : ''}
     ${u.kind === 'form' && !ok ? `<details><summary>How it’s built</summary>${traceHTML(u)}</details>` : ''}
@@ -2158,21 +2177,26 @@ const qDone = id => game().q[id] === 'done';
 function questState(q) {
   if (q.career && q.career !== (game().career || 'ent')) return 'hidden';
   if (qDone(q.id)) return 'done';
+  if (q.tier && dtier(q.map) < q.tier) return 'locked';
   if ((q.after || []).some(a => !qDone(a) && !(QMAP[a] && QMAP[a].career && QMAP[a].career !== (game().career || 'ent')))) return 'locked';
   if (q.giver && !game().given[q.id]) return 'give';
   if (level() < qlv(q)) return 'gated';
   return 'open';
 }
 function objective() {
+  const live = q => ['give', 'open', 'gated'].includes(questState(q));
+  const local = QUESTS.filter(q => (q.map || 'village') === CURMAP && live(q) && !q.career);
+  const far = QUESTS.find(q => (q.map || 'village') !== CURMAP && live(q) && !q.career);
+  if (!local.length && far) { const hop = nextHop(CURMAP, far.map || 'village'); return { q: far, text: hopText(CURMAP, hop), npc: hopNpc(CURMAP, hop), travel: 1, to: hop }; }
   for (const q of QUESTS) {
     const s = questState(q);
-    if (['give', 'open', 'gated'].includes(s) && (q.map || 'village') !== CURMAP) { const to = q.map || 'village'; return { q, text: `Take the dolmuş to ${MAPS[to].name} — Erol is at the bus stop`, npc: CURMAP === 'village' ? 'erol' : 'erol2', travel: 1, to }; }
+    if ((q.map || 'village') !== CURMAP) continue;
     if (s === 'give') return { q, text: `Talk to ${NPC[q.giver].name} — ${NPC[q.giver].where}`, npc: q.giver };
     if (s === 'open' && q.stones && runeCount() < q.stones) return { q, text: `Win ${q.stones} Ek stones in trials at ${trainerPlace()} (${runeCount()}/${q.stones})`, npc: trainerId(), gated: 1 };
     if (s === 'open') return { q, text: q.react ? `Bring the bread back to ${NPC[q.npc].name}` : q.goal, npc: q.npc, where: NPC[q.npc].where };
     if (s === 'gated') return { q, text: `Reach Lv ${qlv(q)} to continue — train with ${NPC[trainerId()].name} or chat with people`, npc: trainerId(), gated: 1 };
   }
-  return { text: qDone('l6') ? 'Chapter 2 complete — Istanbul is next' : 'Chapter complete — Limanlı is next', done: 1 };
+  return { text: CURMAP === 'kadikoy' ? `Kadıköy Level ${'I'.repeat(dtier('kadikoy'))} — calm more of its words, or try another district` : qDone('l6') ? 'Istanbul awaits — take the ferry' : 'Chapter complete — Limanlı is next', done: 1 };
 }
 function npcMarker(id) {
   const ob = objective(); if (ob.travel && ob.npc === id) return '!';
@@ -2323,8 +2347,8 @@ function paintStatic() {
   const objs = [];
   for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) { const t = TER[j][i]; if ('ToTtF'.includes(t)) objs.push({ j, f: () => obj(t, i, j) }); }
   BLD.forEach(b => objs.push({ j: b.y + b.h - 1, f: () => house(b) }));
-  DECOR.forEach(d => objs.push({ j: d.y, f: () => decor(d) }));
-  objs.push({ j: 4, f: bus });
+  DECOR.forEach(d => { if (!d.tier || dtier(CURMAP) >= d.tier) objs.push({ j: d.y, f: () => decor(d) }); });
+  if (MAPS[CURMAP].bus !== false) objs.push({ j: 4, f: bus });
   objs.sort((a, b) => a.j - b.j).forEach(o => o.f());
   function obj(t, i, j) {
     const X = i * 16, Y = j * 16;
@@ -2376,6 +2400,7 @@ function paintStatic() {
     if (d.k === 'fence') { R(X, Y + 6, 16, 2, '#c29a6b'); R(X, Y + 10, 16, 2, '#c29a6b'); R(X + 2, Y + 3, 3, 11, '#d8b384'); R(X + 11, Y + 3, 3, 11, '#d8b384'); R(X + 2, Y + 3, 3, 1, '#ead0a8'); R(X + 11, Y + 3, 3, 1, '#ead0a8'); }
     if (d.k === 'cat') { x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(X + 3, Y + 12, 10, 2); const o = '#e8913a', o2 = '#c76f22'; R(X + 4, Y + 7, 9, 5, o); R(X + 3, Y + 8, 11, 3, o); R(X + 10, Y + 4, 5, 5, o); R(X + 10, Y + 3, 1, 1, o); R(X + 14, Y + 3, 1, 1, o); R(X + 11, Y + 6, 1, 1, '#2a2233'); R(X + 13, Y + 6, 1, 1, '#2a2233'); R(X + 12, Y + 7, 1, 1, '#f39c8f'); for (let k = 0; k < 3; k++) R(X + 5 + k * 2, Y + 7, 1, 3, o2); R(X + 2, Y + 10, 3, 1, o2); R(X + 1, Y + 9, 1, 1, o2); }
     if (d.k === 'fishbox' || d.k === 'ferry' || d.k === 'parasol') decor2(x, R, d, X, Y);
+    if (d.k === 'bunting') decor3(x, R, d, X, Y);
     if (d.k === 'boat') { R(X - 2, Y + 6, 22, 7, '#2a6fb0'); R(X - 1, Y + 5, 20, 2, '#ffffff'); R(X + 1, Y + 13, 16, 1, '#1f5a92'); R(X - 2, Y + 8, 22, 1, '#e74c3c'); R(X + 7, Y - 6, 1, 12, '#7a5233'); R(X + 8, Y - 5, 6, 7, '#f6f1e6'); R(X + 8, Y - 5, 6, 1, '#ffffff'); }
   }
   function bus() {
@@ -2397,11 +2422,11 @@ let W = null, DLG = null;
 function worldMount() {
   const m = $('#main');
   if (!$('#gwrap')) {
-    m.innerHTML = `<div id="gwrap"><canvas id="gcv" aria-label="Village map: tap to walk, tap a person to talk"></canvas><div id="hud"></div><button id="gq" data-act="g-quest"></button><div id="dlg" hidden></div><div id="look" class="look" hidden></div></div>`;
+    m.innerHTML = `<div id="gwrap"><canvas id="gcv" aria-label="Village map: tap to walk, tap a person to talk"></canvas><div id="hud"></div><button id="gq" data-act="g-quest"></button><div id="dlg" hidden></div><div id="look" class="look" hidden></div><div id="tip" class="tip" hidden></div></div>`;
     worldInit();
   }
   hud(); if (DLG) dlgRender();
-  { const g0 = game(); if (g0.pendingTame != null) { const k = g0.pendingTame; g0.pendingTame = null; persistGame(); setTimeout(() => toast(k ? `${k} word${k > 1 ? 's' : ''} tamed — pouch ${wildWords().length}/${pouchCap()}` : 'No words tamed this time. Try again!'), 400); } }
+  { const g0 = game(); if (g0.pendingTame != null) { const k = g0.pendingTame; g0.pendingTame = null; persistGame(); setTimeout(() => toast(k ? `${k} word${k > 1 ? 's' : ''} calmed down — pouch ${wildWords().length}/${pouchCap()}` : 'They’re still restless. Try again!'), 400); } }
   const g = game(); if (g.pendingRune && !DLG) { DLG = { kind: 'rune', id: g.pendingRune }; g.pendingRune = null; persistGame(); setTimeout(() => { dlgRender(); sfx('ok'); }, 250); }
 }
 function worldInit() {
@@ -2550,7 +2575,7 @@ function openNpc(n) {
 }
 const GATE = ['Biraz daha pratik yap, sonra gel!', 'Practice a bit more, then come back!'];
 const STONEGATE = ['Limanlı zor bir yer, kardeşim. Önce Hasan Amca’dan birkaç Ek taşı kazan.', 'Limanlı is a tough place, brother. First win a few Ek stones from Hasan Amca.'];
-function closeDlg() { if (DLG && DLG.timer) clearTimeout(DLG.timer); DLG = null; setTimeout(nextSetup, 350); const d = $('#dlg'); if (d) { d.hidden = true; d.innerHTML = ''; } hud(); }
+function closeDlg() { if (DLG && DLG.timer) clearTimeout(DLG.timer); DLG = null; setTimeout(layoutTip, 0); setTimeout(nextSetup, 350); const d = $('#dlg'); if (d) { d.hidden = true; d.innerHTML = ''; } hud(); }
 function line(tr, en, showEn) { return `<div class="nl"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><b class="trl" style="flex:1">${esc(tr)}</b>${spk(tr)}</div>${showEn ? `<div class="mute">${esc(en)}</div>` : `<details class="en"><summary>English</summary>${esc(en)}</details>`}</div>`; }
 function dlgRender() {
   const d = $('#dlg'); if (!d || !DLG) return;
@@ -2558,8 +2583,7 @@ function dlgRender() {
   const head = n ? dhead(n, D.msgs && D.msgs.length > 2) : '';
   let body = '';
   if (D.kind === 'intro') {
-    body = !D.page ? `<div class="plate solo">Çamlıköy</div><p class="story">Your grandmother Nermin left you two things: her blue nazar, and a note. <i>“Go back to Çamlıköy, where I grew up. Find my words.”</i></p><p class="story">So here you are, stepping off the dolmuş with the nazar around your neck. Strange — it’s glowing.</p><div class="row end"><button class="btn co" data-act="g-ipage">Devam ▶</button></div>`
-      : `<div class="plate solo">How to play</div><ul class="tips"><li>Tap the ground to walk, tap people to talk.</li><li><b class="mk r">!</b> quest &nbsp; <b class="mk">…</b> quick chat &nbsp; <b class="mk y">★</b> daily request</li><li>Words hide in tall grass, rocks and pots.</li><li>Your energy refills with tea — or tomorrow.</li></ul><div class="row end"><button class="btn alt" data-act="g-import">Import my words</button><button class="btn co" data-act="g-intro">Hadi gidelim ▶</button></div>`;
+    body = dlgIntro(D);
   } else if (D.kind === 'give') {
     body = `${head}${line(D.q.give[0], D.q.give[1], showEn)}<div class="opts"><button data-act="g-accept"><b>${esc(D.q.accept[0])}</b><small>${esc(D.q.accept[1])}</small></button></div>`;
   } else if (D.kind === 'gate') {
@@ -2574,10 +2598,10 @@ function dlgRender() {
   } else if (D.kind === 'menu') {
     const a = AMB[n.id];
     body = `${head}${line(a[0], a[1], showEn)}<div class="opts">
-      ${n.trainer && qDone('q3') ? `<button data-act="g-trials"><b>Stone trials</b><small>Win Ek stones · ${runeCount()} so far</small></button>` : ''}${n.trainer ? `<button data-act="g-tame"><b>Train with ${esc(n.name)}</b><small>${wildWords().length ? `Tame your ${wildWords().length} wild word${wildWords().length > 1 ? 's' : ''} · frees pouch space` : 'A round of practice · XP for every right answer'}</small></button><button data-act="g-hands"><b>Listen and repeat</b><small>Hands-free audio lesson</small></button>` : ''}
+      ${n.trainer && qDone('q3') ? `<button data-act="g-trials"><b>Stone trials</b><small>Win Ek stones · ${runeCount()} so far</small></button>` : ''}${n.trainer ? `<button data-act="g-tame"><b>Train with ${esc(n.name)}</b><small>${wildWords().length ? `Calm your ${wildWords().length} wild or restless word${wildWords().length > 1 ? 's' : ''} · frees pouch space` : 'A round of practice · XP for every right answer'}</small></button><button data-act="g-hands"><b>Listen and repeat</b><small>Hands-free audio lesson</small></button>` : ''}
       ${REST[n.id] && !(game().rest || {})[n.id] && energy() < EMAX ? `<button data-act="g-rest"><b>${esc(REST[n.id][0])}</b><small>${esc(REST[n.id][1])} · +${REST[n.id][2]} energy</small></button>` : ''}
       ${SAMPLE && !chatDone(n.id) ? `<button data-act="g-chat"><b>Sohbet et</b><small>${esc(chatTopic(n.id).goal)} · +${chatTopic(n.id).xp} XP</small></button>` : ''}
-      ${n.id === 'erol' && qDone('q8') ? `<button data-act="g-travel" data-v="liman"><b>Limanlı’ya gidelim!</b><small>Ride the dolmuş to Limanlı</small></button>` : ''}${n.id === 'erol2' ? `<button data-act="g-travel" data-v="village"><b>Köye dönelim.</b><small>Ride back to Çamlıköy</small></button>` : ''}
+      ${n.id === 'erol' && qDone('q8') ? `<button data-act="g-travel" data-v="liman"><b>Limanlı’ya gidelim!</b><small>Ride the dolmuş to Limanlı</small></button>` : ''}${n.id === 'erol2' ? `<button data-act="g-travel" data-v="village"><b>Köye dönelim.</b><small>Ride back to Çamlıköy</small></button>` : ''}${(n.id === 'necati' && qDone('l6')) || n.id === 'kenan' ? `<button data-act="g-imap"><b>${n.id === 'kenan' ? 'Haritaya bakalım' : 'İstanbul’a gidelim!'}</b><small>Choose a district</small></button>` : ''}
       <button data-act="g-close"><b>Görüşürüz!</b><small>See you!</small></button></div>`;
   } else if (D.kind === 'quest' || D.kind === 'chat') {
     body = `${head}${D.kind === 'quest' ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}<div class="dlog">${exchange(D, showEn)}${D.err ? `<p class="err">${esc(D.err)}</p>` : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
@@ -2585,26 +2609,28 @@ function dlgRender() {
       ${D.ended ? `<div class="row end"><button class="btn co" data-act="g-close">Görüşürüz ▶</button></div>` : SAMPLE ? `<div class="inrow">${DICT ? `<button class="mic ${DSTATE === 'listening' ? 'on' : ''}" data-act="g-mic" aria-label="Speak">${MIC}</button>` : ''}<input type="text" id="gIn" value="${esc(D.draft || '')}" placeholder="${produce() ? 'Say it your way…' : 'Say it in Turkish'}" autocomplete="off" enterkeyhint="send"><button class="send" data-act="g-send" aria-label="Send" ${D.busy ? 'disabled' : ''}>${SEND}</button></div>`
         : `<p class="note">Tap a reply to hear it, say it out loud, then tap it again to say it.</p>`}`;
   } else if (D.kind === 'reward') {
-    const nextAct = D.idiom ? 'g-idiom' : D.q.id === 'q8' || D.q.id === 'l6' ? 'g-chapter' : 'g-close';
+    const nextAct = D.idiom ? 'g-idiom' : D.q.id === 'q8' ? 'g-chapter' : 'g-close';
     body = `${head}${line(D.win[0], D.win[1], showEn)}<div class="qdone"><p class="qd-t">${D.q.daily ? 'Request done' : 'Quest complete'}</p><b class="qd-n">${esc(D.q.title)}</b>
       ${D.outcome ? `<span class="outc g-${D.grade}"><i>${D.grade === 'great' ? 'Great' : D.grade === 'ok' ? 'Okay' : 'Good'}</i> ${esc(D.outcome)}</span>` : ''}
       <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.map(esc).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">♥ ${esc(NPC[D.q.npc].name)}</span>` : ''}</div></div>
       <div class="row end"><button class="btn co" data-act="${nextAct}">Devam ▶</button></div>`;
   } else if (D.kind === 'idiom') {
-    body = `${head}${idiomCard(n, D.idiom)}<div class="row end"><button class="btn co" data-act="${D.q && (D.q.id === 'q8' || D.q.id === 'l6') ? 'g-chapter' : 'g-close'}">Devam ▶</button></div>`;
+    body = `${head}${idiomCard(n, D.idiom)}<div class="row end"><button class="btn co" data-act="${D.q && (D.q.id === 'q8') ? 'g-chapter' : 'g-close'}">Devam ▶</button></div>`;
   } else if (D.kind === 'chapter') {
     body = `<div class="chap"><p class="lead">Chapter 1 complete</p><h2>Çamlıköy → Limanlı</h2><p>You talked your way out of the village. Next stop: <b>Limanlı</b>, a harbor town — jobs, a ferry, and a much faster crowd.</p>
       <div class="journey">${journey()}</div><p class="note">Erol’s dolmuş is waiting at the bus stop. You can always ride back to visit.</p><button class="btn co wide" data-act="g-travel" data-v="liman">Ride to Limanlı</button></div>`;
   }
   if (!body) body = dlg2(D) || '';
   d.innerHTML = `<div class="dbox ${D.kind}">${body}</div>`; d.hidden = false; paintCats(); typeIn(d, D);
+  if (D.kind === 'quest' && SAMPLE) tip('talk');
+  layoutTip();
   const q = $('#gq'); if (q) q.hidden = true;
   paintPortraits();
   const lg = d.querySelector('.dlog'); if (lg) lg.scrollTop = lg.scrollHeight;
 }
 function journey() {
   const L = level(), done = qDone('q8');
-  return [['Çamlıköy', 'village', 1, true], ['Limanlı', 'harbor town', 8, done], ['İstanbul', CAREERS[game().career || 'ent'].goal.toLowerCase(), 15, false]].map(([t, s, lv, open], i) => `<div class="jn ${open ? 'open' : ''}"><span>${i + 1}</span><b>${t}</b><small>${open ? s : `Lv ${lv}+ · locked`}</small></div>`).join('<i></i>');
+  return [['Çamlıköy', 'village', 1, true], ['Limanlı', 'harbor town', 8, done], ['İstanbul', 'districts', 15, qDone('l6')]].map(([t, s, lv, open], i) => `<div class="jn ${open ? 'open' : ''}"><span>${i + 1}</span><b>${t}</b><small>${open ? s : `Lv ${lv}+ · locked`}</small></div>`).join('<i></i>');
 }
 async function npcTurn(text) {
   const D = DLG; if (!D || D.busy || !text) return;
@@ -2622,7 +2648,7 @@ async function npcTurn(text) {
   const prompt = `${persona()}
 This is a role-playing game set in ${MAPS[CURMAP].desc}. You are ${n.name}, ${n.role}. Stay in character. ${npcLevel()}
 ${relPrompt(n)}
-React like a real person: warmth and effort make you warmer; rudeness, nonsense or zero effort make you cooler. In a negotiation or a request, a weak attempt gets a worse result. The goal can be met with a mediocre result: grade it honestly.
+${q && q.tier === 2 ? 'This is a Level II scene: speak naturally at B1+, a little faster, with everyday expressions.\n' : ''}React like a real person: warmth and effort make you warmer; rudeness, nonsense or zero effort make you cooler. In a negotiation or a request, a weak attempt gets a worse result. The goal can be met with a mediocre result: grade it honestly.
 ${q ? `The learner's goal in this scene (they see it in English): ${q.goal}\nThe goal is met when: ${q.success}.\nHelp them get there naturally, but don't do it for them; if they're stuck, nudge with a simpler question.${stuck ? ' They have been trying for a while: make your nudge very direct, almost telling them what to say.' : ''}${wrap ? ' This is the last turn of this chat: if the goal is not met yet, wrap up warmly in one sentence (you have to get back to work) and set goal_met false.' : ''}` : ''}
 They speak through speech-to-text or quick typing: ignore spelling, missing Turkish letters, capitals and punctuation. Only correct grammar, word choice or meaning, and only the single most useful fix.
 Conversation:
@@ -2695,6 +2721,7 @@ function openBag() {
 /* ---------- import (Duolingo / Anki words) ---------- */
 let IMP = { text: '', busy: false, res: null };
 function openImport() {
+  if ($('#gwrap')) { DLG = { kind: 'import', src: DLG && DLG.kind === 'import' ? DLG.src : null }; dlgRender(); return; }
   let s = $('#sheet'); if (!s) { s = document.createElement('div'); s.id = 'sheet'; document.body.append(s); }
   const r = IMP.res;
   s.innerHTML = `<div class="sh-bg" data-act="peek-close"></div><div class="sh" role="dialog" aria-modal="true" aria-label="Import your words">
@@ -2744,7 +2771,7 @@ async function runImport() {
   if (focus && focus.length) { S.settings.focus = [...new Set(['glue', 'script', ...focus])]; persistSettings(); }
   IMP.busy = false;
   IMP.res = { head: head || `Imported ${n} words`, sub: `${n} words seeded as already known — they’ll come back as light reviews, not new items.${bonus ? ` +${bonus} XP head start.` : ''}${focus && focus.length ? ` Focus set to: ${focus.map(ruleName).join(', ')}.` : ''}`, summary };
-  if ($('#sheet') && !$('#sheet').hidden) openImport();
+  if (DLG && DLG.kind === 'import') dlgRender(); else if ($('#sheet') && !$('#sheet').hidden) openImport();
   hud();
 }
 
@@ -2752,13 +2779,13 @@ function gameAct(a, t) {
   switch (a) {
     case 'g-close': closeDlg(); break;
     case 'g-intro': game().intro = 1; persistGame(); closeDlg(); break;
-    case 'g-ipage': DLG.page = 1; dlgRender(); break;
+    case 'g-ipage': DLG.page = (DLG.page || 0) + 1; dlgRender(); break;
     case 'g-idiom': DLG.kind = 'idiom'; dlgRender(); break;
     case 'g-log': openLog(); break;
     case 'g-look': say(t.dataset.w); break;
     case 'g-start': setStart(t.dataset.v); DLG = t.dataset.v === 'lots' ? { kind: 'place' } : null; if (DLG) dlgRender(); else closeDlg(); break;
     case 'g-place-test': startPlacement(); break;
-    case 'g-career': { const g2 = game(); g2.career = t.dataset.v; persistGame(); SPR.clear(); closeDlg(); toast(`You’re a ${CAREERS[g2.career].en.toLowerCase()} now. Bol şans!`); break; }
+    case 'g-career': { const g2 = game(); g2.career = t.dataset.v; persistGame(); SPR.clear(); closeDlg(); toast(`You’re ${/^[aeiou]/i.test(CAREERS[g2.career].en) ? 'an' : 'a'} ${CAREERS[g2.career].en.toLowerCase()} now. Bol şans!`); break; }
     case 'g-catjoin': { const g2 = game(); g2.cat = 1; persistGame(); W.cat = null; const w = catchWord('kedi', 'cat'); DLG = w ? { kind: 'catch', w } : null; if (DLG) dlgRender(); else closeDlg(); break; }
     case 'g-sozdex': closeDlg(); openSozdex(); break;
     case 'g-stones': closeDlg(); openStones(); break;
@@ -2770,7 +2797,11 @@ function gameAct(a, t) {
     case 'g-wdrill': $('#sheet').hidden = true; closeDlg(); startDrill({ rules: ['word'], size: 10, back: 'world', ids: shuffle(Object.keys(game().words || {}).map(w => 'z:' + w)).slice(0, 10) }); break;
     case 'g-boss': bossStart(); break;
     case 'g-bpick': bossPick(t.dataset.v); break;
-    case 'g-import': game().intro = 1; persistGame(); closeDlg(); openImport(); break;
+    case 'g-import': { const fromIntro = DLG && DLG.kind === 'intro'; if (fromIntro) { game().intro = 1; persistGame(); } IMP.res = null; DLG = { kind: 'import', src: null, back: fromIntro ? 'intro' : null }; dlgRender(); break; }
+    case 'g-impsrc': DLG.src = t.dataset.v; dlgRender(); break;
+    case 'g-impback': IMP.text = ($('#impText') || {}).value || IMP.text; DLG.src = null; dlgRender(); break;
+    case 'g-impdone': IMP.res = null; closeDlg(); break;
+    case 'g-tipok': tipOk(); break;
     case 'g-import-go': runImport(); break;
     case 'g-accept': { const q = DLG.q; game().given[q.id] = 1; persistGame(); say(q.accept[0]); closeDlg(); toast(`New quest: ${q.title}`); break; }
     case 'g-react': {
@@ -2793,8 +2824,10 @@ function gameAct(a, t) {
     case 'g-quest': { const o = objective(); if (o.npc && !o.done) { const n = NPC[o.npc]; toast(`${n.name}: ${n.where}`); walkToNpc(n); } else if (o.done) openBag(); break; }
     case 'g-chapter': DLG.kind = DLG.q && DLG.q.id === 'l6' ? 'chapter2' : 'chapter'; dlgRender(); break;
     case 'g-travel': travel(t.dataset.v); break;
+    case 'g-imap': DLG = { kind: 'imap' }; dlgRender(); break;
     case 'g-cut': { const D = DLG; if (D.i < D.b.pages.length - 1) { D.i++; dlgRender(); const p = D.b.pages[D.i]; if (p[0] !== 'nar') say(p[1]); } else { const g2 = game(); g2.seen = g2.seen || {}; g2.seen[D.b.id] = 1; if (D.b.after) D.b.after(); persistGame(); hud(); closeDlg(); } break; }
     case 'g-wpick': wildPick(t.dataset.v); break;
+    case 'g-widk': { const D = DLG; if (D && D.kind === 'wild' && D.phase === 'ask') { if (D.src === 'review') { const id = 'z:' + D.w.tr; record(id, zUnit(id), 'again'); } D.phase = 'idk'; dlgRender(); say(D.w.tr); } break; }
     case 'g-wpick2': wildPick2(t.dataset.v); break;
     case 'g-tame': startTraining(); break;
     case 'g-rest': { const n2 = DLG.n; if (restEnergy(n2.id, REST[n2.id][2])) { toast(`${REST[n2.id][0]}… +${REST[n2.id][2]} energy`); sfx('ok'); } dlgRender(); break; }
@@ -3020,6 +3053,8 @@ function dlg2(D) {
   if (D.kind === 'wild') return dlgWild(D);
   if (D.kind === 'note') return dlgNote(D);
   if (D.kind === 'pmenu') return dlgPMenu();
+  if (D.kind === 'imap') return dlgIMap();
+  if (D.kind === 'import') return dlgImport(D);
   const su = dlgSetup(D); if (su) return su;
   const n = D.n, showEn = !!S.settings.showEn;
   const head = n ? `<div class="dh">${portrait(n)}<div><b>${esc(n.name)}</b><small>${esc(n.sub)}</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>` : '';
@@ -3050,8 +3085,8 @@ function sheet(html) { let s = $('#sheet'); if (!s) { s = document.createElement
 function openSozdex() {
   const ws = myWords(), n = ws.filter(w => caught(w.tr)).length;
   const wl = wildWords();
-  sheet(`<h2 style="font-size:28px">Kese</h2><p class="mute" style="margin:2px 0 8px">${wl.length}/${pouchCap()} wild words in your pouch${wl.length ? ` — tame them with ${esc(NPC[trainerId()].name)}` : ''}. ${n} of ${ws.length} words of Nermin’s book found.</p>${wl.length ? `<div class="wildl">${wl.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}
-    <div class="dex">${ws.map((w, i) => { const c = caught(w.tr), s = c ? wstage(w) : 0; return `<button class="dx r${w.r} ${c ? '' : 'un'}" data-act="g-word" data-w="${esc(w.tr)}"><small>#${String(i + 1).padStart(2, '0')}</small><b>${c ? esc(wforms(w)[s]) : '? ? ?'}</b><span class="st">${c ? [...Array(4)].map((_, k) => `<i class="${k <= s ? 'on' : ''}"></i>`).join('') : ''}</span></button>`; }).join('')}</div>`);
+  sheet(`<h2 style="font-size:28px">Kese</h2><p class="mute" style="margin:2px 0 8px">${wl.length}/${pouchCap()} wild or restless words in your pouch. Words calm down each time you show you know them — then come back days later to check. Show them often enough and they turn loyal. ${n} of ${ws.length} words of Nermin’s book found.</p>${wl.length ? `<div class="wildl">${wl.map(w => `<span class="${mood(w).s ? 'rs' : ''}">${esc(w)} <i>${mood(w).s ? 'restless' : 'wild'}</i></span>`).join('')}</div>` : ''}
+    <div class="dex">${ws.map((w, i) => { const c = caught(w.tr), s = c ? wstage(w) : 0; return `<button class="dx r${w.r} ${c ? '' : 'un'}" data-act="g-word" data-w="${esc(w.tr)}"><small>#${String(i + 1).padStart(2, '0')}</small><b>${c ? esc(wforms(w)[s]) : '? ? ?'}</b><span class="st">${c ? [...Array(4)].map((_, k) => `<i class="${k <= s ? 'on' : ''}"></i>`).join('') : ''}</span>${c ? `<em class="tm t${mood(w.tr).restless ? 'r' : mood(w.tr).s}">${mood(w.tr).restless ? 'Huzursuz' : TAME[mood(w.tr).s][0]}</em>` : ''}</button>`; }).join('')}</div>`);
 }
 function openWord(tr) {
   const w = WDX[tr], g = game(); if (!caught(tr)) { const o = ORBS.find(o => o.w === tr); sheet(`<h2 style="font-size:26px">? ? ?</h2><p class="mute">Not caught yet.${o && o.hint ? ` Your nazar says it appears ${esc(o.hint)}.` : ''}</p>`); return; }
@@ -3088,7 +3123,7 @@ const STARTS = {
 function nextSetup() {
   const g = game(); if (DLG || !$('#gwrap') || !g.intro) return;
   const sb = storyNext();
-  if (!g.start) DLG = { kind: 'start' }; else if (!g.career) DLG = { kind: 'career' }; else if (sb) { DLG = { kind: 'cut', b: sb, i: 0 }; dlgRender(); const p = sb.pages[0]; if (p[0] !== 'nar') say(p[1]); return; } else return;
+  if (!g.start) DLG = { kind: 'start' }; else if (!g.career) DLG = { kind: 'career' }; else if (sb) { DLG = { kind: 'cut', b: sb, i: 0 }; dlgRender(); const p = sb.pages[0]; if (p[0] !== 'nar') say(p[1]); return; } else { tip('move'); return; }
   dlgRender();
 }
 const qlv = q => game().start === 'lots' && !q.map ? Math.min(q.lv, 3) : q.lv;
@@ -3175,8 +3210,8 @@ LNPCS.forEach(n => { NPC[n.id] = n; });
   MAPS.liman = { TER: L, BLD: B, SOLID: SO, NPCS: LNPCS, DECOR: D, name: 'Limanlı', desc: 'Limanlı, a busy little harbor town on the Aegean', spawn: [17, 7] };
 })();
 function useMap(id) { const m = MAPS[id] || MAPS.village; CURMAP = MAPS[id] ? id : 'village'; TER = m.TER; BLD = m.BLD; SOLID = m.SOLID; NPCS = m.NPCS; DECOR = m.DECOR; }
-const trainerId = () => CURMAP === 'liman' ? 'nuri' : 'hasan';
-const trainerPlace = () => CURMAP === 'liman' ? 'Nuri Hoca’s kıraathane' : 'Hasan Amca’s tea garden';
+const trainerId = () => CURMAP === 'liman' ? 'nuri' : CURMAP === 'kadikoy' ? 'selim' : 'hasan';
+const trainerPlace = () => CURMAP === 'liman' ? 'Nuri Hoca’s kıraathane' : CURMAP === 'kadikoy' ? 'Selim Bey’s bench on the quay' : 'Hasan Amca’s tea garden';
 const TRIALS2 = ['past', 'future', 'abil', 'dik', 'conditional', 'causative'];
 const trialList = () => qDone('q8') ? [...TRIALS, ...TRIALS2] : TRIALS;
 const RIDE = { liman: ['Limanlı’ya mı? Atla, kalkıyoruz!', 'To Limanlı? Hop in, we’re leaving!'], village: ['Köye mi dönüyoruz? Atla bakalım!', 'Back to the village? Hop in!'] };
@@ -3190,7 +3225,7 @@ function travel(id) {
   persistGame(); sfx('ok');
   const d = $('#dlg'); if (d) d.hidden = true;
   if (id === 'liman' && !g.arrived2) { g.arrived2 = 1; persistGame(); DLG = { kind: 'arrive' }; setTimeout(() => dlgRender(), 300); }
-  else toast(`Welcome to ${m.name}!`);
+  else { toast(`Welcome to ${m.name}!`); setTimeout(nextSetup, 500); }
   hud();
 }
 
@@ -3349,9 +3384,9 @@ function markDaily(q) { const g = game(); if (!g.daily || g.daily.k !== dkey()) 
 function dlgLiman(D) {
   const showEn = !!S.settings.showEn, n = D.n;
   const head = n ? `<div class="dh">${portrait(n)}<div><b>${esc(n.name)}</b><small>${esc(n.sub)}</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>` : '';
-  if (D.kind === 'ride') return `${dhead(n)}${line(...RIDE[D.to], showEn)}<div class="chs"><button class="ch" data-act="g-travel" data-v="${D.to}"><b>${D.to === 'liman' ? 'Limanlı’ya gidelim!' : 'Köye dönelim.'}</b><small>Ride to ${esc(MAPS[D.to].name)}</small></button><button class="ch" data-act="g-close"><b>Biraz sonra.</b><small>In a bit.</small></button></div>`;
+  if (D.kind === 'ride') { const rk = D.to === 'liman' && CURMAP === 'kadikoy' ? 'liman2' : D.to; return `${dhead(n)}${line(RIDE[rk][0], RIDE[rk][1], showEn)}<div class="chs"><button class="ch" data-act="g-travel" data-v="${D.to}"><b>${esc(RIDE[rk][2])}</b><small>Go to ${esc(MAPS[D.to].name)}</small></button><button class="ch" data-act="g-close"><b>Biraz sonra.</b><small>In a bit.</small></button></div>`; }
   if (D.kind === 'arrive') return `<div class="plate solo">Chapter 2 · Limanlı</div><p class="story">Gulls, ferry horns, fishmongers shouting prices. Nobody here slows down for you. From this harbor, the ferry sails to Istanbul… if you can talk your way on.</p><p class="story">First: a room at Zeynep’s pansiyon. Later, look for <b class="mk y">★</b> daily requests around town.</p><div class="row end"><button class="btn co" data-act="g-close">Hadi bakalım ▶</button></div>`;
-  if (D.kind === 'chapter2') return `<div class="chap"><p class="lead">Chapter 2 complete</p><h2>Limanlı → İstanbul</h2><p>You talked your way onto the Istanbul ferry. Tomorrow at seven, the Bosphorus.</p><div class="journey">${journey()}</div><p class="note">Istanbul opens in the next build. Until then: daily requests in Limanlı, stone trials with Nuri Hoca, and the words you haven’t caught yet.</p><button class="btn co wide" data-act="g-close">Keep exploring</button></div>`;
+  if (D.kind === 'chapter2') return `<div class="chap"><p class="lead">Chapter 2 complete</p><h2>Limanlı → İstanbul</h2><p>You talked your way onto the Istanbul ferry. Tomorrow at seven, the Bosphorus.</p><div class="journey">${journey()}</div><p class="note">Selim, Nermin’s brother, is waiting in Kadıköy.</p><button class="btn co wide" data-act="g-travel" data-v="kadikoy">Board the ferry ▶</button></div>`;
   return null;
 }
 function decor2(x, R, d, X, Y) {
@@ -3464,7 +3499,7 @@ const LOOK = {
   boat: ['tekne', 'boat', 'Tekne limana dönüyor.', 'The boat is coming back to the harbor.'],
 };
 function objAt(x, y) {
-  if (y >= 0 && y <= 4 && (x === 17 || x === 18)) return 'bus';
+  if (MAPS[CURMAP].bus !== false && y >= 0 && y <= 4 && (x === 17 || x === 18)) return 'bus';
   for (const d of DECOR) {
     if (d.k === 'ferry' && x >= d.x && x <= d.x + 4 && y >= d.y - 1 && y <= d.y + 2) return 'ferry';
     if (d.k === 'boat' && (x === d.x || x === d.x + 1) && (y === d.y || y === d.y - 1)) return 'boat';
@@ -3494,7 +3529,7 @@ function openThing(k) {
     DLG = { kind: 'blocked', what: 'bus', n: NPC.erol }; dlgRender(); say(BLOCK.bus[0]); return;
   }
   if (k === 'ferry') {
-    if (qDone('l6')) { DLG = { kind: 'chapter2' }; dlgRender(); return; }
+    if (qDone('l6') || CURMAP === 'kadikoy') { DLG = { kind: 'imap' }; dlgRender(); return; }
     DLG = { kind: 'blocked', what: 'ferry', n: NPC.necati }; dlgRender(); say(BLOCK.ferry[0]); return;
   }
 }
@@ -3551,7 +3586,7 @@ const STORY = [
     ['n', 'Ama o büyük fırtınada kitabın sayfaları uçtu. Kelimeler her yere dağıldı.', 'But in the great storm, the book’s pages flew away. The words scattered everywhere.'],
     ['n', 'Al, bu onun kesesi. Kelimeleri bununla toplardı. Artık senin.', 'Here, this is her pouch. She gathered words with it. Now it’s yours.'],
     ['nar', 'You got <b>Nermin’s pouch</b>! It holds <b>5 wild words</b>. Words hide in tall grass, under rocks, in pots and bushes. Search them, then catch what jumps out.'] ],
-    after: () => { const g = game(); g.pouch = Math.max(g.pouch || 0, 5); } },
+    after: () => { const g = game(); g.pouch = Math.max(g.pouch || 0, 5); setTimeout(() => tip('pouch'), 600); } },
   { id: 'tame', n: 'hasan', when: () => qDone('q3'), pages: [
     ['n', 'Nermin’in torunu ha? Biz onunla aynı okula giderdik.', 'Nermin’s grandchild, eh? We went to the same school, she and I.'],
     ['n', 'Yakaladığın kelimeler yabani. Onları evcilleştirmen lazım.', 'The words you catch are wild. You need to tame them.'],
@@ -3561,7 +3596,7 @@ const STORY = [
     ['n', 'Bir şey daha… Nermin Hanım’ın kardeşi İstanbul’da yaşıyor. Adı Selim.', 'One more thing… Nermin Hanım’s brother lives in Istanbul. His name is Selim.'],
     ['n', 'Yıllardır o kitabı bekliyor. Kelimeleri toplarsan, kitabı ona götür.', 'He’s been waiting for that book for years. If you gather the words, take the book to him.'],
     ['nar', 'New goal: restore <b>Nermin’s Book of Words</b> and bring it to <b>Selim</b> in Istanbul.'] ] },
-  { id: 'necati', n: 'necati', when: () => qDone('l6'), pages: [
+  { id: 'necati', n: 'necati', when: () => qDone('l6') && CURMAP === 'liman', after: () => setTimeout(() => { if (!DLG) { DLG = { kind: 'chapter2' }; dlgRender(); } }, 450), pages: [
     ['n', 'Nermin… Gençken bu vapurla İstanbul’a giderdi. Elinde hep o kitap.', 'Nermin… When she was young, she rode this ferry to Istanbul. Always with that book in her hands.'],
     ['n', 'Selim Bey’e selamımı söyle. Yarın sabah yedide, unutma!', 'Give Selim Bey my regards. Tomorrow at seven, don’t forget!'] ] },
 ];
@@ -3576,13 +3611,17 @@ function dlgCut(D) {
 /* ---- energy ---- */
 const EMAX = 5;
 function energy() { const g = game(); if (g.enDay !== dkey()) { g.enDay = dkey(); g.en = EMAX; g.rest = {}; persistGame(); } return g.en; }
-function spendEnergy(n) { energy(); const g = game(); g.en = Math.max(0, g.en - n); persistGame(); hud(); }
+function spendEnergy(n) { energy(); const g = game(); g.en = Math.max(0, g.en - n); persistGame(); hud(); if (g.en <= 2) tip('energy'); }
 function restEnergy(id, n) { energy(); const g = game(); g.rest = g.rest || {}; if (g.rest[id]) return false; g.rest[id] = 1; g.en = Math.min(EMAX, g.en + n); persistGame(); hud(); return true; }
 const REST = { hasan: ['Bir çay iç', 'Have a tea', 3], nuri: ['Bir çay iç', 'Have a tea', 3], cem: ['Bir kahve iç', 'Have a coffee', 3], mehmet: ['Sıcak börek ye', 'Eat a warm börek', 2], ayse: ['Biraz dinlen', 'Rest a little', 2], zeynep: ['Odanda dinlen', 'Rest in your room', 3] };
 
 /* ---- pouch: wild vs tame ---- */
 const pouchCap = () => game().pouch || 0;
-const wildWords = () => Object.keys(game().words || {}).filter(tr => strength(S.cards['z:' + tr]) < 1);
+/* taming follows spaced repetition: wild → calm → tame → loyal; a calm word that’s due gets restless again */
+const TAME = [['Yabani', 'Wild'], ['Sakin', 'Calm'], ['Evcil', 'Tame'], ['Sadık', 'Loyal']];
+function mood(tr) { const c = S.cards['z:' + tr], s = strength(c); return { s, restless: s > 0 && s < 3 && c.due <= Date.now() }; }
+const wildWords = () => Object.keys(game().words || {}).filter(tr => { const m = mood(tr); return m.s < 1 || m.restless; });
+const restlessWords = () => Object.keys(game().words || {}).filter(tr => mood(tr).restless);
 const pouchFull = () => wildWords().length >= pouchCap();
 
 /* ---- spots and grass ---- */
@@ -3615,7 +3654,7 @@ function drawSpots(x, cx, cy) {
     if (s.m !== CURMAP) continue;
     const live = spotLive(s), X = s.x * 16 - cx, Y = s.y * 16 - cy;
     if (s.k === 'glow') { if (live) out.push({ y: s.y * 16 - 2, draw: () => drawGlow(x, X, Y, s) }); continue; }
-    out.push({ y: s.y * 16 - 1, draw: () => { drawSpotObj(x, X, Y, s.k); if (live && W.pl && Math.abs(W.pl.x - s.x) + Math.abs(W.pl.y - s.y) <= 4 && pouchCap()) sparkle(x, X, Y); } });
+    out.push({ y: s.y * 16 - 1, draw: () => { drawSpotObj(x, X, Y, s.k); if (live && W.pl && Math.abs(W.pl.x - s.x) + Math.abs(W.pl.y - s.y) <= 4 && pouchCap()) { sparkle(x, X, Y); if (!DLG) tip('sparkle'); } } });
   }
   return out;
 }
@@ -3643,10 +3682,12 @@ function drawTallGrass(x, cx, cy) {
 function onTile(px, py) {
   const t = (TER[py] || [])[px];
   if (t !== 'h' || !pouchCap() || DLG) return false;
+  tip('grass');
   if (energy() <= 0) { if (Math.random() < .15) toast('Çok yorgunsun… Have a tea to get your energy back.'); return false; }
   const pool = (GPOOL[CURMAP] || []).filter(w => !caught(w));
   if (pool.length && Math.random() < .2) { startWild(WDX[rnd(pool)], 'grass'); return true; }
-  if (!pool.length && Math.random() < .08) { const mine = Object.keys(game().words || {}); if (mine.length) { startWild(WDX[rnd(mine)], 'review'); return true; } }
+  const uneasy = wildWords().filter(tr => WDX[tr]);
+  if (uneasy.length && Math.random() < (pool.length ? .08 : .16)) { startWild(WDX[rnd(uneasy)], 'review'); return true; }
   return false;
 }
 function searchSpot(s) {
@@ -3662,6 +3703,7 @@ function startWild(w, src) {
   if (src !== 'review' && caught(w.tr)) return;
   if (src !== 'review' && pouchFull()) { DLG = { kind: 'wild', w, src, phase: 'full' }; dlgRender(); say(w.tr); return; }
   const others = shuffle(WORDS.filter(x => x.en !== w.en && x.tr !== w.tr)).slice(0, 2).map(x => x.en);
+  if (src === 'review' && mood(w.tr).restless) tip('restless');
   DLG = { kind: 'wild', w, src, phase: 'ask', opts: shuffle([w.en, ...others]), need: w.r === 3 ? 2 : 1, got: 0 };
   if (W && W.pl) { W.pl.path = []; W.pl.pend = null; }
   sfx('ok'); dlgRender(); say(w.tr);
@@ -3672,19 +3714,22 @@ function wildPick(v) {
   if (v === D.w.en) {
     D.got++;
     if (D.got < D.need) { const w = D.w; D.opts = shuffle([w.tr, ...shuffle(WORDS.filter(x => x.tr !== w.tr)).slice(0, 2).map(x => x.tr)]); D.stage2 = 1; D.pick = null; dlgRender(); say(w.tr); return; }
-    if (D.src === 'review') { D.phase = 'known'; addXP(5); } else { catchWord(D.w.tr, D.src); D.phase = 'caught'; adapt(.5); }
+    if (D.src === 'review') { const id = 'z:' + D.w.tr, before = mood(D.w.tr).s; record(id, zUnit(id), 'good'); D.after = mood(D.w.tr).s; D.up = D.after > before; D.phase = 'known'; addXP(8); hud(); } else { catchWord(D.w.tr, D.src); D.phase = 'caught'; adapt(.5); tip('catch'); }
     sfx('ok'); setTimeout(() => sfx('ok'), 150);
-  } else { D.phase = 'fled'; spendEnergy(1); sfx('no'); adapt(-.5); }
+  } else { if (D.src === 'review') { const id = 'z:' + D.w.tr; record(id, zUnit(id), 'again'); } D.phase = 'fled'; spendEnergy(1); sfx('no'); adapt(-.5); }
   dlgRender(); hud();
 }
 function wildPick2(v) { const D = DLG; if (v === D.w.tr) { D.stage2 = 0; D.got = D.need - 1; wildPick(D.w.en); } else { D.phase = 'fled'; spendEnergy(1); sfx('no'); dlgRender(); hud(); } }
 function dlgWild(D) {
-  const w = D.w, title = D.src === 'review' ? 'Tanıdık bir kelime!' : w.r === 3 ? 'Efsanevi bir kelime!' : w.r === 2 ? 'Nadir bir kelime!' : 'Yabani bir kelime!';
+  const w = D.w, title = D.src === 'review' ? (mood(w.tr).s < 1 ? 'Yabani kelimen kaçmak istiyor!' : 'Huzursuz bir kelime!') : w.r === 3 ? 'Efsanevi bir kelime!' : w.r === 2 ? 'Nadir bir kelime!' : 'Yabani bir kelime!';
   const card = `<div class="wcard r${w.r}"><div class="cw">${esc(w.tr)}</div>${spk(w.tr)}</div>`;
-  if (D.phase === 'full') return `<div class="plate solo">Kesen dolu!</div>${card}<p class="story">Your pouch is full (${wildWords().length}/${pouchCap()}). Tame some words with ${esc(NPC[trainerId()].name)} to make room — this one will still be here.</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
-  if (D.phase === 'ask') return `<div class="plate solo">${title}</div>${card}<p class="lead" style="margin:8px 0 0">${D.stage2 ? 'Which one did you hear?' : 'Ne demek? · What does it mean?'}</p><div class="chs">${D.opts.map(o => `<button class="ch" data-act="${D.stage2 ? 'g-wpick2' : 'g-wpick'}" data-v="${esc(o)}"><b>${esc(o)}</b></button>`).join('')}</div><div class="row end"><button class="btn alt" data-act="g-close">Kaç</button></div>`;
+  if (D.phase === 'full') return `<div class="plate solo">Kesen dolu!</div>${card}<p class="story">Your pouch is full of wild and restless words (${wildWords().length}/${pouchCap()}). Calm them — in the grass, with your Nazar, or with ${esc(NPC[trainerId()].name)} — to make room. This one will still be here.</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+  if (D.phase === 'ask') return `<div class="plate solo">${title}</div>${card}<p class="lead" style="margin:8px 0 0">${D.stage2 ? 'Which one did you hear?' : 'Ne demek? · What does it mean?'}</p><div class="chs">${D.opts.map(o => `<button class="ch" data-act="${D.stage2 ? 'g-wpick2' : 'g-wpick'}" data-v="${esc(o)}"><b>${esc(o)}</b></button>`).join('')}<button class="ch idk" data-act="g-widk"><b>Bilmiyorum</b><small>I don’t know — show me</small></button></div><div class="row end"><button class="btn alt" data-act="g-close">Kaç</button></div>`;
   if (D.phase === 'caught') return `<div class="plate solo">Yakaladın!</div>${card}<p class="story" style="text-align:center"><b>${esc(w.tr)}</b> — ${esc(w.en)}</p><div class="qd-r"><span>+${[0, 10, 25, 60][w.r]} XP</span><span>Kese ${wildWords().length}/${pouchCap()}</span></div><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`;
-  if (D.phase === 'known') return `<div class="plate solo">Aferin!</div>${card}<p class="story" style="text-align:center">${esc(w.en)} · +5 XP</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`;
+  if (D.phase === 'known') { const c = S.cards['z:' + w.tr], days = c ? Math.max(1, Math.round((c.due - Date.now()) / 864e5)) : 1;
+    return `<div class="plate solo">Sakinleşti!</div>${card}<p class="story" style="text-align:center"><b>${esc(w.tr)}</b> — ${esc(w.en)}</p><div class="qd-r"><span>${esc(TAME[D.after][0])} · ${esc(TAME[D.after][1])}</span><span>next check in ${days} day${days > 1 ? 's' : ''}</span><span>+8 XP</span></div><p class="note" style="text-align:center;margin:6px 0 0">${D.up ? 'It trusts you more now.' : 'Keep showing you know it and it’ll settle for longer.'}</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`; }
+  if (D.phase === 'idk') return `<div class="plate solo">Şimdi biliyorsun</div>${card}<p class="story" style="text-align:center"><b>${esc(w.tr)}</b> means <b>${esc(w.en)}</b>.${D.src === 'review' ? ' It’s still restless — it’ll come back soon.' : ' It slipped away, but it’s still out there — catch it next time.'}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+  if (D.src === 'review') return `<div class="plate solo">Huzursuz!</div>${card}<p class="story" style="text-align:center">It means <b>${esc(w.en)}</b>. It’s still restless — it’ll come back soon. You lost 1 energy.</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
   return `<div class="plate solo">Kaçtı!</div>${card}<p class="story" style="text-align:center">It means <b>${esc(w.en)}</b>. It got away — and you lost 1 energy. It’s still out there.</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
 }
 function dlgNote(D) { return `<div class="plate solo">${esc(D.t)}</div><p class="story">${esc(D.tx)}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`; }
@@ -3698,16 +3743,16 @@ function startTraining() {
 }
 function nazarPractice() {
   closeDlg();
-  const due = dueCards(null).map(c => c.id).filter(id => unitOf(id) && !(id.startsWith('z:') && strength(S.cards[id]) < 1)).slice(0, 8);
+  const due = [...wildWords().map(w => 'z:' + w), ...dueCards(null).map(c => c.id)].filter((id, i, a) => a.indexOf(id) === i && unitOf(id)).slice(0, 8);
   if (!due.length) { toast('Nothing to review right now — your nazar is calm.'); return; }
   startDrill({ ids: due, back: 'world' });
 }
-function trainDone() { const t = SES.opt.train; if (!t) return; game().pendingTame = t.filter(tr => strength(S.cards['z:' + tr]) >= 1).length; persistGame(); }
+function trainDone() { const t = SES.opt.train || (SES.ids || []).filter(id => id.startsWith('z:')).map(id => id.slice(2)); if (!t.length) return; game().pendingTame = t.filter(tr => !wildWords().includes(tr)).length; persistGame(); }
 
 /* ---- pause menu ---- */
 function dlgPMenu() {
   const g = game(), tiles = [
-    ['g-sozdex', 'Kese', `${wildWords().length}/${pouchCap()} wild · ${Object.keys(g.words || {}).length} found`],
+    ['g-sozdex', 'Kese', `${wildWords().length}/${pouchCap()} wild or restless · ${Object.keys(g.words || {}).length} found`],
     ['g-book', 'Nermin’in Kitabı', 'Grammar, chapter by chapter'],
     ['g-stones', 'Ek Taşları', `${runeCount()} stones`],
     ['g-bag', 'Günlük', 'Quests, people, level'],
@@ -3736,6 +3781,288 @@ function chatTopic(id) {
   return { id: 'chat:' + id, chat: 1, daily: 1, npc: id, title: 'Sohbet', goal, success, xp: 25, opts: [], win: ['', ''], nudge: ['', ''] };
 }
 const chatDone = id => { const g = game(); return !!(g.daily && g.daily.k === dkey() && g.daily.done.includes('chat:' + id)); };
+
+/* ================= Chapter 3: Istanbul — districts you choose, each with levels ================= */
+/* Themes follow what a learner needs most, in this order. */
+const DISTRICTS = [
+  { id: 'kadikoy', name: 'Kadıköy', theme: 'Yemek & Alışveriş', en: 'Food & shopping', desc: 'Order, buy, pay and eat like a local — what you’ll do every single day.' },
+  { id: 'beyoglu', name: 'Beyoğlu', theme: 'Şehirde', en: 'Getting around', desc: 'Transport, tickets, directions, asking strangers for help.', soon: 1 },
+  { id: 'moda', name: 'Moda', theme: 'İnsanlar', en: 'People & plans', desc: 'Small talk, making friends, plans, feelings.', soon: 1 },
+  { id: 'cihangir', name: 'Cihangir', theme: 'Ev & Hizmetler', en: 'Home & services', desc: 'Renting, bills, repairs, the bank, your phone line.', soon: 1 },
+  { id: 'sisli', name: 'Şişli', theme: 'Sağlık', en: 'Health & emergencies', desc: 'Doctors, symptoms, pharmacies, getting help fast.', soon: 1 },
+  { id: 'levent', name: 'Levent', theme: 'İş', en: 'Work', desc: 'Meetings, emails, colleagues, talking about your job.', soon: 1 },
+];
+const KNPCS = [
+  { id: 'selim', x: 13, y: 18, name: 'Selim Bey', sub: 'Nermin’s brother · your trainer', where: 'on the quay by the benches', trainer: 1, look: { hair: '#d9d9de', shirt: '#7a4a6a', pants: '#3a3a44', skin: '#e9b896', stache: '#d9d9de', tie: '#e9a920' }, role: 'Selim, the learner’s great-uncle (Nermin’s younger brother), a warm retired literature teacher in Kadıköy who loves food, markets and long dinners' },
+  { id: 'gul', x: 4, y: 15, name: 'Gül Abla', sub: 'manav · greengrocer', where: 'at the fruit and vegetable stall', look: { scarf: '#2fa05a', shirt: '#e67e22', apron: '#f4f1ea', pants: '#4a4a55', skin: '#e2a87f' }, role: 'a quick, cheerful greengrocer (manav) who weighs everything by the half kilo and loves to give cooking tips' },
+  { id: 'can', x: 15, y: 5, name: 'Can', sub: 'kahveci · coffee shop', where: 'outside the coffee shop at the top of the market', look: { hair: '#1a1a1a', shirt: '#2c2c34', apron: '#8a5a36', pants: '#3a4a6a', skin: '#d9a07a' }, role: 'a young, trendy barista who owns a specialty coffee shop and has opinions about everything' },
+  { id: 'mert', x: 19, y: 5, name: 'Mert', sub: 'market · cashier', where: 'at the supermarket door, top right', look: { cap: '#2f8f6f', hair: '#4a3326', shirt: '#2f8f6f', pants: '#2f3546', skin: '#f2c49c' }, role: 'a polite, slightly bored supermarket cashier who asks the usual checkout questions' },
+  { id: 'nur', x: 4, y: 11, name: 'Nur Hanım', sub: 'esnaf lokantası', where: 'at the lokanta on the west side', look: { hair: '#5a3a24', shirt: '#c0392b', apron: '#f4f1ea', pants: '#3a3a44', skin: '#e9b896', long: 1 }, role: 'the proud owner of a traditional home-cooking restaurant (esnaf lokantası) who recommends today’s dishes' },
+  { id: 'hatice', x: 11, y: 11, name: 'Hatice Teyze', sub: 'peynirci · cheese & olives', where: 'at the cheese shop in the middle of the market', look: { scarf: '#9b59b6', shirt: '#f3efe6', apron: '#e9a920', pants: '#4a4a55', skin: '#e2a87f' }, role: 'an elderly cheese and olive seller (peynirci) who insists that customers taste before they buy' },
+  { id: 'emre', x: 17, y: 11, name: 'Emre', sub: 'büfe · döner', where: 'at the döner stand on the east side', look: { hat: '#fbfbfb', hair: '#1a1a1a', shirt: '#fff6e8', pants: '#2f3546', skin: '#d99c74', stache: '#1a1a1a' }, role: 'a fast-talking döner maker at a busy street büfe who calls everyone “abi” or “abla”' },
+  { id: 'kenan', x: 14, y: 21, name: 'Kenan', sub: 'iskele · ferry pier', where: 'at the ferry pier', look: { cap: '#1f3a6b', hair: '#4a3326', shirt: '#f2f2f2', pants: '#1f3a6b', skin: '#d99c74' }, role: 'the friendly ticket man at the Kadıköy ferry pier' },
+];
+KNPCS.forEach(n => { NPC[n.id] = n; });
+(function buildKadikoy() {
+  const keep = TER; TER = [...Array(MH)].map(() => Array(MW).fill('g'));
+  for (let j = 0; j < 7; j++) for (let i = 0; i < MW; i++) if (hrand(i, j, 21) < .08) TER[j][i] = 'f';
+  tfill(0, 0, MW, 1, 'T'); tfill(0, 0, 1, 19, 'T'); tfill(MW - 1, 0, 1, 19, 'T');
+  [[1, 1], [5, 1], [10, 1], [1, 5], [11, 3], [20, 6]].forEach(([x, y]) => TER[y][x] = 'T');
+  tfill(1, 7, 20, 12, 'q'); tfill(0, 19, MW, 3, 'q');
+  tfill(0, 22, MW, 6, 'w'); tfill(15, 22, 2, 5, 'd');
+  TER[13][13] = 'F'; TER[14][8] = 't'; TER[16][13] = 't';
+  const L = TER; TER = keep;
+  const B = [
+    { x: 13, y: 2, w: 4, h: 3, roof: '#6b4a33', wall: '#f3e9d8', door: 15, sign: '#6b4a33', cup: 1 },
+    { x: 17, y: 2, w: 4, h: 3, roof: '#2f8f6f', wall: '#eef0e6', door: 19, sign: '#2f8f6f' },
+    { x: 2, y: 8, w: 5, h: 3, roof: '#c84b31', wall: '#f6e4c4', door: 4, sign: '#7a4a2a', chimney: 1 },
+    { x: 9, y: 8, w: 4, h: 3, roof: '#e9a920', wall: '#fbf3e4', door: 11, sign: '#e9a920' },
+    { x: 15, y: 8, w: 4, h: 3, roof: '#d0453a', wall: '#fff6e8', door: 17, sign: '#d0453a' },
+  ];
+  const D = [{ k: 'crates', x: 3, y: 15 }, { k: 'crates', x: 5, y: 15 }, { k: 'cart', x: 6, y: 16 }, { k: 'bench', x: 11, y: 18 }, { k: 'bench', x: 7, y: 19 }, { k: 'lamp', x: 8, y: 7 }, { k: 'lamp', x: 20, y: 18 }, { k: 'lamp', x: 1, y: 18 },
+    { k: 'parasol', x: 19, y: 13 }, { k: 'bench', x: 8, y: 3 }, { k: 'boat', x: 6, y: 24 }, { k: 'ferry', x: 17, y: 22 },
+    { k: 'bunting', x: 1, y: 7, tier: 2 }, { k: 'bunting', x: 1, y: 12, tier: 2 }, { k: 'fishbox', x: 20, y: 15, tier: 2 }, { k: 'parasol', x: 15, y: 15, tier: 2 }];
+  const SO = [...Array(MH)].map((_, j) => [...Array(MW)].map((_, i) => 'Towt F'.includes(L[j][i]) && L[j][i] !== ' '));
+  B.forEach(b => { for (let j = b.y; j < b.y + b.h; j++) for (let i = b.x; i < b.x + b.w; i++) SO[j][i] = true; });
+  D.forEach(d => { if (!['boat', 'ferry', 'bunting'].includes(d.k) && !d.tier) SO[d.y][d.x] = true; });
+  MAPS.kadikoy = { TER: L, BLD: B, SOLID: SO, NPCS: KNPCS, DECOR: D, name: 'Kadıköy', desc: 'Kadıköy, a lively market neighborhood on the Asian side of Istanbul, full of food shops', spawn: [15, 21], bus: false };
+})();
+
+/* district levels */
+const dtier = id => (game().dtier || {})[id] || 1;
+const KWORDS = () => WORDS.filter(w => w.d === 'kadikoy' && (!w.career || w.career === (game().career || 'ent')));
+function tierReady(id) {
+  if (id !== 'kadikoy' || dtier(id) >= 2) return false;
+  const t1 = QUESTS.filter(q => q.map === 'kadikoy' && q.tier === 1);
+  const ws = KWORDS(), calm = ws.filter(w => caught(w.tr) && mood(w.tr).s >= 1).length;
+  return t1.every(q => qDone(q.id)) && calm >= Math.ceil(ws.length * .5);
+}
+function tierProgress(id) {
+  const t = dtier(id), qs = QUESTS.filter(q => q.map === id && q.tier === t), ws = KWORDS();
+  return { t, qd: qs.filter(q => qDone(q.id)).length, qn: qs.length, wc: ws.filter(w => caught(w.tr) && mood(w.tr).s >= 1).length, wn: ws.length };
+}
+
+/* words */
+WORDS.push(...[
+  Wd('maydanoz', 'parsley', '', 1, 'M'), Wd('salatalık', 'cucumber', 'cucumbers', 1, 'C', { soft: 1 }), Wd('süt', 'milk', '', 1, 'M'), Wd('şeker', 'sugar', '', 1, 'M'),
+  Wd('dürüm', 'wrap', 'wraps', 1, 'C'), Wd('çorba', 'soup', 'soups', 1, 'C'), Wd('hesap', 'bill, check', 'bills', 1, 'C', { soft: 1 }), Wd('poşet', 'plastic bag', 'bags', 1, 'C'),
+  Wd('fiş', 'receipt', 'receipts', 1, 'C'), Wd('kasa', 'checkout', 'checkouts', 1, 'C'), Wd('peynir', 'cheese', 'cheeses', 1, 'C'), Wd('garson', 'waiter', 'waiters', 1, 'C'),
+  Wd('menü', 'menu', 'menus', 1, 'C'), Wd('sofra', 'dinner table, spread', 'tables', 2, 'C'), Wd('tabak', 'plate', 'plates', 1, 'C', { soft: 1 }), Wd('bahşiş', 'tip', 'tips', 2, 'C'),
+  Wd('tatlı', 'dessert', 'desserts', 1, 'C'), Wd('demet', 'bunch', 'bunches', 1, 'C'), Wd('kaşık', 'spoon', 'spoons', 1, 'C', { soft: 1 }), Wd('fincan', 'cup', 'cups', 1, 'C'),
+  Wd('baharat', 'spice', 'spices', 1, 'C'), Wd('lokum', 'Turkish delight', '', 1, 'M'), Wd('nane', 'mint', '', 1, 'M'), Wd('çatal', 'fork', 'forks', 1, 'C'), Wd('bıçak', 'knife', 'knives', 1, 'C', { soft: 1 }),
+  Wd('hatır', 'the lasting regard owed for a kindness', '', 3, 'L', { drop: 'hatr' }), Wd('nasip', 'one’s allotted share, fate', '', 3, 'L', { soft: 1 }),
+].map(w => ({ ...w, d: 'kadikoy' })));
+WORDS.filter(w => w.d === 'kadikoy').forEach(w => { WDX[w.tr] = w; });
+
+/* spots and the park’s tall grass */
+SPOTS.push(
+  { m: 'kadikoy', k: 'basket', x: 7, y: 13, w: 'baharat' }, { m: 'kadikoy', k: 'pot', x: 12, y: 5, w: 'fincan' }, { m: 'kadikoy', k: 'barrel', x: 7, y: 9, w: 'çatal' },
+  { m: 'kadikoy', k: 'basket', x: 19, y: 16, w: 'lokum' }, { m: 'kadikoy', k: 'bush', x: 9, y: 2, w: 'nane' }, { m: 'kadikoy', k: 'barrel', x: 1, y: 20, w: 'bıçak' },
+  { m: 'kadikoy', k: 'glow', x: 14, y: 6, w: 'hatır', c: () => qDone('k3'), hint: 'in Kadıköy, after your first coffee with Can' },
+  { m: 'kadikoy', k: 'glow', x: 20, y: 20, w: 'nasip', c: () => dtier('kadikoy') >= 2, hint: 'in Kadıköy, once the district reaches Level II' });
+GRASS.kadikoy = [[2, 2, 3, 2], [6, 4, 3, 2], [2, 4, 2, 1]];
+GPOOL.kadikoy = ['kaşık', 'tatlı', 'demet'];
+(function placeK() {
+  const T = MAPS.kadikoy.TER; for (const [x, y, w, h] of GRASS.kadikoy) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if ('gf'.includes(T[j][i])) T[j][i] = 'h';
+  for (const s of SPOTS) if (s.m === 'kadikoy' && s.k !== 'glow') MAPS.kadikoy.SOLID[s.y][s.x] = true;
+})();
+
+/* quests: Level I is everyday survival, Level II is the same places done properly */
+const KQ = [
+  { id: 'k1', map: 'kadikoy', tier: 1, npc: 'selim', after: ['l6'], lv: 6, xp: 150, title: 'Hoş geldin, yeğenim', goal: 'Selim wants to hear about your journey. Tell him where you’ve been and what you did.', success: 'the learner described their journey: places they went and at least one thing they did, in the past tense',
+    open: ['Yolculuk nasıl geçti? Anlat bakalım, neler yaptın?', 'How was the journey? Go on, tell me, what did you do?'],
+    opts: [['Önce Çamlıköy’e gittim, sonra Limanlı’da biraz kaldım. Dün vapurla geldim.', 'First I went to Çamlıköy, then I stayed in Limanlı for a while. I came by ferry yesterday.', 1], ['İstanbul çok büyük.', 'Istanbul is very big.', 0], ['Yarın gideceğim.', 'I’ll go tomorrow.', 0]],
+    win: ['Maşallah! Nermin seninle gurur duyardı. Hadi, önce çarşıyı gezelim.', 'Wonderful! Nermin would have been proud of you. Come, let’s explore the market first.'],
+    nudge: ['Nereden geldin? Neler gördün?', 'Where did you come from? What did you see?'],
+    learn: [['Yolculuk nasıl geçti?', 'How was the journey?'], ['Vapurla geldim.', 'I came by ferry.'], ['Gurur duymak', 'To be proud']], words: ['sofra'] },
+  { id: 'k2', map: 'kadikoy', tier: 1, npc: 'gul', giver: 'selim', after: ['k1'], lv: 6, xp: 140, title: 'Manavda',
+    give: ['Akşam yemeğine salata yapacağım. Manavdan yarım kilo domates, iki salatalık ve bir demet maydanoz alır mısın?', 'I’m making a salad for dinner. Could you get half a kilo of tomatoes, two cucumbers and a bunch of parsley from the greengrocer?'], accept: ['Tabii, hemen alırım!', 'Sure, I’ll get them right away!'],
+    goal: 'Buy half a kilo of tomatoes, two cucumbers and a bunch of parsley.', success: 'the learner asked for the vegetables with quantities (yarım kilo, iki tane, bir demet), at least two of the three items',
+    open: ['Buyur canım, ne vereyim? Domatesler bugün çok güzel.', 'Go ahead, dear, what can I get you? The tomatoes are lovely today.'],
+    opts: [['Yarım kilo domates, iki salatalık ve bir demet maydanoz alabilir miyim?', 'Can I get half a kilo of tomatoes, two cucumbers and a bunch of parsley?', 1], ['Domates güzel mi?', 'Are the tomatoes nice?', 0], ['Bir kilo, lütfen.', 'One kilo, please.', 0]],
+    win: ['Al bakalım: yarım kilo domates, iki salatalık, bir demet maydanoz. Toplam elli lira.', 'Here you go: half a kilo of tomatoes, two cucumbers, a bunch of parsley. Fifty lira altogether.'],
+    nudge: ['Ne kadar istiyorsun? Kaç tane?', 'How much do you want? How many?'],
+    learn: [['Yarım kilo domates', 'Half a kilo of tomatoes'], ['Bir demet maydanoz', 'A bunch of parsley'], ['Ne vereyim?', 'What can I get you?']], words: ['maydanoz', 'salatalık'] },
+  { id: 'k3', map: 'kadikoy', tier: 1, npc: 'can', after: ['k1'], lv: 6, xp: 140, title: 'Kahve', goal: 'Order a coffee your way — size, milk, sugar — and ask for the Wi-Fi password.', success: 'the learner ordered a coffee with at least one preference (size, milk, sugar) and asked for the Wi-Fi password (şifre)',
+    open: ['Selam, hoş geldin! Ne içmek istersin?', 'Hi, welcome! What would you like to drink?'],
+    opts: [['Büyük bir latte alabilir miyim? Şekersiz olsun. Bir de internet şifresi nedir?', 'Can I get a large latte? No sugar. And what’s the Wi-Fi password?', 1], ['Kahve seviyorum.', 'I love coffee.', 0], ['İnternet var.', 'There is internet.', 0]],
+    win: ['Hemen geliyor! Şifre “kadikoy1923”, hepsi küçük harf.', 'Coming right up! The password is “kadikoy1923”, all lowercase.'],
+    nudge: ['Nasıl olsun? Sütlü mü, şekerli mi?', 'How do you want it? With milk? With sugar?'],
+    learn: [['Şekersiz olsun.', 'No sugar, please.'], ['İnternet şifresi nedir?', 'What’s the Wi-Fi password?'], ['Ne içmek istersin?', 'What would you like to drink?']], words: ['süt', 'şeker'] },
+  { id: 'k4', map: 'kadikoy', tier: 1, npc: 'emre', after: ['k1'], lv: 6, xp: 140, title: 'Dürüm', goal: 'Order a döner wrap your way (spicy or not, no onions?) and pay by card.', success: 'the learner ordered a dürüm or döner with at least one preference and asked to pay by card (kartla)',
+    open: ['Buyur abi, ne yapalım? Dürüm mü, ekmek arası mı?', 'Go ahead, what are we making? A wrap or in bread?'],
+    opts: [['Bir dürüm, acısız ve soğansız olsun. Kartla ödeyebilir miyim?', 'One wrap, not spicy and no onions. Can I pay by card?', 1], ['Döner güzel.', 'Döner is nice.', 0], ['Acı mı?', 'Is it spicy?', 0]],
+    win: ['Tamamdır abi, acısız, soğansız! Kart olur, buyur.', 'All right, no spice, no onions! Card’s fine, here you go.'],
+    nudge: ['Nasıl olsun? Acılı mı, acısız mı? Ödeme nasıl?', 'How do you want it? Spicy or not? How are you paying?'],
+    learn: [['Acısız olsun.', 'Not spicy, please.'], ['Soğansız', 'Without onions'], ['Kartla ödeyebilir miyim?', 'Can I pay by card?']], words: ['dürüm'] },
+  { id: 'k5', map: 'kadikoy', tier: 1, npc: 'nur', after: ['k2'], lv: 7, xp: 160, title: 'Lokantada', goal: 'Ask what today’s dishes are, choose one, and ask for the bill at the end.', success: 'the learner asked what there is today, chose a dish, and asked for the bill (hesap)',
+    open: ['Hoş geldiniz, buyurun oturun. Bugün tencere yemeklerimiz çok güzel.', 'Welcome, please sit down. Our stews are very good today.'],
+    opts: [['Bugün ne var? Mercimek çorbası alayım. Sonra hesabı alabilir miyim?', 'What is there today? I’ll have the lentil soup. Could I have the bill afterwards?', 1], ['Aç değilim.', 'I’m not hungry.', 0], ['Çorba sıcak mı?', 'Is the soup hot?', 0]],
+    win: ['Afiyet olsun! Hesabı hemen getiriyorum.', 'Enjoy your meal! I’ll bring the bill right away.'],
+    nudge: ['Ne yemek istersiniz? Size bugünkü yemekleri söyleyeyim mi?', 'What would you like to eat? Shall I tell you today’s dishes?'],
+    learn: [['Bugün ne var?', 'What is there today?'], ['Mercimek çorbası alayım.', 'I’ll have the lentil soup.'], ['Hesabı alabilir miyim?', 'Could I have the bill?']], words: ['çorba', 'hesap'] },
+  { id: 'k6', map: 'kadikoy', tier: 1, npc: 'mert', after: ['k3'], lv: 7, xp: 160, title: 'Kasada', goal: 'Pay at the supermarket checkout and answer the cashier’s questions (bag? receipt? card or cash?).', success: 'the learner answered the cashier’s questions about the bag (poşet), receipt (fiş) and payment',
+    open: ['İyi günler. Poşet ister misiniz? Fiş lazım mı?', 'Good afternoon. Would you like a bag? Do you need the receipt?'],
+    opts: [['Bir poşet istiyorum, fiş lazım değil. Nakit ödeyeceğim.', 'I’d like one bag, no receipt needed. I’ll pay cash.', 1], ['Market büyük.', 'The supermarket is big.', 0], ['Teşekkürler.', 'Thanks.', 0]],
+    win: ['Tamam, bir poşet, toplam yüz yirmi lira. İyi günler!', 'Okay, one bag, a hundred and twenty lira in total. Have a nice day!'],
+    nudge: ['Poşet ister misiniz? Nasıl ödeyeceksiniz?', 'Do you want a bag? How will you pay?'],
+    learn: [['Poşet ister misiniz?', 'Would you like a bag?'], ['Fiş lazım değil.', 'I don’t need the receipt.'], ['Nakit ödeyeceğim.', 'I’ll pay cash.']], words: ['poşet', 'fiş', 'kasa'] },
+  { id: 'k7', map: 'kadikoy', tier: 2, npc: 'hatice', after: ['k5', 'k6'], lv: 8, xp: 200, title: 'Tadım', goal: 'Taste two cheeses, say which you prefer and why, and buy 250 grams.', success: 'the learner compared the cheeses, gave a preference with a reason (daha … / çünkü) and asked for 250 grams',
+    open: ['Gel kızım/oğlum, tadına bak! Bu ezine, bu da tulum. Hangisini beğendin?', 'Come, taste! This one’s Ezine, this one’s tulum. Which did you like?'],
+    opts: [['Tulum daha tuzlu ama bence daha lezzetli. Ondan iki yüz elli gram alayım.', 'Tulum is saltier, but I think it’s tastier. I’ll take 250 grams of it.', 1], ['Peynir güzel.', 'Cheese is nice.', 0], ['Ne kadar?', 'How much?', 0]],
+    win: ['Damak zevkin varmış! İki yüz elli gram tulum, üstüne de birkaç zeytin hediye.', 'You’ve got good taste! 250 grams of tulum, and a few olives on the house.'],
+    nudge: ['Hangisi daha güzel sence? Neden?', 'Which one do you think is better? Why?'],
+    learn: [['Tadına bak!', 'Taste it!'], ['Daha tuzlu ama daha lezzetli', 'Saltier, but tastier'], ['İki yüz elli gram', 'Two hundred fifty grams']], words: ['peynir'] },
+  { id: 'k8', map: 'kadikoy', tier: 2, npc: 'nur', after: ['k7'], lv: 8, xp: 220, title: 'Bir sorun var', goal: 'Your soup came cold, and you’re allergic to nuts. Politely complain and ask what’s in the dessert.', success: 'the learner politely said the soup is cold, mentioned a nut allergy (fındık/fıstık alerjisi) and asked about the dessert’s ingredients',
+    open: ['Her şey yolunda mı? Tatlı da getireyim mi?', 'Is everything all right? Shall I bring dessert too?'],
+    opts: [['Kusura bakmayın ama çorba biraz soğuk. Bir de fındık alerjim var; tatlıda fındık var mı?', 'Sorry, but the soup is a bit cold. Also, I’m allergic to nuts — are there nuts in the dessert?', 1], ['Çorba güzel.', 'The soup is nice.', 0], ['Tatlı istiyorum.', 'I want dessert.', 0]],
+    win: ['Çok özür dilerim, hemen ısıtıyorum! Sütlaçta fındık yok, gönül rahatlığıyla yiyebilirsiniz.', 'I’m so sorry, I’ll heat it up right away! The rice pudding has no nuts — you can eat it with peace of mind.'],
+    nudge: ['Bir sorun mu var? Söyleyin lütfen.', 'Is there a problem? Please tell me.'],
+    learn: [['Kusura bakmayın ama…', 'Sorry, but…'], ['Fındık alerjim var.', 'I’m allergic to nuts.'], ['Tatlıda ne var?', 'What’s in the dessert?']], words: ['garson', 'menü', 'tatlı'] },
+  { id: 'k9', map: 'kadikoy', tier: 2, npc: 'selim', after: ['k8'], lv: 9, xp: 240, title: 'Sofra', goal: 'Selim’s friends are coming to dinner. Plan the menu with him: suggest dishes and who buys what.', success: 'the learner suggested at least two dishes and proposed who buys or makes what (e.g. ben … alırım, sen … yaparsın)',
+    open: ['Cumartesi arkadaşlarım yemeğe geliyor. Ne pişirelim, ne alalım?', 'My friends are coming to dinner on Saturday. What shall we cook, what shall we buy?'],
+    opts: [['Mercimek çorbası ve zeytinyağlı yapalım. Ben pazardan sebze alırım, sen de tatlı yaparsın.', 'Let’s make lentil soup and olive-oil vegetables. I’ll buy vegetables at the market, and you make dessert.', 1], ['Yemek güzel.', 'Food is nice.', 0], ['Cumartesi.', 'Saturday.', 0]],
+    win: ['Harika plan! Nermin de böyle sofralar kurardı. Kitaptaki “Sofra” bölümü tamamlandı sayılır.', 'Great plan! Nermin used to set tables like that too. The book’s “Sofra” chapter is as good as restored.'],
+    nudge: ['Peki ne pişirelim? Kim ne alacak?', 'So what shall we cook? Who’ll buy what?'],
+    learn: [['… yapalım.', 'Let’s make …'], ['Ben sebze alırım.', 'I’ll buy the vegetables.'], ['Sofra kurmak', 'To set the table']], words: ['tabak', 'bahşiş'] },
+];
+QUESTS.push(...KQ); KQ.forEach(q => { QMAP[q.id] = q; });
+Object.assign(ENC, {
+  selim: ['Selim Bey drops his glasses into his tea.', 'Eyvah, gözlüğüm!', ['Geçmiş olsun!', 'Afiyet olsun!', 'Hayırlı olsun!'], '“Geçmiş olsun” also works for small mishaps.'],
+  gul: ['Gül Abla hands you a free bunch of mint.', 'Al, bu da benden!', ['Çok naziksiniz, sağ olun!', 'Rica ederim.', 'Kolay gelsin!'], 'Thank a small gift with “Çok naziksiniz.”'],
+  can: ['Can just made a perfect latte art heart.', 'Nasıl, güzel olmuş mu?', ['Ellerine sağlık, harika!', 'Geçmiş olsun.', 'Boş ver.'], '“Ellerine sağlık” praises anything someone made with their hands.'],
+  mert: ['Mert is restocking shelves all alone.', 'Of, bugün çok yoğun.', ['Kolay gelsin!', 'Afiyet olsun!', 'Çok yaşa!'], '“Kolay gelsin” to anyone who’s busy working.'],
+  nur: ['You just finished Nur Hanım’s stuffed peppers.', 'Beğendiniz mi?', ['Ellerinize sağlık, çok lezzetliydi!', 'Kolay gelsin!', 'Hoş bulduk!'], 'After a meal, thank the cook: “Ellerinize sağlık.”'],
+  hatice: ['Hatice Teyze says her granddaughter just got engaged.', 'Torunum nişanlandı!', ['Allah mesut etsin!', 'Geçmiş olsun.', 'Afiyet olsun!'], 'For an engagement or wedding: “Allah mesut etsin” — may God make them happy.'],
+  emre: ['Emre sneezes right over the grill.', 'Hapşu! Pardon abi.', ['Çok yaşa!', 'Afiyet olsun!', 'Kolay gelsin!'], 'After a sneeze: “Çok yaşa!”'],
+  kenan: ['Kenan says the ferry is twenty minutes late.', 'Vapur yirmi dakika rötarlı.', ['Olsun, beklerim.', 'Hayırlı olsun!', 'Ellerine sağlık!'], '“Olsun” — never mind, that’s fine.'],
+});
+Object.assign(ENCW, { selim: 'sofra', gul: 'nane', can: 'fincan', mert: 'kasa', nur: 'tatlı', hatice: 'lokum', emre: 'kaşık', kenan: 'menü' });
+Object.assign(AMB, {
+  selim: ['Gel otur, bir çay içelim. Kitaptan haber var mı?', 'Come sit, let’s have a tea. Any news about the book?'],
+  gul: ['Domatesler, salatalıklar, taze taze!', 'Tomatoes, cucumbers, nice and fresh!'],
+  can: ['Bugün yeni bir kahve çekirdeği geldi, Etiyopya’dan.', 'New coffee beans came in today, from Ethiopia.'],
+  mert: ['Kasa burada, buyurun.', 'The checkout is here, go ahead.'],
+  nur: ['Bugün kuru fasulye ve pilav var.', 'Today there’s white beans and rice.'],
+  hatice: ['Tadına bakmadan alma, evladım!', 'Don’t buy without tasting, my dear!'],
+  emre: ['Dürüm mü, porsiyon mu abi?', 'A wrap or a plate?'],
+  kenan: ['Vapur her yarım saatte bir kalkıyor.', 'The ferry leaves every half hour.'],
+});
+Object.assign(REST, { selim: ['Bir çay iç', 'Have a tea with Selim', 3], can: ['Bir kahve iç', 'Have a coffee', 3], nur: ['Bir kâse çorba iç', 'Have a bowl of soup', 3], emre: ['Bir dürüm ye', 'Eat a wrap', 2] });
+Object.assign(IDIOMS, {
+  selim: ['Kervan yolda düzülür.', 'The caravan lines up on the road.', 'Start, and you’ll sort it out as you go.'],
+  nur: ['Aç ayı oynamaz.', 'A hungry bear won’t dance.', 'Nobody works well on an empty stomach.'],
+  hatice: ['Tatlı dil yılanı deliğinden çıkarır.', 'A sweet tongue draws the snake from its hole.', 'Kind words get you anywhere.'],
+  emre: ['Karnım zil çalıyor.', 'My stomach is ringing the bell.', 'I’m starving.'],
+  mert: ['Ucuz etin yahnisi yavan olur.', 'Cheap meat makes a bland stew.', 'You get what you pay for.'],
+  gul: ['Bir elin nesi var, iki elin sesi var.', 'What does one hand have? Two hands make a sound.', 'Things go better together.'],
+  can: ['Kahve bahane, sohbet şahane.', 'The coffee is an excuse; the chat is wonderful.', 'Coffee is really about the conversation.'],
+  kenan: ['Su akar, yolunu bulur.', 'Water flows and finds its way.', 'Things work themselves out.'],
+});
+
+/* story */
+STORY.push(
+  { id: 'selim1', n: 'selim', when: () => CURMAP === 'kadikoy', pages: [
+    ['n', 'Sen… Nermin’in torunu musun? Gel buraya, sarılayım!', 'You… you’re Nermin’s grandchild? Come here, let me hug you!'],
+    ['n', 'Necati haber verdi. Kitabın kelimelerini topluyormuşsun.', 'Necati sent word. I hear you’ve been gathering the book’s words.'],
+    ['n', 'Nermin İstanbul’da da yaşadı. Kitabın son bölümleri burada, semt semt dağıldı.', 'Nermin lived in Istanbul too. The book’s last chapters scattered here, district by district.'],
+    ['n', 'Önce Kadıköy. Burada herkes yemekten konuşur — sen de konuşacaksın!', 'Kadıköy first. Everyone here talks about food — and so will you!'],
+    ['nar', 'Istanbul is made of <b>districts</b>, each one a chapter of Nermin’s book with a theme you’ll use every day. Do its quests and calm its words and the district <b>levels up</b>: new quests, faster talk, new words. Kenan at the pier can take you to the others.'] ] },
+  { id: 'kadikoy2', n: 'selim', when: () => tierReady('kadikoy'), pages: [
+    ['n', 'Kadıköy seni sevdi! Esnaf artık seninle gerçekten konuşacak — yavaşlamadan.', 'Kadıköy has taken to you! The shopkeepers will talk to you for real now — no slowing down.'],
+    ['nar', '<b>Kadıköy is now Level II.</b> New quests: tasting, complaining politely, planning a dinner. New words and decorations have appeared.'] ],
+    after: () => { const g = game(); g.dtier = g.dtier || {}; g.dtier.kadikoy = 2; persistGame(); if (W && CURMAP === 'kadikoy') W.st = paintStatic(); } },
+);
+
+/* the Istanbul map */
+function dlgIMap() {
+  const here = CURMAP;
+  return `<div class="dh"><div class="plate">İstanbul<small>Choose a district — the numbers are the order I’d learn them in</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
+    <div class="imap">${DISTRICTS.map((d, i) => { const t = dtier(d.id), open = !d.soon && qDone('l6'), p = open ? tierProgress(d.id) : null;
+      return `<button class="dist ${open ? '' : 'soon'} ${here === d.id ? 'here' : ''}" ${open && here !== d.id ? `data-act="g-travel" data-v="${d.id}"` : 'disabled'}><span class="n">${i + 1}</span><span class="tx"><b>${esc(d.name)} · ${esc(d.theme)}</b><small>${esc(d.en)} — ${esc(d.desc)}</small>${p ? `<small class="pg">Level ${'I'.repeat(t)} · quests ${p.qd}/${p.qn} · words calm ${p.wc}/${p.wn}</small>` : ''}</span><span class="st">${here === d.id ? 'You’re here' : open ? 'Go ▶' : 'Soon'}</span></button>`; }).join('')}</div>
+    ${CURMAP !== 'liman' ? '<div class="row end"><button class="btn alt" data-act="g-travel" data-v="liman">Back to Limanlı</button></div>' : ''}`;
+}
+function nextHop(from, to) { if (from === to) return null; if (from === 'village') return 'liman'; if (from === 'liman') return to; return to === 'village' ? 'liman' : to; }
+function hopNpc(from, to) { return from === 'village' ? 'erol' : from === 'liman' ? (to === 'village' ? 'erol2' : 'necati') : 'kenan'; }
+const HOPTXT = { liman: 'Take the dolmuş to Limanlı — Erol is at the bus stop', village: 'Ride back to Çamlıköy — Erol is at the bus stop', kadikoy: 'Take the ferry to Istanbul — Kaptan Necati is at the pier' };
+const hopText = (from, to) => from === 'kadikoy' ? 'Take the ferry back — Kenan is at the pier' : HOPTXT[to];
+Object.assign(RIDE, { kadikoy: ['İstanbul’a mı? Vapura hoş geldin!', 'To Istanbul? Welcome aboard!', 'İstanbul’a gidelim!'], liman2: ['Limanlı’ya mı dönüyorsun? Buyur!', 'Back to Limanlı? Go ahead!', 'Limanlı’ya dönelim.'] });
+RIDE.liman[2] = 'Limanlı’ya gidelim!'; RIDE.village[2] = 'Köye dönelim.';
+
+function decor3(x, R, d, X, Y) {
+  if (d.k === 'bunting') { const cols = ['#e0533a', '#f1c40f', '#2f9fd0', '#2fa05a', '#ffffff']; for (let k = 0; k < 20 * 16; k += 2) R(X + k, Y - 10 + Math.round(Math.sin(k / 26) * 3), 2, 1, '#5b3a24'); for (let k = 4, c = 0; k < 20 * 16; k += 10, c++) { const yy = Y - 9 + Math.round(Math.sin(k / 26) * 3); R(X + k, yy, 5, 2, cols[c % 5]); R(X + k + 1, yy + 2, 3, 2, cols[c % 5]); R(X + k + 2, yy + 4, 1, 1, cols[c % 5]); } }
+}
+
+/* ================= onboarding: a real opening, and tips the first time things happen ================= */
+const LETTER = [
+  ['Sevgili torunum,', 'My dear grandchild,'],
+  ['Ben Çamlıköy’de doğdum. Orada bir kitap yazdım: Kelimeler Kitabı.', 'I was born in Çamlıköy. There I wrote a book: the Book of Words.'],
+  ['Bir gün büyük bir fırtına çıktı. Kitabın sayfaları uçtu, kelimeler her yere dağıldı.', 'One day a great storm came. The pages flew away, and the words scattered everywhere.'],
+  ['Sana nazar boncuğumu bırakıyorum. Kelimeleri bulmana yardım edecek.', 'I’m leaving you my nazar bead. It will help you find the words.'],
+  ['Çamlıköy’e git. Kelimelerimi bul.', 'Go to Çamlıköy. Find my words.'],
+  ['Seni seven babaannen, Nermin', 'With love, your grandmother, Nermin'],
+];
+const NAZAR = `<svg class="nazar" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1f4fa8"/><circle cx="20" cy="20" r="13.5" fill="#fff"/><circle cx="20" cy="20" r="9" fill="#7cc4ff"/><circle cx="20" cy="20" r="4.6" fill="#111"/><circle cx="16" cy="15" r="2.4" fill="#fff" opacity=".85"/></svg>`;
+function dlgIntro(D) {
+  const p = D.page || 0;
+  if (p === 0) return `<div class="plate solo">Bir mektup · A letter</div><div class="letter">${LETTER.map(([tr, en], i) => `<div class="ll ${i === LETTER.length - 1 ? 'sig' : ''}"><span class="trl">${esc(tr)}</span><small>${esc(en)}</small></div>`).join('')}</div><div class="row end">${spk(LETTER.map(l => l[0]).join(' '))}<button class="btn co" data-act="g-ipage">Devam ▶</button></div>`;
+  if (p === 1) return `<div class="plate solo">Nazar boncuğu</div><div class="nzrow">${NAZAR}<p class="story" style="margin:0">The blue glass “evil eye” bead you see all over Turkey — on doors, cars, even babies’ clothes. It wards off <i>nazar</i>, the envious look that brings bad luck.</p></div><p class="story">Nermin’s is different. It <b>glows when Turkish words are near</b>… and it lets you understand cats.</p><div class="row end"><button class="btn co" data-act="g-ipage">Devam ▶</button></div>`;
+  return `<div class="plate solo">Çamlıköy</div><p class="story"><span class="trl">Hoş geldin!</span> You step off the dolmuş in the village where Nermin grew up. The air smells of olives and the sea. Somebody here must remember her.</p><div class="row end"><button class="btn alt" data-act="g-import">I already know words</button><button class="btn co" data-act="g-intro">Hadi gidelim ▶</button></div>`;
+}
+
+/* tips: shown once, the first time each thing matters */
+const TIPS = {
+  move: ['Yürü', 'Tap anywhere to walk, tap a person to talk. The ◆ bar at the bottom always shows your next goal.'],
+  talk: ['Konuş', 'Answer in your own Turkish — type it or use the mic. Tap any word you don’t know to see what it means. Stuck? “Show ideas.”'],
+  pouch: ['Kese', 'Words hide in tall grass and under rocks, pots and bushes. Your nazar sparkles when one is close.'],
+  grass: ['Uzun otlar', 'Tall grass. Walk through it — sometimes a wild word jumps out.'],
+  sparkle: ['Parıltı', 'Something sparkles! Tap it to search. Searching costs 1 energy — the yellow bars under your level.'],
+  catch: ['Yabani kelimeler', 'New words are wild and take a pouch slot. Answer them again later — in the grass, with your Nazar (☰ menu) or by training — and they calm down and free the slot.'],
+  energy: ['Enerji', 'Searching and missing words tire you out. A tea or a börek restores energy, and it refills every morning.'],
+  restless: ['Huzursuz', 'Words you know get restless when it’s time to review them again — like flashcards. Calm them before they crowd your pouch.'],
+  menu: ['Çanta', 'The ☰ button is your bag: your words, Nermin’s grammar book, Ek stones and your journal.'],
+};
+let TIPQ = [], TIPT = null;
+function tip(id) {
+  const g = game(); g.tips = g.tips || {}; if (g.tips[id] || TIPQ.includes(id)) return;
+  TIPQ.push(id); showTipNext();
+}
+function showTipNext() {
+  const el = $('#tip'); if (!el || !el.hidden || !TIPQ.length) return;
+  const id = TIPQ[0], t = TIPS[id]; if (!t) { TIPQ.shift(); return showTipNext(); }
+  el.innerHTML = `${NAZAR}<div><b>${esc(t[0])}</b><span>${esc(t[1])}</span></div><button data-act="g-tipok">Tamam</button>`;
+  el.hidden = false; el.dataset.id = id; layoutTip();
+}
+function tipOk() {
+  const el = $('#tip'); if (!el) return; const id = el.dataset.id; el.hidden = true;
+  const g = game(); g.tips = g.tips || {}; if (id) g.tips[id] = 1; persistGame();
+  TIPQ = TIPQ.filter(x => x !== id);
+  if (id === 'catch') tip('menu');
+  setTimeout(showTipNext, 400);
+}
+
+/* importing what you already know, as a game dialog */
+const IMPSRC = {
+  duo: ['Duolingo', 'On a computer: duolingo.com → Practice → Words. Scroll to the bottom so every word loads, then select the whole list, copy it, and paste it here.'],
+  anki: ['Anki', 'In Anki: File → Export → “Notes in Plain Text”. Open the file, copy everything, and paste it here.'],
+  list: ['Any list', 'One word or phrase per line. English after a dash or comma is optional: “ev — house”.'],
+};
+function dlgImport(D) {
+  const r = IMP.res;
+  if (r) return `<div class="plate solo">Bildiğin kelimeler</div><div class="qdone"><p class="qd-t">Imported</p><b class="qd-n">${esc(r.head)}</b><p class="note" style="margin:4px 0 0">${esc(r.sub)}</p>${r.summary ? `<p class="note" style="margin:6px 0 0">${esc(r.summary)}</p>` : ''}</div><div class="row end"><button class="btn co" data-act="g-impdone">Devam ▶</button></div>`;
+  if (!D.src) return `<div class="dh"><div class="plate">Bildiğin kelimeler<small>Words you already know become light reviews, not lessons.</small></div><button class="x" data-act="g-impdone" aria-label="Close">×</button></div>
+    <div class="chs">${Object.entries(IMPSRC).map(([k, v]) => `<button class="ch" data-act="g-impsrc" data-v="${k}"><b>${esc(v[0])}</b><small>${k === 'duo' ? 'Your Duolingo word list' : k === 'anki' ? 'An Anki deck export' : 'Paste any list of Turkish words'}</small></button>`).join('')}</div>`;
+  return `<div class="dh"><div class="plate">${esc(IMPSRC[D.src][0])}<small>${esc(IMPSRC[D.src][1])}</small></div><button class="x" data-act="g-impdone" aria-label="Close">×</button></div>
+    <textarea id="impText" class="imptx" placeholder="ev — house&#10;kitap&#10;gitmek, to go">${esc(IMP.text)}</textarea>
+    <div class="row end"><button class="btn alt" data-act="g-impback">Geri</button><button class="btn co" data-act="g-import-go" ${IMP.busy ? 'disabled' : ''}>${IMP.busy ? 'Reading your list…' : 'Import ▶'}</button></div>`;
+}
+
+function layoutTip() {
+  const el = $('#tip'); if (!el || el.hidden) return;
+  el.classList.remove('behind');
+  const box = DLG && $('#dlg .dbox'); if (!box) return;
+  if (box.getBoundingClientRect().top < el.getBoundingClientRect().bottom + 6) el.classList.add('behind');
+}
 
 /* ================= tap any Turkish word for English ================= */
 const FW = { ve: 'and', ama: 'but', fakat: 'but', veya: 'or', ya: 'or / well', bir: 'a, one', çok: 'very, a lot', bu: 'this', şu: 'that', o: 'he, she, it, that', ben: 'I', sen: 'you', biz: 'we', siz: 'you (plural/polite)', onlar: 'they',
@@ -3858,6 +4185,7 @@ document.addEventListener('click', e => {
     case 'drill-rules': startDrill({ rules: t.dataset.ids.split(','), size: 10 }); break;
     case 'again-round': startDrill({ ...SES.opt, step: null }); break;
     case 'end': if (SES.res.length) { SES.done = true; if (SES.opt.trial) trialDone(); if (SES.opt.placement) placementDone(); render(true); } else { const b = SES.opt.back; SES = null; go(b || 'drill'); } break;
+    case 'idk': answer('wrong', { pick: null, idk: 1 }); break;
     case 'pick': { const c = SES.cur, v = t.dataset.v, right = c.mode === 'choice' ? c.u.opts[c.u.a] : c.ans; answer(v === right ? 'right' : 'wrong', { pick: v }); break; }
     case 'place': { const c = SES.cur; c.placed.push(+t.dataset.wi); if (c.placed.length === c.w.length) answer(c.placed.map(i => c.w[i]).join(' ') === c.w.join(' ') ? 'right' : 'wrong'); else render(); break; }
     case 'unplace': SES.cur.placed.splice(+t.dataset.k, 1); render(); break;
