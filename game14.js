@@ -34,14 +34,14 @@ function myBadge(me) {
   const tip = ['', 'Hard to follow, or copied', 'Understood, with a slip', 'Natural and correct'][me.score];
   return `<span class="mbadge" title="${tip}">${THUMBS(me.score)}${me.xp != null ? `<small>+${me.xp} XP${me.hinted ? ' · hint' : ''}</small>` : ''}</span>`;
 }
-/* how the conversation is going: a small bar under the goal, fills as you speak well */
+/* patience (sabır): little hourglasses, not hearts, so they never get mixed up with friendship.
+   It runs in the background and only shows once it has dropped; the very first drop gets a one-line note. */
+const HOURGLASS_PX = ['#######', '.#ttt#.', '.#ttt#.', '..#t#..', '...#...', '..#b#..', '.#bbb#.', '.#bbb#.', '#######'];
+const hourglass = (full, s = 12) => pxIcon2(HOURGLASS_PX, full ? { '#': '#5b3a24', t: '#d9a441', b: '#fffaf0' } : { '#': '#c9b28a', t: '#fffaf0', b: '#e3cfa6' }, s);
 function talkMeter(D) {
-  if (D.showLog) return '';
-  const pat = D.pat == null ? 3 : D.pat;
-  return `<div class="cmeter" title="Patience: English, nonsense or a reply that doesn’t make sense costs one"><span>Sabır · patience</span><span class="pat">${[0, 1, 2].map(i => heartIcon(i < pat, 14)).join('')}</span></div>`;
-  const s = myScores(D); if (!s.length) return '';
-  const a = s.reduce((x, y) => x + y, 0) / s.length, pct = Math.round(100 * (a - 1) / 2), tone = a >= 2.5 ? 'g' : a >= 1.8 ? 'm' : 'b';
-  return `<div class="cmeter" title="How the conversation is going"><span>How it’s going</span><b class="t${tone}"><i style="width:${Math.max(8, pct)}%"></i></b>${a >= 2 ? thumbUp(12) : thumbDown(12)}</div>`;
+  if (D.showLog || D.pat == null || D.pat >= 3) return '';
+  const pat = Math.max(0, D.pat), who = D.n ? D.n.name : '';
+  return `<div class="cmeter" title="Patience: English, nonsense or a reply that doesn’t make sense costs one"><span class="pat">${[0, 1, 2].map(i => hourglass(i < pat)).join('')}</span><span>Sabır · patience</span></div>${D.patNote ? `<p class="patnote">${esc(who)} biraz şaşırdı. <span>${esc(who)} is a bit lost — try answering in Turkish.</span></p>` : ''}`;
 }
 /* audio on/off right next to the Kese button */
 function muteToggle() {

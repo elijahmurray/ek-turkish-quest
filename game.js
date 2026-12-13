@@ -616,10 +616,10 @@ function dlgRender() {
       ${n.id === 'erol' && qDone('q8') ? `<button data-act="g-travel" data-v="liman"><b>Limanlı’ya gidelim!</b><small>Ride the dolmuş to Limanlı</small></button>` : ''}${n.id === 'erol2' ? `<button data-act="g-travel" data-v="village"><b>Köye dönelim.</b><small>Ride back to Çamlıköy</small></button>` : ''}${(n.id === 'necati' && qDone('l6')) || n.id === 'kenan' ? `<button data-act="g-imap"><b>${n.id === 'kenan' ? 'Haritaya bakalım' : 'İstanbul’a gidelim!'}</b><small>Choose a district</small></button>` : ''}
       </div>`;
   } else if (D.kind === 'quest' || D.kind === 'chat') {
-    const canHint = !D.busy && D.opts.length && produce() && !D.hint && SAMPLE && !D.showLog;
-    body = `${head}${showGoal(D) ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q) : ''}${talkMeter(D)}<div class="dlog">${exchange(D, showEn)}${D.err ? `<p class="err">${esc(D.err)}</p>` : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
-      ${!D.busy && !D.showLog && D.opts.length && (!produce() || D.hint || !SAMPLE) ? `<div class="chs">${D.opts.map((o, i) => `<button class="ch ${D.pickI === i ? 'sel' : ''}" data-act="g-sugg" data-i="${i}"><b>${esc(o.tr)}</b><small>${esc(o.en)}</small></button>`).join('')}</div>` : ''}
-      ${D.ended ? `<div class="row end"><button class="btn co" data-act="g-bye">Görüşürüz ▶</button></div>` : SAMPLE ? `<div class="inrow">${DICT ? `<button class="mic ${DSTATE === 'listening' ? 'on' : ''}" data-act="g-mic" aria-label="Speak">${MIC}</button>` : ''}<input type="text" id="gIn" value="${esc(D.draft || '')}" placeholder="${produce() ? 'Say it your way…' : 'Say it in Turkish'}" autocomplete="off" enterkeyhint="send"><button class="send" data-act="g-send" aria-label="Send" ${D.busy ? 'disabled' : ''}>${SEND}</button></div>`
+    const ideas = !!(D.ideas || !produce() || D.hint || !SAMPLE), canHint = !D.busy && D.opts.length && !ideas && !D.showLog; /* ideas = the numbered reply ideas are on show */
+    body = `${head}${showGoal(D) ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q, D.have) : ''}${talkMeter(D)}<div class="dlog">${exchange(D, showEn)}${D.err ? `<p class="err">${esc(D.err)}</p>` : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
+      ${!D.busy && !D.showLog && D.opts.length && ideas ? `<div class="chs talk ${showEn || D.enT ? 'en-on' : ''}">${D.opts.map((o, i) => `<button class="ch ${D.pickI === i ? 'sel' : ''}" data-act="g-sugg" data-i="${i}"><b>${esc(o.tr)}</b><small>${esc(o.en)}</small></button>`).join('')}</div>` : ''}
+      ${D.ended ? `<div class="row end"><button class="btn co" data-act="g-bye">Görüşürüz ▶</button></div>` : SAMPLE ? `<div class="inrow">${DICT ? `<button class="mic ${DSTATE === 'listening' ? 'on' : ''}" data-act="g-mic" aria-label="Speak">${MIC}</button>` : ''}<input type="text" id="gIn" value="${esc(D.draft || '')}" placeholder="${!D.busy && D.opts.length && ideas ? '…ya da kendin söyle / or your way' : 'Kendin söyle / say it your way'}" autocomplete="off" enterkeyhint="send"><button class="send" data-act="g-send" aria-label="Send" ${D.busy ? 'disabled' : ''}>${SEND}</button></div>`
         : `<p class="note">Tap a reply to hear it, say it out loud, then tap it again to say it.</p>`}
       ${D.ended ? '' : `<div class="dfoot"><button class="bye" data-act="g-bye" title="Leave the conversation (Esc)">Hoşça kal · Leave</button>${canHint ? `<button class="hint" data-act="g-hint" title="Show reply ideas — your next reply earns less XP">Hint</button>` : ''}</div>`}`;
   } else if (D.kind === 'reward' && !D.rshown && D.win && D.win[0]) {
@@ -628,7 +628,7 @@ function dlgRender() {
     const nextAct = D.idiom ? 'g-idiom' : ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : 'g-close';
     body = `${head}<div class="qdone"><p class="qd-t">${D.q.daily ? 'Request done' : 'Quest complete'}</p><b class="qd-n">${esc(D.q.title)}</b>
       ${talkRank(D) ? `<div class="rankrow">${rankCard(D)}</div>` : ''}${D.outcome ? `<span class="outc g-${D.grade}"><i>${D.grade === 'great' ? 'Great' : D.grade === 'ok' ? 'Okay' : 'Good'}</i> ${esc(D.outcome)}</span>` : ''}
-      <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.map(esc).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">♥ ${esc(NPC[D.q.npc].name)}</span>` : ''}</div></div>
+      <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.map(esc).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">${heartIcon(true, 12)} ${esc(NPC[D.q.npc].name)}</span>` : ''}</div>${D.heartNote ? `<p class="hnote"><b>Arkadaşlık</b> · Friendship — ${esc(NPC[D.q.npc].name)} likes you more</p>` : ''}</div>
       <div class="row end"><button class="btn co" data-act="${nextAct}">Devam ▶</button></div>`;
   } else if (D.kind === 'idiom') {
     body = `${head}${idiomCard(n, D.idiom)}<div class="row end"><button class="btn co" data-act="${D.q && ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : 'g-close'}">Devam ▶</button></div>`;
@@ -638,6 +638,7 @@ function dlgRender() {
   }
   if (!body) body = dlgTeach(D) || dlgBye(D) || dlgCatTrust(D) || dlgTrain(D) || dlgDesk(D) || dlgDoor(D) || dlgWho(D) || dlgHint(D) || dlg2(D) || '';
   d.innerHTML = `<div class="dbox ${D.kind}">${body}</div>`; d.hidden = false; paintCats(); typeIn(d, D);
+  if (D.enT) d.querySelectorAll('details.en').forEach(x => { x.open = true; });
   if (D.kind === 'quest' && SAMPLE) tip('talk');
   layoutTip();
   const q = $('#gq'); if (q) q.hidden = true;
@@ -651,7 +652,7 @@ function journey() {
 async function npcTurn(text) {
   const D = DLG; if (!D || D.busy || !text) return;
   const seen = !produce() || D.hint || !SAMPLE, copied = seen && (D.opts.some(o => E.loose(o.tr) === E.loose(text)) || !!(D.q && D.q.opts && D.q.opts.some(o => E.loose(o[0]) === E.loose(text))));
-  D.showLog = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; dlgRender(); sfx('send');
+  D.showLog = 0; D.patNote = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; dlgRender(); sfx('send');
   const tok = D.tok = (D.tok || 0) + 1; /* leaving bumps D.tok, so a reply that arrives after that is dropped */
   const g = game(); g.stats.talk++; const hinted = !!D.hintNow; D.hintNow = 0;
   const payTurn = m => { m.hinted = hinted; m.xp = (hinted ? { 3: 3, 2: 2, 1: 1 } : { 3: 8, 2: 5, 1: 2 })[m.score] || 1; addXP(m.xp); };
@@ -689,7 +690,7 @@ Reply with JSON only: {"goal_met": ${q ? 'true or false' : 'false'}, "english": 
     const rp = v.reply || {};
     if (!last.fix) last.ok = str(v.praise) || 'Understood — that works.';
     last.score = Math.max(1, Math.min(3, Math.round(+v.score || (last.fix ? 2 : 3)))); if (last.fix && last.score > 2) last.score = 2; if (last.copied) last.score = 1; payTurn(last);
-    if (v.english === true || (last.score <= 1 && !last.copied)) { D.pat = (D.pat == null ? 3 : D.pat) - 1; last.lost = 1; sfx('flee'); }
+    if (v.english === true || (last.score <= 1 && !last.copied)) { D.pat = (D.pat == null ? 3 : D.pat) - 1; last.lost = 1; sfx('flee'); g.tips = g.tips || {}; if (!g.tips.sabir) { g.tips.sabir = 1; D.patNote = 1; persistGame(); setTimeout(() => sfx('pop'), 450); } }
     const id1 = bumpRel(n.id, Math.max(-1, Math.min(2, Math.round(+v.mood || 0)))); if (id1) D.idiom = id1;
     if (str(v.remember)) relNote(n.id, str(v.remember));
     if (q && v.goal_met === true && v.english !== true) { D.grade = ['great', 'good', 'ok'].includes(v.grade) ? v.grade : 'good'; D.outcome = str(v.outcome); if (D.outcome) relNote(n.id, D.outcome); return questWin([str(rp.tr), str(rp.en)]); }
@@ -716,6 +717,7 @@ function questWin(win) {
   D.rbonus = rankXP(D); if (D.rbonus) addXP(D.rbonus);
   adaptQuest(D);
   const before = hearts(q.npc), idm = bumpRel(q.npc, D.grade === 'great' ? 4 : D.grade === 'ok' ? 2 : 3); if (idm) D.idiom = idm; D.hup = hearts(q.npc) > before;
+  g.tips = g.tips || {}; if (hearts(q.npc) > 0 && NPC[q.npc] && !g.tips.friend) { g.tips.friend = 1; D.heartNote = 1; } /* the first heart ever: the reward card explains it once */
   D.learned = q.learn ? learnPhrases(q.learn) : 0;
   D.caught = (q.words || []).filter(w => catchWord(w, q.id));
   if (q.rune && grantRune(q.rune)) D.rune = q.rune;
