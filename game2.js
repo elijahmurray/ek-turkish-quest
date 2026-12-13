@@ -159,8 +159,8 @@ const CAT_LINES = [['Miyav. Sıkıldım. Hadi bir şey yapalım.', 'Meow. I’m 
 
 /* boss: the muhtar's interview */
 const BOSS = [
-  ['Adınız ne?', 'What’s your name?', ['Benim adım Elijah.', 'Ben iyiyim.', 'Adınız çok güzel.']],
-  ['Nerelisiniz?', 'Where are you from?', ['Amerikalıyım.', 'İstanbul’a gidiyorum.', 'Evet, öyleyim.']],
+  ['Adınız ne?', 'What’s your name?', ['Memnun oldum.', 'Ben iyiyim.', 'Adınız çok güzel.']],
+  ['Nerelisiniz?', 'Where are you from?', ['Çok uzaktan geliyorum.', 'İstanbul’a gidiyorum.', 'Evet, öyleyim.']],
   ['Ne iş yapıyorsunuz?', 'What do you do?', { ent: ['Kendi şirketimi kuruyorum.', 'Müzisyenim, gitar çalarım.', 'İşim yok, teşekkürler.'], mus: ['Müzisyenim, bağlama çalarım.', 'Kendi şirketimi kuruyorum.', 'İşim yok, teşekkürler.'], chef: ['Aşçıyım, yemek yaparım.', 'Müzisyenim, bağlama çalarım.', 'İşim yok, teşekkürler.'] }],
   ['Ne zamandır Türkçe öğreniyorsunuz?', 'How long have you been learning Turkish?', ['İki yıldan fazladır.', 'Yarın başlayacağım.', 'Türkçe çok güzel bir dil.']],
   ['İstanbul’da nerede kalacaksınız?', 'Where will you stay in Istanbul?', ['Bir arkadaşımın evinde kalacağım.', 'Dün orada kaldım.', 'Kalmak istemiyorum.']],

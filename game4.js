@@ -222,14 +222,14 @@ const CHATS = [
 ];
 /* topics that fit the person — a fisherman talks fish, a baker talks bread */
 const MYCHATS = {
-  ayse: ['Ask how she makes her famous dolma', 'Ask what Nermin was like when they were young', 'Tell her about your home in Miami'],
+  ayse: ['Ask how she makes her famous dolma', 'Ask what Nermin was like when they were young', 'Tell her about the place you come from'],
   muhtar: ['Ask what the village needs most', 'Ask how long he has been the muhtar', 'Tell him why you came to Turkey'],
   erol: ['Ask about the busiest day on his route', 'Ask where he would go on holiday', 'Tell him where you would love to travel'],
   mehmet: ['Ask what time he starts baking', 'Ask which bread is his favorite', 'Tell him what you ate for breakfast'],
   hasan: ['Ask how the village has changed over the years', 'Ask how to make good Turkish tea', 'Tell him about your family'],
   huseyin: ['Ask what sells best in his shop', 'Ask what he does on his day off', 'Tell him what you need to buy this week'],
   ali: ['Ask which football team he supports', 'Ask what he wants to be when he grows up', 'Tell him about a sport you like'],
-  kemal: ['Ask what he caught today', 'Ask where the best fishing spot is', 'Tell him about the sea in Miami'],
+  kemal: ['Ask what he caught today', 'Ask where the best fishing spot is', 'Tell him about the sea or a lake near your home'],
   fadime: ['Ask what she grows in her garden', 'Ask for one of her recipes', 'Tell her about something you cooked recently'],
   yusuf: ['Ask how bees make honey', 'Ask if he has ever been stung', 'Tell him about a food you love'],
 };

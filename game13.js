@@ -129,9 +129,43 @@ const buildingAt = (x, y) => BLD.find(b => x >= b.x && x < b.x + b.w && y >= b.y
 
 /* who are you? — changes your sprite and how people address you */
 function dlgWho(D) {
+  if (D.kind === 'name') return dlgName(D);
   if (D.kind !== 'who') return '';
   return `<div class="plate solo">Sen kimsin?</div><p class="story">People in Turkey talk to you a little differently — <i>kızım</i> or <i>oğlum</i>, <i>abla</i> or <i>abi</i>.</p><div class="careers who"><button data-act="g-gender" data-v="f"><canvas class="pt" width="16" height="20" data-npc="me-ent:f"></canvas><b>Kadın</b><small>Woman</small></button><button data-act="g-gender" data-v="m"><canvas class="pt" width="16" height="20" data-npc="me-ent:m"></canvas><b>Erkek</b><small>Man</small></button></div>`;
 }
+
+/* the player's name and (optional) home. Not part of the setup flow: a later onboarding pass calls
+   setPlayerName(name, from) directly, or askName(then) to open a small dialog that asks for both. */
+const cleanWho = v => String(v || '').replace(/[<>"`{}\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+function setPlayerName(name, from) {
+  const g = game(), nm = cleanWho(name), fr = cleanWho(from);
+  if (!nm) return false;
+  g.name = nm; if (fr) g.from = fr; else delete g.from;
+  persistGame(); applyIdentity(); return true;
+}
+function askName(then) {
+  if (DLG && DLG.timer) clearTimeout(DLG.timer);
+  DLG = { kind: 'name', then: typeof then === 'function' ? then : null }; dlgRender(); sfx('pop');
+}
+function dlgName(D) {
+  const g = game(), nm = D.name != null ? D.name : g.name || '', fr = D.from != null ? D.from : g.from || '';
+  if (KB && !nm) setTimeout(() => { const el = $('#gName'); if (el && !el.value && document.activeElement !== el) focusEl(el); }, 80);
+  return `<div class="plate solo">Sen kimsin?</div>
+    <div class="whof"><label for="gName"><b>Adın ne?</b> <small>Your first name</small></label>
+    <div class="inrow"><input type="text" id="gName" value="${esc(nm)}" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Adın"></div>
+    <label for="gFrom"><b>Nerelisin?</b> <small>City or country · optional</small></label>
+    <div class="inrow"><input type="text" id="gFrom" value="${esc(fr)}" maxlength="24" autocomplete="address-level2" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Örn. Berlin"></div></div>
+    <div class="row end"><button class="btn co" data-act="g-name">Tamam ▶</button></div>`;
+}
+function nameDraft() { const D = DLG; if (!D || D.kind !== 'name') return; const a = $('#gName'), b = $('#gFrom'); if (a) D.name = a.value; if (b) D.from = b.value; }
+function nameSubmit() {
+  const D = DLG; if (!D || D.kind !== 'name') return;
+  nameDraft();
+  if (!setPlayerName(D.name, D.from)) { sfx('no'); toast('Adını yaz · Type your name'); const el = $('#gName'); if (el) focusEl(el); return; }
+  sfx('ok'); const then = D.then; closeDlg(); if (then) then();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && (e.target.id === 'gName' || e.target.id === 'gFrom') && DLG && DLG.kind === 'name') { e.preventDefault(); e.stopPropagation(); nameSubmit(); } }, true);
+document.addEventListener('input', e => { if (e.target && (e.target.id === 'gName' || e.target.id === 'gFrom')) nameDraft(); });
 
 /* the nazar glows when you’ve been wandering a while — tap it (or H) for a hint */
 function hintBtn() {

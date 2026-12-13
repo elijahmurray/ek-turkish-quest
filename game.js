@@ -44,10 +44,10 @@ const NPC = Object.fromEntries(NPCS.map(n => [n.id, n]));
 const QUESTS = [
   { id: 'q1', npc: 'ayse', lv: 1, xp: 80, title: 'Hoş geldin!', goal: 'Introduce yourself to Ayşe Teyze: your name and where you’re from.', success: 'the learner said their name and where they are from (any place)',
     open: ['Hoş geldin evladım! Ben Ayşe. Adın ne? Nerelisin?', 'Welcome, dear! I’m Ayşe. What’s your name? Where are you from?'],
-    opts: [['Ben Elijah. Amerikalıyım, Miami’den geliyorum.', 'I’m Elijah. I’m American, I’m coming from Miami.', 1], ['Hoş bulduk!', 'Glad to be here!', 0], ['Teşekkür ederim.', 'Thank you.', 0]],
-    win: ['Ne güzel! Hoş geldin Elijah. Evimiz senin evin.', 'How lovely! Welcome, Elijah. Our home is your home.'],
+    opts: [['Merhaba! Çok uzaktan geliyorum.', 'Hello! I come from far away.', 1], ['Hoş bulduk!', 'Glad to be here!', 0], ['Teşekkür ederim.', 'Thank you.', 0]],
+    win: ['Ne güzel! Hoş geldin. Evimiz senin evin.', 'How lovely! Welcome. Our home is your home.'],
     nudge: ['Hoş bulduk, güzel! Peki adın ne, nerelisin?', 'Glad you’re here! So what’s your name, where are you from?'],
-    learn: [['Nerelisin?', 'Where are you from?'], ['Miami’den geliyorum.', 'I’m coming from Miami.'], ['Evimiz senin evin.', 'Our home is your home.']] },
+    learn: [['Nerelisin?', 'Where are you from?'], ['Çok uzaktan geliyorum.', 'I come from far away.'], ['Evimiz senin evin.', 'Our home is your home.']] },
   { id: 'q2', npc: 'mehmet', giver: 'ayse', after: ['q1'], lv: 1, xp: 80, title: 'Ekmek', give: ['Evladım, bana bir iyilik yapar mısın? Fırından iki ekmek alır mısın?', 'Dear, could you do me a favor? Could you get two loaves from the bakery?'], accept: ['Tabii, hemen!', 'Sure, right away!'],
     goal: 'Buy two loaves of bread at the bakery and ask how much it is.', success: 'the learner asked for two loaves of bread (iki ekmek) and asked the price or paid',
     open: ['Günaydın! Buyurun, ne istersiniz?', 'Good morning! Go ahead, what would you like?'],
@@ -646,7 +646,7 @@ Reply with JSON only: {"goal_met": ${q ? 'true or false' : 'false'}, "english": 
 "english" is true when their last line is mostly English (or another language) instead of an attempt at Turkish. Then: react in character as if you didn’t quite understand (kindly, in simple Turkish, e.g. “Anlamadım… Türkçe söyler misin?”), set score 1, goal_met false, and put the Turkish they should have said in fix.better. The goal only counts when they actually did it in Turkish.
 "score" rates how well they said their last line, like a strict but fair teacher: 3 = natural, correct Turkish a local would say; 2 = clearly understood but with a slip or an unnatural choice; 1 = hard to understand, mostly English, or just one or two words.
 "praise": when there is no fix, one short English line on what they did well in their last line (e.g. 'Natural — that’s exactly how people say it.'); empty when there is a fix.
-"mood" is how their last message landed with you (rude, careless or nonsense: -1; fine: 0; warm, funny or real effort: 1; delightful: 2). "remember" is one short English note, from your point of view, about something new they told you or did that you would remember next time (e.g. 'He runs an AI company in Miami'), or empty. ${q ? 'Only when goal_met is true: "outcome" is one short English line on how it went, from your side (e.g. \'He talked me down to 350 lira\'), and "grade" is "great", "good" or "ok".' : 'Leave outcome and grade empty.'}
+"mood" is how their last message landed with you (rude, careless or nonsense: -1; fine: 0; warm, funny or real effort: 1; delightful: 2). "remember" is one short English note, from your point of view, about something new they told you or did that you would remember next time (e.g. 'They have a sister who plays the violin'), or empty. ${q ? 'Only when goal_met is true: "outcome" is one short English line on how it went, from your side (e.g. \'He talked me down to 350 lira\'), and "grade" is "great", "good" or "ok".' : 'Leave outcome and grade empty.'}
 "options" are three short, different things the learner could say next.${q ? ' When goal_met is true, your reply wraps up the scene warmly.' : ''}`;
   try {
     const v = await askJSON(prompt);
@@ -783,6 +783,7 @@ function gameAct(a, t) {
     case 'g-tnext': { const D = DLG; if (D.then === 'menu') { DLG = { kind: 'menu', n: D.n }; dlgRender(); } else closeDlg(); break; }
     case 'g-encnext': { const n2 = DLG.n, t2 = teachNext(n2); if (t2) { DLG = { kind: 'teach', n: n2, t: t2, then: 'close' }; dlgRender(); sfx('pop'); } else closeDlg(); break; }
     case 'g-gender': { const g2 = game(); g2.gender = t.dataset.v; persistGame(); sfx('select'); closeDlg(); break; }
+    case 'g-name': nameSubmit(); break;
     case 'g-nap': { const g2 = game(); g2.nap = dkey(); persistGame(); restEnergy('nap', 2); toast('Biraz uyudun… +2 energy'); sfx('heal'); dlgRender(); hud(); break; }
     case 'g-nhint': openHint(); break;
     case 'g-sbk': openStorybook(); break;
