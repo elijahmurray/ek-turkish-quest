@@ -2836,10 +2836,32 @@ function step(dt) {
     p.anim += dt; p.moving = true;
   } else p.moving = false;
   catStep(dt);
-  const tx = p.px + 8 - W.vw / 2, ty = p.py + 8 - W.vh / 2 + (DLG ? W.vh * .22 : 0);
   const mx = MW * 16 - W.vw, my = MH * 16 - W.vh, cl = (v, m) => m < 0 ? m / 2 : Math.min(m, Math.max(0, v));
-  W.cam.x += (cl(tx, mx) - W.cam.x) * Math.min(1, dt * 6);
-  W.cam.y += (cl(ty, my + (DLG && my < 0 ? W.vh * .22 : 0)) - W.cam.y) * Math.min(1, dt * 6);
+  let tx = cl(p.px + 8 - W.vw / 2, mx), ty = cl(p.py + 8 - W.vh / 2, my);
+  // Dialogs: keep the camera still. Only nudge it once, and only if the dialog actually covers
+  // the player or the person they're talking to and there's room above it. After the dialog,
+  // hold the view until the player walks, so there's no bounce back.
+  if (DLG) {
+    if (W.camFor !== DLG) { W.camFor = DLG; W.camAt = W.t; W.camHold = { x: W.cam.x, y0: W.cam.y, px: p.px, py: p.py }; }
+    const h = W.camHold; if (h.y == null || W.t - W.camAt < .3) h.y = h.y0 + dlgCover(h.x, h.y0); // re-measure while the dialog lays out
+    tx = h.x; ty = Math.min(h.y, my < 0 ? my / 2 + W.vh * .22 : Math.max(my, h.y0));
+  } else if (W.camHold) {
+    if (W.camFor) W.camFor = null;
+    if (W.camHold.px === p.px && W.camHold.py === p.py) { tx = W.camHold.x; ty = W.camHold.y; } else W.camHold = null;
+  }
+  W.cam.x += (tx - W.cam.x) * Math.min(1, dt * 6);
+  W.cam.y += (ty - W.cam.y) * Math.min(1, dt * 6);
+}
+// How far (world px) to move the camera down so the player and the NPC in the dialog sit above it; 0 if not needed or no room.
+function dlgCover(cx, cy) {
+  const d = $('#dlg'), wrap = $('#gwrap'); if (!d || d.hidden || !wrap || !W.U) return 0;
+  const r = d.getBoundingClientRect(), w = wrap.getBoundingClientRect(); if (!r.height) return 0;
+  const k = W.U / W.dpr, who = [[W.pl.px, W.pl.py]]; if (DLG && DLG.n) who.push(npcPx(DLG.n));
+  const L = Math.min(...who.map(a => a[0])), R = Math.max(...who.map(a => a[0])) + 16, T = Math.min(...who.map(a => a[1])) - 6, B = Math.max(...who.map(a => a[1])) + 16;
+  const sl = w.left + (L - cx) * k, sr = w.left + (R - cx) * k, st = w.top + (T - cy) * k, sb = w.top + (B - cy) * k;
+  if (sr < r.left || sl > r.right || sb < r.top || st > r.bottom) return 0; // not covered
+  const room = r.top - w.top - 12; if (room < (B - T) * k) return 0;   // no space above the dialog to show them: don't bother moving
+  return Math.max(0, (sb - (r.top - 12)) / k);
 }
 function draw() {
   const x = W.fx, cx = Math.round(W.cam.x), cy = Math.round(W.cam.y);
