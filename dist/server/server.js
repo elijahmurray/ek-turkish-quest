@@ -1,24 +1,48 @@
 // Optional host for Railway (or any Node 18+ box): serves the game and proxies AI calls
-// with your own ANTHROPIC_API_KEY, so players don't need a key. Total daily cap + per-IP hourly limit.
+// with your own ANTHROPIC_API_KEY, so players don't need a key. Basic per-IP rate limit,
+// plus a total daily spend cap across all players (EK_DAILY_BUDGET_USD, UTC day, in memory).
 const http = require('http'), fs = require('fs'), path = require('path');
 const KEY = process.env.ANTHROPIC_API_KEY, MODEL = process.env.EK_MODEL || 'claude-haiku-5-5';
+const UPSTREAM = process.env.EK_UPSTREAM_URL || 'https://api.anthropic.com/v1/messages';
 const LIMIT = +(process.env.EK_CALLS_PER_HOUR || 120), hits = new Map();
-const DAY_LIMIT = +(process.env.EK_CALLS_PER_DAY || 1500); let day = []; // all-IP call times, rolling 24h
+// Spend cap. Default prices are Claude Haiku 5.5 list prices (prompts up to 100k tokens; prompts here
+// are capped at 50k chars): $0.10 / MTok input, $0.50 / MTok output.
+// Source: https://platform.claude.com/docs/en/about-claude/pricing (checked 2026-12-13).
+// If you change EK_MODEL, set EK_PRICE_IN_PER_MTOK / EK_PRICE_OUT_PER_MTOK to match it.
+const BUDGET = +(process.env.EK_DAILY_BUDGET_USD || 10), MAX_OUT = 1200;
+const PRICE_IN = +(process.env.EK_PRICE_IN_PER_MTOK || 0.10), PRICE_OUT = +(process.env.EK_PRICE_OUT_PER_MTOK || 0.50);
+const cost = (inTok, outTok) => (inTok * PRICE_IN + outTok * PRICE_OUT) / 1e6;
+const today = () => new Date().toISOString().slice(0, 10); // UTC calendar day
+let day = today(), spent = 0, reserved = 0; // reserved = worst-case cost of calls still in flight
+const roll = () => { const d = today(); if (d !== day) { day = d; spent = 0; } };
 const page = () => fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace('<head>', '<head><script>window.EK_PROXY="/api/sample"</script>');
 http.createServer(async (req, res) => {
+  if (req.method === 'GET' && req.url === '/api/budget') {
+    roll(); res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    return res.end(JSON.stringify({ day, spentUsd: +spent.toFixed(6), budgetUsd: BUDGET }));
+  }
   if (req.method === 'POST' && req.url === '/api/sample') {
     if (!KEY) { res.writeHead(503); return res.end('{"error":"no key"}'); }
     const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), now = Date.now();
-    day = day.filter(t => now - t < 86400e3); if (day.length >= DAY_LIMIT) { res.writeHead(429, { 'content-type': 'application/json' }); return res.end('{"error":"daily limit"}'); }
-    const h = (hits.get(ip) || []).filter(t => now - t < 3600e3); if (h.length >= LIMIT) { res.writeHead(429); return res.end('{}'); } h.push(now); hits.set(ip, h); day.push(now);
+    const h = (hits.get(ip) || []).filter(t => now - t < 3600e3); if (h.length >= LIMIT) { res.writeHead(429); return res.end('{}'); } h.push(now); hits.set(ip, h);
     let body = ''; req.on('data', c => { body += c; if (body.length > 60000) req.destroy(); });
     req.on('end', async () => {
+      let prompt;
+      try { prompt = JSON.parse(body || '{}').prompt; } catch (e) {}
+      if (!prompt) { res.writeHead(400); return res.end('{}'); }
+      prompt = String(prompt).slice(0, 50000);
+      // Reserve the worst case before calling, so concurrent calls can't push spend past the budget.
+      roll(); const hold = cost(Math.ceil(prompt.length / 3), MAX_OUT);
+      if (spent + reserved + hold > BUDGET) { res.writeHead(429, { 'content-type': 'application/json' }); return res.end('{"error":"daily limit"}'); }
+      reserved += hold; let charge = hold; // if we can't tell what happened, keep the worst case
       try {
-        const { prompt } = JSON.parse(body || '{}'); if (!prompt) throw new Error('no prompt');
-        const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify({ model: MODEL, max_tokens: 1200, messages: [{ role: 'user', content: String(prompt).slice(0, 50000) }] }) });
-        const j = await r.json(); const text = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+        const r = await fetch(UPSTREAM, { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify({ model: MODEL, max_tokens: MAX_OUT, messages: [{ role: 'user', content: prompt }] }) });
+        const j = await r.json(); const u = j.usage;
+        if (u) charge = cost(u.input_tokens || 0, u.output_tokens || 0); else if (!r.ok) charge = 0; // API errors aren't billed
+        const text = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
         res.writeHead(r.ok ? 200 : 502, { 'content-type': 'application/json' }); res.end(JSON.stringify({ text }));
       } catch (e) { res.writeHead(400); res.end('{}'); }
+      finally { reserved -= hold; roll(); spent += charge; } // settle to actual usage (on the current UTC day)
     });
     return;
   }
