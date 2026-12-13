@@ -377,7 +377,7 @@ function dlgThing(D) {
 
 /* game-style dialog pieces */
 function dhead(n, log, talk) {
-  return `<div class="dh">${portrait(n)}<div class="plate">${esc(n.name)}<small>${esc(n.sub)}</small>${heartsHtml(n.id)}</div>${log ? `<button class="lg ${talk && DLG && DLG.showLog ? 'on' : ''}" data-act="g-log" aria-label="Whole conversation" title="Whole conversation">${talk && DLG && DLG.showLog ? '↩' : '≡'}</button>` : ''}${talk ? '' : '<button class="x" data-act="g-close" aria-label="Close">×</button>'}</div>`;
+  return `<div class="dh">${portrait(n)}<div class="plate">${esc(n.name)}<small>${esc(n.sub)}</small>${hearts(n.id) > 0 ? heartsHtml(n.id) : ''}</div>${log ? `<button class="lg ${talk && DLG && DLG.showLog ? 'on' : ''}" data-act="g-log" aria-label="Whole conversation" title="Whole conversation">${talk && DLG && DLG.showLog ? '↩' : '≡'}</button>` : ''}${talk ? '' : '<button class="x" data-act="g-close" aria-label="Close">×</button>'}</div>`;
 }
 /* which of your words the correction changed: yours in red, the fixed ones in green */
 function wdiff(a, b) {

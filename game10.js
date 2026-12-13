@@ -59,12 +59,14 @@ function townHelp(n) {
   return nd ? `<p class="nudge">${esc(nd[0])} <span>${esc(nd[1])}</span></p>` : `<p class="nudge">${esc(who.name)} seni arıyor. <span>${esc(who.name)} was asking about you — ${esc(who.where)}.</span></p>`;
 }
 const helpOnce = D => D.helpH != null ? D.helpH : (D.helpH = townHelp(D.n));
-function notesFor(q) {
-  const list = teachFor(q) || [], have = taughtOf(q); if (!list.length || q.side || q.chat || q.daily) return '';
+function notesFor(q, have = taughtOf(q)) {
+  const list = teachFor(q) || []; if (!list.length || q.side || q.chat || q.daily) return '';
+  /* only once a villager has taught you something (or you're stuck), and never on the very first chat */
+  if (q.id === 'q1' || !(have.length || qStuck(q))) return '';
   const miss = list.length - have.length;
   return `<div class="qnotes"><span>Notların</span>${have.map(i => list[i]).filter(Boolean).map(([tr, en]) => `<b title="${esc(en)}">${esc(tr)}</b>`).join('')}${miss ? `<i>${have.length ? '+' : ''}${miss} to learn — ask around the village</i>` : ''}</div>`;
 }
-const showGoal = D => D.kind === 'quest' && (isNewbie() || qStuck(D.q) || D.hint || (D.msgs || []).filter(m => m.who === 'me').length >= 2 || D.q.chat || D.q.daily);
+const showGoal = D => D.kind === 'quest' && (qStuck(D.q) || D.hint || (D.msgs || []).filter(m => m.who === 'me').length >= 2 || D.q.chat || D.q.daily);
 
 /* the quest pill only shows up when you’ve been wandering a while */
 let OBJK = '', IDLE = 0, PT = 0, CATD = '';
@@ -131,12 +133,19 @@ async function typedReact(text) {
 }
 const typedResult = D => D.typed ? `<div class="me1"><span>Sen</span><em>${esc(D.typed.text)}</em></div>${D.typed.better && E.loose(D.typed.better) !== E.loose(D.typed.text) ? `<div class="fix1"><span>✎</span><div><b class="trl">${esc(D.typed.better)}</b>${D.typed.note ? `<small>${esc(D.typed.note)}</small>` : ''}</div>${spk(D.typed.better)}</div>` : ''}` : '';
 
-/* quick key: T shows the English for every line in the dialog */
+/* quick key: T shows the English for every line in the dialog, reply ideas included.
+   Tapping the "English" chip does the same, and it stays on for the rest of this conversation. */
+function enShow(open) {
+  if (DLG) DLG.enT = open ? 1 : 0;
+  document.querySelectorAll('#dlg details.en').forEach(d => { if (d.open !== open) d.open = open; });
+  document.querySelectorAll('#dlg .chs.talk').forEach(c => c.classList.toggle('en-on', open || !!S.settings.showEn));
+}
 document.addEventListener('keydown', e => {
   if (e.key !== 't' || /INPUT|TEXTAREA/.test(e.target.tagName) || !DLG) return;
-  const ds = [...document.querySelectorAll('#dlg details.en')]; if (!ds.length) return;
-  const open = ds.some(d => !d.open); ds.forEach(d => { d.open = open; });
+  const ds = [...document.querySelectorAll('#dlg details.en')], cs = [...document.querySelectorAll('#dlg .chs.talk')]; if (!ds.length && !cs.length) return;
+  enShow(ds.length ? ds.some(d => !d.open) : !DLG.enT);
 });
+document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('#dlg details.en') && DLG && !!DLG.enT !== d.open) enShow(d.open); }, true);
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target && e.target.id === 'gWi') { e.preventDefault(); wildType(e.target.value); return; }
   if (e.key !== 'Enter' || !e.target || e.target.id !== 'gRe') return;

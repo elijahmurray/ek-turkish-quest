@@ -806,6 +806,18 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
 .encres{display:flex;align-items:center;gap:8px;margin:10px 0 2px}.encres b{font-size:20px;font-weight:800}.encres.ok b{color:#2a7a4f}.encres.no b{color:#b23a26}
 .encres span{font-size:13px;font-weight:800;color:#1f4f8f;background:#dcebfa;border:2px solid #3a7fd5;border-radius:6px;padding:2px 7px}
 #dlg .dbox.teach .tl{margin:8px 0 6px}#dlg .dbox.teach .tcard{margin:0 0 6px}#dlg .dbox.teach .tn{font-size:13px;color:var(--mute2);margin:0 0 8px}
+/* conversation card, progressive disclosure: reply English only with the English setting, T, or the English chip */
+#dlg .chs.talk:not(.en-on) .ch small{display:none}
+#dlg .cmeter .pat{display:inline-flex;gap:3px;align-items:center}
+#dlg .patnote{margin:-4px 0 8px;font-size:13px;font-weight:800;color:var(--ink2)}#dlg .patnote span{font-weight:500;color:var(--mute2)}
+#dlg .hnote{text-align:center;margin:8px 0 0;font-size:13px!important;line-height:1.35;color:var(--mute2)}#dlg .hnote b{font-size:13px!important;color:var(--ink2);font-weight:800}
+#gIn::placeholder{font-size:14px;text-overflow:ellipsis}
+#dlg .qd-r .hu svg{width:12px;height:auto}
+/* readable English: one step up (14px phone, 15px desktop) in a darker muted that passes AA on the cream card (#735a44 = 5.8:1; #8a6e55 was 4.3:1).
+   Turkish stays 20px/800 ink, so it is still clearly the main line. */
+#dlg .nl .mute,#dlg details.en,#dlg .chs.talk .ch small,#dlg .dh small,#dlg .dh>div small{font-size:14px!important;color:#735a44;font-weight:500;line-height:1.35}
+#dlg details.en summary{font-size:13px!important;color:#735a44}
+@media (min-width:900px){#dlg .nl .mute,#dlg details.en,#dlg .dh small,#dlg .dh>div small{font-size:15px!important}}
 </style>
 <script>
 /*__CORE__*/

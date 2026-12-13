@@ -25,7 +25,7 @@ One family: **Figtree**. `--px` is Figtree 800 and is used for plates, buttons a
 |---|---|---|---|
 | Turkish line (NPC, card word) | 20px (word card 32px) | 800 | ink |
 | Body / your line | 16px | 600 | ink |
-| English, notes, helper text | 13–14px | 500 | muted |
+| English, notes, helper text | 13–14px (English under a line and the name subtitle: 14px, 15px on desktop ≥900px; under reply ideas: 14px, one step below the reply) | 500 | muted (`#735a44` for those English lines) |
 | Micro labels (`HOW IT'S GOING`, `NOUN`) | 10.5–11px, uppercase, +0.06em | 800 | muted |
 | Plates / buttons | 14–16px | 800 | wood or white |
 
@@ -40,7 +40,8 @@ No more than 3 sizes in one dialog.
 | wood | `#5b3a24` | borders, plates, icons |
 | gold | `#e0c896` | thin borders, bar outlines |
 | ink | `#3b2a20` | main text |
-| muted | `#8a6e55` | English, notes, labels |
+| muted | `#8a6e55` | notes, labels (4.3:1 on paper, below AA for body text) |
+| muted-text | `#735a44` | English you read in a dialog: under the NPC line, under reply ideas, the name subtitle (5.8:1, AA) |
 | good | `#2a7a4f` | thumbs up, corrected words, "Doğru!" |
 | bad | `#c8352a` | your wrong words (wavy underline), thumbs down |
 | primary | `#c8442c` | the one primary button (`Devam ▶`) |

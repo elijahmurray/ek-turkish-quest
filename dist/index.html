@@ -806,6 +806,18 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
 .encres{display:flex;align-items:center;gap:8px;margin:10px 0 2px}.encres b{font-size:20px;font-weight:800}.encres.ok b{color:#2a7a4f}.encres.no b{color:#b23a26}
 .encres span{font-size:13px;font-weight:800;color:#1f4f8f;background:#dcebfa;border:2px solid #3a7fd5;border-radius:6px;padding:2px 7px}
 #dlg .dbox.teach .tl{margin:8px 0 6px}#dlg .dbox.teach .tcard{margin:0 0 6px}#dlg .dbox.teach .tn{font-size:13px;color:var(--mute2);margin:0 0 8px}
+/* conversation card, progressive disclosure: reply English only with the English setting, T, or the English chip */
+#dlg .chs.talk:not(.en-on) .ch small{display:none}
+#dlg .cmeter .pat{display:inline-flex;gap:3px;align-items:center}
+#dlg .patnote{margin:-4px 0 8px;font-size:13px;font-weight:800;color:var(--ink2)}#dlg .patnote span{font-weight:500;color:var(--mute2)}
+#dlg .hnote{text-align:center;margin:8px 0 0;font-size:13px!important;line-height:1.35;color:var(--mute2)}#dlg .hnote b{font-size:13px!important;color:var(--ink2);font-weight:800}
+#gIn::placeholder{font-size:14px;text-overflow:ellipsis}
+#dlg .qd-r .hu svg{width:12px;height:auto}
+/* readable English: one step up (14px phone, 15px desktop) in a darker muted that passes AA on the cream card (#735a44 = 5.8:1; #8a6e55 was 4.3:1).
+   Turkish stays 20px/800 ink, so it is still clearly the main line. */
+#dlg .nl .mute,#dlg details.en,#dlg .chs.talk .ch small,#dlg .dh small,#dlg .dh>div small{font-size:14px!important;color:#735a44;font-weight:500;line-height:1.35}
+#dlg details.en summary{font-size:13px!important;color:#735a44}
+@media (min-width:900px){#dlg .nl .mute,#dlg details.en,#dlg .dh small,#dlg .dh>div small{font-size:15px!important}}
 </style>
 <script>
 /* Standalone runtime: stands in for the Claude artifact runtime outside claude.ai.
@@ -2940,10 +2952,10 @@ function dlgRender() {
       ${n.id === 'erol' && qDone('q8') ? `<button data-act="g-travel" data-v="liman"><b>Limanlı’ya gidelim!</b><small>Ride the dolmuş to Limanlı</small></button>` : ''}${n.id === 'erol2' ? `<button data-act="g-travel" data-v="village"><b>Köye dönelim.</b><small>Ride back to Çamlıköy</small></button>` : ''}${(n.id === 'necati' && qDone('l6')) || n.id === 'kenan' ? `<button data-act="g-imap"><b>${n.id === 'kenan' ? 'Haritaya bakalım' : 'İstanbul’a gidelim!'}</b><small>Choose a district</small></button>` : ''}
       </div>`;
   } else if (D.kind === 'quest' || D.kind === 'chat') {
-    const canHint = !D.busy && D.opts.length && produce() && !D.hint && SAMPLE && !D.showLog;
-    body = `${head}${showGoal(D) ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q) : ''}${talkMeter(D)}<div class="dlog">${exchange(D, showEn)}${D.err ? `<p class="err">${esc(D.err)}</p>` : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
-      ${!D.busy && !D.showLog && D.opts.length && (!produce() || D.hint || !SAMPLE) ? `<div class="chs">${D.opts.map((o, i) => `<button class="ch ${D.pickI === i ? 'sel' : ''}" data-act="g-sugg" data-i="${i}"><b>${esc(o.tr)}</b><small>${esc(o.en)}</small></button>`).join('')}</div>` : ''}
-      ${D.ended ? `<div class="row end"><button class="btn co" data-act="g-bye">Görüşürüz ▶</button></div>` : SAMPLE ? `<div class="inrow">${DICT ? `<button class="mic ${DSTATE === 'listening' ? 'on' : ''}" data-act="g-mic" aria-label="Speak">${MIC}</button>` : ''}<input type="text" id="gIn" value="${esc(D.draft || '')}" placeholder="${produce() ? 'Say it your way…' : 'Say it in Turkish'}" autocomplete="off" enterkeyhint="send"><button class="send" data-act="g-send" aria-label="Send" ${D.busy ? 'disabled' : ''}>${SEND}</button></div>`
+    const ideas = !!(D.ideas || !produce() || D.hint || !SAMPLE), canHint = !D.busy && D.opts.length && !ideas && !D.showLog; /* ideas = the numbered reply ideas are on show */
+    body = `${head}${showGoal(D) ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q, D.have) : ''}${talkMeter(D)}<div class="dlog">${exchange(D, showEn)}${D.err ? `<p class="err">${esc(D.err)}</p>` : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
+      ${!D.busy && !D.showLog && D.opts.length && ideas ? `<div class="chs talk ${showEn || D.enT ? 'en-on' : ''}">${D.opts.map((o, i) => `<button class="ch ${D.pickI === i ? 'sel' : ''}" data-act="g-sugg" data-i="${i}"><b>${esc(o.tr)}</b><small>${esc(o.en)}</small></button>`).join('')}</div>` : ''}
+      ${D.ended ? `<div class="row end"><button class="btn co" data-act="g-bye">Görüşürüz ▶</button></div>` : SAMPLE ? `<div class="inrow">${DICT ? `<button class="mic ${DSTATE === 'listening' ? 'on' : ''}" data-act="g-mic" aria-label="Speak">${MIC}</button>` : ''}<input type="text" id="gIn" value="${esc(D.draft || '')}" placeholder="${!D.busy && D.opts.length && ideas ? '…ya da kendin söyle / or your way' : 'Kendin söyle / say it your way'}" autocomplete="off" enterkeyhint="send"><button class="send" data-act="g-send" aria-label="Send" ${D.busy ? 'disabled' : ''}>${SEND}</button></div>`
         : `<p class="note">Tap a reply to hear it, say it out loud, then tap it again to say it.</p>`}
       ${D.ended ? '' : `<div class="dfoot"><button class="bye" data-act="g-bye" title="Leave the conversation (Esc)">Hoşça kal · Leave</button>${canHint ? `<button class="hint" data-act="g-hint" title="Show reply ideas — your next reply earns less XP">Hint</button>` : ''}</div>`}`;
   } else if (D.kind === 'reward' && !D.rshown && D.win && D.win[0]) {
@@ -2952,7 +2964,7 @@ function dlgRender() {
     const nextAct = D.idiom ? 'g-idiom' : ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : 'g-close';
     body = `${head}<div class="qdone"><p class="qd-t">${D.q.daily ? 'Request done' : 'Quest complete'}</p><b class="qd-n">${esc(D.q.title)}</b>
       ${talkRank(D) ? `<div class="rankrow">${rankCard(D)}</div>` : ''}${D.outcome ? `<span class="outc g-${D.grade}"><i>${D.grade === 'great' ? 'Great' : D.grade === 'ok' ? 'Okay' : 'Good'}</i> ${esc(D.outcome)}</span>` : ''}
-      <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.map(esc).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">♥ ${esc(NPC[D.q.npc].name)}</span>` : ''}</div></div>
+      <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.map(esc).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">${heartIcon(true, 12)} ${esc(NPC[D.q.npc].name)}</span>` : ''}</div>${D.heartNote ? `<p class="hnote"><b>Arkadaşlık</b> · Friendship — ${esc(NPC[D.q.npc].name)} likes you more</p>` : ''}</div>
       <div class="row end"><button class="btn co" data-act="${nextAct}">Devam ▶</button></div>`;
   } else if (D.kind === 'idiom') {
     body = `${head}${idiomCard(n, D.idiom)}<div class="row end"><button class="btn co" data-act="${D.q && ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : 'g-close'}">Devam ▶</button></div>`;
@@ -2962,6 +2974,7 @@ function dlgRender() {
   }
   if (!body) body = dlgTeach(D) || dlgBye(D) || dlgCatTrust(D) || dlgTrain(D) || dlgDesk(D) || dlgDoor(D) || dlgWho(D) || dlgHint(D) || dlg2(D) || '';
   d.innerHTML = `<div class="dbox ${D.kind}">${body}</div>`; d.hidden = false; paintCats(); typeIn(d, D);
+  if (D.enT) d.querySelectorAll('details.en').forEach(x => { x.open = true; });
   if (D.kind === 'quest' && SAMPLE) tip('talk');
   layoutTip();
   const q = $('#gq'); if (q) q.hidden = true;
@@ -2975,7 +2988,7 @@ function journey() {
 async function npcTurn(text) {
   const D = DLG; if (!D || D.busy || !text) return;
   const seen = !produce() || D.hint || !SAMPLE, copied = seen && (D.opts.some(o => E.loose(o.tr) === E.loose(text)) || !!(D.q && D.q.opts && D.q.opts.some(o => E.loose(o[0]) === E.loose(text))));
-  D.showLog = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; dlgRender(); sfx('send');
+  D.showLog = 0; D.patNote = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; dlgRender(); sfx('send');
   const g = game(); g.stats.talk++; const hinted = !!D.hintNow; D.hintNow = 0;
   const payTurn = m => { m.hinted = hinted; m.xp = (hinted ? { 3: 3, 2: 2, 1: 1 } : { 3: 8, 2: 5, 1: 2 })[m.score] || 1; addXP(m.xp); };
   const local = D.q && D.q.opts.find(o => E.loose(o[0]) === E.loose(text));
@@ -3012,7 +3025,7 @@ Reply with JSON only: {"goal_met": ${q ? 'true or false' : 'false'}, "english": 
     const rp = v.reply || {};
     if (!last.fix) last.ok = str(v.praise) || 'Understood — that works.';
     last.score = Math.max(1, Math.min(3, Math.round(+v.score || (last.fix ? 2 : 3)))); if (last.fix && last.score > 2) last.score = 2; if (last.copied) last.score = 1; payTurn(last);
-    if (v.english === true || (last.score <= 1 && !last.copied)) { D.pat = (D.pat == null ? 3 : D.pat) - 1; last.lost = 1; sfx('flee'); }
+    if (v.english === true || (last.score <= 1 && !last.copied)) { D.pat = (D.pat == null ? 3 : D.pat) - 1; last.lost = 1; sfx('flee'); g.tips = g.tips || {}; if (!g.tips.sabir) { g.tips.sabir = 1; D.patNote = 1; persistGame(); setTimeout(() => sfx('pop'), 450); } }
     const id1 = bumpRel(n.id, Math.max(-1, Math.min(2, Math.round(+v.mood || 0)))); if (id1) D.idiom = id1;
     if (str(v.remember)) relNote(n.id, str(v.remember));
     if (q && v.goal_met === true && v.english !== true) { D.grade = ['great', 'good', 'ok'].includes(v.grade) ? v.grade : 'good'; D.outcome = str(v.outcome); if (D.outcome) relNote(n.id, D.outcome); return questWin([str(rp.tr), str(rp.en)]); }
@@ -3034,6 +3047,7 @@ function questWin(win) {
   D.rbonus = rankXP(D); if (D.rbonus) addXP(D.rbonus);
   adaptQuest(D);
   const before = hearts(q.npc), idm = bumpRel(q.npc, D.grade === 'great' ? 4 : D.grade === 'ok' ? 2 : 3); if (idm) D.idiom = idm; D.hup = hearts(q.npc) > before;
+  g.tips = g.tips || {}; if (hearts(q.npc) > 0 && NPC[q.npc] && !g.tips.friend) { g.tips.friend = 1; D.heartNote = 1; } /* the first heart ever: the reward card explains it once */
   D.learned = q.learn ? learnPhrases(q.learn) : 0;
   D.caught = (q.words || []).filter(w => catchWord(w, q.id));
   if (q.rune && grantRune(q.rune)) D.rune = q.rune;
@@ -3922,7 +3936,7 @@ function dlgThing(D) {
 
 /* game-style dialog pieces */
 function dhead(n, log, talk) {
-  return `<div class="dh">${portrait(n)}<div class="plate">${esc(n.name)}<small>${esc(n.sub)}</small>${heartsHtml(n.id)}</div>${log ? `<button class="lg ${talk && DLG && DLG.showLog ? 'on' : ''}" data-act="g-log" aria-label="Whole conversation" title="Whole conversation">${talk && DLG && DLG.showLog ? '↩' : '≡'}</button>` : ''}${talk ? '' : '<button class="x" data-act="g-close" aria-label="Close">×</button>'}</div>`;
+  return `<div class="dh">${portrait(n)}<div class="plate">${esc(n.name)}<small>${esc(n.sub)}</small>${hearts(n.id) > 0 ? heartsHtml(n.id) : ''}</div>${log ? `<button class="lg ${talk && DLG && DLG.showLog ? 'on' : ''}" data-act="g-log" aria-label="Whole conversation" title="Whole conversation">${talk && DLG && DLG.showLog ? '↩' : '≡'}</button>` : ''}${talk ? '' : '<button class="x" data-act="g-close" aria-label="Close">×</button>'}</div>`;
 }
 /* which of your words the correction changed: yours in red, the fixed ones in green */
 function wdiff(a, b) {
@@ -4818,12 +4832,14 @@ function townHelp(n) {
   return nd ? `<p class="nudge">${esc(nd[0])} <span>${esc(nd[1])}</span></p>` : `<p class="nudge">${esc(who.name)} seni arıyor. <span>${esc(who.name)} was asking about you — ${esc(who.where)}.</span></p>`;
 }
 const helpOnce = D => D.helpH != null ? D.helpH : (D.helpH = townHelp(D.n));
-function notesFor(q) {
-  const list = teachFor(q) || [], have = taughtOf(q); if (!list.length || q.side || q.chat || q.daily) return '';
+function notesFor(q, have = taughtOf(q)) {
+  const list = teachFor(q) || []; if (!list.length || q.side || q.chat || q.daily) return '';
+  /* only once a villager has taught you something (or you're stuck), and never on the very first chat */
+  if (q.id === 'q1' || !(have.length || qStuck(q))) return '';
   const miss = list.length - have.length;
   return `<div class="qnotes"><span>Notların</span>${have.map(i => list[i]).filter(Boolean).map(([tr, en]) => `<b title="${esc(en)}">${esc(tr)}</b>`).join('')}${miss ? `<i>${have.length ? '+' : ''}${miss} to learn — ask around the village</i>` : ''}</div>`;
 }
-const showGoal = D => D.kind === 'quest' && (isNewbie() || qStuck(D.q) || D.hint || (D.msgs || []).filter(m => m.who === 'me').length >= 2 || D.q.chat || D.q.daily);
+const showGoal = D => D.kind === 'quest' && (qStuck(D.q) || D.hint || (D.msgs || []).filter(m => m.who === 'me').length >= 2 || D.q.chat || D.q.daily);
 
 /* the quest pill only shows up when you’ve been wandering a while */
 let OBJK = '', IDLE = 0, PT = 0, CATD = '';
@@ -4890,12 +4906,19 @@ async function typedReact(text) {
 }
 const typedResult = D => D.typed ? `<div class="me1"><span>Sen</span><em>${esc(D.typed.text)}</em></div>${D.typed.better && E.loose(D.typed.better) !== E.loose(D.typed.text) ? `<div class="fix1"><span>✎</span><div><b class="trl">${esc(D.typed.better)}</b>${D.typed.note ? `<small>${esc(D.typed.note)}</small>` : ''}</div>${spk(D.typed.better)}</div>` : ''}` : '';
 
-/* quick key: T shows the English for every line in the dialog */
+/* quick key: T shows the English for every line in the dialog, reply ideas included.
+   Tapping the "English" chip does the same, and it stays on for the rest of this conversation. */
+function enShow(open) {
+  if (DLG) DLG.enT = open ? 1 : 0;
+  document.querySelectorAll('#dlg details.en').forEach(d => { if (d.open !== open) d.open = open; });
+  document.querySelectorAll('#dlg .chs.talk').forEach(c => c.classList.toggle('en-on', open || !!S.settings.showEn));
+}
 document.addEventListener('keydown', e => {
   if (e.key !== 't' || /INPUT|TEXTAREA/.test(e.target.tagName) || !DLG) return;
-  const ds = [...document.querySelectorAll('#dlg details.en')]; if (!ds.length) return;
-  const open = ds.some(d => !d.open); ds.forEach(d => { d.open = open; });
+  const ds = [...document.querySelectorAll('#dlg details.en')], cs = [...document.querySelectorAll('#dlg .chs.talk')]; if (!ds.length && !cs.length) return;
+  enShow(ds.length ? ds.some(d => !d.open) : !DLG.enT);
 });
+document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('#dlg details.en') && DLG && !!DLG.enT !== d.open) enShow(d.open); }, true);
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target && e.target.id === 'gWi') { e.preventDefault(); wildType(e.target.value); return; }
   if (e.key !== 'Enter' || !e.target || e.target.id !== 'gRe') return;
@@ -5222,14 +5245,14 @@ function myBadge(me) {
   const tip = ['', 'Hard to follow, or copied', 'Understood, with a slip', 'Natural and correct'][me.score];
   return `<span class="mbadge" title="${tip}">${THUMBS(me.score)}${me.xp != null ? `<small>+${me.xp} XP${me.hinted ? ' · hint' : ''}</small>` : ''}</span>`;
 }
-/* how the conversation is going: a small bar under the goal, fills as you speak well */
+/* patience (sabır): little hourglasses, not hearts, so they never get mixed up with friendship.
+   It runs in the background and only shows once it has dropped; the very first drop gets a one-line note. */
+const HOURGLASS_PX = ['#######', '.#ttt#.', '.#ttt#.', '..#t#..', '...#...', '..#b#..', '.#bbb#.', '.#bbb#.', '#######'];
+const hourglass = (full, s = 12) => pxIcon2(HOURGLASS_PX, full ? { '#': '#5b3a24', t: '#d9a441', b: '#fffaf0' } : { '#': '#c9b28a', t: '#fffaf0', b: '#e3cfa6' }, s);
 function talkMeter(D) {
-  if (D.showLog) return '';
-  const pat = D.pat == null ? 3 : D.pat;
-  return `<div class="cmeter" title="Patience: English, nonsense or a reply that doesn’t make sense costs one"><span>Sabır · patience</span><span class="pat">${[0, 1, 2].map(i => heartIcon(i < pat, 14)).join('')}</span></div>`;
-  const s = myScores(D); if (!s.length) return '';
-  const a = s.reduce((x, y) => x + y, 0) / s.length, pct = Math.round(100 * (a - 1) / 2), tone = a >= 2.5 ? 'g' : a >= 1.8 ? 'm' : 'b';
-  return `<div class="cmeter" title="How the conversation is going"><span>How it’s going</span><b class="t${tone}"><i style="width:${Math.max(8, pct)}%"></i></b>${a >= 2 ? thumbUp(12) : thumbDown(12)}</div>`;
+  if (D.showLog || D.pat == null || D.pat >= 3) return '';
+  const pat = Math.max(0, D.pat), who = D.n ? D.n.name : '';
+  return `<div class="cmeter" title="Patience: English, nonsense or a reply that doesn’t make sense costs one"><span class="pat">${[0, 1, 2].map(i => hourglass(i < pat)).join('')}</span><span>Sabır · patience</span></div>${D.patNote ? `<p class="patnote">${esc(who)} biraz şaşırdı. <span>${esc(who)} is a bit lost — try answering in Turkish.</span></p>` : ''}`;
 }
 /* audio on/off right next to the Kese button */
 function muteToggle() {
@@ -5324,6 +5347,9 @@ const SBK = [
   ['Person · teaches you a piece', () => ({ kind: 'teach', n: NPC.mehmet, t: { tr: 'Benim adım ___.', en: 'My name is ___.', who: 'Ayşe Teyze', k: 2, total: 3 }, then: 'menu' })],
   ['Quick reaction · ask', () => ({ kind: 'enc', n: NPC.mehmet, order: [0, 1, 2] })],
   ['Quick reaction · result', () => ({ kind: 'enc', n: NPC.mehmet, order: [0, 1, 2], pick: ENC.mehmet[2][1], helpH: '' })],
+  ['Conversation · first chat (Ayşe)', () => ({ kind: 'quest', n: NPC.ayse, q: QMAP.q1, msgs: [{ who: 'npc', tr: QMAP.q1.open[0], en: QMAP.q1.open[1] }], opts: QMAP.q1.opts.map(o => ({ tr: o[0], en: o[1] })), ideas: 1, draft: '' })],
+  ['Conversation · patience, first drop', () => ({ kind: 'quest', n: NPC.ayse, q: QMAP.q1, msgs: [{ who: 'npc', tr: QMAP.q1.open[0], en: QMAP.q1.open[1] }, { who: 'me', tr: 'hello, I am from America', score: 1, xp: 2, lost: 1, fix: { better: 'Merhaba! Amerika’dan geliyorum.', note: 'Try it in Turkish — she’s listening.' } }, { who: 'npc', tr: 'Anlamadım… Türkçe söyler misin?', en: 'I didn’t get that… can you say it in Turkish?' }], opts: QMAP.q1.opts.map(o => ({ tr: o[0], en: o[1] })), ideas: 1, pat: 2, patNote: 1, draft: '' })],
+  ['Conversation · notes unlocked', () => ({ kind: 'quest', n: NPC.mehmet, q: QMAP.q2, have: [0, 1], msgs: SBK_SAID.slice(0, 1), opts: [{ tr: 'İki ekmek, lütfen.', en: 'Two loaves, please.' }], draft: '' })],
   ['Conversation · start', () => ({ kind: 'quest', n: NPC.mehmet, q: QMAP.q2, msgs: SBK_SAID.slice(0, 1), opts: [{ tr: 'İki ekmek, lütfen.', en: 'Two loaves, please.' }], draft: '' })],
   ['Conversation · with a correction', () => ({ kind: 'quest', n: NPC.mehmet, q: QMAP.q2, msgs: SBK_SAID, opts: [{ tr: 'İki tane alayım.', en: 'I’ll take two.' }], draft: '' })],
   ['Conversation · praise', () => ({ kind: 'quest', n: NPC.mehmet, q: QMAP.q2, msgs: [SBK_SAID[0], { who: 'me', tr: 'İki ekmek, lütfen.', score: 3, xp: 8, ok: 'Natural — exactly how a local would order.' }, SBK_SAID[2]], opts: [{ tr: 'Teşekkürler!', en: 'Thanks!' }], draft: '' })],
@@ -5331,6 +5357,7 @@ const SBK = [
   ['Conversation · whole log', () => ({ kind: 'quest', n: NPC.mehmet, q: QMAP.q2, msgs: SBK_SAID, showLog: 1, opts: [], draft: '' })],
   ['Quest done · last line', () => ({ kind: 'reward', n: NPC.mehmet, q: QMAP.q2, win: ['Afiyet olsun!', 'Enjoy!'], msgs: SBK_SAID })],
   ['Quest done · reward card', () => ({ kind: 'reward', n: NPC.mehmet, q: QMAP.q2, win: ['Afiyet olsun!', 'Enjoy!'], rshown: 1, msgs: SBK_SAID, grade: 'good', outcome: 'He bought two loaves and asked the price.', learned: 2, caught: ['ekmek'], rbonus: 10 })],
+  ['Quest done · first friendship heart', () => ({ kind: 'reward', n: NPC.ayse, q: QMAP.q1, win: QMAP.q1.win, rshown: 1, msgs: [{ who: 'me', tr: 'Merhaba!', score: 3 }, { who: 'me', tr: 'Amerika’dan geliyorum.', score: 2 }], grade: 'good', outcome: 'A new neighbor, from so far away!', learned: 3, hup: 1, heartNote: 1 })],
   ['Leaving · chat summary', () => ({ kind: 'bye', n: NPC.mehmet, q: QMAP.q2, msgs: SBK_SAID, rbonus: 0 })],
   ['Wild word · ask', () => ({ kind: 'wild', w: SBK_W(), src: 'spot', phase: 'ask' })],
   ['Wild word · caught', () => ({ kind: 'wild', w: SBK_W(), src: 'spot', phase: 'caught' })],
