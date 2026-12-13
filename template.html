@@ -818,6 +818,29 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
 #dlg .nl .mute,#dlg details.en,#dlg .chs.talk .ch small,#dlg .dh small,#dlg .dh>div small{font-size:14px!important;color:#735a44;font-weight:500;line-height:1.35}
 #dlg details.en summary{font-size:13px!important;color:#735a44}
 @media (min-width:900px){#dlg .nl .mute,#dlg details.en,#dlg .dh small,#dlg .dh>div small{font-size:15px!important}}
+/* title screen (game18.js) */
+#title{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1c2a4a 0,#0b1222 70%);cursor:pointer;transition:opacity .3s}
+#title.out{opacity:0;pointer-events:none}
+#title .tt-in{text-align:center;color:#fdf3dc;padding:24px;max-width:420px}
+#title .tt-nz svg{width:56px;height:56px;image-rendering:pixelated;animation:ttbob 2.4s ease-in-out infinite}
+#title .tt-logo{font-family:var(--px);font-size:88px;line-height:1;margin:8px 0 6px;color:#fdf3dc;text-shadow:0 5px 0 #c8442c,0 9px 0 rgba(0,0,0,.35);letter-spacing:.02em}
+#title .tt-sub{margin:0 0 26px;font-size:16px;font-weight:800;color:#f3e2bd}#title .tt-sub small{display:block;font-size:14px;font-weight:500;color:#cdb892;margin-top:2px}
+#title .tt-go{min-width:200px;min-height:54px;font-size:20px;border:3px solid #5b3a24;box-shadow:0 4px 0 rgba(0,0,0,.45);background:#c8442c;color:#fff;animation:ttpulse 1.8s ease-in-out infinite}
+#title .tt-hint{margin:16px 0 0;font-size:14px;font-weight:800;color:#e0c896}#title .tt-hint small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8a7a62;margin-top:4px}
+@keyframes ttbob{50%{transform:translateY(-6px)}}@keyframes ttpulse{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){#title .tt-nz svg,#title .tt-go{animation:none}}
+/* first-talk "who are you" card (game18.js) */
+#dlg .meet{margin:6px 0 4px}
+#dlg .meet .mrow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#dlg .meet label{display:flex;flex-direction:column;gap:2px;font-size:14px}#dlg .meet label b{font-weight:800;color:var(--ink2)}#dlg .meet label small,#dlg .meet .mq small{font-size:13px;color:#735a44;font-weight:500}
+#dlg .meet input{min-height:44px;border:2px solid var(--wood);border-radius:8px;padding:0 10px;background:#fffaf0;color:var(--ink2);font-size:16px;margin-top:2px}
+#dlg .meet .mq{margin:12px 0 6px;font-size:15px}#dlg .meet .mq b{font-weight:800;color:var(--ink2);margin-right:6px}
+#dlg .meet .mchips{display:grid;grid-template-columns:1fr 1fr;gap:8px}#dlg .meet .mchips.three{grid-template-columns:1fr 1fr 1fr}
+#dlg .meet .mchips button{min-height:48px;border:2px solid var(--gold);border-radius:8px;background:var(--paper2);color:var(--ink2);padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;cursor:pointer}
+#dlg .meet .mchips button b{font-size:15px;font-weight:800}#dlg .meet .mchips button small{font-size:13px;color:#735a44}
+#dlg .meet .mchips button.on{border-color:var(--wood);background:#fffaf0;box-shadow:inset 0 0 0 2px #c8442c}
+#dlg .meet .mimp{margin:10px 0 0;background:none;border:0;padding:4px 0;color:#1f4f8f;font-weight:800;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}#dlg .meet .mimp small{font-weight:500;font-size:13px}
+#dlg .btn[aria-disabled=true]{opacity:.55}
 </style>
 <style>
 /* askName(): name and home */

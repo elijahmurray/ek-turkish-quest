@@ -405,8 +405,8 @@ function worldInit() {
   W.ro?.disconnect(); W.ro = new ResizeObserver(sizeWorld); W.ro.observe($('#gwrap')); sizeWorld();
   W.cv.addEventListener('pointerdown', tapWorld);
   if (!W.raf) W.raf = requestAnimationFrame(loop);
-  if (!g.intro) setTimeout(() => openIntro(), 300);
-  else setTimeout(nextSetup, 400);
+  const begin = () => { if (!game().intro) setTimeout(() => openIntro(), 300); else setTimeout(nextSetup, 400); };
+  if (titleWanted()) showTitle(begin); else begin();
 }
 function sizeWorld() {
   const el = $('#gwrap'); if (!el || !W) return;
@@ -564,6 +564,7 @@ function openNpc(n) {
   const g = game();
   if (n.cat) { DLG = { kind: 'catjoin' }; dlgRender(); sfx('meow'); return; }
   if (n.desk) { if (!g.nhouse) { g.nhouse = 1; persistGame(); nextSetup(); return; } DLG = { kind: 'desk', n }; dlgRender(); sfx('door'); return; }
+  if (needsMeet(n)) { openMeet(n); return; } // who you are + your level, asked by the first person you talk to
   const ob = objective(); if (ob.travel && ob.npc === n.id) { DLG = { kind: 'ride', n, to: ob.to }; dlgRender(); say(RIDE[ob.to][0]); return; }
   const give = QUESTS.find(q => q.giver === n.id && questState(q) === 'give');
   const q = QUESTS.find(q => q.npc === n.id && ['open', 'gated'].includes(questState(q)));
@@ -636,7 +637,7 @@ function dlgRender() {
     body = `<div class="chap"><p class="lead">Chapter 1 complete</p><h2>Çamlıköy → Limanlı</h2><p>You talked your way out of the village. Next stop: <b>Limanlı</b>, a harbor town — jobs, a ferry, and a much faster crowd.</p>
       <div class="journey">${journey()}</div><p class="note">Erol’s dolmuş is waiting at the bus stop — go find him when you’re ready. You can always ride back to visit.</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div></div>`;
   }
-  if (!body) body = dlgTeach(D) || dlgBye(D) || dlgCatTrust(D) || dlgTrain(D) || dlgDesk(D) || dlgDoor(D) || dlgWho(D) || dlgHint(D) || dlg2(D) || '';
+  if (!body) body = dlgMeet(D) || dlgTeach(D) || dlgBye(D) || dlgCatTrust(D) || dlgTrain(D) || dlgDesk(D) || dlgDoor(D) || dlgWho(D) || dlgHint(D) || dlg2(D) || '';
   d.innerHTML = `<div class="dbox ${D.kind}">${body}</div>`; d.hidden = false; paintCats(); typeIn(d, D);
   if (D.enT) d.querySelectorAll('details.en').forEach(x => { x.open = true; });
   if (D.kind === 'quest' && SAMPLE) tip('talk');
@@ -824,6 +825,9 @@ function gameAct(a, t) {
   switch (a) {
     case 'g-close': closeDlg(); break;
     case 'g-intro': game().intro = 1; persistGame(); closeDlg(); break;
+    case 'g-meetg': meetPick('gender', t.dataset.v); break;
+    case 'g-meetl': meetPick('lv', t.dataset.v); break;
+    case 'g-meet': meetDone(); break;
     case 'g-ipage': DLG.page = (DLG.page || 0) + 1; dlgRender(); break;
     case 'g-idiom': DLG.kind = 'idiom'; dlgRender(); break;
     case 'g-log': DLG.showLog = DLG.showLog ? 0 : 1; dlgRender(); break;
@@ -860,10 +864,10 @@ function gameAct(a, t) {
     case 'g-bgo': bossAsk2(); break;
     case 'g-bnext': bossNext(DLG); break;
     case 'g-btype': bossType($('#gBt')?.value); break;
-    case 'g-import': { const fromIntro = DLG && DLG.kind === 'intro'; if (fromIntro) { game().intro = 1; persistGame(); } IMP.res = null; DLG = { kind: 'import', src: null, back: fromIntro ? 'intro' : null }; dlgRender(); break; }
+    case 'g-import': { if (DLG && DLG.kind === 'meet') { meetDraft(); IMP.meet = DLG; } else IMP.meet = null; const fromIntro = DLG && DLG.kind === 'intro'; if (fromIntro) { game().intro = 1; persistGame(); } IMP.res = null; DLG = { kind: 'import', src: null, back: fromIntro ? 'intro' : null }; dlgRender(); break; }
     case 'g-impsrc': DLG.src = t.dataset.v; dlgRender(); break;
     case 'g-impback': IMP.text = ($('#impText') || {}).value || IMP.text; DLG.src = null; dlgRender(); break;
-    case 'g-impdone': IMP.res = null; closeDlg(); break;
+    case 'g-impdone': { IMP.res = null; const m = IMP.meet; IMP.meet = null; if (m && !game().gender) { closeDlg(); openMeet(m.n); Object.assign(DLG, { name: m.name, from: m.from, gender: m.gender }); dlgRender(); } else closeDlg(); break; }
     case 'g-tipok': tipOk(); break;
     case 'g-import-go': runImport(); break;
     case 'g-accept': { const q = DLG.q; game().given[q.id] = 1; persistGame(); say(q.accept[0]); closeDlg(); toast(`New quest: ${q.title}`); break; }

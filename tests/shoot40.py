@@ -52,9 +52,10 @@ async def main():
         ctx, pg = await page()
         await pg.goto('file://' + ROOT + '/index_t.html'); await pg.wait_for_timeout(1200)
         await pg.click('[data-act=g-ipage]'); await pg.wait_for_timeout(200); await pg.click('[data-act=g-ipage]'); await pg.wait_for_timeout(200); await pg.click('[data-act=g-intro]'); await pg.wait_for_timeout(700)
-        check(await ev(pg, "DLG && DLG.kind") == 'who' and await pg.query_selector('#gName') is None, 'setup flow unchanged: the gender step, no name input')
-        await pg.click('[data-act=g-gender][data-v=f]'); await pg.wait_for_timeout(500)
-        check(await ev(pg, "DLG && DLG.kind") == 'start', 'gender step moves straight on to the next setup step')
+        check(not await ev(pg, "DLG && DLG.kind"), 'no setup screen after the letter: dropped straight into the village')
+        await ev(pg, "openNpc(NPC.ayse)"); await pg.wait_for_timeout(300)
+        check(await ev(pg, "DLG && DLG.kind") == 'meet' and await pg.query_selector('#mName') is not None, 'first talk asks who you are')
+        await ev(pg, "closeDlg()"); await pg.wait_for_timeout(200)
         q1 = await ev(pg, "QMAP.q1.opts[0][0] + ' | ' + QMAP.q1.win[0]"); print('q1 no name', q1)
         check('Elijah' not in q1 and 'Miami' not in q1 and q1 == 'Merhaba! Çok uzaktan geliyorum. | Ne güzel! Hoş geldin. Evimiz senin evin.', 'no name yet: q1 needs no name')
         check(await ev(pg, "bossSet().some(b => b[0] === 'Adınız ne?')") is False, 'no name yet: the boss skips “Adınız ne?”')
@@ -84,7 +85,7 @@ async def main():
         # tap path: type, then Tamam
         await ev(pg, "askName()"); await pg.wait_for_timeout(200)
         await pg.fill('#gName', 'Ozan'); await pg.click('[data-act=g-name]'); await pg.wait_for_timeout(400)
-        check(await ev(pg, "game().name + ' ' + game().from + ' ' + (DLG && DLG.kind === 'name')") == 'Ozan Paris false', 'tap Tamam saves the edited name and closes')
+        _v = await ev(pg, "game().name + ' ' + game().from + ' ' + !!(DLG && DLG.kind === 'name')"); check(_v == 'Ozan Paris false', 'tap Tamam saves the edited name and closes')
         await ev(pg, "setPlayerName('Deniz', 'Paris')")
         # the boss in typed mode: the typed name matches without a judge call
         await ev(pg, "closeDlg(); const g=game(); g.start='some'; g.career='ent'; g.sk=60; g.seen={...(g.seen||{}), pouch:1}; persistGame(); bossStart2(); DLG.mode='type'; DLG.order=[0,1,2,3,4,5,6]; DLG.phase='ask'; bossAsk2()")

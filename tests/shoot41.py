@@ -38,6 +38,10 @@ async def main():
             await pg.keyboard.press('Escape'); await pg.wait_for_timeout(250)
             if await kind() != k: errs.append(f'Esc changed {k} -> {await kind()}')
             await pg.keyboard.press('Enter'); await pg.wait_for_timeout(450)
+        # The letter is the only setup step now; who-you-are and level come on the first talk.
+        await pg.evaluate(E("openNpc(NPC.ayse)")); await pg.wait_for_timeout(400)
+        await pg.click('[data-act=g-meetg][data-v=f]'); await pg.click('[data-act=g-meetl][data-v=some]'); await pg.click('[data-act=g-meet]'); await pg.wait_for_timeout(500)
+        await pg.evaluate(E("closeDlg(); game().career='ent'; persistGame()")); await pg.wait_for_timeout(1200)
         g = json.loads(await pg.evaluate(E("JSON.stringify({intro: game().intro, gender: game().gender, start: game().start, career: game().career})")))
         print('setup', g)
         if not (g['intro'] and g['gender'] and g['start'] and g['career']): errs.append('setup incomplete ' + str(g))
@@ -62,7 +66,7 @@ async def main():
         if await pg.evaluate(E("W.pl.x + ',' + W.pl.y")) == pos1: errs.append('plain d no longer walks')
 
         async def talk():
-            await pg.evaluate(E("closeDlg(); const n=NPC.ayse, p=W.pl; p.x=n.x; p.y=n.y+1; p.px=p.x*16; p.py=p.y*16; p.face='up'; p.path=[]"))
+            await pg.evaluate(E("closeDlg(); $('#tip').hidden = true; const n=NPC.ayse, p=W.pl; p.x=n.x; p.y=n.y+1; p.px=p.x*16; p.py=p.y*16; p.face='up'; p.path=[]"))
             await pg.wait_for_timeout(500); await pg.keyboard.press('Space'); await pg.wait_for_timeout(700)
             assert await kind() == 'quest', await kind()
         async def send(text):

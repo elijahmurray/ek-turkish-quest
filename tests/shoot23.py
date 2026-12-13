@@ -18,6 +18,11 @@ async def main():
         await pg.screenshot(path='shots/x2-nazar.png')
         await pg.click('[data-act=g-ipage]'); await pg.wait_for_timeout(300)
         await pg.screenshot(path='shots/x3-arrive.png')
+        # The letter no longer offers the import; it lives on the first-talk card.
+        assert not await pg.query_selector('[data-act=g-import]'), 'import button still on the letter'
+        await pg.click('[data-act=g-intro]'); await pg.wait_for_timeout(700)
+        await pg.evaluate('__ek("openNpc(NPC.ayse)")'); await pg.wait_for_timeout(400)
+        await pg.fill('#mName', 'Ali')
         await pg.click('[data-act=g-import]'); await pg.wait_for_timeout(300)
         await pg.screenshot(path='shots/x4-import.png')
         await pg.click('[data-act=g-impsrc][data-v=duo]'); await pg.wait_for_timeout(300)
@@ -27,9 +32,12 @@ async def main():
         await pg.screenshot(path='shots/x6-imported.png')
         await pg.click('[data-act=g-impdone]'); await pg.wait_for_timeout(700)
         await pg.screenshot(path='shots/x7-level.png')
-        (await pg.click('[data-act=g-gender][data-v=m]') if await pg.query_selector('[data-act=g-gender]') else None); await pg.wait_for_timeout(400)
-        # An import answers "how much Turkish do you know?", so that question must not appear again.
-        assert not await pg.query_selector('[data-act=g-start]'), 'start question shown after import'
+        # Back on the first-talk card with the typed name kept; an import answers the level question, so it is gone.
+        assert await pg.evaluate('__ek("DLG && DLG.kind")') == 'meet'
+        assert await pg.input_value('#mName') == 'Ali'
+        assert not await pg.query_selector('[data-act=g-meetl]'), 'level question shown after import'
+        await pg.click('[data-act=g-meetg][data-v=m]'); await pg.click('[data-act=g-meet]'); await pg.wait_for_timeout(600)
+        assert await pg.evaluate('__ek("DLG && DLG.kind")') == 'quest'
         assert await pg.evaluate("window.__ek ? __ek('game().start') : 'some'") == 'some'
         await pg.evaluate("__ek(\"DLG={kind:'place'}; dlgRender()\")"); await pg.wait_for_timeout(300)
         await pg.screenshot(path='shots/x8-place.png')

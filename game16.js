@@ -12,6 +12,7 @@ const SBK = [
   ['Intro · the nazar', () => ({ kind: 'intro', page: 1 })],
   ['Intro · arrival', () => ({ kind: 'intro', page: 2 })],
   ['Start · who are you', () => ({ kind: 'who' })],
+  ['Start · first talk: who are you + level', () => ({ kind: 'meet', n: NPC.ayse, name: '', from: '', gender: 'f', lv: '', askLv: 1 })],
   ['Your name · askName()', () => ({ kind: 'name' })],
   ['Start · how much Turkish', () => ({ kind: 'start' })],
   ['Start · career', () => ({ kind: 'career' })],

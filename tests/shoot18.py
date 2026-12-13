@@ -18,8 +18,8 @@ async def main():
         await pg.goto('file://'+ROOT+'/index_t.html'); await pg.wait_for_timeout(1000)
         await pg.screenshot(path='shots/s1-intro.png')
         await pg.click('[data-act=g-ipage]'); await pg.wait_for_timeout(200); await pg.click('[data-act=g-ipage]'); await pg.wait_for_timeout(200); await pg.click('[data-act=g-intro]'); await pg.wait_for_timeout(700)
-        (await pg.click('[data-act=g-gender][data-v=m]') if await pg.query_selector('[data-act=g-gender]') else None); await pg.wait_for_timeout(400); await pg.click('[data-act=g-start][data-v=lots]'); await pg.wait_for_timeout(300); await pg.click('[data-act=g-close]'); await pg.wait_for_timeout(700)
-        await pg.click('[data-act=g-career][data-v=ent]'); await pg.wait_for_timeout(700)
+        await pg.evaluate(E("openNpc(NPC.ayse)")); await pg.wait_for_timeout(400); await pg.click('[data-act=g-meetg][data-v=m]'); await pg.click('[data-act=g-meetl][data-v=lots]'); await pg.click('[data-act=g-meet]'); await pg.wait_for_timeout(600)
+        await pg.evaluate(E("closeDlg(); game().career='ent'; persistGame()")); await pg.wait_for_timeout(300)
         await pg.screenshot(path='shots/s2-world.png')
         # finish q1 -> story
         await pg.evaluate(E("game().q.q1='done'; persistGame(); nextSetup()")); await pg.wait_for_timeout(1200)

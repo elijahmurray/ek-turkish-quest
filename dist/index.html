@@ -818,6 +818,29 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
 #dlg .nl .mute,#dlg details.en,#dlg .chs.talk .ch small,#dlg .dh small,#dlg .dh>div small{font-size:14px!important;color:#735a44;font-weight:500;line-height:1.35}
 #dlg details.en summary{font-size:13px!important;color:#735a44}
 @media (min-width:900px){#dlg .nl .mute,#dlg details.en,#dlg .dh small,#dlg .dh>div small{font-size:15px!important}}
+/* title screen (game18.js) */
+#title{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1c2a4a 0,#0b1222 70%);cursor:pointer;transition:opacity .3s}
+#title.out{opacity:0;pointer-events:none}
+#title .tt-in{text-align:center;color:#fdf3dc;padding:24px;max-width:420px}
+#title .tt-nz svg{width:56px;height:56px;image-rendering:pixelated;animation:ttbob 2.4s ease-in-out infinite}
+#title .tt-logo{font-family:var(--px);font-size:88px;line-height:1;margin:8px 0 6px;color:#fdf3dc;text-shadow:0 5px 0 #c8442c,0 9px 0 rgba(0,0,0,.35);letter-spacing:.02em}
+#title .tt-sub{margin:0 0 26px;font-size:16px;font-weight:800;color:#f3e2bd}#title .tt-sub small{display:block;font-size:14px;font-weight:500;color:#cdb892;margin-top:2px}
+#title .tt-go{min-width:200px;min-height:54px;font-size:20px;border:3px solid #5b3a24;box-shadow:0 4px 0 rgba(0,0,0,.45);background:#c8442c;color:#fff;animation:ttpulse 1.8s ease-in-out infinite}
+#title .tt-hint{margin:16px 0 0;font-size:14px;font-weight:800;color:#e0c896}#title .tt-hint small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8a7a62;margin-top:4px}
+@keyframes ttbob{50%{transform:translateY(-6px)}}@keyframes ttpulse{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){#title .tt-nz svg,#title .tt-go{animation:none}}
+/* first-talk "who are you" card (game18.js) */
+#dlg .meet{margin:6px 0 4px}
+#dlg .meet .mrow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#dlg .meet label{display:flex;flex-direction:column;gap:2px;font-size:14px}#dlg .meet label b{font-weight:800;color:var(--ink2)}#dlg .meet label small,#dlg .meet .mq small{font-size:13px;color:#735a44;font-weight:500}
+#dlg .meet input{min-height:44px;border:2px solid var(--wood);border-radius:8px;padding:0 10px;background:#fffaf0;color:var(--ink2);font-size:16px;margin-top:2px}
+#dlg .meet .mq{margin:12px 0 6px;font-size:15px}#dlg .meet .mq b{font-weight:800;color:var(--ink2);margin-right:6px}
+#dlg .meet .mchips{display:grid;grid-template-columns:1fr 1fr;gap:8px}#dlg .meet .mchips.three{grid-template-columns:1fr 1fr 1fr}
+#dlg .meet .mchips button{min-height:48px;border:2px solid var(--gold);border-radius:8px;background:var(--paper2);color:var(--ink2);padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;cursor:pointer}
+#dlg .meet .mchips button b{font-size:15px;font-weight:800}#dlg .meet .mchips button small{font-size:13px;color:#735a44}
+#dlg .meet .mchips button.on{border-color:var(--wood);background:#fffaf0;box-shadow:inset 0 0 0 2px #c8442c}
+#dlg .meet .mimp{margin:10px 0 0;background:none;border:0;padding:4px 0;color:#1f4f8f;font-weight:800;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}#dlg .meet .mimp small{font-weight:500;font-size:13px}
+#dlg .btn[aria-disabled=true]{opacity:.55}
 </style>
 <style>
 /* askName(): name and home */
@@ -1625,7 +1648,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 
 </script>
 <script>
-const EK_BUILD = '2026-12-13 23:08 · bc002c3*';
+const EK_BUILD = '2026-12-13 23:33 · b114213*';
 {
 const E = EK;
 const $ = s => document.querySelector(s);
@@ -2914,8 +2937,8 @@ function worldInit() {
   W.ro?.disconnect(); W.ro = new ResizeObserver(sizeWorld); W.ro.observe($('#gwrap')); sizeWorld();
   W.cv.addEventListener('pointerdown', tapWorld);
   if (!W.raf) W.raf = requestAnimationFrame(loop);
-  if (!g.intro) setTimeout(() => openIntro(), 300);
-  else setTimeout(nextSetup, 400);
+  const begin = () => { if (!game().intro) setTimeout(() => openIntro(), 300); else setTimeout(nextSetup, 400); };
+  if (titleWanted()) showTitle(begin); else begin();
 }
 function sizeWorld() {
   const el = $('#gwrap'); if (!el || !W) return;
@@ -3073,6 +3096,7 @@ function openNpc(n) {
   const g = game();
   if (n.cat) { DLG = { kind: 'catjoin' }; dlgRender(); sfx('meow'); return; }
   if (n.desk) { if (!g.nhouse) { g.nhouse = 1; persistGame(); nextSetup(); return; } DLG = { kind: 'desk', n }; dlgRender(); sfx('door'); return; }
+  if (needsMeet(n)) { openMeet(n); return; } // who you are + your level, asked by the first person you talk to
   const ob = objective(); if (ob.travel && ob.npc === n.id) { DLG = { kind: 'ride', n, to: ob.to }; dlgRender(); say(RIDE[ob.to][0]); return; }
   const give = QUESTS.find(q => q.giver === n.id && questState(q) === 'give');
   const q = QUESTS.find(q => q.npc === n.id && ['open', 'gated'].includes(questState(q)));
@@ -3145,7 +3169,7 @@ function dlgRender() {
     body = `<div class="chap"><p class="lead">Chapter 1 complete</p><h2>Çamlıköy → Limanlı</h2><p>You talked your way out of the village. Next stop: <b>Limanlı</b>, a harbor town — jobs, a ferry, and a much faster crowd.</p>
       <div class="journey">${journey()}</div><p class="note">Erol’s dolmuş is waiting at the bus stop — go find him when you’re ready. You can always ride back to visit.</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div></div>`;
   }
-  if (!body) body = dlgTeach(D) || dlgBye(D) || dlgCatTrust(D) || dlgTrain(D) || dlgDesk(D) || dlgDoor(D) || dlgWho(D) || dlgHint(D) || dlg2(D) || '';
+  if (!body) body = dlgMeet(D) || dlgTeach(D) || dlgBye(D) || dlgCatTrust(D) || dlgTrain(D) || dlgDesk(D) || dlgDoor(D) || dlgWho(D) || dlgHint(D) || dlg2(D) || '';
   d.innerHTML = `<div class="dbox ${D.kind}">${body}</div>`; d.hidden = false; paintCats(); typeIn(d, D);
   if (D.enT) d.querySelectorAll('details.en').forEach(x => { x.open = true; });
   if (D.kind === 'quest' && SAMPLE) tip('talk');
@@ -3333,6 +3357,9 @@ function gameAct(a, t) {
   switch (a) {
     case 'g-close': closeDlg(); break;
     case 'g-intro': game().intro = 1; persistGame(); closeDlg(); break;
+    case 'g-meetg': meetPick('gender', t.dataset.v); break;
+    case 'g-meetl': meetPick('lv', t.dataset.v); break;
+    case 'g-meet': meetDone(); break;
     case 'g-ipage': DLG.page = (DLG.page || 0) + 1; dlgRender(); break;
     case 'g-idiom': DLG.kind = 'idiom'; dlgRender(); break;
     case 'g-log': DLG.showLog = DLG.showLog ? 0 : 1; dlgRender(); break;
@@ -3369,10 +3396,10 @@ function gameAct(a, t) {
     case 'g-bgo': bossAsk2(); break;
     case 'g-bnext': bossNext(DLG); break;
     case 'g-btype': bossType($('#gBt')?.value); break;
-    case 'g-import': { const fromIntro = DLG && DLG.kind === 'intro'; if (fromIntro) { game().intro = 1; persistGame(); } IMP.res = null; DLG = { kind: 'import', src: null, back: fromIntro ? 'intro' : null }; dlgRender(); break; }
+    case 'g-import': { if (DLG && DLG.kind === 'meet') { meetDraft(); IMP.meet = DLG; } else IMP.meet = null; const fromIntro = DLG && DLG.kind === 'intro'; if (fromIntro) { game().intro = 1; persistGame(); } IMP.res = null; DLG = { kind: 'import', src: null, back: fromIntro ? 'intro' : null }; dlgRender(); break; }
     case 'g-impsrc': DLG.src = t.dataset.v; dlgRender(); break;
     case 'g-impback': IMP.text = ($('#impText') || {}).value || IMP.text; DLG.src = null; dlgRender(); break;
-    case 'g-impdone': IMP.res = null; closeDlg(); break;
+    case 'g-impdone': { IMP.res = null; const m = IMP.meet; IMP.meet = null; if (m && !game().gender) { closeDlg(); openMeet(m.n); Object.assign(DLG, { name: m.name, from: m.from, gender: m.gender }); dlgRender(); } else closeDlg(); break; }
     case 'g-tipok': tipOk(); break;
     case 'g-import-go': runImport(); break;
     case 'g-accept': { const q = DLG.q; game().given[q.id] = 1; persistGame(); say(q.accept[0]); closeDlg(); toast(`New quest: ${q.title}`); break; }
@@ -3693,7 +3720,8 @@ const STARTS = {
 function nextSetup() {
   const g = game(); if (DLG || !$('#gwrap') || !g.intro || (W && W.sbk)) return;
   const sb = storyNext();
-  if (!g.gender) DLG = { kind: 'who' }; else if (!g.start) DLG = { kind: 'start' }; else if (!g.career) DLG = { kind: 'career' }; else if (sb) { DLG = { kind: 'cut', b: sb, i: 0 }; dlgRender(); const p = sb.pages[0]; if (p[0] !== 'nar') say(p[1]); return; } else { tip('move'); return; }
+  // No setup screens: who you are and your level come from the first conversation (game18.js); your path after the first quest.
+  if (sb) { DLG = { kind: 'cut', b: sb, i: 0 }; dlgRender(); const p = sb.pages[0]; if (p[0] !== 'nar') say(p[1]); return; } else if (!g.career && qDone('q1')) DLG = { kind: 'career' }; else { tip('move'); return; }
   dlgRender();
 }
 const qlv = q => game().start === 'lots' && !q.map ? Math.min(q.lv, 3) : q.lv;
@@ -4634,7 +4662,7 @@ function dlgIntro(D) {
   const p = D.page || 0;
   if (p === 0) return `<div class="plate solo">Bir mektup · A letter</div><div class="letter"><div class="ll lh"><span>Türkçe</span><small>English</small></div>${LETTER.map(([tr, en], i) => `<div class="ll ${i === LETTER.length - 1 ? 'sig' : ''}"><span class="trl">${esc(tr)}</span><small>${esc(en)}</small></div>`).join('')}</div><div class="row end">${spk(LETTER.map(l => l[0]).join(' '))}<button class="btn co" data-act="g-ipage">Devam ▶</button></div>`;
   if (p === 1) return `<div class="plate solo">Nazar boncuğu</div><div class="nzrow">${NAZAR}<p class="story" style="margin:0">The blue glass “evil eye” bead you see all over Turkey — on doors, cars, even babies’ clothes. It wards off <i>nazar</i>, the envious look that brings bad luck.</p></div><p class="story">Nermin’s is different. It <b>glows when Turkish words are near</b>… and it lets you understand cats.</p><div class="row end"><button class="btn co" data-act="g-ipage">Devam ▶</button></div>`;
-  return `<div class="plate solo">Çamlıköy</div><p class="story"><span class="trl">Hoş geldin!</span> You step off the dolmuş in the village where Nermin grew up. The air smells of olives and the sea. Somebody here must remember her.</p><div class="row end"><button class="btn alt" data-act="g-import">I already know words</button><button class="btn co" data-act="g-intro">Hadi gidelim ▶</button></div>`;
+  return `<div class="plate solo">Çamlıköy</div><p class="story"><span class="trl">Hoş geldin!</span> You step off the dolmuş in the village where Nermin grew up. The air smells of olives and the sea. Somebody here must remember her.</p><div class="row end"><button class="btn co" data-act="g-intro">Hadi gidelim ▶</button></div>`;
 }
 
 /* tips: shown once, the first time each thing matters */
@@ -5561,6 +5589,7 @@ const SBK = [
   ['Intro · the nazar', () => ({ kind: 'intro', page: 1 })],
   ['Intro · arrival', () => ({ kind: 'intro', page: 2 })],
   ['Start · who are you', () => ({ kind: 'who' })],
+  ['Start · first talk: who are you + level', () => ({ kind: 'meet', n: NPC.ayse, name: '', from: '', gender: 'f', lv: '', askLv: 1 })],
   ['Your name · askName()', () => ({ kind: 'name' })],
   ['Start · how much Turkish', () => ({ kind: 'start' })],
   ['Start · career', () => ({ kind: 'career' })],
@@ -5776,6 +5805,78 @@ function applyIdentity() {
   BOSS[0][2][0] = L.name[0]; BOSS[1][2][0] = L.from[0];
 }
 applyIdentity();
+
+/* ================= onboarding v2: a title screen, then straight into the village.
+   No setup screens. The first person you talk to asks who you are and how much Turkish you know
+   (one small card), and your path (career) comes up after your first quest. ================= */
+
+/* ---- title screen: "Hazır mısın?" — one button, also unlocks audio on the first tap ---- */
+let TITLE_DONE = false;
+// Automated test runs (navigator.webdriver) skip it unless the URL asks for it with ?title, so the regression suite keeps its flow.
+const titleWanted = () => !TITLE_DONE && (!navigator.webdriver || /[?&]title\b/.test(location.search));
+function showTitle(next) {
+  const wrap = $('#gwrap'); if (!wrap) { next(); return; }
+  const g = game(), back = !!g.intro, el = document.createElement('div');
+  el.id = 'title'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Ek');
+  el.innerHTML = `<div class="tt-in"><div class="tt-nz">${NAZAR}</div><h1 class="tt-logo">Ek</h1>
+    <p class="tt-sub">Türkçe konuşarak öğren<small>Learn Turkish by talking</small></p>
+    <button class="btn co tt-go" data-tt="go">${back ? 'Devam ▶' : 'Başla ▶'}</button>
+    <p class="tt-hint">${back ? `${g.name ? esc(g.name) + ' · ' : ''}Lv ${level()}` : 'Hazır mısın? · Ready?'}<small>Enter</small></p></div>`;
+  wrap.append(el);
+  const go = () => {
+    if (TITLE_DONE) return; TITLE_DONE = true;
+    document.removeEventListener('keydown', key, true);
+    try { sfx('ok'); } catch (e) {}
+    el.classList.add('out'); setTimeout(() => el.remove(), 320); next();
+  };
+  const key = e => { if (['Enter', ' '].includes(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); go(); } };
+  document.addEventListener('keydown', key, true);
+  el.addEventListener('click', e => { if (e.target.closest('[data-tt]') || e.target === el || e.target.closest('.tt-in')) go(); });
+  setTimeout(() => { const b = el.querySelector('.tt-go'); if (b && KB) b.focus(); }, 60);
+}
+
+/* ---- "who are you?" — asked by whoever you talk to first, not as a setup screen ---- */
+const MEET_LV = [['new', 'Yeni başlıyorum', 'Brand new'], ['some', 'Biraz biliyorum', 'Some basics'], ['lots', 'Epey biliyorum', 'Quite a lot']];
+const needsMeet = n => { const g = game(); return (!g.start || !g.gender) && n && !n.cat && !n.desk; };
+function openMeet(n) {
+  const g = game();
+  DLG = { kind: 'meet', n, name: g.name || '', from: g.from || '', gender: g.gender || '', lv: g.start || '', askLv: !g.start };
+  dlgRender(); sfx('talk'); say('Hoş geldin! Önce biraz seni tanıyayım.');
+}
+function dlgMeet(D) {
+  if (D.kind !== 'meet') return '';
+  const n = D.n, imported = !!game().imported;
+  if (KB && !D.name) setTimeout(() => { const el = $('#mName'); if (el && !el.value && document.activeElement !== el) focusEl(el); }, 80);
+  return `${dhead(n)}${line('Hoş geldin! Önce biraz seni tanıyayım.', 'Welcome! Let me get to know you a little first.', !!S.settings.showEn)}
+    <div class="meet">
+      <div class="mrow2"><label><b>Adın</b><small>Your name</small><input type="text" id="mName" value="${esc(D.name)}" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="next" placeholder="Adın"></label>
+      <label><b>Nerelisin?</b><small>Optional</small><input type="text" id="mFrom" value="${esc(D.from)}" maxlength="24" autocomplete="address-level2" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Örn. Berlin"></label></div>
+      <p class="mq"><b>Sen…</b><small>so people address you right: kızım / oğlum</small></p>
+      <div class="mchips">${[['f', 'Kadın', 'Woman'], ['m', 'Erkek', 'Man']].map(([v, t, en]) => `<button class="${D.gender === v ? 'on' : ''}" data-act="g-meetg" data-v="${v}" aria-pressed="${D.gender === v}"><b>${t}</b><small>${en}</small></button>`).join('')}</div>
+      ${D.askLv ? `<p class="mq"><b>Türkçen nasıl?</b><small>How much Turkish do you know?</small></p>
+      <div class="mchips three">${MEET_LV.filter(([v]) => !(imported && v === 'new')).map(([v, t, en]) => `<button class="${D.lv === v ? 'on' : ''}" data-act="g-meetl" data-v="${v}" aria-pressed="${D.lv === v}"><b>${t}</b><small>${en}</small></button>`).join('')}</div>
+      ${imported ? '' : `<button class="mimp" data-act="g-import">Kelime listem var · <small>I have a word list (Duolingo, Anki)</small></button>`}` : ''}
+    </div>
+    <div class="row end"><button class="btn co" data-act="g-meet" ${D.gender && (D.lv || !D.askLv) ? '' : 'aria-disabled="true"'}>Tamam ▶</button></div>`;
+}
+function meetDraft() { const D = DLG; if (!D || D.kind !== 'meet') return; const a = $('#mName'), b = $('#mFrom'); if (a) D.name = a.value; if (b) D.from = b.value; }
+function meetPick(k, v) { const D = DLG; if (!D || D.kind !== 'meet') return; meetDraft(); D[k] = v; sfx('select'); dlgRender(); }
+function meetDone() {
+  const D = DLG; if (!D || D.kind !== 'meet') return; meetDraft();
+  if (!D.gender || (D.askLv && !D.lv)) { sfx('no'); toast(!D.gender ? 'Kadın mı, erkek mi? · Pick one so people address you right' : 'Türkçen nasıl? · Pick your level'); return; }
+  const g = game(), n = D.n;
+  g.gender = D.gender; if (D.askLv && D.lv) setStart(D.lv);
+  if (cleanWho(D.name)) setPlayerName(D.name, D.from); else persistGame();
+  SPR.clear(); sfx('ok');
+  DLG = null; const d = $('#dlg'); if (d) { d.hidden = true; d.innerHTML = ''; }
+  hud(); openNpc(n); // straight into the real conversation, which now uses your name
+}
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !DLG || DLG.kind !== 'meet' || !e.target) return;
+  if (e.target.id === 'mName') { e.preventDefault(); const f = $('#mFrom'); if (f) focusEl(f); }
+  else if (e.target.id === 'mFrom') { e.preventDefault(); meetDone(); }
+}, true);
+document.addEventListener('input', e => { if (e.target && (e.target.id === 'mName' || e.target.id === 'mFrom')) meetDraft(); });
 
 /* ================= tap any Turkish word for English ================= */
 const FW = { ve: 'and', ama: 'but', fakat: 'but', veya: 'or', ya: 'or / well', bir: 'a, one', çok: 'very, a lot', bu: 'this', şu: 'that', o: 'he, she, it, that', ben: 'I', sen: 'you', biz: 'we', siz: 'you (plural/polite)', onlar: 'they',

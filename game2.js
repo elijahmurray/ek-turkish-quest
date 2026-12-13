@@ -271,7 +271,8 @@ const STARTS = {
 function nextSetup() {
   const g = game(); if (DLG || !$('#gwrap') || !g.intro || (W && W.sbk)) return;
   const sb = storyNext();
-  if (!g.gender) DLG = { kind: 'who' }; else if (!g.start) DLG = { kind: 'start' }; else if (!g.career) DLG = { kind: 'career' }; else if (sb) { DLG = { kind: 'cut', b: sb, i: 0 }; dlgRender(); const p = sb.pages[0]; if (p[0] !== 'nar') say(p[1]); return; } else { tip('move'); return; }
+  // No setup screens: who you are and your level come from the first conversation (game18.js); your path after the first quest.
+  if (sb) { DLG = { kind: 'cut', b: sb, i: 0 }; dlgRender(); const p = sb.pages[0]; if (p[0] !== 'nar') say(p[1]); return; } else if (!g.career && qDone('q1')) DLG = { kind: 'career' }; else { tip('move'); return; }
   dlgRender();
 }
 const qlv = q => game().start === 'lots' && !q.map ? Math.min(q.lv, 3) : q.lv;

@@ -16,10 +16,9 @@ async def main():
         await pg.click('[data-act=g-ipage]'); await pg.wait_for_timeout(200); await pg.click('[data-act=g-ipage]'); await pg.wait_for_timeout(200); await pg.click('[data-act=g-intro]'); await pg.wait_for_timeout(700)
         print('after intro', await pg.evaluate(E("DLG && DLG.kind")))
         await pg.screenshot(path='shots/y-who.png')
-        await pg.click('[data-act=g-gender][data-v=f]'); await pg.wait_for_timeout(600)
+        await pg.evaluate(E("openNpc(NPC.ayse)")); await pg.wait_for_timeout(400); await pg.click('[data-act=g-meetg][data-v=f]'); await pg.click('[data-act=g-meetl][data-v=some]'); await pg.click('[data-act=g-meet]'); await pg.wait_for_timeout(600)
         print('then', await pg.evaluate(E("DLG && DLG.kind + ' gender:' + game().gender + ' id:' + myId()")))
-        await pg.click('[data-act=g-start][data-v=some]'); await pg.wait_for_timeout(600)
-        if await pg.evaluate(E("DLG && DLG.kind==='career'")): await pg.click('[data-act=g-career][data-v=ent]'); await pg.wait_for_timeout(600)
+        await pg.evaluate(E("closeDlg(); game().career='ent'; persistGame()")); await pg.wait_for_timeout(600)
         for i in range(6):
             if await pg.query_selector('[data-act=g-cut]'): await pg.click('[data-act=g-cut]'); await pg.wait_for_timeout(300)
         await pg.evaluate(E("closeDlg(); game().tips={move:1,grass:1,sparkle:1,talk:1,catch:1,menu:1,pouch:1}; game().pouch=5; persistGame(); hud()")); await pg.wait_for_timeout(300)
