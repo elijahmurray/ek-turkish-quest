@@ -130,10 +130,11 @@ module.exports = function makeAccounts({ url, freeUsd, ipMult, budgetUsd, ipOf }
     let dPaid = 0, dFree = delta;
     if (delta < 0) { dPaid = -Math.min(hold.paid, -delta); dFree = delta - dPaid; }
     await tx(async c => {
+      // same row order as reserve (budget, player, usage, ip) so the two can't deadlock
       await c.query(`UPDATE budget SET usd = GREATEST(0, usd + $2) WHERE day = $1`, [hold.day, delta]);
+      if (dPaid) await c.query(`UPDATE players SET paid_usd = paid_usd - $2 WHERE id = $1`, [hold.player, dPaid]);
       await c.query(`UPDATE usage SET usd = GREATEST(0, usd + $3), free_usd = GREATEST(0, free_usd + $4) WHERE player_id = $1 AND day = $2`, [hold.player, hold.day, delta, dFree]);
       await c.query(`UPDATE ip_usage SET usd = GREATEST(0, usd + $3) WHERE ip = $1 AND day = $2`, [hold.ip, hold.day, dFree]);
-      if (dPaid) await c.query(`UPDATE players SET paid_usd = paid_usd - $2 WHERE id = $1`, [hold.player, dPaid]);
     }).catch(e => console.error('settle failed:', e.message));
   }
   async function budget() {
@@ -160,7 +161,8 @@ module.exports = function makeAccounts({ url, freeUsd, ipMult, budgetUsd, ipOf }
     req.on('end', () => n > max ? bad(Object.assign(new Error('too big'), { status: 413 })) : ok(Buffer.concat(parts).toString('utf8')));
     req.on('error', bad); req.on('close', () => { if (n > 4 * max) bad(Object.assign(new Error('too big'), { status: 413 })); });
   });
-  const readJson = async (req, max) => {
+  const readJson = async (req, max) => { // JSON only: also means a cross-site <form> can't post here without a CORS preflight
+    if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) throw Object.assign(new Error('json only'), { status: 415 });
     const b = await readBody(req, max);
     try { return JSON.parse(b); } catch (e) { throw Object.assign(new Error('bad json'), { status: 400 }); }
   };
@@ -229,7 +231,7 @@ module.exports = function makeAccounts({ url, freeUsd, ipMult, budgetUsd, ipOf }
   }
   async function handle(req, res) {
     try { return await route(req, res); }
-    catch (e) { if (!res.headersSent) send(res, e.status || 500, { error: e.status === 413 ? 'too big' : e.status === 400 ? 'bad json' : 'server' }); if (!e.status) console.error(e); return true; }
+    catch (e) { if (!res.headersSent) send(res, e.status || 500, { error: e.status === 413 ? 'too big' : e.status === 400 || e.status === 415 ? 'bad json' : 'server' }); if (!e.status) console.error(e); return true; }
   }
   return { init, handle, reserve, settle, budget, end: () => pool.end(), _normCode: normCode, _newCode: newCode };
 };

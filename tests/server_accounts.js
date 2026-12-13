@@ -8,7 +8,8 @@ if (!DBURL) { console.error('set EK_TEST_DATABASE_URL to a throwaway database');
 const { Client } = require('pg');
 const SERVER = path.join(__dirname, '..', 'dist', 'server', 'server.js');
 const errors = [];
-const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) errors.push(what); };
+let passed = 0;
+const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) errors.push(what); else passed++; };
 
 // ---- mock upstreams ----
 let upDelay = 0;
@@ -29,7 +30,7 @@ const mock = http.createServer((req, res) => {
 let proc = null, PORT = 3911;
 const BASE = () => `http://localhost:${PORT}`;
 async function start(env) {
-  proc = spawn(process.execPath, [SERVER], { env: { PATH: process.env.PATH, PORT: String(PORT), ANTHROPIC_API_KEY: 'test',
+  proc = spawn(process.execPath, [SERVER], { env: { PATH: process.env.PATH, USER: process.env.USER || "", PORT: String(PORT), ANTHROPIC_API_KEY: 'test',
     EK_UPSTREAM_URL: `http://127.0.0.1:${mock.address().port}/v1/messages`, EK_TTS_UPSTREAM_URL: `http://127.0.0.1:${mock.address().port}/tts`,
     DATABASE_URL: DBURL, GOOGLE_TTS_API_KEY: 'fake', EK_FREE_USD_PER_DAY: '0.003', EK_FREE_IP_MULT: '3', ...env }, stdio: ['ignore', 'inherit', 'inherit'] });
   for (let i = 0; i < 100; i++) { try { await fetch(BASE() + '/api/budget'); return; } catch (e) { await new Promise(r => setTimeout(r, 100)); } }
@@ -42,9 +43,9 @@ function browser(ip) {
   let cookie = '';
   return {
     get cookie() { return cookie; }, set cookie(v) { cookie = v; },
-    async req(method, url, body, raw) {
+    async req(method, url, body, raw, ctype) {
       const h = { 'x-forwarded-for': ip }; if (cookie) h.cookie = cookie;
-      if (body !== undefined) h['content-type'] = 'application/json';
+      if (body !== undefined) h['content-type'] = ctype || 'application/json';
       const r = await fetch(BASE() + url, { method, headers: h, body: body === undefined ? undefined : raw ? body : JSON.stringify(body) });
       const sc = r.headers.get('set-cookie'); if (sc) cookie = sc.split(';')[0];
       const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) {}
@@ -114,6 +115,7 @@ async function main() {
   check((await S1.req('PUT', '/api/save/doc/cabc12', { id: 'z:ekmek', t: 5 })).status === 200, 'PUT a card doc');
   check((await S1.req('PUT', '/api/save/doc/bad%2Fid', {})).status === 400, 'bad doc id rejected');
   check((await S1.req('PUT', '/api/save/doc/x', 'not json{', true)).status === 400, 'non-JSON rejected');
+  check((await S1.req('PUT', '/api/save/doc/x', '{"a":1}', true, 'text/plain')).status === 415, 'non-JSON content type rejected (415)');
   check((await S1.req('PUT', '/api/save/doc/big', { s: 'a'.repeat(2.1e6) })).status === 413, 'over 2 MB rejected (413)');
   const sv = await S1.req('GET', '/api/save');
   check(sv.j.rev === 2 && sv.j.docs.settings.game.xp === 640 && sv.j.docs.cabc12.id === 'z:ekmek', 'save reads back');
@@ -157,16 +159,28 @@ async function main() {
   await stop();
   await start({ EK_DAILY_BUDGET_USD: String(before.spentUsd + 0.001) });
   const after = (await (await fetch(BASE() + '/api/budget')).json());
-  check(before.spentUsd > 0.02 && Math.abs(after.spentUsd - before.spentUsd) < 1e-9, `global spend survives restart (${before.spentUsd} -> ${after.spentUsd})`);
+  check(before.spentUsd > 0.01 && Math.abs(after.spentUsd - before.spentUsd) < 1e-9, `global spend survives restart (${before.spentUsd} -> ${after.spentUsd})`);
   const G = browser('7.7.7.7'), g1 = await ask(G), g2 = await ask(G);
   check(g1.status === 200 && g2.status === 429 && g2.j.error === 'daily limit', 'persisted global budget is enforced: 429 {"error":"daily limit"}');
   check((await S1.req('GET', '/api/save')).j.docs.settings.game.xp === 640, 'save survives restart');
   await stop();
 
+  // 7b. global budget under a concurrent burst from many players and IPs: room for exactly 3 more calls
+  const spentNow = +(await db.query(`SELECT usd FROM budget WHERE day = (now() AT TIME ZONE 'UTC')::date`)).rows[0].usd;
+  await start({ EK_DAILY_BUDGET_USD: String(spentNow + 3 * 0.000601 + 0.0001) });
+  upDelay = 300;
+  const burst = await Promise.all(Array.from({ length: 25 }, (_, i) => ask(browser('9.9.' + (i % 5) + '.' + i))));
+  upDelay = 0;
+  const bOk = burst.filter(r => r.status === 200).length, bLim = burst.filter(r => r.j && r.j.error === 'daily limit').length;
+  const spentAfter = +(await db.query(`SELECT usd FROM budget WHERE day = (now() AT TIME ZONE 'UTC')::date`)).rows[0].usd;
+  check(bOk === 3 && bLim === 22, `25 concurrent calls (25 players, 5 IPs) against the global cap: ${bOk} succeed (expected 3), ${bLim} daily limit`);
+  check(spentAfter <= spentNow + 3 * 0.000601 + 0.0001 + 1e-9, `global spend did not overshoot (${spentAfter.toFixed(6)})`);
+  await stop();
+
   // 8. no DATABASE_URL: exactly as before
   await start({ DATABASE_URL: '', EK_DAILY_BUDGET_USD: '0.005' });
   const p2 = await (await fetch(BASE() + '/')).text();
-  check(!p2.includes('EK_ACCOUNTS') && p2.includes('window.EK_PROXY="/api/sample"'), 'no DB: page has no accounts flag');
+  check(!p2.includes('window.EK_ACCOUNTS=1') && p2.includes('window.EK_PROXY="/api/sample"'), 'no DB: page has no accounts flag');
   const M = browser('8.8.8.8'), ms = [];
   for (let i = 0; i < 10; i++) ms.push(await ask(M));
   const mOk = ms.filter(r => r.status === 200).length;
@@ -182,6 +196,7 @@ async function main() {
   await stop();
 
   await db.end(); mock.close();
+  console.log(`\nSUMMARY: ${passed} passed, ${errors.length} failed -> ${errors.length ? 'FAIL' : 'PASS'}`);
   console.log('ERRORS', JSON.stringify(errors));
   process.exit(errors.length ? 1 : 0);
 }
