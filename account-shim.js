@@ -8,8 +8,8 @@
      restore(code) -> { ok:true } | { ok:false, error:'invalid'|'slow down'|'offline' }
                       On success the local copy (localStorage ek.v1) is cleared so the restored save wins;
                       call location.reload() afterwards.
-   When an AI call is refused with 429 {"error":"credits"}, shim.js still throws { code:'rate_limited' }; this file
-   then fires a window event 'ek:credits' so the game can say "come back tomorrow". */
+   When an AI call is refused with 429 {"error":"credits"}, shim.js throws { code:'rate_limited', credits:true }
+   (claudeErr shows "Bugünlük kredin bitti…"); this file also fires a window event 'ek:credits' for any extra UI. */
 (function () {
   if (!window.EK_ACCOUNTS || !window.claude || typeof window.claude.use !== 'function') return;
   const J = { 'content-type': 'application/json' };
@@ -41,11 +41,6 @@
   };
   const user = { id: async () => 'me' }; // the server knows who you are from the cookie; the path segment is ignored
 
-  let lastCreditCheck = 0;
-  const creditsCheck = async () => {
-    if (Date.now() - lastCreditCheck < 30e3) return; lastCreditCheck = Date.now();
-    try { const r = await api('GET', '/api/me'); if (r.ok && r.j.creditsLeft === 0) window.dispatchEvent(new CustomEvent('ek:credits')); } catch (e) {}
-  };
   const use = window.claude.use;
   window.claude.use = async name => {
     if (name === 'db') return db;
@@ -54,7 +49,7 @@
     if (name === 'sample' && typeof cap === 'function') {
       const f = async (prompt, opts) => {
         await ensure().catch(() => {});
-        try { return await cap(prompt, opts); } catch (e) { if (e && e.code === 'rate_limited') creditsCheck(); throw e; }
+        try { return await cap(prompt, opts); } catch (e) { if (e && e.credits) window.dispatchEvent(new CustomEvent('ek:credits')); throw e; }
       };
       if (cap.json) f.json = cap.json;
       return f;
