@@ -260,10 +260,12 @@ const GP = { g: '#7cbd4a', gD: '#62a23b', gL: '#9bd462', gT: '#4f8a30', p: '#d6a
 let DECOR = [{ k: 'cart', x: 6, y: 12 }, { k: 'crates', x: 19, y: 12 }, { k: 'bench', x: 16, y: 15 }, { k: 'lamp', x: 5, y: 8 }, { k: 'lamp', x: 15, y: 8 }, { k: 'boat', x: 12, y: 25 }, ...[2, 3, 4, 5, 6].map(x => ({ k: 'fence', x, y: 16 }))];
 DECOR.forEach(d => { if (d.k !== 'boat') SOLID[d.y][d.x] = true; });
 const isGrass = (i, j) => j >= 0 && j < MH && i >= 0 && i < MW && 'gfToh'.includes(TER[j][i]);
-function paintStatic() {
+// paintStatic('trees') paints only the trees, for the front layer draw() uses to put canopies over people behind them.
+function paintStatic(only) {
   const c = document.createElement('canvas'); c.width = MW * 16; c.height = MH * 16;
   const x = c.getContext('2d'), R = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
-  if (MAPS[CURMAP].paint) { MAPS[CURMAP].paint(x, R); return c; }
+  if (MAPS[CURMAP].paint) { if (!only) MAPS[CURMAP].paint(x, R); return c; }
+  if (only) { for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) if ('To'.includes(TER[j][i])) obj(TER[j][i], i, j); return c; }
   const fringe = (X, Y, i, j) => {
     [[0, -1, 'n'], [0, 1, 's'], [-1, 0, 'w'], [1, 0, 'e']].forEach(([di, dj, s]) => {
       if (!isGrass(i + di, j + dj)) return;
@@ -507,6 +509,12 @@ function draw() {
   const people = [...NPCS.map((n, k) => ({ y: npcPx(n)[1], draw: () => { const [nx0, ny0] = npcPx(n), ox = Math.round(nx0) - cx, oy = Math.round(ny0) - cy; let face = npcWalking(n) ? n.wface : n.wface && n.x !== n.hx ? n.wface : 'down'; if (DLG && DLG.n === n) { const dx = p.x - n.x, dy = p.y - n.y; face = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); } const bob = npcWalking(n) ? 0 : Math.sin(W.t * 2.2 + k * 1.7) > .55 ? -1 : 0; drawPerson(x, ox, oy, n.id, n.look, face, npcWalking(n) ? ((n.anim || 0) * 6 | 0) % 4 : 0, bob); drawMarker(x, ox, oy, npcMarker(n.id), W.t + n.x); } })),
     { y: p.py, draw: () => { const fr = p.moving ? (p.anim * 8 | 0) % 4 : 0; drawPerson(x, Math.round(p.px) - cx, Math.round(p.py) - cy - (p.moving && fr % 2 ? 1 : 0), myId(), myLook(), p.face || 'down', fr); } },
     { y: game().cat && W.cat ? W.cat.py - 1 : CATHOME.y * 16 - 1, draw: () => drawCat(x, cx, cy) }, ...drawSpots(x, cx, cy), { y: p.py + .5, draw: () => drawTallGrass(x, cx, cy) }];
+  // Tree canopies reach up into the row above the trunk; redraw that strip in depth order so people standing there go behind the leaves.
+  if (W.trSrc !== W.st) { W.tr = paintStatic('trees'); W.trSrc = W.st; }
+  for (let j = Math.max(0, cy / 16 | 0); j < Math.min(MH, (cy + W.vh) / 16 + 2); j++) for (let i = Math.max(0, (cx / 16 | 0) - 1); i < Math.min(MW, (cx + W.vw) / 16 + 1); i++) {
+    if (!'To'.includes(TER[j][i])) continue; const X = i * 16 - 1, Y = j * 16 - 11;
+    people.push({ y: j * 16 - .25, draw: () => x.drawImage(W.tr, X, Y, 18, 11, X - cx, Y - cy, 18, 11) });
+  }
   people.sort((a, b) => a.y - b.y).forEach(p => p.draw());
   const c = W.ctx; c.imageSmoothingEnabled = false; c.drawImage(W.fb, 0, 0, W.vw * W.U, W.vh * W.U);
   placeLook();
@@ -746,27 +754,37 @@ async function runImport() {
   if (!list.length) { toast('I couldn’t find any words in that.'); return; }
   IMP.busy = true; IMP.res = null; openImport();
   let words = list, head = '', summary = '', focus = null;
+  const step = Math.max(1, list.length / 600), sample = list.length > 600 ? Array.from({ length: 600 }, (_, i) => list[Math.floor(i * step)]) : list;
+  const bare = list.filter(w => !w.en).slice(0, 150);
   if (SAMPLE) {
     try {
-      const v = await askJSON(`${persona()}\nHere is the Turkish vocabulary a learner says they know (${list.length} items, possibly with English):\n${list.slice(0, 600).map(w => w.tr + (w.en ? ' = ' + w.en : '')).join('\n')}\nEstimate their level from it, and pick up to 150 of the most useful items for everyday conversation, adding a short English meaning to each.\nReply with JSON only: {"level": "e.g. A2", "summary": "two plain-English sentences on what they seem to know and what's likely missing for conversation", "weak_rules": ["up to 3 ids from: ${E.RULES.filter(r => !E.SOUNDS.includes(r.id)).map(r => r.id).join(', ')}"], "words": [{"tr": "...", "en": "..."}]}`);
-      const ws = (Array.isArray(v.words) ? v.words : []).map(w => ({ tr: str(w && w.tr), en: str(w && w.en) })).filter(w => w.tr && w.en);
-      if (ws.length) words = ws;
+      const v = await askJSON(`${persona()}\nHere is ${sample.length < list.length ? `an even sample of ${sample.length} from ` : ''}the Turkish vocabulary a learner says they know (${list.length} items, possibly with English):\n${sample.map(w => w.tr + (w.en ? ' = ' + w.en : '')).join('\n')}\n${bare.length ? `These items have no English yet; give a short English meaning for each:\n${bare.map(w => w.tr).join('\n')}\n` : ''}Estimate their level from it.\nReply with JSON only: {"level": "e.g. A2", "summary": "two plain-English sentences on what they seem to know and what's likely missing for conversation", "weak_rules": ["up to 3 ids from: ${E.RULES.filter(r => !E.SOUNDS.includes(r.id)).map(r => r.id).join(', ')}"], "meanings": [{"tr": "...", "en": "..."}]}`);
+      // Keep the learner's whole list; the AI only places them and fills in missing English.
+      const mean = new Map((Array.isArray(v.meanings) ? v.meanings : []).map(w => [E.lc(str(w && w.tr)), str(w && w.en)]).filter(([k, e]) => k && e));
+      words = list.map(w => w.en ? w : { tr: w.tr, en: mean.get(E.lc(w.tr)) || '' });
       head = `Placed at about ${str(v.level) || 'A2'}`; summary = str(v.summary);
       focus = (Array.isArray(v.weak_rules) ? v.weak_rules : []).map(str).filter(id => E.RULE[id]);
     } catch (e) { head = ''; }
   }
   const now = Date.now(); let n = 0;
-  for (const w of words.filter(w => w.en).slice(0, 400)) {
+  const keep = words.filter(w => w.en), skipped = words.length - keep.length, MAXIMP = 3000;
+  // Spread big lists out so imported reviews trickle in (~15 a day) instead of all at once.
+  const spread = Math.max(21, Math.min(keep.length, MAXIMP) / 15);
+  for (const w of keep.slice(0, MAXIMP)) {
     const id = 'd:' + hash(w.tr); if (S.cards[id]) continue;
-    const ivl = 7 + Math.round(Math.random() * 21);
+    const ivl = 7 + Math.round(Math.random() * spread);
     S.cards[id] = { id, rule: 'word', ease: 2.5, ivl, reps: 1, lapses: 0, due: now + ivl * DAY * (.3 + Math.random() * .7), created: now, t: now, d: { kind: 'sent', tr: w.tr, en: w.en, why: 'From your imported list.' } };
-    persistCard(S.cards[id]); n++;
+    push(cardDoc(id), JSON.parse(JSON.stringify(S.cards[id]))); n++; // cloud copy; one local save below, not one per card
   }
+  saveLocal();
   const g = game(); const bonus = Math.max(0, Math.min(600, n * 2) - (g.seed || 0));
   if (bonus) { g.seed = (g.seed || 0) + bonus; gainXP(bonus); }
+  // An import answers "how much Turkish do you know?", so don't ask it again in onboarding.
+  g.imported = (g.imported || 0) + n; if (!g.start && g.imported) setStart(g.imported >= 300 ? 'lots' : 'some');
   if (focus && focus.length) { S.settings.focus = [...new Set(['glue', 'script', ...focus])]; persistSettings(); }
-  IMP.busy = false;
-  IMP.res = { head: head || `Imported ${n} words`, sub: `${n} words seeded as already known — they’ll come back as light reviews, not new items.${bonus ? ` +${bonus} XP head start.` : ''}${focus && focus.length ? ` Focus set to: ${focus.map(ruleName).join(', ')}.` : ''}`, summary };
+  persistGame(); IMP.busy = false;
+  const dup = keep.length - n - Math.max(0, keep.length - MAXIMP), notes = [skipped ? `${skipped} without an English meaning were skipped.` : '', dup > 0 ? `${dup} you already had.` : '', keep.length > MAXIMP ? `Only the first ${MAXIMP} were imported.` : ''].filter(Boolean).join(' ');
+  IMP.res = { head: head ? `${head} · ${n} words` : `Imported ${n} words`, sub: `${n} words seeded as already known — they’ll come back as light reviews, not new items.${notes ? ' ' + notes : ''}${bonus ? ` +${bonus} XP head start.` : ''}${focus && focus.length ? ` Focus set to: ${focus.map(ruleName).join(', ')}.` : ''}`, summary };
   if (DLG && DLG.kind === 'import') dlgRender(); else if ($('#sheet') && !$('#sheet').hidden) openImport();
   hud();
 }

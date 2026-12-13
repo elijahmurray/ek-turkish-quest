@@ -100,13 +100,24 @@ async function initCloud() {
 
 /* ---------------- audio ---------------- */
 let SPGEN = 0;
+// Browser fallback (outside the Claude app): the default voice is often a low-quality "compact" one,
+// so pick the best installed voice for the language — neural/online/premium voices first.
+const VOICE = {};
+function bestVoice(lang) {
+  if (lang in VOICE) return VOICE[lang];
+  const all = ('speechSynthesis' in window && speechSynthesis.getVoices()) || []; if (!all.length) return null;
+  const score = v => (/natural|neural/i.test(v.name) ? 8 : 0) + (/premium/i.test(v.name) ? 7 : 0) + (/enhanced/i.test(v.name) ? 5 : 0) + (/google/i.test(v.name) ? 4 : 0) + (/online/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1) - (/compact|eloquence/i.test(v.name) ? 6 : 0) + (v.default ? .5 : 0);
+  const mine = all.filter(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith(lang === 'tr' ? 'tr' : 'en-us'));
+  return (VOICE[lang] = mine.sort((a, b) => score(b) - score(a))[0] || null);
+}
+try { speechSynthesis.addEventListener('voiceschanged', () => { for (const k in VOICE) delete VOICE[k]; }); } catch (e) {}
 function say(text, o = {}) {
   text = plainStars(text); if (!text) return Promise.resolve();
   const lang = o.lang || 'tr', rate = (o.slow || S.settings.slow) ? .72 : .95, gen = ++SPGEN;
   return new Promise(res => {
     const fb = () => {
       if (!('speechSynthesis' in window)) return res();
-      try { const u = new SpeechSynthesisUtterance(text); u.lang = lang === 'tr' ? 'tr-TR' : 'en-US'; u.rate = rate; u.onend = u.onerror = () => res(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(res, 12000); } catch (e) { res(); }
+      try { const u = new SpeechSynthesisUtterance(text); u.lang = lang === 'tr' ? 'tr-TR' : 'en-US'; u.rate = rate; const v = bestVoice(lang); if (v) u.voice = v; u.onend = u.onerror = () => res(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(res, 12000); } catch (e) { res(); }
     };
     if (TTS) TTS.speak(text, { language: lang, rate }).then(() => res(), e => { if (gen !== SPGEN) return res(); if (e && e.code === 'not_granted') TTS = null; if (e && ['busy', 'rate_limited', 'viewer_stopped'].includes(e.code)) return res(); fb(); });
     else fb();

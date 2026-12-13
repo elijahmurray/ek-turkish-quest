@@ -305,7 +305,7 @@ function dlgSetup(D) {
   const z = dlgLiman(D); if (z) return z;
   const th = dlgThing(D); if (th) return th;
   if (D.kind === 'start') return `<p class="lead">Before you set off</p><h2 style="font-size:26px;margin:2px 0 8px">How much Turkish do you know?</h2><p class="note" style="margin:0 0 10px">This sets how villagers talk to you and where training starts. You can change it later.</p>
-    <div class="opts">${Object.entries(STARTS).map(([k, o]) => `<button data-act="g-start" data-v="${k}"><b>${esc(o.t)}</b><small>${esc(o.d)}</small></button>`).join('')}</div>`;
+    <div class="opts">${Object.entries(STARTS).filter(([k]) => !(game().imported && k === 'new')).map(([k, o]) => `<button data-act="g-start" data-v="${k}"><b>${esc(o.t)}</b><small>${esc(o.d)}</small></button>`).join('')}</div>`;
   if (D.kind === 'place') return `<p class="lead">Skip what you know</p><h2 style="font-size:26px;margin:2px 0 8px">Let’s find your level</h2><p class="note" style="margin:0 0 10px">Two quick ways to start where you actually are. Do one, both, or neither.</p>
     <div class="opts"><button data-act="g-place-test"><b>Test out of grammar</b><small>~3 min, 26 quick taps. Every rule you pass becomes an Ek stone, and training skips it.</small></button>
     <button data-act="g-import"><b>Import my words</b><small>Paste your Duolingo or Anki list. Words you know go straight to review, not lessons.</small></button>
