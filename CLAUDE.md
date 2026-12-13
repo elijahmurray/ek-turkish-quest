@@ -35,7 +35,7 @@ Useful scenarios: `shoot38` (village quest chain, patience, focused practice), `
 ## Ship
 
 - **Artifact:** publish `index.html` to the claude.ai artifact (slug `262cff09-d86c-4a15-9660-9d73c5621c31`, public).
-- **Standalone:** `dist/` is a ready GitHub Pages folder (`index.html`, `README.md`, `DESIGN.md`, `package.json`, `dist/server/server.js`). Railway: `npm start` with `ANTHROPIC_API_KEY`; optional `EK_MODEL`, `EK_CALLS_PER_HOUR`.
+- **Standalone:** `dist/` is a ready GitHub Pages folder (`index.html`, `README.md`, `DESIGN.md`, `package.json`, `dist/server/server.js`). Railway: `npm start` with `ANTHROPIC_API_KEY`; optional `EK_MODEL`, `EK_CALLS_PER_HOUR`, `EK_CALLS_PER_DAY` (total cap across all IPs, default 1500).
 - Never embed an API key in the page.
 
 ## QA
