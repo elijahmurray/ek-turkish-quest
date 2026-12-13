@@ -21,6 +21,8 @@
   // One player row per browser: make sure the cookie exists before the first write or paid call,
   // so parallel first requests don't each create a player.
   let sess = null;
+  // after a restore this page still holds the old player's game: don't let its queued writes reach the restored save
+  let switched = false;
   const ensure = () => sess || (sess = api('POST', '/api/session').then(r => { if (!r.ok) throw 0; }).catch(e => { sess = null; throw { code: 'error' }; }));
 
   const docId = path => String(path).split('/').filter(Boolean).pop();
@@ -34,7 +36,7 @@
     doc(path) {
       const id = docId(path);
       return {
-        async set(data) { await ensure(); const r = await api('PUT', '/api/save/doc/' + encodeURIComponent(id), data); if (!r.ok) throw { code: r.status === 413 ? 'too_big' : 'error' }; },
+        async set(data) { if (switched) throw { code: 'error' }; await ensure(); const r = await api('PUT', '/api/save/doc/' + encodeURIComponent(id), data); if (!r.ok) throw { code: r.status === 413 ? 'too_big' : 'error' }; },
         async get() { const r = await api('GET', '/api/save'); if (!r.ok) throw { code: 'error' }; const d = (r.j.docs || {})[id]; return { id, exists: d !== undefined, data: () => d }; },
       };
     },
@@ -67,6 +69,7 @@
     async restore(code) {
       let r; try { r = await api('POST', '/api/restore', { code: String(code || '') }); } catch (e) { return { ok: false, error: 'offline' }; }
       if (!r.ok) return { ok: false, error: r.status === 429 ? 'slow down' : 'invalid' };
+      switched = true;
       try { localStorage.removeItem('ek.v1'); localStorage.removeItem('ek.gloss'); } catch (e) {}
       sess = null;
       return { ok: true };
