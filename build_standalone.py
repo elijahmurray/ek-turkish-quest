@@ -1,7 +1,7 @@
 import os
 exec(open('build.py').read())
 h = open('index.html').read()
-shim = open('shim.js').read()
+shim = open('shim.js').read() + '\n' + open('tts-shim.js').read()  # tts-shim wraps the shim's window.claude
 h = h.replace('<script>\n/*', '<script>\n' + shim + '\n</script>\n<script>\n/*', 1) if False else h
 i = h.index('<script>')
 h = h[:i] + '<script>\n' + shim + '\n</script>\n' + h[i:]

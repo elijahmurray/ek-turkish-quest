@@ -11,7 +11,7 @@ Read these first:
 
 ```bash
 python3 build.py              # → index.html (artifact build)
-python3 build_standalone.py   # → dist/index.html (adds shim.js + PWA meta)
+python3 build_standalone.py   # → dist/index.html (adds shim.js + tts-shim.js + PWA meta)
 ```
 
 `build.py` concatenates: `template.html` ← `core.js` (at `/*__CORE__*/`) and `app.js` (at `/*__APP__*/`), and inside `app.js` the marker `/*__GAME__*/` is replaced by, in order:
@@ -35,7 +35,7 @@ Useful scenarios: `shoot38` (village quest chain, patience, focused practice), `
 ## Ship
 
 - **Artifact:** publish `index.html` to the claude.ai artifact (slug `262cff09-d86c-4a15-9660-9d73c5621c31`, public).
-- **Standalone:** `dist/` is a ready GitHub Pages folder (`index.html`, `README.md`, `DESIGN.md`, `package.json`, `dist/server/server.js`). Railway: `npm start` with `ANTHROPIC_API_KEY`; optional `EK_MODEL`, `EK_CALLS_PER_HOUR`, `EK_DAILY_BUDGET_USD` (total spend cap per UTC day, default 10), `EK_PRICE_IN_PER_MTOK` / `EK_PRICE_OUT_PER_MTOK` (defaults are Haiku 5.5 prices; change them with the model). Spend is at `GET /api/budget`. The counter is in memory and resets on redeploy/restart; the Anthropic console spend limit is the hard backstop.
+- **Standalone:** `dist/` is a ready GitHub Pages folder (`index.html`, `README.md`, `DESIGN.md`, `package.json`, `dist/server/server.js`). Railway: `npm start` with `ANTHROPIC_API_KEY`; optional `EK_MODEL`, `EK_CALLS_PER_HOUR`, `EK_DAILY_BUDGET_USD` (total spend cap per UTC day, default 10), `EK_PRICE_IN_PER_MTOK` / `EK_PRICE_OUT_PER_MTOK` (defaults are Haiku 5.5 prices; change them with the model). Spend is at `GET /api/budget`. The counter is in memory and resets on redeploy/restart; the Anthropic console spend limit is the hard backstop. Neural voice (`dist/server/tts.js`, client `tts-shim.js`): `GOOGLE_TTS_API_KEY` or `GOOGLE_TTS_CREDENTIALS`, plus optional `EK_TTS_VOICE_TR`/`EN`, `EK_TTS_PRICE_PER_MCHARS`, `EK_TTS_PER_HOUR`, `EK_TTS_CACHE_DIR`, `EK_TTS_CACHE_MB`; charged to the same daily budget.
 - Never embed an API key in the page.
 
 ## QA
