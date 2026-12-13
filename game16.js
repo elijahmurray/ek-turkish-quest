@@ -12,6 +12,7 @@ const SBK = [
   ['Intro · the nazar', () => ({ kind: 'intro', page: 1 })],
   ['Intro · arrival', () => ({ kind: 'intro', page: 2 })],
   ['Start · who are you', () => ({ kind: 'who' })],
+  ['Your name · askName()', () => ({ kind: 'name' })],
   ['Start · how much Turkish', () => ({ kind: 'start' })],
   ['Start · career', () => ({ kind: 'career' })],
   ['Story · narration', () => ({ kind: 'cut', b: STORY.find(s => s.id === 'nhouse') || STORY[0], i: 0 })],

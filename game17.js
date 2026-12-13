@@ -1,16 +1,18 @@
 /* ================= battle mode: boss interviews get their own Pokémon-style screen and music ================= */
 /* the muhtar only asks what the village taught you: name and home (Ayşe), Nermin (Hasan), work (Ali), tea, the village and Istanbul (asking around) */
 const BOSS2 = [
-  ['Adınız ne?', 'What’s your name?', ['Benim adım Elijah.', 'My name is Elijah.'], ['Ben iyiyim.', 'Adınız güzel.']],
-  ['Nerelisiniz?', 'Where are you from?', ['Amerika’dan geliyorum.', 'I’m from America.'], ['Ekmek, lütfen.', 'İstanbul’a gidiyorum.']],
+  ['Adınız ne?', 'What’s your name?', ['Benim adım …', 'My name is …'], ['Ben iyiyim.', 'Adınız güzel.']],
+  ['Nerelisiniz?', 'Where are you from?', ['Çok uzaktan geliyorum.', 'I come from far away.'], ['Ekmek, lütfen.', 'İstanbul’a gidiyorum.']],
   ['Ne iş yapıyorsunuz?', 'What do you do?', { ent: ['Ben girişimciyim. Bir şirket kuruyorum.', 'I’m an entrepreneur. I’m starting a company.'], mus: ['Ben müzisyenim. Bağlama çalıyorum.', 'I’m a musician. I play the bağlama.'], chef: ['Ben aşçıyım. Türk yemekleri yapıyorum.', 'I’m a chef. I cook Turkish food.'] }, ['Ne iş yapıyorsun?', 'Çay içiyorum.']],
   ['Nermin’i tanıyor musunuz?', 'Did you know Nermin?', ['O benim babaannem.', 'She’s my grandmother.'], ['Teşekkürler!', 'Bir çay, lütfen.']],
   ['Çay ister misiniz?', 'Would you like some tea?', ['Çay, lütfen. Şekersiz.', 'Tea, please. No sugar.'], ['Benim adım çay.', 'Ne kadar?']],
-  ['Köyümüzü sevdiniz mi?', 'Do you like our village?', ['Köyünüz çok güzel.', 'Your village is very beautiful.'], ['Hayır, ben Elijah.', 'İki ekmek, lütfen.']],
+  ['Köyümüzü sevdiniz mi?', 'Do you like our village?', ['Köyünüz çok güzel.', 'Your village is very beautiful.'], ['Hayır, teşekkürler.', 'İki ekmek, lütfen.']],
   ['Neden İstanbul’a gitmek istiyorsunuz?', 'Why do you want to go to Istanbul?', ['İstanbul’a gitmek istiyorum. Nermin’in sayfaları orada.', 'I want to go to Istanbul. Nermin’s pages are there.'], ['İstanbul’dan geldim.', 'Ne kadar?']],
 ];
 const bossRight = b => { const car = game().career || 'ent'; return Array.isArray(b[2]) ? b[2] : b[2][car] || b[2].ent; };
-const bossFocus = () => [...BOSS2.map(b => bossRight(b)[0]), ...['q1', 'q3', 'q4', 'q7'].flatMap(id => (teachFor(QMAP[id]) || []).map(x => x[0]))];
+/* “Adınız ne?” only once the game knows your name */
+const bossSet = () => BOSS2.filter(b => b !== BOSS2[0] || !!game().name);
+const bossFocus = () => [...bossSet().map(b => bossRight(b)[0]), ...['q1', 'q3', 'q4', 'q7'].flatMap(id => (teachFor(QMAP[id]) || []).map(x => x[0]))];
 /* how hard the fight is: beginners pick with English help, then pick on a timer, then answer in your own words */
 const bossMode = () => isNewbie() || tier() === 0 ? 'easy' : tier() >= 2 ? 'type' : 'pick';
 let MUSX = null;
@@ -52,7 +54,7 @@ function renderBattle(D) {
 }
 /* the fight itself — same rules as before, now with modes */
 function bossStart2() {
-  const mode = bossMode(), set = BOSS2;
+  const mode = bossMode(), set = bossSet();
   if (DLG && DLG.timer) clearTimeout(DLG.timer);
   DLG = { kind: 'boss', n: NPC.muhtar, q: Q7, set, mode, order: shuffle(set.map((_, i) => i)), i: 0, hp: mode === 'easy' ? 5 : 6, max: mode === 'easy' ? 5 : 6, hearts: 3, phase: 'start' };
   dlgRender();
@@ -95,7 +97,7 @@ function bossNext(D) {
       Object.assign(D, { kind: 'boss', phase: 'victory', gain: game().xp - before, left, rune: won ? 'mak_ma' : null });
       DLG = D; dlgRender(); sfx('quest'); setTimeout(() => sfx('level'), 600); return;
     }
-    if (D.hearts <= 0) { D.phase = 'lost'; addXP(10); learnPhrases(BOSS2.map(b => bossRight(b))); dlgRender(); return; }
+    if (D.hearts <= 0) { D.phase = 'lost'; addXP(10); learnPhrases(bossSet().map(b => bossRight(b))); dlgRender(); return; }
     D.i++; bossAsk2();
   }
 }
@@ -113,5 +115,30 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
 /* battle music: A minor, faster, a little tense — never shrill */
 SONGS.battle = { bpm: 132, root: 57, prog: [[0, 3, 7], [-4, 0, 3], [-2, 2, 5], [-5, -1, 2]], tunes: [[12, 0, 15, 12, 10, 0, 7, 0, 8, 7, 5, 0, 7, 0, 3, 0], [7, 8, 10, 12, 15, 0, 12, 10, 8, 0, 7, 0, 5, 3, 2, 0], [12, 12, 0, 15, 14, 12, 10, 0, 12, 0, 10, 8, 7, 0, 0, 0]], form: [0, 1, 0, 2, -1, 1, 0, 2] };
 
-/* old saves: the bread hand-off and the bus ticket are part of the quests they follow now */
-(() => { const g = game(); if (g.q) { if (g.q.q2 === 'done') g.q.q2b = 'done'; if (g.q.q7 === 'done') g.q.q8 = 'done'; } })();
+/* old saves: the bread hand-off and the bus ticket are part of the quests they follow now.
+   Runs on the local save at load and again after a cloud save is merged in (app.js afterMerge). */
+function migrateSave() { const g = game(); if (g.q) { if (g.q.q2 === 'done') g.q.q2b = 'done'; if (g.q.q7 === 'done') g.q.q8 = 'done'; } }
+migrateSave();
+
+/* the player's own name and home in the lines they practise: Ayşe's welcome (q1) and the muhtar's first questions.
+   “Where from” uses the engine's ablative on a proper noun: Berlin’den, Paris’ten, New York’tan.
+   With no place given, “Çok uzaktan geliyorum” needs no suffix at all. */
+function fromAbl(place) {
+  const w = String(place || '').trim(); if (!w) return '';
+  try { return E.build({ w, en: w, kind: 'noun', proper: 1 }, ['abl']).w.replace(/'/g, '’'); } catch (e) { return ''; }
+}
+function identityLines() {
+  const g = game(), nm = String(g.name || '').trim(), fr = String(g.from || '').trim(), abl = fromAbl(fr);
+  const from = abl ? [`${abl} geliyorum.`, `I’m from ${fr}.`] : ['Çok uzaktan geliyorum.', 'I come from far away.'];
+  return { nm, from,
+    intro: nm ? [`Ben ${nm}. ${from[0]}`, `I’m ${nm}. ${from[1]}`] : [`Merhaba! ${from[0]}`, `Hello! ${from[1]}`],
+    win: nm ? [`Ne güzel! Hoş geldin ${nm}. Evimiz senin evin.`, `How lovely! Welcome, ${nm}. Our home is your home.`] : ['Ne güzel! Hoş geldin. Evimiz senin evin.', 'How lovely! Welcome. Our home is your home.'],
+    name: nm ? [`Benim adım ${nm}.`, `My name is ${nm}.`] : ['Benim adım …', 'My name is …'] };
+}
+function applyIdentity() {
+  const L = identityLines(), q1 = QMAP.q1;
+  q1.opts[0] = [L.intro[0], L.intro[1], 1]; q1.win = L.win; q1.learn[1] = L.from;
+  BOSS2[0][2] = L.name; BOSS2[1][2] = L.from;
+  BOSS[0][2][0] = L.name[0]; BOSS[1][2][0] = L.from[0];
+}
+applyIdentity();

@@ -41,7 +41,8 @@ This explains how the game is put together, so you can find things and change th
 ## 3. State and saves
 
 - `S = { cards, settings, log }` lives in memory, is mirrored to localStorage `ek.v1`, and syncs to the cloud `db` under `data/users/<uid>/`:
-  - `settings` (newest `t` wins)
+  - `settings` (newest `t` wins, except that a save without the intro, or with fewer quests *and* less XP, never replaces one that has more; a deliberate new game sets `settings.reset`)
+- The world waits for the cloud read (`initCloud`: 3 tries, 8/12/16 s, then local). After a merge, `afterMerge()` re-runs `migrateSettings`/`migrateSave`/`applyIdentity`. Standalone (`shim.js`) starts at once, local only.
   - `log` (per-day stats, merged by max)
   - one doc per card `c<hash(id)>` (newest `t` wins, `del:1` tombstones)
 - **Game save** = `S.settings.game` via `game()` / `persistGame()`. Main fields:
@@ -49,6 +50,7 @@ This explains how the game is put together, so you can find things and change th
 | Field | Meaning |
 |---|---|
 | `intro`, `gender`, `start`, `career` | Onboarding choices (`start`: new / some / lots) |
+| `name`, `from` | The player's first name and (optional) home, set by `setPlayerName` / `askName` (`game13.js`). `applyIdentity()` (`game17.js`) writes them into q1 and the boss; `fromAbl()` builds the ablative (Berlin’den, Paris’ten) |
 | `xp`, `sk` | XP (levels via `lvXP(n) = 100·n·(n−1)`), adaptive skill score (`tier()` = 0–4) |
 | `en`, `enDay`, `rest`, `nap` | Energy (tea glasses, max `EMAX` = 5), daily refill, one-per-day rests |
 | `q` | Quest states `{ id: 'done' }`; `given` marks quest hand-offs |
