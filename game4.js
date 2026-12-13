@@ -8,7 +8,7 @@ const STORY = [
     ['n', 'Ama o büyük fırtınada kitabın sayfaları uçtu. Kelimeler her yere dağıldı.', 'But in the great storm, the book’s pages flew away. The words scattered everywhere.'],
     ['n', 'Al, bu onun kesesi. Kelimeleri bununla toplardı. Artık senin.', 'Here, this is her pouch. She gathered words with it. Now it’s yours.'],
     ['nar', 'You got <b>Nermin’s pouch</b>! It holds <b>5 wild words</b>. Words hide in tall grass, under rocks, in pots and bushes. Search them, then catch what jumps out.'] ],
-    after: () => { const g = game(); g.pouch = Math.max(g.pouch || 0, 5); setTimeout(() => tip('pouch'), 600); } },
+    after: () => { const g = game(); g.pouch = Math.max(g.pouch || 0, 5); SPR.clear(); setTimeout(() => tip('pouch'), 600); } },
   { id: 'tame', n: 'hasan', when: () => qDone('q3'), pages: [
     ['n', 'Nermin’in torunu ha? Biz onunla aynı okula giderdik.', 'Nermin’s grandchild, eh? We went to the same school, she and I.'],
     ['n', 'Yakaladığın kelimeler yabani. Onları evcilleştirmen lazım.', 'The words you catch are wild. You need to tame them.'],
