@@ -269,8 +269,7 @@ Object.assign(MYCHATS, {
   elif: ['Ask how many figs she sold today', 'Ask what she wants to be when she grows up', 'Tell her which fruit you like best'],
 });
 Object.assign(NPC_VOICE, { sukriye: 'Gacrux', davut: 'Orus', lena: 'Autonoe', ismail: 'Charon', elif: 'Despina' });
-Object.assign(MORNWHO, { road: 'sukriye' });
-Object.assign(MORNLINE, { sukriye: ['Günaydın{n}! Çay hazır, kuzum.', 'Good morning{n}! The tea’s ready, dear.'] });
+/* Şükriye's morning greeting on the road is in chapters/village.js (local.road) */
 
 /* ---------- lines the road engine (road.js) uses ---------- */
 const ROAD_TXT = {

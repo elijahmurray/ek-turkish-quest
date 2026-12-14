@@ -13,7 +13,7 @@ const LNPCS = [
 
 defineArea({
   id: 'liman', name: 'Limanlı', desc: 'Limanlı, a busy little harbor town on the Aegean', spawn: [17, 7], song: 'liman', resources: {},
-  npcs: LNPCS, seen: g => !!(g.arrived2 || g.walked || qDone('l1')),
+  npcs: LNPCS, seen: g => !!(chArrived('liman', g) || g.walked || qDone('l1')),
   grid: [
     'TTTTTTTTTTTTTTTTTrrTTT',
     'TTThhhhTghhhhToggrrgTT',

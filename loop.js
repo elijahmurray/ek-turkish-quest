@@ -39,7 +39,6 @@ function trainCount(D) {
 const aiOut = e => !!(e && e.code === 'rate_limited' && (e.credits || e.daily));
 let AIREST = 0; /* after "Fikirlerle devam": reply ideas instead of the AI until it comes back */
 const aiOff = D => !!(D && D.offline) || Date.now() < AIREST;
-const aiHome = () => { try { return ((MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP) === 'village'; } catch (e) { return true; } };
 function aiResetAt() { const at = new Date(); at.setUTCHours(24, 0, 0, 0); return at; }
 /* Turkish locative after a clock time follows the last number you'd say: 19:00 → on dokuzda, 03:00 → üçte */
 function trTimeSuf(h, m) {
@@ -61,8 +60,9 @@ function errBox(D) {
     <div class="opts aiopts"><button data-act="g-offtrain"><b>Çalış</b><small>Train — practice works offline</small></button>${canIdeas(D) ? '<button data-act="g-offideas"><b>Fikirlerle devam</b><small>Continue with reply ideas</small></button>' : ''}</div>`;
 }
 
-/* ---- the muhtar wants to know you first (q7): 2 friends in the village, or 6 words you calmed ---- */
-const FGATE = { q7: { friends: 2, words: 6, map: 'village' } };
+/* ---- friend gates: someone wants to know you first (village q7: 2 friends in the village, or 6 words you calmed).
+   Filled from each chapter's friendGate (chapters.js); map = the chapter's hub ---- */
+const FGATE = {};
 const friendsIn = (map, not) => ((MAPS[map] || {}).NPCS || []).filter(n => n.id !== not && hearts(n.id) >= 1);
 function fgateOk(q) { const f = FGATE[q.id]; return !f || friendsIn(f.map, q.npc).length >= f.friends || calmCount() >= f.words; }
 function fgateNpc(q) {
@@ -129,14 +129,8 @@ setInterval(() => {
 }, 250);
 
 /* ---- the morning card: a short "welcome back" on the first load of a new day ---- */
-const MORNWHO = { village: 'ayse', liman: 'zeynep', kadikoy: 'selim' };
-const MORNLINE = {
-  ayse: ['Günaydın{n}! Kahvaltı hazır, otur biraz.', 'Good morning{n}! Breakfast is ready — sit a moment.'],
-  zeynep: ['Günaydın{n}! İyi uyudun mu?', 'Good morning{n}! Did you sleep well?'],
-  selim: ['Günaydın{n}! Hadi, bugün ne yapıyoruz?', 'Good morning{n}! So, what are we doing today?'],
-};
+/* who greets you and what they say: the chapter's greeter / morning line (chapters.js: morningWho, morningLine) */
 let MORN_CHECKED = false;
-function morningWho() { const m = (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP; return NPC[MORNWHO[m]] ? MORNWHO[m] : 'ayse'; }
 function morningRows() {
   const rows = [], r = restlessWords().length, o = objective();
   if (r) rows.push(['words', `${r} kelimen huzursuz`, `${r} of your word${r > 1 ? 's' : ''} got restless — calm them for +XP`]);
@@ -153,11 +147,11 @@ function morningMaybe() {
   if (!back || !g.start || !g.gender || g.mornDay === today) return false; /* never on the very first session, nor before you've met someone */
   g.mornDay = today; persistGame();
   DLG = { kind: 'morning', who: morningWho(), rows: morningRows() }; dlgRender(); sfx('calm');
-  const l = MORNLINE[DLG.who] || MORNLINE.ayse; if (S.settings.auto) say(l[0].replace('{n}', g.name ? ', ' + g.name : ''));
+  const l = morningLine(DLG.who); if (S.settings.auto) say(l[0].replace('{n}', g.name ? ', ' + g.name : ''));
   return true;
 }
 function dlgMorning(D) {
-  const n = NPC[D.who], g = game(), l = MORNLINE[D.who] || MORNLINE.ayse, nm = g.name ? ', ' + g.name : '';
+  const n = NPC[D.who], g = game(), l = morningLine(D.who), nm = g.name ? ', ' + g.name : '';
   const ic = r => r[0] === 'npc' ? `<canvas class="pt" width="16" height="20" data-npc="${esc(r[3])}"></canvas>` : r[0] === 'tea' ? teaGlass(true) : bookIcon(18);
   return `${dhead(n)}${line(l[0].replace('{n}', nm), l[1].replace('{n}', nm), !!S.settings.showEn)}
     <div class="morn">${D.rows.map(r => `<div class="mrow"><span class="mic2">${ic(r)}</span><div><b>${esc(r[1])}</b><small>${esc(r[2])}</small></div></div>`).join('')}</div>

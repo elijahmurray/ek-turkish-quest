@@ -14,13 +14,13 @@ function pageData(id) {
   return title && lines.length ? { id, by: p.by, title, lines } : null;
 }
 const giftIds = () => new Set(Object.values(MOMENTS).map(m => m && m.gift).filter(Boolean));
-const bkMap = id => { const q = QMAP[id]; return (q && q.map) || 'village'; };
-const BK_CH = ['village', 'liman', 'kadikoy'];
+/* a page's section of the book: its quest's area → the chapter's section (chapters.js bookParts: Çamlıköy, Sahil yolu, Limanlı, Kadıköy) */
+const bkMap = id => bookPartOf(areaOf(QMAP[id]));
 /* every readable page, in story order: quests first (in QUESTS order), then any extra page (moment gifts …) after its chapter */
 function pageIds() {
   const ids = QUESTS.map(q => q.id).filter(id => pageData(id));
   for (const id of Object.keys(PAGES)) if (!ids.includes(id) && pageData(id)) ids.push(id);
-  const chi = id => { const i = BK_CH.indexOf(bkMap(id)); return i < 0 ? 9 : i; };
+  const keys = bookParts().map(p => p.key), chi = id => { const i = keys.indexOf(bkMap(id)); return i < 0 ? 9 : i; };
   return ids.map((id, i) => [id, i]).sort((a, b) => chi(a[0]) - chi(b[0]) || a[1] - b[1]).map(x => x[0]);
 }
 const myPages = () => { const g = game(); return Array.isArray(g.pages) ? g.pages : (g.pages = []); };
@@ -68,11 +68,10 @@ function bkChapters() {
   for (const id of ids) { const m = bkMap(id); let c = chs.find(x => x.m === m); if (!c) chs.push(c = { m, ids: [] }); c.ids.push(id); }
   return chs;
 }
-const chName = m => (MAPS[m] && MAPS[m].name) || ({ village: 'Çamlıköy', liman: 'Limanlı', kadikoy: 'Kadıköy' })[m] || m;
 function openBook(opt) {
   const sh = $('#sheet'); if (sh) sh.hidden = true;
   syncPages();
-  const chs = bkChapters(), here = (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP;
+  const chs = bkChapters(), here = bookPartOf(areaTop());
   let ch = chs.findIndex(c => c.m === here); if (ch < 0) ch = 0;
   DLG = Object.assign({ kind: 'book', ch, qid: null }, opt || {});
   if (DLG.qid) { const i = chs.findIndex(c => c.ids.includes(DLG.qid)); if (i >= 0) DLG.ch = i; }
@@ -94,7 +93,7 @@ function dlgBook(D) {
   const foot = `<div class="bk-foot">${game().endSeen && (bkPair((LETTER2 || {}).pages && LETTER2.pages[0]) || epiList().length) ? `<button class="btn alt" data-act="g-bkend">Son mektup · The last letter</button>` : ''}<button class="bk-link" data-act="g-grammar">Dilbilgisi notları · Grammar notes</button></div>`;
   if (!c) return `${top('Sayfalar · Pages', 'g-bkback')}<div class="bk-paper"><p class="bk-empty"><b>Sayfalar hâlâ rüzgârda.</b><small>The pages are still out in the world. People who knew Nermin kept them.</small></p></div>${foot}`;
   return `${top(`${have.length}/${total} sayfa · pages`, 'g-bkback')}
-    <div class="bk-ch"><button class="btn alt" data-act="g-bkch" data-v="-1" aria-label="Previous chapter" ${D.ch > 0 ? '' : 'disabled'}>‹</button><b>Bölüm ${chs.indexOf(c) + 1} · ${esc(chName(c.m))}</b><button class="btn alt" data-act="g-bkch" data-v="1" aria-label="Next chapter" ${D.ch < chs.length - 1 ? '' : 'disabled'}>›</button></div>
+    <div class="bk-ch"><button class="btn alt" data-act="g-bkch" data-v="-1" aria-label="Previous chapter" ${D.ch > 0 ? '' : 'disabled'}>‹</button><b>Bölüm ${chs.indexOf(c) + 1} · ${esc(bookPartName(c.m))}</b><button class="btn alt" data-act="g-bkch" data-v="1" aria-label="Next chapter" ${D.ch < chs.length - 1 ? '' : 'disabled'}>›</button></div>
     <div class="bk-paper bk-list">${c.ids.map((id, i) => { const p = pageData(id); return own(id) ? `<button class="bk-row" data-act="g-bkpage" data-v="${esc(id)}"><span class="bk-n">${i + 1}</span><b>${esc(p.title[0])}</b><small>${esc(p.title[1])}</small></button>` : `<div class="bk-row un" aria-label="A page you haven’t found yet"><span class="bk-n">${i + 1}</span><b>?</b></div>`; }).join('')}</div>${foot}`;
 }
 function bkBack() {

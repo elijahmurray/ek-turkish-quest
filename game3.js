@@ -1,17 +1,12 @@
 /* ================= Chapter 2: Limanlı ================= */
 /* MAPS, useMap and travel are in world.js; Limanlı's map and people (LNPCS) are in world/areas/liman.js */
 LNPCS.forEach(n => { NPC[n.id] = n; });
-const trainerId = () => CURMAP === 'liman' ? 'nuri' : CURMAP === 'kadikoy' ? 'selim' : 'desk';
-const trainerPlace = () => CURMAP === 'liman' ? 'Nuri Hoca’s kıraathane' : CURMAP === 'kadikoy' ? 'Selim Bey’s bench on the quay' : 'Nermin’s old house' || 'Hasan Amca’s tea garden';
+/* trainerId / trainerPlace (who trains you where) are the chapter's trainer: chapters.js */
 const TRIALS2 = ['past', 'future', 'abil', 'dik', 'conditional', 'causative'];
 const trialList = () => qDone('q8') ? [...TRIALS, ...TRIALS2] : TRIALS;
 const RIDE = { liman: ['Limanlı’ya mı? Atla, kalkıyoruz!', 'To Limanlı? Hop in, we’re leaving!'], village: ['Köye mi dönüyoruz? Atla bakalım!', 'Back to the village? Hop in!'] };
 
-/* the first time you reach Limanlı (by dolmuş, on foot or by fast travel): the chapter 2 card */
-hooks.on('travel:arrive', (to, how) => {
-  const g = game(); if (to !== 'liman' || g.arrived2 || how === 'door') return;
-  g.arrived2 = 1; persistGame(); DLG = { kind: 'arrive' }; setTimeout(() => dlgRender(), 300);
-}, { id: 'liman:arrive' });
+/* the chapter 2 arrival card and its end card come from the chapter registry (chapters.js, chapters/liman.js) */
 
 /* chapter 2 quests (B1) */
 const LQ = [
@@ -165,13 +160,11 @@ function dailyFor(id) {
 function markDaily(q) { const g = game(); if (!g.daily || g.daily.k !== dkey()) g.daily = { k: dkey(), done: [] }; if (!g.daily.done.includes(q.id)) g.daily.done.push(q.id); }
 
 /* dialogs for chapter 2 */
-/* the ride, Limanlı's arrival card and the end of chapter 2 (dialog() in hooks.js) */
+/* the ride (dialog() in hooks.js) */
 dialog('ride', D => {
   const showEn = !!S.settings.showEn, n = D.n;
   const L = rideLine(D.link ? LINKS.find(l => l.id === D.link) : linkBetween(areaTop(), D.to), D.to); return `${dhead(n)}${line(L[0], L[1], showEn)}<div class="chs"><button class="ch" data-act="g-travel" data-v="${D.to}"><b>${esc(L[2])}</b><small>Go to ${esc(MAPS[D.to].name)}</small></button><button class="ch" data-act="g-close"><b>Biraz sonra.</b><small>In a bit.</small></button></div>`;
 });
-dialog('arrive', () => `<div class="plate solo">Chapter 2 · Limanlı</div><p class="story">Gulls, ferry horns, fishmongers shouting prices. Nobody here slows down for you. From this harbor, the ferry sails to Istanbul… if you can talk your way on.</p><p class="story">First: a room at Zeynep’s pansiyon. Later, look for <b class="mk y">★</b> daily requests around town.</p><div class="row end"><button class="btn co" data-act="g-close">Hadi bakalım ▶</button></div>`);
-dialog('chapter2', () => `<div class="chap"><p class="lead">Chapter 2 complete</p><h2>Limanlı → İstanbul</h2><p>You talked your way onto the Istanbul ferry. Tomorrow at seven, the Bosphorus.</p><div class="journey">${journey()}</div><p class="note">Selim, Nermin’s brother, is waiting in Kadıköy.</p><button class="btn co wide" data-act="g-travel" data-v="kadikoy">Board the ferry ▶</button></div>`);
 DECOR_PAINT.fishbox = DECOR_PAINT.ferry = DECOR_PAINT.parasol = decor2;
 function decor2(x, R, d, X, Y) {
   if (d.k === 'fishbox') { x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(X + 1, Y + 13, 14, 2); R(X + 1, Y + 7, 14, 7, '#a8774a'); R(X + 1, Y + 10, 14, 1, '#7c5333'); R(X + 2, Y + 5, 12, 3, '#e6f6ff');

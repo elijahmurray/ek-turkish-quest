@@ -742,7 +742,7 @@ function claudeErr(e) {
   const c = e && e.code;
   /* the standalone server's limits: the day's AI budget resets at midnight UTC, the per-player limit within the hour */
   /* both reset at the next UTC midnight: say it in the player's own clock (loop.js aiBackAt), "this evening" or "tomorrow" */
-  if (c === 'rate_limited' && (e.credits || e.daily)) { const at = aiBackAt(), who = e.credits ? ['Bugünlük kredin bitti.', 'You’ve used today’s credits'] : aiHome() ? ['Köy dinleniyor.', 'The village is resting'] : ['Herkes dinleniyor.', 'Everyone’s resting']; return `${who[0]} ${at.tr} · ${who[1]} — back ${at.en}.`; }
+  if (c === 'rate_limited' && (e.credits || e.daily)) { const at = aiBackAt(), who = e.credits ? ['Bugünlük kredin bitti.', 'You’ve used today’s credits'] : restLine(); return `${who[0]} ${at.tr} · ${who[1]} — back ${at.en}.`; }
   if (c === 'rate_limited') return e.hourly ? 'Çok fazla istek. · Too many requests from you this hour — try again within the hour.' : 'Çok fazla istek. · Too many requests just now — try again in a little while.';
   return c === 'not_granted' ? 'Claude access was turned off for this page.' : c === 'timeout' ? 'Claude took too long to answer.' : 'Claude couldn’t answer that one.';
 }

@@ -41,14 +41,14 @@ GPOOL.road = ['yol', 'tepe', 'rüzgâr', 'keçi', 'zeytin'];
   SPOTS.push(...RS); RS.forEach(s => { if (s.k !== 'glow') MAPS.road.SOLID[s.y][s.x] = true; });
   ORBS.push({ w: 'sıla', x: 21, y: 16, m: 'road', hint: 'in the far corner of the cove on the coast road' }, { w: 'ufuk', x: 32, y: 3, m: 'road', hint: 'on top of the hill above the coast road' });
 }
-BK_CH.splice(1, 0, 'road'); /* the book: Çamlıköy, the coast road, Limanlı, Kadıköy */
+/* the road has its own section of Nermin's book and its own morning greeter: chapters/village.js (local.road) */
 
 /* ---- walking: the dolmuş is fast travel once you've walked into Limanlı (or reached it before the road existed) ---- */
-function dolmusOk() { const g = game(); return !!(g.walked || g.arrived2 || qDone('l1')); }
-/* walking into Limanlı for the first time (before its chapter card, liman:arrive in game3.js, sets arrived2) */
+function dolmusOk() { const g = game(); return !!(g.walked || chArrived('liman', g) || qDone('l1')); }
+/* walking into Limanlı for the first time (before its chapter card, chapter:arrive in chapters.js, sets g.arrived.liman) */
 hooks.on('travel:arrive', (to, how, from) => {
   const g = game(); if (to !== 'liman' || from !== 'road' || how !== 'walk' || g.walked) return;
-  g.walked = 1; g.walkOld = g.arrived2 ? 1 : 0; persistGame();
+  g.walked = 1; g.walkOld = chArrived('liman', g) ? 1 : 0; persistGame();
 }, { order: -10, id: 'road:walked' });
 /* where to go is routeTo() over the links (world.js): the dolmuş link is closed until you've walked, so the objective,
    the nazar hint and the exit arrow send you along the road */

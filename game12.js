@@ -55,7 +55,7 @@ function musicTick() {
   const ac = AC; if (!ac) return;
   if (!musicOn()) { MUS.bus.gain.setTargetAtTime(0, ac.currentTime, .3); return; }
   MUS.bus.gain.setTargetAtTime(.5 * (S.settings.musicVol ?? 1), ac.currentTime, .4);
-  const song = SONGS[MUSX || CURMAP] || SONGS.village, beat = 60 / song.bpm / 2;
+  const song = SONGS[MUSX || (MAPS[CURMAP] && MAPS[CURMAP].song) || CURMAP] || SONGS[(MAPS[WORLD_START] || {}).song] || SONGS.village, beat = 60 / song.bpm / 2;
   /* after a pause (hidden tab, mic, another view) pick up from now instead of playing every missed beat at once */
   if (MUS.next < ac.currentTime) MUS.next = ac.currentTime + .05;
   while (MUS.next < ac.currentTime + .35) {

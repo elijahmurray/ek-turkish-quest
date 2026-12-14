@@ -299,6 +299,15 @@ link({ id: 'road-w', from: 'village', to: 'road', kind: 'walk', edge: { village:
 
 ### S3: chapter registry (2 days)
 
+> **Done.** As built: `chapters.js` (engine, after `world/links.js`) and `chapters/{village,liman,istanbul}.js` (after `story_road.js`, so they can point at `LIM_CARDS` / `K3CARD`); `docs/ARCHITECTURE.md` §5. Deviations from the sketch below:
+> - The road is part of the `village` chapter (`areas: ['village', 'nhouse', 'road']`) with per-area overrides in `local.road`: its morning greeter (Şükriye, formerly `MORNWHO.road` in `story_road.js`), the default rest line, its own book section "Sahil yolu" (formerly `BK_CH.splice` in `road.js`) and its own Harita row. Quest prefixes are lists (`['q', 'rq']`).
+> - `quests.finale` is an id or a list (`['q7', 'q8']`); `finaleBy: 'story'` means a story beat opens the end card (`chapterEndLater`, Limanlı from Necati's beat) instead of the reward's `g-chapter`. İstanbul has no finale; its end card (`K3CARD.end`) is only a storybook state (nothing opens it in play; `K3CARD.endObj` is not used: after the ending the pill says the book's `END_OBJ`).
+> - `doneText` is per chapter (village and Limanlı keep today's "Chapter complete — Limanlı is next" / "Istanbul awaits — take the ferry").
+> - `FGATE` stays (`book.js` reads it) but is filled from the chapter's `friendGate`, with `map` = hub. `STONEGATE` is gone: `stoneGateLine(q)` = `q.sgate`, else the chapter's `stonegate` (Limanlı, Writer 1's line). `aiHome()` became `restLine()`. `chName` became `areaName` (world.js: bag, title) and `bookPartName` (the book). The title screen's percentage is `storyProgress()`. The bag's Harita rows are `mapRows()`.
+> - `g.arrived[ch]`: the migration from `g.arrived2` is the chapter's `legacyArrived: 'arrived2'`, run by `migrateArrived` from `migrateSave` and on every read (`chArrived`), because the chapter files load after `game17.js`. `dolmusOk`, `road:walked` and Limanlı's `seen` read `chArrived('liman')`. The `liman:arrive` hook is now `chapter:arrive`; the `chapter` / `chapter2` dialog kinds are now one `chapterEnd`; `g-chapter` is a registered action.
+> - Copy now from the writers' data: Limanlı's arrival card (`LIM_CARDS.arrive`) and the chapter 2 end card (`K3CARD`, button "Vapura bin ▶ · Board the ferry").
+> - Tests: `tests/shoot50.py`, `chapterCheck` in `tests/registry_check.py`; `hooks_check.py` / `shoot49.py` updated for the new hook id, kinds and save field.
+
 ```js
 defineChapter({ id: 'liman', n: 2, name: 'Limanlı', sub: 'harbor town', areas: ['liman'], hub: 'liman',
   quests: { prefix: 'l', finale: 'l6' }, unlock: () => qDone('q8'), lockedLabel: 'after the village',

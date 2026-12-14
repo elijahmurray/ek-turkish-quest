@@ -120,22 +120,22 @@ function questState(q) {
 /* what to do next; later files adjust it through the `objective` filter (hooks.js) */
 function objective() { return hooks.filter('objective', objectiveBase()); }
 function objectiveBase() {
-  const CM = (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP;
+  const CM = areaTop();
   const live = q => ['give', 'open', 'gated'].includes(questState(q));
-  const local = QUESTS.filter(q => (q.map || 'village') === CM && live(q) && !q.career && !q.side);
-  const far = QUESTS.find(q => (q.map || 'village') !== CM && live(q) && !q.career && !q.side);
-  if (!local.length && far) { const h = routeHint(CM, far.map || WORLD_START); if (h) return { q: far, ...h }; }
+  const local = QUESTS.filter(q => areaOf(q) === CM && live(q) && !q.career && !q.side);
+  const far = QUESTS.find(q => areaOf(q) !== CM && live(q) && !q.career && !q.side);
+  if (!local.length && far) { const h = routeHint(CM, areaOf(far)); if (h) return { q: far, ...h }; }
   const order = [...QUESTS.filter(q => !q.career), ...QUESTS.filter(q => q.career)]; /* the main thread first; career side stories after */
   for (const q of order) {
     const s = questState(q);
-    if ((q.map || 'village') !== CM || q.side) continue;
+    if (areaOf(q) !== CM || q.side) continue;
     if (s === 'give') return { q, text: `Talk to ${NPC[q.giver].name} — ${NPC[q.giver].where}`, npc: q.giver };
     if (s === 'open' && q.stones && runeCount() < q.stones) return { q, text: `Win ${q.stones} Ek stones in trials at ${trainerPlace()} (${runeCount()}/${q.stones})`, npc: trainerId(), gated: 1 };
     if (s === 'open') return { q, text: q.react ? `Bring the bread back to ${NPC[q.npc].name}` : q.goal, npc: q.npc, where: NPC[q.npc].where };
     if (s === 'gated' && level() >= qlv(q)) return fgateObj(q);
     if (s === 'gated') return { q, text: `Reach Lv ${qlv(q)} to continue — train with ${NPC[trainerId()].name} or chat with people`, npc: trainerId(), gated: 1 };
   }
-  return { text: CURMAP === 'kadikoy' ? `Kadıköy Level ${'I'.repeat(dtier('kadikoy'))} — calm more of its words, or try another district` : qDone('l6') ? 'Istanbul awaits — take the ferry' : 'Chapter complete — Limanlı is next', done: 1 };
+  return { text: chText(chapterOf(CM).doneText), done: 1 }; /* the chapter's own line (chapters.js) */
 }
 function npcMarker(id) {
   const ob = objective(); if (ob.npc === id && !ob.done) return ob.gated ? '?' : '!';
@@ -566,12 +566,11 @@ function openNpc(n) {
   else { const t = teachNext(n); DLG = t ? { kind: 'teach', n, t, then: 'menu' } : { kind: 'menu', n }; }
   sfx('talk');
   dlgRender();
-  const line = DLG.hello ? DLG.msgs[DLG.msgs.length - 1].tr : DLG.kind === 'bossintro' ? 'Mektup mu? Önce sizi biraz tanımam lazım.' : DLG.kind === 'give' ? DLG.q.give[0] : DLG.kind === 'gate' ? (DLG.stones ? (DLG.q.sgate || STONEGATE) : (DLG.q.gate || GATE))[0] : DLG.kind === 'quest' || DLG.kind === 'react' ? DLG.q.open[0] : DLG.kind === 'enc' ? ENC[n.id][1] : AMB[n.id][0];
+  const line = DLG.hello ? DLG.msgs[DLG.msgs.length - 1].tr : DLG.kind === 'bossintro' ? 'Mektup mu? Önce sizi biraz tanımam lazım.' : DLG.kind === 'give' ? DLG.q.give[0] : DLG.kind === 'gate' ? (DLG.stones ? stoneGateLine(DLG.q) : (DLG.q.gate || GATE))[0] : DLG.kind === 'quest' || DLG.kind === 'react' ? DLG.q.open[0] : DLG.kind === 'enc' ? ENC[n.id][1] : AMB[n.id][0];
   if (S.settings.auto) say(line);
   hooks.emit('npcOpened', n, DLG);
 }
 const GATE = ['Biraz daha pratik yap, sonra gel!', 'Practice a bit more, then come back!'];
-const STONEGATE = ['Limanlı zor bir yer, kardeşim. Önce Hasan Amca’dan birkaç Ek taşı kazan.', 'Limanlı is a tough place, brother. First win a few Ek stones from Hasan Amca.'];
 function closeDlg() { battleOff(); if (DLG && DLG.kind === 'pmenu') sfx('close'); if (DLG && DLG.timer) clearTimeout(DLG.timer); DLG = null; setTimeout(layoutTip, 0); setTimeout(nextSetup, 350); const d = $('#dlg'); if (d) { d.hidden = true; d.innerHTML = ''; } hud(); }
 function line(tr, en, showEn) { return `<div class="nl"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><b class="trl" style="flex:1">${esc(tr)}</b>${spk(tr)}</div>${showEn ? `<div class="mute ${isNewbie() ? 'late' : ''}">${esc(en)}</div>` : `<details class="en"><summary>English</summary>${esc(en)}</details>`}</div>`; }
 /* draws DLG with the renderer registered for its kind (dialog() in hooks.js); `dlg:before` / `dlg:after` run around it */
@@ -599,7 +598,7 @@ function dlgGive(D) {
 function dlgGate(D) {
   const gc = hooks.first('gateCard', D); if (gc) return gc; /* friend gate (loop.js), someone vouches for you (book.js) */
   const n = D.n, showEn = !!S.settings.showEn, head = dlgHeadOf(D);
-  const g = fillDeep(D.stones ? D.q.sgate || STONEGATE : D.q.gate || vline(n, 'gate', GATE));
+  const g = fillDeep(D.stones ? stoneGateLine(D.q) : D.q.gate || vline(n, 'gate', GATE));
   return `${head}${line(g[0], g[1], showEn)}${D.stones ? `<p class="note">You need <b>${D.q.stones} Ek stones</b> (you have ${runeCount()}). Win them in trials at ${trainerPlace()}.</p><div class="row"><button class="btn co" data-act="g-trials">Stone trials</button><button class="btn alt" data-act="g-close">Later</button></div>` : `<p class="note">You need <b>Lv ${qlv(D.q)}</b> for this (you’re Lv ${level()}). Train rounds, daily chats and the Talk tab all give XP.</p><div class="row"><button class="btn co" data-act="g-train">Train now</button><button class="btn alt" data-act="g-close">Later</button></div>`}`;
 }
 function dlgReact(D) {
@@ -636,7 +635,7 @@ function dlgReward(D) {
   if (!D.rshown && D.win && D.win[0]) {
   return `${head}${line(D.win[0], D.win[1], showEn)}<div class="row end"><button class="btn co" data-act="g-rnext">Devam ▶</button></div>`;
   }
-  const nextAct = D.idiom ? 'g-idiom' : ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : D.q.id === 'q1' && !D.q.daily ? 'g-q1next' : 'g-close';
+  const nextAct = D.idiom ? 'g-idiom' : isFinale(D.q) ? 'g-chapter' : D.q.id === 'q1' && !D.q.daily ? 'g-q1next' : 'g-close';
   return `${head}<div class="qdone"><p class="qd-t">${D.q.daily ? 'Request done' : 'Quest complete'}</p><b class="qd-n">${esc(D.q.title)}</b>
     ${talkRank(D) && !D.slim ? `<div class="rankrow">${rankCard(D)}</div>` : ''}${D.outcome ? `<span class="outc g-${D.grade}">${esc(D.outcome)}</span>` : ''}
     <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.map(esc).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">${heartIcon(true, 12)} ${esc(NPC[D.q.npc].name)}</span>` : ''}</div>${D.heartNote ? `<p class="hnote"><b>Arkadaşlık</b> · Friendship — ${esc(NPC[D.q.npc].name)} likes you more</p>` : ''}</div>${D.slim ? '' : bookReward(D)}
@@ -644,20 +643,11 @@ function dlgReward(D) {
 }
 function dlgIdiom(D) {
   const n = D.n, showEn = !!S.settings.showEn, head = dlgHeadOf(D);
-  return `${head}${idiomCard(n, D.idiom)}<div class="row end"><button class="btn co" data-act="${D.q && ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : D.q && D.q.id === 'q1' ? 'g-q1next' : 'g-close'}">Devam ▶</button></div>`;
-}
-function dlgChapter(D) {
-  const n = D.n, showEn = !!S.settings.showEn, head = dlgHeadOf(D);
-  return `<div class="chap"><p class="lead">Chapter 1 complete</p><h2>Çamlıköy → Limanlı</h2><p>You talked your way out of the village. Next stop: <b>Limanlı</b>, a harbor town — jobs, a ferry, and a much faster crowd.</p>
-    <div class="journey">${journey()}</div><p class="note">${qDone('q8') && !dolmusOk() ? 'Walk the coast road to Limanlı: it starts at the east end of the lane, past the beehives. Erol is taking your bag.' : 'Erol’s dolmuş is waiting at the bus stop — go find him when you’re ready. You can always ride back to visit.'}</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div></div>`;
+  return `${head}${idiomCard(n, D.idiom)}<div class="row end"><button class="btn co" data-act="${isFinale(D.q) ? 'g-chapter' : D.q && D.q.id === 'q1' ? 'g-q1next' : 'g-close'}">Devam ▶</button></div>`;
 }
 dialog('intro', D => dlgIntro(D));
 dialog('give', dlgGive); dialog('gate', dlgGate); dialog('react', dlgReact); dialog('enc', dlgReact); dialog('menu', dlgMenu);
-dialog('quest', dlgQuest); dialog('chat', dlgQuest); dialog('reward', dlgReward); dialog('idiom', dlgIdiom); dialog('chapter', dlgChapter);
-function journey() {
-  const L = level(), done = qDone('q8');
-  return [['Çamlıköy', 'village', 1, true], ['Limanlı', 'harbor town', 'after the village', done], ['İstanbul', 'districts', 'after Limanlı', qDone('l6')]].map(([t, s, lv, open], i) => `<div class="jn ${open ? 'open' : ''}"><span>${i + 1}</span><b>${t}</b><small>${open ? s : typeof lv === 'number' ? `Lv ${lv}+ · locked` : `${lv} · locked`}</small></div>`).join('<i></i>');
-}
+dialog('quest', dlgQuest); dialog('chat', dlgQuest); dialog('reward', dlgReward); dialog('idiom', dlgIdiom); /* the chapter cards ('arrive', 'chapterEnd') are in chapters.js */
 /* English, nonsense or a stuck line never costs anything: the person helps in character (VLINES help) with one line to
    say, and the reply ideas open for the rest of the talk. TALK_CAP keeps the AI cost bounded: after that many of your
    lines without the goal, they wrap up kindly and the quest stays open. */
@@ -937,7 +927,6 @@ function gameAct(a, t) {
     case 'g-daily': go('today'); break;
     case 'g-bag': openBag(); break;
     case 'g-quest': { const o = objective(); if (o.done) openBag(); else goObjective(o); break; }
-    case 'g-chapter': DLG.kind = DLG.q && DLG.q.id === 'l6' ? 'chapter2' : 'chapter'; dlgRender(); break;
     case 'g-travel': travel(t.dataset.v); break;
     case 'g-imap': DLG = { kind: 'imap' }; dlgRender(); break;
     case 'g-cut': { const D = DLG; if (D.i < D.b.pages.length - 1) { D.i++; dlgRender(); const p = D.b.pages[D.i]; if (p[0] !== 'nar') say(p[1]); } else { const g2 = game(); g2.seen = g2.seen || {}; g2.seen[D.b.id] = 1; if (D.b.after) D.b.after(); persistGame(); hud(); if (!cutThen(D)) closeDlg(); } break; }

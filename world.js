@@ -53,6 +53,7 @@ function defineArea(a) {
 function useMap(id) { const m = MAPS[id] || MAPS[WORLD_START]; CURMAP = MAPS[id] ? id : WORLD_START; TER = m.TER; BLD = m.BLD; SOLID = m.SOLID; NPCS = m.NPCS; DECOR = m.DECOR; MW = m.w || 22; MH = m.h || 28; }
 /* an interior counts as the area it is in (Nermin's house is in the village) */
 const areaTop = (id = CURMAP) => (MAPS[id] && MAPS[id].parent) || id;
+const areaName = id => (MAPS[id] && MAPS[id].name) || id;
 const stopsOf = (id = CURMAP, kind) => ((MAPS[id] || {}).stops || []).filter(s => !kind || s.kind === kind);
 const busStopAt = (x, y) => stopsOf(CURMAP, 'bus').find(s => x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h) || null;
 

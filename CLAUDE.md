@@ -35,7 +35,7 @@ python3 tests/hooks_check.py                   # hooks.js registrations (hooks.l
 
 The Playwright scripts load `index_t.html` (a copy of `index.html` with a `window.__ek = s => eval(s)` hook injected so tests can drive internals) and mock `window.claude` (see the `MOCK` string in `tests/shoot3.py`, extended in `tests/shoot12.py`). Each script prints `ERRORS []` on success. `shoot12.py` regenerates `index_t.html`, so run `build.py` first.
 
-Useful scenarios: `shoot44` (the coast road: walk village → road → Limanlı and back by keys, dolmuş fast travel, road people, secrets, old save), `shoot38` (village quest chain, patience, focused practice), `shoot37` (boss battle, all difficulty modes), `shoot31` (training, doors, gender, wandering), `shoot35` (walk into Nermin's house), `shoot36` (flip through the whole storybook, screenshots to `shots/sbk-*`), `shoot25` (keyboard controls).
+Useful scenarios: `shoot50` (chapter registry: arrive/end cards, greeters, book sections, save migration), `shoot49` (world registry), `shoot44` (the coast road: walk village → road → Limanlı and back by keys, dolmuş fast travel, road people, secrets, old save), `shoot38` (village quest chain, patience, focused practice), `shoot37` (boss battle, all difficulty modes), `shoot31` (training, doors, gender, wandering), `shoot35` (walk into Nermin's house), `shoot36` (flip through the whole storybook, screenshots to `shots/sbk-*`), `shoot25` (keyboard controls).
 
 ## Ship
 

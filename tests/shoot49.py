@@ -83,7 +83,7 @@ async def main():
         await place(17, 7, 'down', 'village')
 
         # ---- q8 done, not walked: the route and the objective take the road
-        await ev("const g=game(); g.q.q8='done'; delete g.walked; delete g.walkOld; delete g.arrived2; persistGame()")
+        await ev("const g=game(); g.q.q8='done'; delete g.walked; delete g.walkOld; delete g.arrived2; delete g.arrived; persistGame()")
         check(await hops('village', 'liman') == 'road-w>road-e', f'village → Limanlı walks the road: {await hops("village", "liman")}')
         check(await hops('village', 'kadikoy') is None, 'no ferry before l6')
         o = await ev("JSON.stringify(objective())")

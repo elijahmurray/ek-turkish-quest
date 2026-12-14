@@ -84,7 +84,7 @@ function wordWhere(tr) {
   const src = ((game().words || {})[tr] || {}).src, q = typeof QMAP !== 'undefined' && QMAP[src];
   const enc = src === 'enc' && Object.keys(ENCW).find(id => ENCW[id] === tr);
   const who = q && NPC[q.npc] ? NPC[q.npc].name : enc && NPC[enc] ? NPC[enc].name : SRC_TR[src] || '';
-  return [chName(wordArea(tr)), who].filter(Boolean).join(' · ');
+  return [areaName(wordArea(tr)), who].filter(Boolean).join(' · ');
 }
 
 /* ---- the words you own, in the order that wants you: restless, then new, then by level ---- */
@@ -138,7 +138,7 @@ function wordsBody(D) {
   const L = wordsShown(D), per = wordsPer(D), items = more ? [...L, null] : L, pages = Math.max(1, Math.ceil(items.length / per));
   const p = Math.min(D.page, pages - 1), list = items.slice(p * per, p * per + per);
   const cap = pouchCap(), nw = D.demo ? 2 : pouchWords().length;
-  const step = `<div class="bg-area"><button class="btn alt" data-act="g-bag-area" data-v="-1" aria-label="Önceki bölge · Previous area" ${ai > 0 ? '' : 'disabled'}>‹</button><b>${D.area === 'all' ? 'Hepsi' : esc(chName(D.area))} · ${cnt.found} / ${cnt.total}</b><button class="btn alt" data-act="g-bag-area" data-v="1" aria-label="Sonraki bölge · Next area" ${ai < areas.length - 1 ? '' : 'disabled'}>›</button>${cap || D.demo ? `<span class="bg-new ${nw >= (cap || 5) ? 'full' : ''}" title="New words you haven’t practised yet take a slot">Yeni ${nw}/${cap || 5}</span>` : ''}</div>`;
+  const step = `<div class="bg-area"><button class="btn alt" data-act="g-bag-area" data-v="-1" aria-label="Önceki bölge · Previous area" ${ai > 0 ? '' : 'disabled'}>‹</button><b>${D.area === 'all' ? 'Hepsi' : esc(areaName(D.area))} · ${cnt.found} / ${cnt.total}</b><button class="btn alt" data-act="g-bag-area" data-v="1" aria-label="Sonraki bölge · Next area" ${ai < areas.length - 1 ? '' : 'disabled'}>›</button>${cap || D.demo ? `<span class="bg-new ${nw >= (cap || 5) ? 'full' : ''}" title="New words you haven’t practised yet take a slot">Yeni ${nw}/${cap || 5}</span>` : ''}</div>`;
   const tiles = list.map((x, i) => x ? wordTile(x, i) : `<button class="bg-t more" data-act="g-bag-more" data-i="${i}"><b>+${more} daha</b><span class="bg-lv">${more} more</span></button>`).join('');
   return { html: `${step}<div class="bg-grid" data-cols="${bagCols()}" style="--c:${bagCols()}">${tiles}</div>`, pages };
 }
@@ -160,7 +160,7 @@ function wordCard(D) {
       }).join('')}</div>`;
   const L = wordsShown(D), i = L.findIndex(y => y.tr === tr);
   const html = `<div class="bg-wc r${w.r || 1}"><div class="bg-wtop"><b class="bg-w">${esc(tr)}</b>${spk(tr)}</div>
-    <div class="bg-meta"><span>${esc(w.en)} <i class="bg-tag">${w.r === 3 ? 'EFSANEVİ' : w.r === 2 ? 'NADİR' : 'İSİM'}</i></span><span>${esc(D.demo ? chName(x.area) : wordWhere(tr))}</span></div>
+    <div class="bg-meta"><span>${esc(w.en)} <i class="bg-tag">${w.r === 3 ? 'EFSANEVİ' : w.r === 2 ? 'NADİR' : 'İSİM'}</i></span><span>${esc(D.demo ? areaName(x.area) : wordWhere(tr))}</span></div>
     <div class="bg-lvrow">${x.isNew ? '<b>Yeni</b>' : `<b>Lv ${x.lv}</b>`}<span class="bg-xp bg-xpl"><i style="width:${Math.round(100 * (x.isNew ? 0 : x.xp))}%"></i></span><span class="bg-due ${x.restless ? 'rs' : ''}" title="${esc(due[1])}">${esc(due[0])}<small class="bg-en">${esc(due[1])}</small></span></div></div>${body}`;
   const foot = `<div class="bg-pg"><button class="btn alt" data-act="g-bag-step" data-v="-1" aria-label="Önceki kelime · Previous word" ${i > 0 ? '' : 'disabled'}>‹</button><button class="btn alt" data-act="g-bag-step" data-v="1" aria-label="Sonraki kelime · Next word" ${i >= 0 && i < L.length - 1 ? '' : 'disabled'}>›</button></div>
     <button class="btn alt" data-act="g-bag-mn" ${SAMPLE || mn || D.card.mn ? '' : 'disabled'}>${D.card.mn ? 'Şekiller<span class="bg-dk"> · Forms</span>' : 'İpucu<span class="bg-dk"> · Memory trick</span>'}</button><button class="btn co" data-act="g-bag-train1" data-v="${esc(tr)}">Çalış ▶</button>`;
@@ -229,8 +229,8 @@ definePocket({
 definePocket({
   id: 'map', name: ['Harita', 'Map'], icon: () => mapIcon(18), order: 50,
   render: () => {
-    const here = hereArea(), A = [['village', 'Çamlıköy', 'a small Aegean village', true], ['road', 'Sahil yolu', 'the coast road', !!MAPS.road && (here === 'road' || qDone('q8'))], ['liman', 'Limanlı', 'a harbor town · after the village', qDone('q8')], ['kadikoy', 'İstanbul', 'the city · after Limanlı', qDone('l6')]].filter(a => MAPS[a[0]]);
-    const rows = A.map(([m, tr, en, open]) => [qDone('l6') && m === 'kadikoy' ? 'g-imap' : '', open ? (here === m ? pxIcon(SPARK_PX, '#c8352a', 14) : mapIcon(14)) : lockIcon(14), `${tr}${here === m ? ' · Buradasın' : ''}`, `${en}${open ? ` · ${areaCount(m).found}/${areaCount(m).total} kelime` : ' · kilitli · locked'}`]);
+    const here = hereArea(), A = mapRows().map(r => [r.area, r.tr, r.en, !!r.open(), r.act]); /* chapters.js */
+    const rows = A.map(([m, tr, en, open, act]) => [open && act ? act : '', open ? (here === m ? pxIcon(SPARK_PX, '#c8352a', 14) : mapIcon(14)) : lockIcon(14), `${tr}${here === m ? ' · Buradasın' : ''}`, `${en}${open ? ` · ${areaCount(m).found}/${areaCount(m).total} kelime` : ' · kilitli · locked'}`]);
     const ft = fastTargets(); /* fast travel (world.js): places you've been, over open links */
     if (ft.length) rows.push(['g-fast', mapIcon(14), 'Yolculuk · Travel', ft.map(t => MAPS[t.a].name).join(' · ')]);
     return { html: bagRows(rows), pages: 1 };

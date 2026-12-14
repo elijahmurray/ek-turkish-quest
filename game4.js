@@ -18,7 +18,7 @@ const STORY = [
     ['n', 'Bir şey daha… Nermin Hanım’ın kardeşi İstanbul’da yaşıyor. Adı Selim.', 'One more thing… Nermin Hanım’s brother lives in Istanbul. His name is Selim.'],
     ['n', 'Fırtınadan beri o kitabın haberini bekliyor. Kelimeleri toplarsan, kitabı ona götür.', 'Ever since the storm he’s been waiting for news of that book. If you gather the words, take the book to him.'],
     ['nar', 'New goal: restore <b>Nermin’s Book of Words</b> and bring it to <b>Selim</b> in Istanbul.'] ] },
-  { id: 'necati', n: 'necati', when: () => qDone('l6') && CURMAP === 'liman', after: () => setTimeout(() => { if (!DLG) { DLG = { kind: 'chapter2' }; dlgRender(); } }, 450), pages: [
+  { id: 'necati', n: 'necati', when: () => qDone('l6') && CURMAP === 'liman', after: () => chapterEndLater('liman'), pages: [
     ['n', 'Nermin… Gençken bu vapurla İstanbul’a giderdi. Elinde hep o kitap.', 'Nermin… When she was young, she rode this ferry to Istanbul. Always with that book in her hands.'],
     ['n', 'Selim Bey’e selamımı söyle. Yarın sabah yedide, unutma!', 'Give Selim Bey my regards. Tomorrow at seven, don’t forget!'] ] },
 ];

@@ -596,7 +596,7 @@
   });
   /* the shared lines today's engine reads (game.js:585–586); arrays are const but their contents aren't */
   GATE[0] = VLINES._default.gate[0]; GATE[1] = VLINES._default.gate[1];
-  STONEGATE[0] = 'Limanlı zor bir yer, kardeşim. Önce birkaç Ek taşı kazan.'; STONEGATE[1] = 'Limanlı is a tough place, mate. Win a few Ek stones first.';
+  /* the stone-gate fallback line is the chapter's stonegate (chapters/liman.js) */
 
   /* =====================================================================
      7. ENCPOOL — quick reactions from each villager's own life (≥4 each)

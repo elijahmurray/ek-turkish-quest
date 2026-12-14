@@ -10,9 +10,8 @@ const titleWanted = () => !TITLE_DONE && (!navigator.webdriver || /[?&]title\b/.
 /* where a save is: name · Lv · words · area · how much of the story is done */
 function titleProgress() {
   const g = game(), words = Object.keys(g.words || {}).filter(tr => WDX[tr]).length;
-  const main = QUESTS.filter(q => !q.side && !q.daily && !q.career), done = main.filter(q => qDone(q.id)).length;
-  const m = g.map || 'village', top = (MAPS[m] && MAPS[m].parent) || m;
-  return { name: g.name || '', lv: level(), words, area: chName(top), pct: main.length ? Math.round(100 * done / main.length) : 0 };
+  const p = storyProgress(), top = areaTop(g.map || WORLD_START); /* chapters.js */
+  return { name: g.name || '', lv: level(), words, area: areaName(top), pct: p.total ? Math.round(100 * p.done / p.total) : 0 };
 }
 /* opt.demo ('new' | 'back') and opt.card are for the storybook: nothing real happens there */
 function showTitle(next, opt) {

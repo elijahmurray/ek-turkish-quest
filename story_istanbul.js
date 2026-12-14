@@ -7,13 +7,15 @@
    1. TOKENS. k4 (Emre) and k7 (Hatice) now use {abi} / {oğlum} in open/win/nudge, as do some VLINES, ENCPOOL and
       PIECES hooks. Until the engine fills tokens at render + before TTS, these print literally. Fill them in
       quest lines, ENC/ENCPOOL lines, VLINES (both tr and en: VLINES.point uses {kim} in the English too) and hooks.
-   2. HAND-OFF CARD (game3.js:221, kind 'chapter2') is hard-coded HTML. Please render it from K3CARD below:
-      lead, h2, p, note, and the button (btn tr, small btnEn). Copy is ready.
+   2. (done, S3) The hand-off card is the Limanlı chapter's end card (chapters/liman.js, dialog 'chapterEnd'), rendered
+      from K3CARD below: lead, h2, p, note, and the button (btn tr, small btnEn).
    3. END OF CURRENT CONTENT. New STORY entry 'k_sofra' (below). It triggers by itself through storyNext() once k9 is
       done and you're in Kadıköy (when: qDone('k9') && CURMAP === 'kadikoy'), so the k9 win line no longer announces
       the chapter itself. Please also (a) show the objective text K3CARD.endObj instead of game.js:161's
       "calm more of its words, or try another district" once seen.k_sofra is set, and (b) optionally follow the cut
       with a chapter card like 'chapter2' using K3CARD.end (lead/h2/p/note), button "Tamam ▶" closes.
+      (S3: K3CARD.end is the İstanbul chapter's end card, chapters/istanbul.js; it's in the storybook, nothing opens it
+      in play yet. (a) endObj is not shown yet: after the ending the pill says the book's END_OBJ.)
    4. (done) The ferry's objective lines both ways are the ferry link's `hint` (world/links.js), set below.
    5. AMBIENT POOLS. AMB keeps its one-pair shape (current engine). K3AMB[id] = [{ tr, en, after?, time? }] holds 3–4
       rotating lines per NPC, some gated on progress (after: quest id) or time of day ('morning' | 'evening').

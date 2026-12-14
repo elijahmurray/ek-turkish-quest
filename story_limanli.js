@@ -21,8 +21,7 @@
    5. Tokens: fill them in the English too (VLINES.point uses {kim} in both). Used here: {ad-bh} in the l1 win,
       {kim} in every VLINES.point.
    6. NPCX: put reg + knows into the AI prompt (game.js:671).
-   7. Arrival card (game3.js:220, audit L13): render LIM_CARDS.arrive instead of the inline text ("Nobody here slows
-      down for you" is a promise the adaptive tier doesn't keep).
+   7. (done, S3) Arrival card (audit L13): the Limanlı chapter's arrive card renders LIM_CARDS.arrive (chapters/liman.js).
    8. Cem shares the voice Iapetus with the male player (A9): please give him his own.
    9. dly6 (Necati's story): the AI path should accept any trip from {memleket}; the scripted model is now place-neutral.
    10. NUDGE.l1–l6 are added here (townHelp reads them); a `give`-state nudge for l2 shouldn't spoil the errand, so
@@ -604,7 +603,7 @@ Object.assign(BLOCK, {
   bus: ['Önce köyde işini bitir kardeşim, sonra biletini keserim!', 'Finish your business in the village first, mate. Then I’ll write your ticket!'],
   ferry: ['Vapur dolu evlat. Beni ikna etmeden binemezsin!', 'The ferry’s full, kid. You’re not getting on unless you convince me!'],
 });
-/* engine request 7: the arrival card's text, as data */
+/* engine request 7: the arrival card's text, as data (the chapter's cards.arrive, chapters/liman.js) */
 const LIM_CARDS = {
   arrive: ['Gulls, ferry horns, fishmongers shouting prices. Things move faster here. From this harbor the ferry sails to Istanbul… if you can talk your way on.', 'First: a room at Zeynep’s pansiyon. Later, look for daily requests around town.'],
 };

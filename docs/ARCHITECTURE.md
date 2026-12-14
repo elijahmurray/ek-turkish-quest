@@ -22,9 +22,11 @@ This explains how the game is put together, so you can find things and change th
 | `world.js` | **The world registry** (right after `game.js`): `MAPS`, `CURMAP`, `defineArea`, `useMap`, `areaTop`, the link graph (`link`, `LINKS`, `useLink`, `openThing`, `atDoorstep`, the `tile:exit` / `keyBlocked` / `npcMenu` handlers), `routeTo` / `routeHint` / `goObjective`, arriving (`goArea`, `travel`, `enterMap`), fast travel (`visitedAreas`, `fastTargets`, the `fast` dialog), `worldCheck()`. See §4. |
 | `world/areas/*.js` | One file per area (`village`, `liman`, `kadikoy`, `nhouse`, `road`): `defineArea({ grid, buildings, decor, npcs, stops, doors, … })`. `liman`/`kadikoy`/`road` also hold their people (`LNPCS`, `KNPCS`, `RNPCS`). |
 | `world/links.js` | The whole link graph in one place: the dolmuş, the ferry, Nermin's door, the coast road's two edges. |
+| `chapters.js` | **The chapter registry** (right after `world/links.js`): `defineChapter`, `CHAPTERS`, `chapterOf` / `chapterOfQuest` / `areaOf` / `isFinale`, the `arrive` and `chapterEnd` cards, `journey()`, `trainerId` / `trainerPlace`, `morningWho` / `morningLine`, `restLine`, `stoneGateLine`, the book's sections (`bookParts`), the bag's map rows (`mapRows`), `storyProgress`, `chapterCheck()`. See §5. |
+| `chapters/*.js` | One `defineChapter` per chapter (`village`, `liman`, `istanbul`), loaded after `story_road.js` so they can point at the writers' card data (`LIM_CARDS`, `K3CARD`). |
 | `game.js` | World engine: the village's people (`NPCS`, `NPC`), `QUESTS`, `objective()`, markers, pixel art (`sprite`, `drawPerson`, `paintStatic`, houses), the loop (`loop`, `step`, `draw`), walking (`pathTo`, `tapWorld`), dialogs (`openNpc`, `dlgRender`, `closeDlg`), conversation turns (`npcTurn`, `questWin`), the bag, import, and `gameAct` (the switch for every `data-act="g-…"`). |
 | `game2.js` | Careers, the word list (`WORDS`/`WDX`) and word "evolution" chains, Ek stones (grammar runes), the cat Tarçın, the original boss data (`BOSS`), the dialog kinds `career`, `cat`, `catch`, `bossintro`, `rune`, `start`, `place` (registered with `dialog()`), Kese sheet, `nextSetup` (what dialog should show next). |
-| `game3.js` | Limanlı (chapter 2) quests, its chapter card (`travel:arrive`), the ride dialog, look-tags (`objAt`, `showLook`), conversation header `dhead`, `exchange`, word diffs (`wdiff`), relationships/hearts (`bumpRel`), adaptive difficulty (`skill`, `tier`, `adapt`). |
+| `game3.js` | Limanlı (chapter 2) quests, the ride dialog, look-tags (`objAt`, `showLook`), conversation header `dhead`, `exchange`, word diffs (`wdiff`), relationships/hearts (`bumpRel`), adaptive difficulty (`skill`, `tier`, `adapt`). |
 | `game4.js` | Story beats (`STORY`, cutscenes), energy, pouch and word moods (wild/calm/tame/loyal/restless), spots and tall grass, **wild-word catching** (type the Turkish), the pause menu, daily chat topics. |
 | `game5.js` | Istanbul: district picker (`DISTRICTS`, `pickerBack`), Kadıköy's quests and levels. |
 | `game6.js` | Onboarding: Nermin's letter, the nazar, arrival, import, first-time tips (`TIPS`, `tip()`). |
@@ -73,6 +75,7 @@ This explains how the game is put together, so you can find things and change th
 | `map`, `pos` | Current map and tile |
 | `cat`, `catT`, `catDay` | Tarçın adopted, trust (0–3), last visit day |
 | `tips`, `seen`, `nhouse` | First-time tips shown (also `friend`: the friendship note was explained once; `sabir` is a legacy key from the removed patience note), story beats seen, Nermin's house found |
+| `arrived` | `{ chapter: 1 }`: that chapter's arrival card was shown (old saves' `arrived2` is migrated to `arrived.liman` by `migrateArrived`, from `migrateSave` and on every read) |
 | `walked`, `walkOld`, `rsec` | Walked into Limanlı on the coast road (the dolmuş is fast travel after that); had already been there by dolmuş; found the hidden page on the hill |
 
 - **Cards** (`S.cards`, spaced repetition via `record(id, unit, 'good'|'again')`). The id prefix says where a card came from:
@@ -108,7 +111,14 @@ This explains how the game is put together, so you can find things and change th
   - Keyboard: face it and press Space (`interact()` in `game8.js`). Walking into a door opens it.
 - **Markers:** `!` = whoever is next in the story (`objective().npc`), `?` = level gate, `★` = daily request, `…` = has something to say.
 
-## 5. Quests and conversations
+## 5. Chapters, quests and conversations
+
+- **Chapters** (`chapters.js`, `chapters/<id>.js`): `defineChapter({ id, n, name, sub, lockedLabel, unlock(), areas, hub, quests: { prefix, finale, finaleBy }, greeter, morning, trainer: { npc, place }, restLine?, stonegate?, friendGate?, doneText, legacyArrived?, cards: { arrive?, end? }, map, book, local })`.
+  - `village` (Çamlıköy: `village`, `nhouse`, `road`), `liman` (Limanlı), `istanbul` (`kadikoy`). The coast road is a transit area of the village chapter with its own `local.road`: Şükriye greets you there in the morning, the AI-rest line is the default one, it has its own book section ("Sahil yolu") and its own Harita row.
+  - `chapterOf(area)` (interiors count as their parent; unknown areas → the start's chapter), `areaOf(q)` (`q.map` or the start area), `chapterOfQuest(q)`.
+  - **Cards.** `arrive: { plate?, p: [html…], btn? }` shows once per chapter when you arrive by ride or walk (`chapter:arrive`, `g.arrived[id]`): Limanlı's is the writers' `LIM_CARDS.arrive`. `end: { lead, h2, p, note?, btn?, btnEn?, act?, v?, wide?, journey? }` is the `chapterEnd` dialog: a finale quest's reward / idiom / boss victory button is `g-chapter` (`isFinale(q)`: the village's `q7`/`q8`); a chapter with `finaleBy: 'story'` opens it from a story beat (`chapterEndLater(id)`, Limanlı from Necati's beat, rendered from `K3CARD`). İstanbul's end card (`K3CARD.end`) is only a storybook state so far. Every card is a storybook state.
+  - Read from the registry: the objective's done text (`doneText`), `journey()` (the chapter strip), `trainerId()`/`trainerPlace()`, the morning card (`morningWho`, `morningLine`), `restLine()` (`claudeErr`), `stoneGateLine(q)` (`q.sgate`, else the chapter's `stonegate`), `FGATE` (from `friendGate`; its `map` is the hub), the book's sections (`bookParts`, `bookPartOf`, `bookPartName`), the bag's Harita (`mapRows`), the title screen's progress (`storyProgress`). Music is the area's `song`.
+  - **`chapterCheck()`** (`tests/registry_check.py`): areas exist and belong to one chapter each, every top-level area is in a chapter, greeters and trainers are people with lines, finales are the chapter's quests and have an end card, quest ids match the chapter's prefix (or `qf`, `qc_`, `dly`, `g:`), cards have their text.
 
 - **Chapter 1 (village): five main quests.** `q1` Ayşe intro → `q2` bread (given by Ayşe) → `q3` tea + ask about Nermin (Hasan sets up the muhtar) → `q4` tell Ali your work → `q7` the muhtar's interview (boss).
   - `q2b` and `q8` complete automatically.
@@ -208,7 +218,7 @@ Only when the Node server has `DATABASE_URL`; without it the server keeps its in
 | `look` | first (x, y) | top of `objAt` (`game3.js`) | `world:posts` (−10, signposts), `road:look` |
 | `paint` | emit (ctx, map) | `paintStatic` (not for the `'trees'` layer) | `world:paint` (−10: cliffs, signposts), `road:paint` |
 | `drawSpots` | filter (items[], x, cx, cy) | end of `drawSpots` (`game4.js`) | `world:gates` (−10, closed exits), `road:goats` |
-| `travel:arrive` | emit (area, how, from) | `goArea` (`world.js`): `'ride'`, `'door'`, `'walk'` | `road:walked` (−10), `liman:arrive` (the chapter 2 card) |
+| `travel:arrive` | emit (area, how, from) | `goArea` (`world.js`): `'ride'`, `'door'`, `'walk'` | `road:walked` (−10), `chapter:arrive` (the chapter's arrival card, once) |
 
 Folded instead of hooked (one override each): `teachNext` (the `story_engine.js` version is the only one; the old one is `teachLegacy` in `game10.js`), `dlgTeach` (only the `story_engine.js` one; an area's `others` text, e.g. `MAPS.road.others`), `dlgHint` (knows walk objectives with an `exit`), `bookHtml` (only the `book.js` one); `gossip` is gone (`bookPrompt` says who heard what).
 

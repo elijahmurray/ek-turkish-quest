@@ -37,15 +37,15 @@ HOOKS = {
     'paint': ['world:paint', 'road:paint'],
     'drawSpots': ['world:gates', 'road:goats'],
     'npcMenu': ['world:links'],
-    'travel:arrive': ['road:walked', 'liman:arrive'],
+    'travel:arrive': ['road:walked', 'chapter:arrive'],
 }
 # hook points with no handler yet (call sites for later stages): they must still be reached
 EMPTY = ['npcMarker', 'bagTiles', 'morningRows', 'day', 'thing']
-KINDS = ['intro', 'give', 'gate', 'react', 'enc', 'menu', 'quest', 'chat', 'reward', 'idiom', 'chapter', 'cut', 'wild', 'note',
+KINDS = ['intro', 'give', 'gate', 'react', 'enc', 'menu', 'quest', 'chat', 'reward', 'idiom', 'chapterEnd', 'cut', 'wild', 'note',
          'pmenu', 'imap', 'import', 'career', 'cat', 'catch', 'bossintro', 'boss', 'rune', 'start', 'place', 'ride', 'arrive',
-         'chapter2', 'blocked', 'bye', 'catjoin', 'train', 'desk', 'door', 'who', 'name', 'nhint', 'phr', 'morning', 'fb', 'teach',
+         'blocked', 'bye', 'catjoin', 'train', 'desk', 'door', 'who', 'name', 'nhint', 'phr', 'morning', 'fb', 'teach',
          'book', 'moment', 'letter2', 'epi', 'bag', 'savenudge', 'fast']
-ACTIONS = ['g-morn', 'g-offtrain', 'g-offideas', 'g-book', 'g-grammar', 'g-bkpage', 'g-bkflip', 'g-bkch', 'g-bkback', 'g-bkread',
+ACTIONS = ['g-chapter', 'g-morn', 'g-offtrain', 'g-offideas', 'g-book', 'g-grammar', 'g-bkpage', 'g-bkflip', 'g-bkch', 'g-bkback', 'g-bkread',
            'g-bkend', 'g-l2', 'g-epi', 'g-epiend', 'g-mtile', 'g-mundo', 'g-msend', 'g-mtiles', 'g-mnext', 'g-hintexit', 'g-pmenu',
            'g-sozdex', 'g-phr', 'g-nazar', 'g-music', 'g-settings', 'g-svn-code', 'g-close', 'g-fast']
 PREFIXES = ['g-tr', 'g-bag-', 'g-set-', 'g-sv-']
@@ -77,7 +77,7 @@ STEPS = [
     ('thing (bus)', "closeDlg(); openThing('bus'); const k = DLG && DLG.kind; closeDlg(); k ? '' : 'the bus opened nothing'"),
     ('travel:arrive', "travel('liman'); closeDlg(); travel('village'); closeDlg(); ''"),
     ('road: walk objective, look tags, teach card', r"""
-      const g = game(); ['q1','q2','q2b','q3','q4','q5','q6','q7','q8'].forEach(id => { g.q[id] = 'done'; }); delete g.walked; delete g.walkOld; delete g.arrived2; persistGame();
+      const g = game(); ['q1','q2','q2b','q3','q4','q5','q6','q7','q8'].forEach(id => { g.q[id] = 'done'; }); delete g.walked; delete g.walkOld; delete g.arrived2; delete g.arrived; persistGame();
       const o = objective(); if (!o.walk || !o.exit || o.exit.join() !== '35,7') return 'village objective should walk the road: ' + JSON.stringify(o);
       useMap('road'); const t = objAt(ROAD.cesme[0], ROAD.cesme[1]); useMap('village'); if (t !== 'cesme') return 'road look tag: ' + t;
       travel('road'); closeDlg(); teachNext(NPC.sukriye); DLG = { kind: 'teach', n: NPC.sukriye, t: { tr: 'Sonra sola dönün.', en: 'Then turn left.', who: 'Lena', k: 2, total: 3 }, then: 'menu' }; dlgRender();
