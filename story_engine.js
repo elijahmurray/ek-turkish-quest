@@ -1,0 +1,160 @@
+/* ================= story engine: makes the chapter files (story_*.js) live. Loaded after them.
+   - tokens ({ad} {abi} {oğlum} {nereden} …) filled into the data itself, refilled when name/gender/home/career change
+   - teaching: only the people listed for a piece teach it, with their own hook line; nothing before a quest is offered;
+     otherwise they point you to who can help, or give a word from their own trade
+   - quick reactions: a pool per NPC, one moment a day, news once; a miss still teaches; beginners see the English
+   - per-character busy / bye / gate / meet lines, and register + what they know about Nermin in the AI prompt ================= */
+const CAREER_TR = { ent: 'girişimciyim', mus: 'müzisyenim', chef: 'aşçıyım' };
+const trUpper = c => c === 'i' ? 'İ' : c === 'ı' ? 'I' : c.toUpperCase();
+function storyTok(s, extra) {
+  if (typeof s !== 'string' || s.indexOf('{') < 0) return s;
+  const g = game(), f = g.gender, name = String(g.name || '').trim(), from = String(g.from || '').trim(), x = extra || {};
+  const atStart = (str, i) => i === 0 || /[.!?…]\s*$/.test(str.slice(0, i));
+  let out = s;
+  if (!name) out = out.replace(/(^|[\s,]+)\{ad\}(?=[\s,.!?…]|$)/g, '');
+  out = out.replace(/\{([^}]+)\}/g, (m, k, i, str) => {
+    let v;
+    if (k === 'ad') v = name;
+    else if (k === 'ad-bh') v = name ? `${name}${f === 'f' ? ' Hanım' : f === 'm' ? ' Bey' : ''}` : (f === 'f' ? 'Hanımefendi' : f === 'm' ? 'Beyefendi' : 'efendim');
+    else if (k === 'nereden') v = from ? fromAbl(from) : 'çok uzaktan';
+    else if (k === 'memleket') v = from || 'memleketin';
+    else if (k === 'abi') v = f === 'f' ? 'abla' : f === 'm' ? 'abi' : 'canım';
+    else if (k === 'oğlum') v = f === 'f' ? 'kızım' : f === 'm' ? 'oğlum' : 'evladım';
+    else if (k === 'mesleğim') v = CAREER_TR[g.career] || CAREER_TR.ent;
+    else if (k in x) v = x[k];
+    else return m; // {kim} {nerede} outside their line, or not a token at all (JSON in prompts): leave it
+    return v && atStart(str, i) ? trUpper(v[0]) + v.slice(1) : v;
+  });
+  return out.replace(/^\s*,\s*/, '').replace(/\s+([,.!?…])/g, '$1').replace(/,\s*([.!?…])/g, '$1').replace(/ {2,}/g, ' ');
+}
+const fillDeep = v => typeof v === 'string' ? storyTok(v) : Array.isArray(v) ? v.map(fillDeep) : v && typeof v === 'object' && v.constructor === Object ? Object.fromEntries(Object.entries(v).map(([k, w]) => [k, fillDeep(w)])) : v;
+
+/* every string with a token, recorded once with where it lives, so refilling is cheap and never loses the original */
+const TOKSLOTS = [];
+function tokScan(obj, seen) {
+  if (!obj || typeof obj !== 'object' || seen.has(obj)) return; seen.add(obj);
+  for (const k of Object.keys(obj)) {
+    const d = Object.getOwnPropertyDescriptor(obj, k); if (!d) continue;
+    if (d.get) { if (d.configurable) { const get = d.get; Object.defineProperty(obj, k, { configurable: true, enumerable: d.enumerable, get: () => fillDeep(get()) }); } continue; }
+    const v = d.value;
+    if (typeof v === 'string') { if (/\{(ad|ad-bh|nereden|memleket|abi|oğlum|mesleğim)\}/.test(v)) TOKSLOTS.push([obj, k, v]); }
+    else if (v && typeof v === 'object' && typeof v !== 'function') tokScan(v, seen);
+  }
+}
+{
+  const seen = new Set(), roots = [QUESTS, NPCS, ENC, ENCPOOL, PIECES, TRADE, VLINES, NPCX, TEACH, NUDGE, AMB, REST, IDIOMS, STORY, MYCHATS];
+  for (const name of ['BOSS2', 'DAILY', 'K3CARD', 'K3AMB', 'LIM_CARDS', 'LIM_AMB', 'LIM_NUDGE_OPEN', 'HOPTXT', 'CATSAY', 'CAT_LINES', 'RIDE', 'LNPCS', 'KNPCS', 'VNPCS', 'CAREER_Q4', 'DISTRICTS']) { try { const v = eval(name); if (v) roots.push(v); } catch (e) {} }
+  for (const r of roots) tokScan(r, seen);
+}
+let TOKKEY = null;
+function storyFill(force) {
+  let g; try { g = game(); } catch (e) { return; }
+  const key = [g.name, g.from, g.gender, g.career].join('|'); if (!force && key === TOKKEY) return; TOKKEY = key;
+  for (const [o, k, raw] of TOKSLOTS) o[k] = storyTok(raw);
+}
+{ const h0 = hud; hud = (...a) => { storyFill(); return h0(...a); }; } // cheap: refills only when who-you-are changed
+{ const sp0 = setPlayerName; setPlayerName = (...a) => { const r = sp0(...a); storyFill(true); return r; }; }
+
+/* ---- per-character lines ---- */
+const vline = (n, key, fb) => (n && VLINES[n.id] && VLINES[n.id][key]) || (VLINES._default && VLINES._default[key]) || fb;
+function npcxPrompt(n) {
+  const x = n && NPCX[n.id]; if (!x) return '';
+  const reg = x.reg === 'siz' ? 'Address the learner formally with "siz" at all times.' : x.reg === 'sen' ? 'Address the learner informally with "sen".' : 'Start with "siz"; switch to "sen" once you are friendly.';
+  return ` ${reg}${x.knows ? ` About Nermin (the learner's late grandmother) you know only this: ${x.knows} Don't invent other facts about her.` : ''}`;
+}
+
+/* ---- quick reactions: a pool per NPC, one moment per local day, no repeats until used up, news (once) first ---- */
+const sHash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const dayNum = () => Math.floor((Date.parse(dkey()) || Date.now()) / 864e5);
+function encToday(id) {
+  const pool = ENCPOOL[id]; if (!pool || !pool.length) return null;
+  const g = game(), today = dkey(), P = g.encPick || (g.encPick = {}), U = g.encUsed || (g.encUsed = {}), Dn = g.encDone || (g.encDone = {});
+  let c = P[id];
+  if (!c || c.d !== today || !pool[c.i]) {
+    const live = pool.map((_, i) => i).filter(i => (!pool[i].after || qDone(pool[i].after)) && !(pool[i].once && Dn[id + ':' + i]));
+    if (!live.length) return null;
+    const order = live.slice().sort((a, b) => sHash(id + a) - sHash(id + b));
+    let used = (U[id] || []).filter(i => live.includes(i)), fresh = order.filter(i => !used.includes(i));
+    if (!fresh.length) { used = []; fresh = order; }
+    const i = fresh.find(k => pool[k].once) ?? fresh[(dayNum() + sHash(id)) % fresh.length];
+    U[id] = [...used, i]; c = P[id] = { d: today, i };
+  }
+  const m = pool[c.i];
+  if (m.once && g.enc[id] === today) Dn[id + ':' + c.i] = 1;
+  /* [situation, line, options, tip, gloss (the phrase card's English), the line's English (shown to beginners)] */
+  return fillDeep([m.sit, m.line[0], m.opts, m.tip || m.gloss, m.gloss, m.line[1]]);
+}
+for (const id of Object.keys(ENCPOOL)) Object.defineProperty(ENC, id, { configurable: true, enumerable: true, get: () => encToday(id) });
+/* rotating ambient lines for Kadıköy (Limanlı has its own getters, wrapped above for tokens) */
+if (typeof K3AMB !== 'undefined') for (const id of Object.keys(K3AMB)) Object.defineProperty(AMB, id, { configurable: true, enumerable: true, get: () => {
+  const live = K3AMB[id].filter(a => !a.after || qDone(a.after)); const a = live[(dayNum() + sHash(id) + Math.floor(new Date().getHours() / 6)) % live.length] || K3AMB[id][0];
+  return [storyTok(a.tr), storyTok(a.en)];
+} });
+
+/* village ambient lines carry a .pool of { tr, en, after?, time? }: rotate by day, prefer fresh progress lines and the time of day */
+for (const id of Object.keys(AMB)) {
+  const d = Object.getOwnPropertyDescriptor(AMB, id); if (!d || d.get || !d.value || !Array.isArray(d.value.pool) || !d.value.pool.length) continue;
+  const base = d.value;
+  Object.defineProperty(AMB, id, { configurable: true, enumerable: true, get: () => {
+    const hr = new Date().getHours(), tod = hr < 12 ? 'morning' : hr >= 18 ? 'evening' : 'day';
+    const live = base.pool.filter(a => (!a.after || qDone(a.after)) && (!a.time || a.time === tod));
+    if (!live.length) return [storyTok(base[0]), storyTok(base[1])];
+    const news = live.filter(a => a.after), pool = news.length && dayNum() % 2 === 0 ? news : live;
+    const a = pool[(dayNum() + sHash(id) + Math.floor(hr / 6)) % pool.length]; return [storyTok(a.tr), storyTok(a.en)];
+  } });
+}
+
+/* ---- teaching ---- */
+const teachOld = teachNext;
+function tradeNext(n) {
+  const list = n && TRADE[n.id]; if (!list || !list.length) return null;
+  const g = game(), D = g.tradeDay || (g.tradeDay = {}), I = g.tradeI || (g.tradeI = {});
+  if (D[n.id] === dkey()) return null; // one word of the day per person
+  const i = I[n.id] || 0; if (i >= list.length) return null;
+  const t = list[i]; D[n.id] = dkey(); I[n.id] = i + 1; persistGame();
+  const tr = storyTok(t.tr), en = storyTok(t.en); learnPhrases([[tr, en]]);
+  return { trade: 1, tr, en, hook: t.hook ? fillDeep(t.hook) : null };
+}
+teachNext = function (n) {
+  const o = objective(), q = o.q, g = game();
+  if (!n || !q || o.done || o.gated || o.travel || !PIECES[q.id]) return PIECES[q && q.id] ? tradeNext(n) : (teachOld(n) || tradeNext(n));
+  if (questState(q) !== 'open' || q.npc === n.id || q.side) return tradeNext(n); // never before the quest is offered; never by the person you'll say it to
+  if (tier() >= 2 || g.imported) return tradeNext(n); // they know this already: a word from this person's life instead
+  const P = PIECES[q.id], fits = p => !p.career || p.career === (g.career || 'ent'), have = [...taughtOf(q), ...P.map((p, k) => fits(p) ? -1 : k).filter(k => k >= 0)];
+  const i = P.findIndex((p, k) => !have.includes(k) && (p.by || []).includes(n.id));
+  if (i < 0) {
+    const j = P.findIndex((p, k) => !have.includes(k)); const pt = g.pointed || (g.pointed = {});
+    if (j >= 0 && pt[n.id + q.id] !== dkey()) { // send you to someone who can help — once a day per person
+      const who = NPC[(P[j].by || [])[0]]; pt[n.id + q.id] = dkey(); persistGame();
+      if (who) { const ln = vline(n, 'point', ['Onu {kim} bilir. Bir sor!', '{kim} would know. Go ask!']); return { point: 1, line: [storyTok(ln[0], { kim: who.name, nerede: '' }), storyTok(ln[1], { kim: who.name, nerede: who.where })], to: who.id }; }
+    }
+    return tradeNext(n);
+  }
+  g.taught = g.taught || {}; g.taught[q.id] = [...taughtOf(q), i]; persistGame();
+  const p = P[i], tr = storyTok(p.tr), en = storyTok(p.en); learnPhrases([[tr, en]]);
+  const total = P.filter(fits).length, k = taughtOf(q).filter(x => fits(P[x] || {})).length;
+  return { tr, en, who: NPC[q.npc] ? NPC[q.npc].name : '', k, total, hook: p.hook && p.hook[n.id] ? fillDeep(p.hook[n.id]) : null };
+};
+dlgTeach = function (D) {
+  if (D.kind !== 'teach') return '';
+  const t = D.t, n = D.n, showEn = !!S.settings.showEn || tier() === 0;
+  const speak = t.point ? t.line : t.hook; if (speak && !D.said) { D.said = 1; setTimeout(() => say(speak[0]), 60); }
+  if (t.point) return `${dhead(n)}${line(t.line[0], t.line[1], showEn)}<div class="row end">${NPC[t.to] ? `<button class="btn alt" data-act="g-tgo" data-v="${t.to}">Yolu göster <small>Show me</small></button>` : ''}<button class="btn co" data-act="g-tnext">Devam ▶</button></div>`;
+  const label = t.trade ? `<p class="tl">Günün kelimesi · ${esc(n.name)}’s word of the day</p>` : `<p class="tl">${esc(n.name)} teaches you</p>`;
+  const foot = t.trade ? '' : `<p class="tn">For ${esc(t.who)} · piece ${t.k} of ${t.total}${t.k < t.total ? ' — others in town know the rest' : ' — that’s all of them. Go try!'}</p>`;
+  return `${dhead(n)}${t.hook ? line(t.hook[0], t.hook[1], showEn) : ''}${label}<div class="tcard"><b class="trl">${esc(t.tr)}</b><small>${esc(t.en)}</small>${spk(t.tr.replace(/___|…/g, ''))}</div>${foot}<div class="row end"><button class="btn co" data-act="g-tnext">Devam ▶</button></div>`;
+};
+
+/* ---- after the meet card: greet by name; if this isn't Ayşe, send you to her instead of quizzing you ---- */
+{
+  const md0 = meetDone;
+  meetDone = function () {
+    const D = DLG, n = D && D.n; if (!n || n.id === 'ayse' || qDone('q1')) return md0();
+    const openNpc0 = openNpc; openNpc = () => {}; // let meetDone save everything but not open the normal talk
+    try { md0(); } finally { openNpc = openNpc0; }
+    const g = game(); if (!g.gender) return; // validation failed: meetDone left its card up
+    g.enc[n.id] = dkey(); persistGame(); // no etiquette quiz from the same person in the same breath
+    const a = NPC.ayse, ln = [storyTok('Memnun oldum, {ad}! Ayşe Teyze seni bekliyor. Kırmızı çatılı ev, şurada.'), storyTok('Nice to meet you, {ad}! Ayşe Teyze is expecting you — the red-roofed house, over there.')];
+    DLG = { kind: 'teach', n, t: { point: 1, line: ln, to: a ? 'ayse' : null }, then: 'close' }; dlgRender();
+  };
+}

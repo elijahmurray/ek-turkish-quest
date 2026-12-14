@@ -27,19 +27,20 @@ function showTitle(next) {
   setTimeout(() => { const b = el.querySelector('.tt-go'); if (b && KB) b.focus(); }, 60);
 }
 
+const MEET_HI = ['Hoş geldin! Önce biraz seni tanıyayım.', 'Welcome! Let me get to know you a little first.'];
 /* ---- "who are you?" — asked by whoever you talk to first, not as a setup screen ---- */
 const MEET_LV = [['new', 'Yeni başlıyorum', 'Brand new'], ['some', 'Biraz biliyorum', 'Some basics'], ['lots', 'Epey biliyorum', 'Quite a lot']];
 const needsMeet = n => { const g = game(); return (!g.start || !g.gender) && n && !n.cat && !n.desk; };
 function openMeet(n) {
   const g = game();
   DLG = { kind: 'meet', n, name: g.name || '', from: g.from || '', gender: g.gender || '', lv: g.start || '', askLv: !g.start };
-  dlgRender(); sfx('talk'); say('Hoş geldin! Önce biraz seni tanıyayım.');
+  dlgRender(); sfx('talk'); say(storyTok(vline(n, 'meet', MEET_HI)[0]));
 }
 function dlgMeet(D) {
   if (D.kind !== 'meet') return '';
   const n = D.n, imported = !!game().imported;
   if (KB && !D.name) setTimeout(() => { const el = $('#mName'); if (el && !el.value && document.activeElement !== el) focusEl(el); }, 80);
-  return `${dhead(n)}${line('Hoş geldin! Önce biraz seni tanıyayım.', 'Welcome! Let me get to know you a little first.', !!S.settings.showEn)}
+  return `${dhead(n)}${(m => line(storyTok(m[0]), storyTok(m[1]), !!S.settings.showEn))(vline(n, 'meet', MEET_HI))}
     <div class="meet">
       <div class="mrow2"><label><b>Adın</b><small>Your name</small><input type="text" id="mName" value="${esc(D.name)}" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="next" placeholder="Adın"></label>
       <label><b>Nerelisin?</b><small>Optional</small><input type="text" id="mFrom" value="${esc(D.from)}" maxlength="24" autocomplete="address-level2" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Örn. Berlin"></label></div>

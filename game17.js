@@ -31,7 +31,7 @@ function renderBattle(D) {
   if (D.phase === 'start') box = `<p class="bt-say"><b>${esc(D.n.name)}</b> seni sorguya çekiyor! <span>${esc(D.n.name)} starts the interview — convince him.</span></p><div class="bt-row"><button class="btn co" data-act="g-bgo">Başla ▶</button></div>`;
   else if (D.phase === 'lost') box = `<p class="bt-say">Hmm… Henüz ikna olmadım. <span>I’m not convinced yet. Study a bit more, then come back.</span></p><div class="bt-row"><button class="btn alt" data-act="g-close">Sonra</button><button class="btn alt" data-act="g-train">Practice his questions</button><button class="btn co" data-act="g-boss">Tekrar ▶</button></div>`;
   else if (D.phase === 'won') box = `<p class="bt-say good">İkna oldu! <span>He’s convinced.</span></p>`;
-  else if (D.phase === 'victory') box = `<p class="bt-win">Kazandın!</p><p class="bt-say" style="text-align:center">Tamam, ikna oldum! Mektubunu hemen yazıyorum. <span>All right, I’m convinced! I’m writing your letter right away.</span></p><div class="bt-loot"><span class="xp">+${D.gain} XP</span><span>${D.left} heart${D.left === 1 ? '' : 's'} left · +${50 * D.left} bonus</span><span>Muhtar’ın mektubu · the letter</span>${D.rune ? `<span>Ek taşı · ${esc(RUNES[D.rune])}</span>` : ''}</div><div class="bt-row"><button class="btn co" data-act="g-chapter">Devam ▶</button></div>`;
+  else if (D.phase === 'victory') box = `<p class="bt-win">Kazandın!</p><p class="bt-say" style="text-align:center">Tamam, ikna oldum! Mektubunuzu hemen yazıyorum. <span>All right, I’m convinced! I’m writing your letter right away.</span></p><div class="bt-loot"><span class="xp">+${D.gain} XP</span><span>${D.left} heart${D.left === 1 ? '' : 's'} left · +${50 * D.left} bonus</span><span>Muhtar’ın mektubu · the letter</span>${D.rune ? `<span>Ek taşı · ${esc(RUNES[D.rune])}</span>` : ''}</div><div class="bt-row"><button class="btn co" data-act="g-chapter">Devam ▶</button></div>`;
   else {
     const q = `<div class="bt-q">${spk(c.q)}<div><b class="trl">${esc(c.q)}</b>${mode === 'easy' ? `<small>${esc(c.en)}</small>` : ''}</div></div>`;
     const timer = mode === 'easy' ? '' : `<div class="timer bt-timer" ${D.phase === 'ask' ? '' : 'data-off'}><i style="animation-name:${D.k % 2 ? 'tdrain' : 'tdrain2'};animation-duration:${mode === 'type' ? 30 : 14}s"></i></div>`;
@@ -92,7 +92,7 @@ function bossNext(D) {
     if (D.hp <= 0) {
       /* a boss pays like a boss: the quest, a bonus for every heart left, an Ek stone and the letter */
       const before = game().xp, won = grantRune('mak_ma'), left = D.hearts;
-      questWin(['Tamam, ikna oldum! Mektubunu hemen yazıyorum. Yolun açık olsun!', 'All right, I’m convinced! I’m writing your letter right away. Safe travels!']);
+      questWin(['Tamam, ikna oldum! Mektubunuzu hemen yazıyorum. Yolunuz açık olsun!', 'All right, I’m convinced! I’m writing your letter right away. Safe travels!']);
       addXP(50 * left);
       Object.assign(D, { kind: 'boss', phase: 'victory', gain: game().xp - before, left, rune: won ? 'mak_ma' : null });
       DLG = D; dlgRender(); sfx('quest'); setTimeout(() => sfx('level'), 600); return;

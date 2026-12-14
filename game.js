@@ -165,7 +165,7 @@ function npcMarker(id) {
   const ob = objective(); if (ob.npc === id && !ob.done) return ob.gated ? '?' : '!';
   if (dailyFor(id)) return '★';
   const more = QUESTS.some(q => { const s = questState(q); return (s === 'give' && q.giver === id) || (s === 'open' && q.npc === id); });
-  return more || (game().enc[id] !== dkey() && ENC[id]) ? '…' : '';
+  return more || (qDone('q1') && game().enc[id] !== dkey() && ENC[id]) ? '…' : ''; /* no chatter bubbles until you've met Ayşe */
 }
 function learnPhrases(list) {
   const g = game(); let n = 0;
@@ -601,14 +601,14 @@ function dlgRender() {
   } else if (D.kind === 'gate' && fgateHtml(D)) {
     body = fgateHtml(D);
   } else if (D.kind === 'gate') {
-    const g = D.stones ? D.q.sgate || STONEGATE : D.q.gate || GATE;
+    const g = fillDeep(D.stones ? D.q.sgate || STONEGATE : D.q.gate || vline(n, 'gate', GATE));
     body = `${head}${line(g[0], g[1], showEn)}${D.stones ? `<p class="note">You need <b>${D.q.stones} Ek stones</b> (you have ${runeCount()}). Win them in trials at ${trainerPlace()}.</p><div class="row"><button class="btn co" data-act="g-trials">Stone trials</button><button class="btn alt" data-act="g-close">Later</button></div>` : `<p class="note">You need <b>Lv ${qlv(D.q)}</b> for this (you’re Lv ${level()}). Train rounds, daily chats and the Talk tab all give XP.</p><div class="row"><button class="btn co" data-act="g-train">Train now</button><button class="btn alt" data-act="g-close">Later</button></div>`}`;
   } else if (D.kind === 'react' || D.kind === 'enc') {
     const e = D.kind === 'enc' ? ENC[n.id] : null, opts = D.kind === 'enc' ? e[2] : D.q.opts.map(o => o[0]), right = opts[0];
     const situ = D.kind === 'enc' ? `<p class="story">${esc(e[0])}</p>` : '';
-    const ln = D.kind === 'enc' ? line(e[1], '', true).replace('<div class="mute"></div>', '') : line(D.q.open[0], D.q.open[1], showEn);
+    const ln = D.kind === 'enc' ? line(e[1], tier() === 0 || S.settings.showEn ? (e[5] || '') : '', true).replace('<div class="mute"></div>', '') : line(D.q.open[0], D.q.open[1], showEn);
     body = `${head}${situ}${ln}<p class="lead">What do you say?</p>${S.settings.typeReact && SAMPLE ? (D.pick ? typedResult(D) : typedBox(D, 'g-retyped')) : ''}<div class="opts" ${S.settings.typeReact && SAMPLE ? 'hidden' : ''}>${D.order.map(i => `<button data-act="g-react" data-v="${esc(opts[i])}" class="${D.pick ? (opts[i] === right ? 'ok' : opts[i] === D.pick ? 'no' : '') : ''}" ${D.pick ? 'disabled' : ''}><b>${esc(opts[i])}</b></button>`).join('')}</div>
-      ${D.pick ? `<div class="encres ${D.pick === right ? 'ok' : 'no'}"><b>${D.pick === right ? 'Doğru!' : 'Not quite'}</b>${D.pick === right ? `<span>+${D.kind === 'enc' ? 15 : D.q.xp} XP</span>` : ''}</div><p class="story">${esc(D.kind === 'enc' ? e[3] : D.q.why)}</p><div class="row end"><button class="btn co" data-act="${D.kind === 'enc' ? 'g-encnext' : 'g-close'}">Devam ▶</button></div>` : ''}`;
+      ${D.pick ? `<div class="encres ${D.pick === right ? 'ok' : D.kind === 'enc' ? 'soft' : 'no'}"><b>${D.pick === right ? 'Doğru!' : D.kind === 'enc' ? `Şimdi biliyorsun: ${esc(right)}` : 'Not quite'}</b>${D.pick === right ? `<span>+${D.kind === 'enc' ? 15 : D.q.xp} XP</span>` : ''}</div><p class="story">${esc(D.kind === 'enc' ? e[3] : D.q.why)}</p><div class="row end"><button class="btn co" data-act="${D.kind === 'enc' ? 'g-encnext' : 'g-close'}">Devam ▶</button></div>` : ''}`;
   } else if (D.kind === 'menu') {
     const a = AMB[n.id];
     const prac = `${n.trainer ? `<button data-act="g-tame"><b>Train with ${esc(n.name)}</b><small>${pouchWords().length ? `Calm your ${pouchWords().length} wild word${pouchWords().length > 1 ? 's' : ''} · frees pouch space` : restlessWords().length ? `${restlessWords().length} word${restlessWords().length > 1 ? 's' : ''} missed you · calm them for +XP` : 'A round of practice · XP for every right answer'}</small></button>` : ''}${n.trainer && qDone('q3') ? `<button data-act="g-trials"><b>Stone trials</b><small>Win Ek stones · ${runeCount()} so far</small></button>` : ''}${n.trainer ? `<button data-act="g-hands"><b>Listen and repeat</b><small>Hands-free audio lesson</small></button>` : ''}`;
@@ -671,7 +671,7 @@ async function npcTurn(text) {
   const n = D.n, q = D.q, turns = D.msgs.filter(m => m.who === 'me').length, wrap = q && q.chat && turns >= 4, stuck = q && !q.chat && turns >= 4;
   const tr = D.msgs.slice(-14).map(m => m.who === 'npc' ? `${n.name}: ${m.tr}` : `Learner: ${m.tr}`).join('\n');
   const prompt = `${persona()}
-This is a role-playing game set in ${MAPS[CURMAP].desc}. You are ${n.name}, ${n.role}. Stay in character. ${npcLevel()}
+This is a role-playing game set in ${MAPS[CURMAP].desc}. You are ${n.name}, ${n.role}. Stay in character.${npcxPrompt(n)} ${npcLevel()}
 ${relPrompt(n)}
 ${q && q.tier === 2 ? 'This is a Level II scene: speak naturally at B1+, a little faster, with everyday expressions.\n' : ''}React like a real person: warmth and effort make you warmer; rudeness, nonsense or zero effort make you cooler. In a negotiation or a request, a weak attempt gets a worse result. The goal can be met with a mediocre result: grade it honestly.
 ${q ? `The learner's goal in this scene (they see it in English): ${q.goal}\nThe goal is met when: ${q.success}.\nHelp them get there naturally, but don't do it for them; if they're stuck, nudge with a simpler question.${stuck ? ' They have been trying for a while: make your nudge very direct, almost telling them what to say.' : ''}${wrap ? ' This is the last turn of this chat: if the goal is not met yet, wrap up warmly in one sentence (you have to get back to work) and set goal_met false.' : ''}` : ''}
@@ -699,7 +699,7 @@ Reply with JSON only: {"goal_met": ${q ? 'true or false' : 'false'}, "english": 
     if (str(v.remember)) relNote(n.id, str(v.remember));
     if (q && v.goal_met === true && v.english !== true) { D.grade = ['great', 'good', 'ok'].includes(v.grade) ? v.grade : 'good'; D.outcome = str(v.outcome); if (D.outcome) relNote(n.id, D.outcome); return questWin([str(rp.tr), str(rp.en)]); }
     D.msgs.push({ who: 'npc', tr: str(rp.tr), en: str(rp.en) }); D.hint = stuck ? 1 : 0; if (q && turns >= 2) markStuck(q);
-    if (D.pat != null && D.pat <= 0) { D.msgs.push({ who: 'npc', tr: 'Kusura bakma, şimdi işim var. Sonra konuşalım!', en: 'Sorry, I’ve got work now. Let’s talk later!' }); D.ended = 1; D.out = 1; if (q) markStuck(q); }
+    if (D.pat != null && D.pat <= 0) { { const b = vline(n, 'busy', ['Kusura bakma, şimdi işim var. Sonra konuşalım!', 'Sorry, I’ve got work now. Let’s talk later!']); D.msgs.push({ who: 'npc', tr: storyTok(b[0]), en: storyTok(b[1]) }); } D.ended = 1; D.out = 1; if (q) markStuck(q); }
     if (wrap) { D.ended = 1; markDaily(q); }
     D.opts = (Array.isArray(v.options) ? v.options : []).slice(0, 3).map(o => ({ tr: str(o && o.tr), en: str(o && o.en) })).filter(o => o.tr);
     sfx('reply'); if (S.settings.auto) say(rp.tr);
@@ -835,6 +835,7 @@ function gameAct(a, t) {
     case 'g-idiom': DLG.kind = 'idiom'; dlgRender(); break;
     case 'g-log': DLG.showLog = DLG.showLog ? 0 : 1; dlgRender(); break;
     case 'g-bye': byeChat(); break;
+    case 'g-tgo': { const to = NPC[t.dataset.v]; closeDlg(); if (to) { toast(`${to.name}: ${to.where}`); walkToNpc(to); } break; }
     case 'g-tnext': { const D = DLG; if (D.then === 'menu') { DLG = { kind: 'menu', n: D.n }; dlgRender(); } else closeDlg(); break; }
     case 'g-encnext': { const n2 = DLG.n, t2 = teachNext(n2); if (t2) { DLG = { kind: 'teach', n: n2, t: t2, then: 'close' }; dlgRender(); sfx('pop'); } else closeDlg(); break; }
     case 'g-gender': { const g2 = game(); g2.gender = t.dataset.v; persistGame(); sfx('select'); closeDlg(); break; }
@@ -881,8 +882,8 @@ function gameAct(a, t) {
     case 'g-accept': { const q = DLG.q; game().given[q.id] = 1; persistGame(); say(q.accept[0]); closeDlg(); toast(`New quest: ${q.title}`); break; }
     case 'g-react': {
       const D = DLG, v = t.dataset.v, opts = D.kind === 'enc' ? ENC[D.n.id][2] : D.q.opts.map(o => o[0]), ok = v === opts[0];
-      D.pick = v; sfx(ok ? 'ok' : 'no'); say(opts[0]);
-      if (D.kind === 'enc') { game().enc[D.n.id] = dkey(); adapt(ok ? .5 : -1); if (ok) { addXP(15); bumpRel(D.n.id, 1); learnPhrases([[opts[0], ENC[D.n.id][3]]]); const cw = catchWord(ENCW[D.n.id], 'enc'); if (cw) toast(`New word caught: ${cw.tr} (${cw.en})`); } persistGame(); dlgRender(); }
+      D.pick = v; sfx(ok ? 'ok' : D.kind === 'enc' ? 'select' : 'no'); say(opts[0]);
+      if (D.kind === 'enc') { game().enc[D.n.id] = dkey(); adapt(ok ? .5 : -1); const encE = ENC[D.n.id]; if (ok) { addXP(15); bumpRel(D.n.id, 1); const cw = catchWord(ENCW[D.n.id], 'enc'); if (cw) toast(`New word caught: ${cw.tr} (${cw.en})`); } learnPhrases([[opts[0], encE[4] || encE[3]]]); persistGame(); dlgRender(); }
       else if (ok) { D.win = D.q.open; questWin([D.q.open[0], D.q.open[1]]); D.kind = 'reward'; dlgRender(); }
       else dlgRender();
       break;

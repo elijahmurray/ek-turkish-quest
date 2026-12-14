@@ -191,7 +191,7 @@ function bossPick(v) {
   dlgRender(); if (!ok) say(D.cur.right);
   setTimeout(() => {
     if (DLG !== D) return;
-    if (D.hp <= 0) { const won = grantRune('mak_ma'); questWin(['Tamam, ikna oldum! Mektubunu hemen yazıyorum. Yolun açık olsun!', 'All right, I’m convinced! I’m writing your letter right away. Safe travels!']); if (won) DLG.rune = 'mak_ma'; dlgRender(); return; }
+    if (D.hp <= 0) { const won = grantRune('mak_ma'); questWin(['Tamam, ikna oldum! Mektubunuzu hemen yazıyorum. Yolunuz açık olsun!', 'All right, I’m convinced! I’m writing your letter right away. Safe travels!']); if (won) DLG.rune = 'mak_ma'; dlgRender(); return; }
     if (D.hearts <= 0) { D.phase = 'lost'; addXP(20); dlgRender(); return; }
     D.i++; bossAsk();
   }, ok ? 900 : 1600);
