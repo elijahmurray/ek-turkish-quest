@@ -7,7 +7,7 @@ Read these first:
 - `DESIGN.md` — the visual and UX rules. **Follow it for every UI change** (one font, a fixed type scale, pixel icons only, no emoji).
 - `docs/GAME_DESIGN.md` — the core loop every feature builds toward (collect words, train them, grammar gyms upgrade every word, new areas; fun daily without gyms). `docs/REFACTOR_PLAN.md` — the approved engine/game-pack plan.
 - `docs/AUDIT.md` — known problems, tech debt and the suggested audit plan.
-- `docs/EXTENDING.md` — how a game pack is structured (`game.json`, slots) and built.
+- `docs/EXTENDING.md` — **the guide for adding anything**: engine-vs-pack rules, `game.json`, slots, adding an area / chapter / activity / goal / resource table, hooks, save namespaces, the checks, what's still coupled to Nazar, starting a new pack, and the scaffolding tools.
 - Nazar's story canon: `games/nazar-tr/docs/STORY_BIBLE.md` (with `NARRATIVE_AUDIT.md`, `STORY_DESIGN_RESEARCH.md`).
 
 ## Build
@@ -22,19 +22,22 @@ python3 build_standalone.py                   # → dist/ (index.html with the s
 The build (`engine/build/ekbuild.py`) reads **`engine/manifest.json`** (engine files in load order, with `{"slot": "pack.x"}` placeholders) and fills each slot from the pack's **`game.json`** `"slots"` (paths inside the pack). It concatenates `engine/ui/template.html` ← the pack's language engine (`lang.core`, Nazar's `lang/core.js`, at `/*__CORE__*/`) and `engine/ui/app.js` (at `/*__APP__*/`), whose `/*__GAME__*/` becomes the game files, in order. `const PACK = {…}` (id, storage prefix, start, branding, lang from `game.json`) comes first; the template's `{{title}}` / `{{search}}` come from the branding.
 **Order matters**: later files add to or wrap earlier ones, and `const` tables must be declared before they're read. If you add a file, list it in the right place: an engine file in `engine/manifest.json`, a pack file in a slot in `game.json` (the build fails on an unlisted `.js` under `engine/core|ui|runtime` or the pack, outside `tests/`). Maps are data: an area is `defineArea({ grid, … })` in `games/nazar-tr/world/areas/<id>.js` and a way between areas is a `link({ … })` in `games/nazar-tr/world/links.js` (see `docs/ARCHITECTURE.md` §4); `python3 tools/map_dump.py` prints grids; `python3 tools/edge_shots.py [map]` screenshots every edge and exit (phone + desktop) to `shots/edges/`. No invisible walls: an edge you can reach must be an exit (worldCheck).
 
+**Scaffolds** (`docs/EXTENDING.md` §17; each refuses to overwrite, has `--dry-run`, registers itself in `game.json`, then builds and runs `registry_check`): `python3 tools/new_area.py <id> --link <area>:<n|s|e|w> [--w --h]`, `tools/new_chapter.py <id> --n N --hub <area> --prefix c`, `tools/new_activity.py <id> [--npc]`, `tools/new_game.py <id> --lang xx` (a new pack, built to `out/<id>/`). Start from them rather than copying an existing file.
+
 Everything from `app.js` + the game files lives inside **one block scope** (`{ … }`), so top-level `function` declarations are block-scoped and visible to each other; `const`/`let` are in temporal dead zone until their line runs. Don't redeclare a function name in a later file.
 
-**Never reassign a function to extend it** (no `const f0 = fn; fn = function…` wrappers; the build fails on it). Use `engine/core/hooks.js`: `hooks.on(name, fn, {order, id})` at an existing hook point, `dialog(kind, render, {sbk})` for a dialog kind (its `sbk` states join the storybook), `action(name, fn)` / `actionPrefix(prefix, fn)` for a `data-act`. If no hook fits, edit the original function or add a hook point there (`hooks.emit/first/filter`) and list it in `docs/ARCHITECTURE.md` §10 and `engine/tests/hooks_check.py`. Pack code (Nazar's cat, careers, desk) reaches the engine only this way.
+**Never reassign a function to extend it** (no `const f0 = fn; fn = function…` wrappers; the build fails on it). Use `engine/core/hooks.js`: `hooks.on(name, fn, {order, id})` at an existing hook point, `dialog(kind, render, {sbk})` for a dialog kind (its `sbk` states join the storybook), `action(name, fn)` / `actionPrefix(prefix, fn)` for a `data-act`. If no hook fits, edit the original function or add a hook point there (`hooks.emit/first/filter`) and list it in `docs/ARCHITECTURE.md` §10 and `engine/tests/hooks_check.py`. Pack code (Nazar's cat, careers, desk) reaches the engine only this way, and new engine code never names a pack's ids (today's exceptions: `docs/EXTENDING.md` §14).
 
 ## Test
 
 ```bash
 node games/nazar-tr/tests/lang_test.js         # 105 Turkish engine cases (lang/core.js) — must print "bad 0"
-python3 tests/run_all.py                       # the default pack: build, lang tests, world_snapshot / registry_check / hooks_check, the Playwright regressions (--game <id>|all)
+python3 tests/run_all.py                       # the default pack: build, lang tests, world_snapshot / registry_check / hooks_check, scaffold_check, the Playwright regressions (--game <id>|all)
 python3 games/nazar-tr/tests/shoot38.py        # one scenario
 python3 engine/tests/world_snapshot.py         # every map vs the pack's golden copy (games/nazar-tr/tests/golden/world.json); --update after an intended world change
 python3 engine/tests/registry_check.py         # data checks (storyCheck, worldCheck, chapterCheck, activityCheck)
 python3 engine/tests/hooks_check.py            # hooks.js registrations (hooks.list(), dialog kinds, actions) and every hook point reached
+python3 tests/scaffold_check.py                # the tools/new_*.py scaffolds in a temp copy of the repo: they build and pass registry_check
 ```
 
 Every Playwright script imports the shared harness **`engine/tests/lib/harness.py`**: `MOCK` (the `window.claude` stand-in), `MOCK12` (plus the role-playing answers most shoots use), `make_page()` (writes `index_t.html`, a copy of the built page with a `window.__ek = s => eval(s)` hook so tests can drive internals), `PAGE`, `E(js)`, `open_page()`. `EK_GAME` picks the pack (`EK_PAGE` / `EK_SRC` override the paths). Each script prints `ERRORS []` on success; run `build.py` first. The regression list is `games/nazar-tr/tests/regression.json`.

@@ -12,7 +12,7 @@ This explains how the game is put together, so you can find things and change th
   - **Standalone:** `engine/runtime/shim.js` provides the same `window.claude.use` surface. AI calls go straight to the Anthropic API with the player's own key (stored in localStorage `<storage>.ai`, `ek.ai` for Nazar) or to a proxy (`dist/server/server.js`, copied from `engine/server/`). Saves stay in localStorage. TTS uses `speechSynthesis` (or the server's neural voice, `tts-shim.js`), and there is no dictation.
 - **Everything degrades.** With no AI, conversations fall back to scripted multiple choice and lookups use only the local dictionary.
 - **The page started as a study app** (Today / Drills / Talk / Rules / Me views in `app.js`) and became a game. The app views still exist behind the game. "World" is the default view, and the tab bar is hidden.
-- **The engine is not yet pack-neutral.** S4 moved the files and the obvious content; the engine still names some of Nazar's ids and holds Turkish UI copy (see `docs/REFACTOR_PLAN.md`, S4 deviations; S6 adds the language seam, Stage L the UI strings).
+- **The engine is not yet pack-neutral.** S4 moved the files and the obvious content; the engine still names some of Nazar's ids and holds Turkish UI copy (the full list: `docs/EXTENDING.md` §14; S6 adds the language seam, Stage L the UI strings). `tools/new_game.py` makes a pack that builds and loads on it anyway.
 
 ## 2. Files
 
@@ -45,7 +45,9 @@ games/
     tests/           lang_test.js, shoot*.py, golden/world.json, regression.json
 build.py, build_standalone.py   CLIs (--game)
 tests/run_all.py                the test runner (--game <id>|all)
-tools/                          where.py, map_dump.py, edge_shots.py
+tests/scaffold_check.py         runs the scaffolds in a temp copy (part of run_all)
+tools/                          where.py, map_dump.py, edge_shots.py; the scaffolds new_area.py, new_chapter.py,
+                                new_activity.py, new_game.py (+ scaffold_lib.py): docs/EXTENDING.md §17
 index.html, dist/               the default pack's built pages
 ```
 
@@ -90,7 +92,7 @@ index.html, dist/               the default pack's built pages
 | `core/world.js` | **The world registry**: `MAPS`, `CURMAP` (starts at `PACK.start.area`), `defineArea`, `useMap`, `areaTop`, the link graph (`link`, `LINKS`, `useLink`, `openThing`, `atDoorstep`, the `tile:exit` / `keyBlocked` / `npcMenu` handlers), `routeTo` / `routeHint` / `goObjective`, arriving (`goArea`, `travel`, `enterMap`), fast travel (`visitedAreas`, `fastTargets`, the `fast` dialog), edges and signposts, `worldCheck()`. See §4. |
 | `core/chapters.js` | **The chapter registry**: `defineChapter`, `CHAPTERS`, `chapterOf` / `chapterOfQuest` / `areaOf` / `isFinale`, the `arrive` and `chapterEnd` cards, `journey()`, `trainerId` / `trainerPlace`, `morningWho` / `morningLine`, `restLine`, `stoneGateLine`, the book's sections (`bookParts`), the bag's map rows (`mapRows`), `storyProgress`, `chapterCheck()`. See §5. |
 | `core/words.js` (ex `game2.js`) | The word list (`WORDS`/`WDX`) and word "evolution" chains, Ek stones (grammar runes), orbs, the original boss data (`BOSS`), the dialog kinds `career`, `catch`, `bossintro`, `rune`, `start`, `place`, Kese sheet, `nextSetup` (what dialog should show next). |
-| `core/talk.js` (ex `game3.js`) | `QMAP`, relationships/hearts (`rel`, `bumpRel`, `IDIOMS`), adaptive difficulty (`skill`, `tier`, `adapt`), look-tags (`objAt`, `showLook`), conversation header `dhead`, `exchange`, word diffs (`wdiff`). |
+| `core/talk.js` (ex `game3.js`) | `QMAP`, `IDIOMS` (hearts and relationships moved to `friendship.js` in S5), adaptive difficulty (`skill`, `tier`, `adapt`), look-tags (`objAt`, `showLook`), conversation header `dhead`, `exchange`, word diffs (`wdiff`). |
 | `core/beats.js` (ex `game4.js`) | Story beats (`STORY`, cutscenes), energy, pouch and word moods (wild/calm/tame/loyal/restless), spots and tall grass, **wild-word catching** (type the Turkish), the pause menu, daily chat topics. |
 | `core/onboarding.js` (ex `game6.js`) | The letter dialog (the text is the pack's `LETTER`), import, first-time tips (`TIPS`, `tip()`). |
 | `core/keys.js` (ex `game8.js`) | Keyboard: held-key walking, Space/Enter interact (`interact()`, with the `poke` hook), spatial focus navigation in dialogs (`navKey`, `navGo`, `autoFocus`). |
@@ -250,9 +252,9 @@ index.html, dist/               the default pack's built pages
 
 ## 6b. Activities, resources and goals (the sandbox layer, S5)
 
-- **Activities** (`core/activities.js`, `docs/EXTENDING.md` §7): every loop is a `defineActivity` record; the engine reaches them through the hook points (a step, a tap, the world's items, a person's menu and the trainer's practice menu, markers, the bag, the morning card, a new day). Engine: `harvest`, `pouch`, `train`, `trials`, `listen`, `rest`, `chat`, `daily`, `reactions`, `goals`; Nazar: `cat`. Friendship is an engine system (`friendship.js`), not an activity.
-- **Resources** (`world/areas/<id>.js` `resources`, `engine/activities/harvest.js`, EXTENDING §8): spots, glows, orbs, grass, tables, daily requests. The roll: filters → uncaught → review re-encounters (restless and due words first). Respawn is the player's setting (Ayarlar › Oyun, default off).
-- **Goals** (`core/goals.js`, EXTENDING §9): area word collections (half / all, with a stamp on the area's tab in Kelimelerim), friendships (3 hearts; friendship events are pack `STORY` beats), activity milestones. Done quietly, collected in Günlük › Hedefler (XP, a title, a stamp); the objective falls back to the next goal when the main thread is done; a morning row.
+- **Activities** (`core/activities.js`, `docs/EXTENDING.md` §8): every loop is a `defineActivity` record; the engine reaches them through the hook points (a step, a tap, the world's items, a person's menu and the trainer's practice menu, markers, the bag, the morning card, a new day). Engine: `harvest`, `pouch`, `train`, `trials`, `listen`, `rest`, `chat`, `daily`, `reactions`, `goals`; Nazar: `cat`. Friendship is an engine system (`friendship.js`), not an activity.
+- **Resources** (`world/areas/<id>.js` `resources`, `engine/activities/harvest.js`, EXTENDING §9): spots, glows, orbs, grass, tables, daily requests. The roll: filters → uncaught → review re-encounters (restless and due words first). Respawn is the player's setting (Ayarlar › Oyun, default off).
+- **Goals** (`core/goals.js`, EXTENDING §10): area word collections (half / all, with a stamp on the area's tab in Kelimelerim), friendships (3 hearts; friendship events are pack `STORY` beats), activity milestones. Done quietly, collected in Günlük › Hedefler (XP, a title, a stamp); the objective falls back to the next goal when the main thread is done; a morning row.
 
 ## 7. UI building blocks
 

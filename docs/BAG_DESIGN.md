@@ -1,6 +1,6 @@
 # Nazar: the bag, the HUD and settings (rework design)
 
-Status: proposal, 2026-12-13. Owner's request: "add a bag/settings and all of that rework… it feels pretty out of the game and confusing at the moment."
+Status: proposal, 2026-12-13. (File names updated to the engine/pack layout in refactor S7: `words.js`, `beats.js`, `opening.js` … are in `engine/core/`; `docs/ARCHITECTURE.md` §2 maps the old `gameN.js` names. Line numbers into the old files were dropped; the others have drifted since.) Owner's request: "add a bag/settings and all of that rework… it feels pretty out of the game and confusing at the moment."
 
 This follows `DESIGN.md` (one font, fixed type scale, pixel icons, no emoji, Turkish first, key and tap for everything, an sfx on every state change, one card at a time, no scrolling) and builds on the loop in `docs/GAME_DESIGN.md`: collect words, train them like a team, win grammar stones, open areas.
 
@@ -21,17 +21,17 @@ Screenshots of today's UI that this was checked against are in `/private/tmp/cla
 
 | # | Problem | Where |
 |---|---|---|
-| 1 | The bag is a grid of ten text tiles with no icons. Collection, journal, an action (review), a toggle (music), settings and feedback sit side by side with equal weight. | `dlgPMenu`, `game4.js:205-221`; `.pm` in `template.html:517` |
-| 2 | Four different surfaces open from it. Tiles 1, 4 and 5 open a scrolling bottom sheet (`#sheet`), tiles 2 and 3 open a dialog, tile 6 starts an activity, and tiles 7 and 9 leave the game for the old study app. | `gameAct`, `game.js:858-916`; `sheet()`, `game2.js:234` |
+| 1 | The bag is a grid of ten text tiles with no icons. Collection, journal, an action (review), a toggle (music), settings and feedback sit side by side with equal weight. | `dlgPMenu`, `beats.js`; `.pm` in `template.html:517` |
+| 2 | Four different surfaces open from it. Tiles 1, 4 and 5 open a scrolling bottom sheet (`#sheet`), tiles 2 and 3 open a dialog, tile 6 starts an activity, and tiles 7 and 9 leave the game for the old study app. | `gameAct`, `game.js:858-916`; `sheet()`, `words.js` |
 | 3 | **Ayarlar leaves the game.** It opens the "You" page: a different palette (blue bars, white background), a "◀ World" button, a streak badge, about 5 screens of scrolling, and English-only labels. It mixes stats, a forecast chart, "Your script", import, 8 settings, rule mastery, a deletable card list, JSON backup and the QA storybook. | `vMe`, `app.js:855-888` |
 | 4 | **Hayal leaves the game** for the "Talk" page ("Claude plays a character…", Simple/Natural, "Break down", "Ask"). | `vTalk`/`vConv`, `app.js:598-720` |
-| 5 | Other exits to the study app: "Dilbilgisi notları" in the book (`go('rules')`, `book.js:351`), "Today's path" in the journal (`go('today')`, `game.js:898`), "Practice my words" on a word (`startDrill`, `game.js:870`), stone trials and the placement test (`startDrill`, `game2.js:93,295`). | as listed |
-| 6 | **One name, several things.** "Nazar" is the bead, the hint button, the game title and the review tile. "Kese" is the HUD pill (wild-word slots), and also the title of the whole word index. The same list is called Kese, "Word index" and Sözdex. "Nermin's Book of Words" (the desk, `game13.js:108`) is not "Nermin'in Kitabı" (the pages, `book.js`). "Çanta" (the menu) is not `openBag` (the journal). | `game4.js:213`, `game2.js:238`, `game.js:749`, `game13.js:108` |
-| 7 | The word index scrolls through 109 tiles, most of them "? ? ?". Word moods use four names (Yabani, Sakin, Evcil, Sadık) plus Huzursuz, shown as dots and an off-palette blue chip. There is no word level or XP anywhere, though the loop depends on them. | `openSozdex`, `game2.js:235-240` |
+| 5 | Other exits to the study app: "Dilbilgisi notları" in the book (`go('rules')`, `book.js:351`), "Today's path" in the journal (`go('today')`, `game.js:898`), "Practice my words" on a word (`startDrill`, `game.js:870`), stone trials and the placement test (`startDrill`, `words.js`). | as listed |
+| 6 | **One name, several things.** "Nazar" is the bead, the hint button, the game title and the review tile. "Kese" is the HUD pill (wild-word slots), and also the title of the whole word index. The same list is called Kese, "Word index" and Sözdex. "Nermin's Book of Words" (the desk, `train.js`) is not "Nermin'in Kitabı" (the pages, `book.js`). "Çanta" (the menu) is not `openBag` (the journal). | `beats.js`, `words.js`, `game.js:749`, `train.js` |
+| 7 | The word index scrolls through 109 tiles, most of them "? ? ?". Word moods use four names (Yabani, Sakin, Evcil, Sadık) plus Huzursuz, shown as dots and an off-palette blue chip. There is no word level or XP anywhere, though the loop depends on them. | `openSozdex`, `words.js` |
 | 8 | The journal is a long scrolling character sheet: level, career, three buttons, Skills, Journey, the book, "How people talk to you", People, Quests, Phrasebook. English headings, more than three type sizes. | `openBag`, `game.js:743-757` |
 | 9 | The HUD shows "Kese 0/5" permanently, even when it means nothing, and "☰" for the bag. Nothing shows restless words or today's requests, so the daily loop is invisible after the morning card. | `hud`, `game.js:546-553` |
 | 10 | Accounts are live (`window.ekAccount`: `me`, `saveCode`, `rotate`, `restore`) but have **no UI at all**. The only backup is copy-pasting raw JSON. A returning player on a new device can't restore from the title screen. | `account-shim.js:65-77`; `vMe` "Backup" |
-| 11 | Sub-copy is English-first ("3 phrases you've learned", "Settings & backup", "Review what's due"). | `game4.js:208-217` |
+| 11 | Sub-copy is English-first ("3 phrases you've learned", "Settings & backup", "Review what's due"). | `beats.js` |
 | 12 | Back behaviour differs: the book returns to the bag, sheets close to the world, phrases return to the bag, settings needs "◀ World". | `bkBack`, `book.js:100-106`; `peek-close` |
 
 ---
@@ -117,7 +117,7 @@ It is a `#dlg .dbox` with class `bag`: wood border, paper fill, bottom of the sc
 ```
 
 - **Pocket strip:** six 40×40 pixel-icon buttons (`pxIcon2`). The active one widens into the dark wood plate with its Turkish name (the dialog's one plate). English shows as the plate's `<small>` on desktop, and under the strip for 3 s the first time a pocket opens on phone. The gear sits at the right, before `×`. A pocket with news carries a small red count (`.newb`, already used for `+N` phrases).
-- **Icons to draw** (9×9 or 10×10 rows in `game14.js` style): satchel (HUD), word card, journal with bookmark, book (exists: `BOOK_PX`), gem (exists: `gem()`), map with a dot, gear. Plus mood marks: spark (exists: `SPARK_PX`) for new, a small "!" bubble for restless, a padlock, a star.
+- **Icons to draw** (9×9 or 10×10 rows in `icons.js` style): satchel (HUD), word card, journal with bookmark, book (exists: `BOOK_PX`), gem (exists: `gem()`), map with a dot, gear. Plus mood marks: spark (exists: `SPARK_PX`) for new, a small "!" bubble for restless, a padlock, a star.
 - **Opening:** Esc, M, I, or the HUD satchel. It opens on the pocket you last used; on the first open of a new day it opens on Günlük › Bugün. HUD chips deep-link (see 5).
 - **Type:** three sizes only. 16px/800 for names and rows, 14px/500 muted-text for English and notes, 11px/800 uppercase for micro labels. Word cards use the 32px word as the documented exception.
 
@@ -358,7 +358,7 @@ See section 4.
 
 ### 3.8 Prova · Rehearsal (replaces Hayal and the Talk page)
 
-A trainer or the desk offers `Prova yapalım · Let's rehearse`. It opens a list of scenes as normal numbered options (`Kafede`, `Komşuyla`, `Taksi`…, six per page, English small). Picking one starts a **normal conversation dialog** with the trainer playing the part ("Nuri Hoca garson oluyor"). Technically a scene becomes a quest-shaped object, the same trick `chatTopic()` uses (`game4.js:248`), so the existing `quest` dialog, corrections, thumbs and XP all apply. Simple/Natural follows the adaptive tier; there is no level switch.
+A trainer or the desk offers `Prova yapalım · Let's rehearse`. It opens a list of scenes as normal numbered options (`Kafede`, `Komşuyla`, `Taksi`…, six per page, English small). Picking one starts a **normal conversation dialog** with the trainer playing the part ("Nuri Hoca garson oluyor"). Technically a scene becomes a quest-shaped object, the same trick `chatTopic()` uses (`beats.js`), so the existing `quest` dialog, corrections, thumbs and XP all apply. Simple/Natural follows the adaptive tier; there is no level switch.
 
 ---
 
@@ -438,7 +438,7 @@ Priority when more than two apply: full bag, restless, requests.
 
 **Word XP in the world**
 
-- After any correct recall (catch, training, a chat that used the word), a small tag rises from the player: `ev +XP`, and on a level change `ev Lv 5` with the `level` sfx. On level-up the tag flies to the satchel (the fly animation exists: `book.js:56`, `game18.js:104`).
+- After any correct recall (catch, training, a chat that used the word), a small tag rises from the player: `ev +XP`, and on a level change `ev Lv 5` with the `level` sfx. On level-up the tag flies to the satchel (the fly animation exists: `book.js:56`, `opening.js`).
 - When a stone is won, the reward card states the kit payoff ("37 kelimen yeni şekiller alabilir") and the satchel bumps with a gem.
 - Restless words also appear as sparkles near the player in the morning (already proposed in the review); the chip is the persistent version of that.
 
@@ -452,20 +452,20 @@ Priority when more than two apply: full bag, restless, requests.
 
 | Today | Fate | New home |
 |---|---|---|
-| `dlgPMenu` tiles (`game4.js:205`) | replaced | bag frame + pocket registry (`bag.js`) |
-| `openSozdex`, `seenList` (`game2.js:235,320`), `.dex` CSS | retired | Kelimelerim |
-| `openWord` (`game2.js:241`) | retired | word card |
-| `dlgPhr` (`game18.js:112`) | moved | Sözler chip |
-| `openBag`, `skillRows`, `journey`, `peopleHtml`, `levelHtml`, `bookHtml` (`game.js:733-757`, `game3.js:279,310`, `book.js:120`) | retired as sheets; data helpers reused | Günlük, Harita, Sen card |
-| `openStones`, `openTrials` (`game2.js:249,255`) | retired | Ek Taşları; trials start from people only |
-| `sheet()` and `#sheet` (`game2.js:234`) | retired once the above are gone (`peek` for rule popups moves to the grammar note card) | — |
+| `dlgPMenu` tiles (`beats.js`) | replaced | bag frame + pocket registry (`bag.js`) |
+| `openSozdex`, `seenList` (`words.js`), `.dex` CSS | retired | Kelimelerim |
+| `openWord` (`words.js`) | retired | word card |
+| `dlgPhr` (`opening.js`) | moved | Sözler chip |
+| `openBag`, `skillRows`, `journey`, `peopleHtml`, `levelHtml`, `bookHtml` (`game.js:733-757`, `talk.js`, `book.js:120`) | retired as sheets; data helpers reused | Günlük, Harita, Sen card |
+| `openStones`, `openTrials` (`words.js`) | retired | Ek Taşları; trials start from people only |
+| `sheet()` and `#sheet` (`words.js`) | retired once the above are gone (`peek` for rule popups moves to the grammar note card) | — |
 | `dlgBook` (`book.js:76`) | kept, rendered inside the frame, list paged | pocket 3 |
 | `vMe` (`app.js:855`) | retired | Ayarlar, Günlük, desk |
 | `vToday`, `vTalk`, `vConv`, `vConvSum`, `vLab`, `vDrill` | retired | Günlük › Bugün, Prova |
 | `vRules`, `vRule` | content kept, rendered as the Dilbilgisi notu card | stone card |
 | `vSession`/`vSummary` (`startDrill`) | used only by trials and placement until B5, then retired | `train` dialog |
 | `vHands` | kept, re-skinned header | desk |
-| `nazarPractice`, `startTraining` (`game4.js:191,197`, already just `trainStart()`) | deleted | `trainStart()` |
+| `nazarPractice`, `startTraining` (`beats.js`, already just `trainStart()`) | deleted | `trainStart()` |
 | Actions `g-nazar`, `g-talkp`, `g-settings`, `g-bag`, `g-daily`, `g-sozdex`, `g-stones`, `g-phr`, `g-wdrill` | kept as thin aliases that open the right pocket (so old tips, tests and copy keep working), then removed | `bagOpen(pocket, chip)` |
 | Tab bar and study-app chrome (`TABS`, `app.js:336`; "◀ World", streak badge) | removed with the last view | — |
 
@@ -518,26 +518,26 @@ Total: about 9 days. B1–B4 (6 days) remove every study-app screen a normal pla
 ### B1: frame, Kelimelerim, HUD (2 days)
 
 - **`bag.js` (new):** `definePocket`, `bagOpen(pocket, chip)`, `dlgBagFrame(D)`, `bagAct(a, t)`, `bagKeys(e)`; `wordLv`, `wordXp`; the Kelimelerim pocket (grid, "+N daha" card, word card, Sözler). Styles in a `<style>` block as `loop.js` does, or in `template.html` next to `.pm`.
-- **`game14.js`:** new pixel rows: `BAG_PX`, `CARD_PX`, `JOURNAL_PX`, `MAP_PX`, `GEAR_PX`, `BANG_PX`, `LOCK_PX`, `STAR_PX`.
+- **`icons.js`:** new pixel rows: `BAG_PX`, `CARD_PX`, `JOURNAL_PX`, `MAP_PX`, `GEAR_PX`, `BANG_PX`, `LOCK_PX`, `STAR_PX`.
 - **`game.js` `hud()`:** satchel icon instead of `☰`; remove the Kese pill; add the chip column (`hudChips()`).
-- **`game4.js`:** `dlgPMenu` returns the frame (or `g-pmenu` calls `bagOpen()`); `dlgWild` "full" card copy ("Çantan doldu…", and "☰ → Nazar" becomes "Çalış"); delete `startTraining`/`nazarPractice` bodies.
-- **`game8.js`:** route keys to `bagKeys` when `DLG.kind === 'bag'` (1–6, Tab, edge page-turn); add `R`.
+- **`beats.js`:** `dlgPMenu` returns the frame (or `g-pmenu` calls `bagOpen()`); `dlgWild` "full" card copy ("Çantan doldu…", and "☰ → Nazar" becomes "Çalış"); delete `startTraining`/`nazarPractice` bodies.
+- **`keys.js`:** route keys to `bagKeys` when `DLG.kind === 'bag'` (1–6, Tab, edge page-turn); add `R`.
 - **Aliases:** `g-sozdex` → `bagOpen('words')`, `g-phr` → `bagOpen('words', 'phr')`, `g-nazar` → `trainStart()`. The other pockets show a temporary list of the old tiles' remaining entries (Günlük, Ek Taşları, Ayarlar still open their old screens) so nothing is lost mid-migration.
-- **Copy sweep:** every "Kese", "pouch", "Word index", "wild" label in `game.js`, `game2.js`, `game4.js`, `game6.js` (tips), `game13.js`, `loop.js`.
-- **Storybook (`game16.js`):** replace "Bag · pause menu" and "Panel · Kese" with: `Bag · words (empty)`, `Bag · words (grid, restless + new)`, `Bag · words page 2 + more tile`, `Bag · more-here card`, `Bag · word card`, `Bag · word card, locked forms`, `Bag · phrases`, `Bag · phrases (empty)`, `HUD · chips`.
-- **Tests:** new `tests/shoot45.py`: open with Esc; walk pockets with 1–6; Tab chips; arrow across a page edge; open a word; Esc back twice. At 390×844, 360×640 and 1280×800 assert for each state: `#sheet` hidden or absent, `VIEW === 'world'`, `.dbox.scrollHeight <= .dbox.clientHeight`, no emoji in `.dbox.textContent`, at most 3 distinct font sizes. Update `shoot12`, `15`, `18`, `20`, `21`, `24`, `26`, `27`, `43` and `audit.py` where they click `g-sozdex`, `g-bag`, `g-pmenu` or read `#sheet`.
+- **Copy sweep:** every "Kese", "pouch", "Word index", "wild" label in `game.js`, `words.js`, `beats.js`, `onboarding.js` (tips), `train.js`, `loop.js`.
+- **Storybook (`storybook.js`):** replace "Bag · pause menu" and "Panel · Kese" with: `Bag · words (empty)`, `Bag · words (grid, restless + new)`, `Bag · words page 2 + more tile`, `Bag · more-here card`, `Bag · word card`, `Bag · word card, locked forms`, `Bag · phrases`, `Bag · phrases (empty)`, `HUD · chips`.
+- **Tests:** new `games/nazar-tr/tests/shoot45.py`: open with Esc; walk pockets with 1–6; Tab chips; arrow across a page edge; open a word; Esc back twice. At 390×844, 360×640 and 1280×800 assert for each state: `#sheet` hidden or absent, `VIEW === 'world'`, `.dbox.scrollHeight <= .dbox.clientHeight`, no emoji in `.dbox.textContent`, at most 3 distinct font sizes. Update `shoot12`, `15`, `18`, `20`, `21`, `24`, `26`, `27`, `43` and `audit.py` where they click `g-sozdex`, `g-bag`, `g-pmenu` or read `#sheet`.
 
 ### B2: settings and saving (1.5 days)
 
-**Shipped 2026-12-14** in `settings.js` (not `bag.js`), with the title screen in `game18.js` and tests in `tests/shoot47.py`. Extras beyond this plan: a returning player's title shows a progress line and `New game` (confirm card); New game on the standalone server first signs the browser out of its old player (`ekAccount.newPlayer()` → `POST /api/signout`) so the save code still restores the old game; a one-time "Save your progress?" card after the first quest.
+**Shipped 2026-12-14** in `settings.js` (not `bag.js`), with the title screen in `opening.js` and tests in `games/nazar-tr/tests/shoot47.py`. Extras beyond this plan: a returning player's title shows a progress line and `New game` (confirm card); New game on the standalone server first signs the browser out of its old player (`ekAccount.newPlayer()` → `POST /api/signout`) so the save code still restores the old game; a one-time "Save your progress?" card after the first quest.
 
 - **`bag.js`:** the Ayarlar pocket; row component `setRow(k, values)`; cards `savecode`, `restore`, `newgame`, `studied`, `backup`, `aikey`.
 - **`app.js`:** extract the reset body (`case 'reset'`, `app.js:965-970`) and the JSON copy/restore into functions (`newGame()`, `backupCopy()`, `backupRestore(text)`) that both old and new UI call; add `S.settings.big` handling (class on `#dlg`).
-- **`game18.js` `showTitle`:** the `Kodum var` link and restore card for new players.
+- **`opening.js` `showTitle`:** the `Kodum var` link and restore card for new players.
 - **`feedback.js`:** opened from Ayarlar; its `×` returns to the bag.
 - **`game.js`:** `g-settings` → `bagOpen('settings')`; `g-music` stays for the `N` key.
 - **Storybook:** `Settings · sound`, `· play`, `· save (account)`, `· save (no account)`, `Save code · first time`, `Save code · already have one`, `Save code · new code confirm`, `Restore · input`, `Restore · wrong code`, `New game · confirm`, `Title · new player with code link`.
-- **Tests:** new `tests/shoot46.py` with a mocked `window.ekAccount` (first-time code, existing code, rotate, restore ok/invalid/slow down/offline, `creditsLeft` 0 and .5); every toggle changes `S.settings` and plays; new game clears and returns to the title. `tests/standalone_accounts.py` gains one end-to-end restore through the UI.
+- **Tests:** new `games/nazar-tr/tests/shoot46.py` with a mocked `window.ekAccount` (first-time code, existing code, rotate, restore ok/invalid/slow down/offline, `creditsLeft` 0 and .5); every toggle changes `S.settings` and plays; new game clears and returns to the title. `engine/tests/standalone_accounts.py` gains one end-to-end restore through the UI.
 
 ### B3: journal and map (1.5 days)
 
@@ -551,13 +551,13 @@ Total: about 9 days. B1–B4 (6 days) remove every study-app screen a normal pla
 
 - **`bag.js`:** Ek Taşları pocket and stone card; `noteCard(id)` that pages `vRule`'s content (split the rule's sections into pages; reuse `E.RULE[id]` fields).
 - **`book.js`:** `dlgBook` renders its body only (the frame draws the header); 7-row paging; remove the grammar link; `g-grammar` → `bagOpen('stones')`.
-- **`game2.js`:** delete `openStones`, `openTrials`, `openWord`, `openSozdex`, `sheet` once nothing calls them; trials start only from trainer and desk menus.
+- **`words.js`:** delete `openStones`, `openTrials`, `openWord`, `openSozdex`, `sheet` once nothing calls them; trials start only from trainer and desk menus.
 - **Storybook:** `Stones · grid`, `· stone card (owned)`, `· stone card (not yet)`, `Grammar note · page 1`, `Book · list paged`, `Book · reader` (exists).
 - **Tests:** `shoot36` covers the states; `shoot43` (the book scenario) re-pointed at the framed book.
 
 ### B5: the world takes over practice (2 days)
 
-- **`game13.js`:** `Prova` on the desk and trainers; scene list dialog; scenes as quest-shaped objects (move the `SCENES` data, `app.js:369`, into the game files); stone trials and placement as `train` rounds in pick mode (`trainStart({ trial: id })`, `trainStart({ placement: 1 })`) with the same pass rules as today.
+- **`train.js`:** `Prova` on the desk and trainers; scene list dialog; scenes as quest-shaped objects (move the `SCENES` data, `app.js:369`, into the game files); stone trials and placement as `train` rounds in pick mode (`trainStart({ trial: id })`, `trainStart({ placement: 1 })`) with the same pass rules as today.
 - **`app.js`:** delete `vToday`, `vTalk`, `vConv`, `vConvSum`, `vLab`, `vMe`, `vDrill`, `vSession`, `vSummary`, `vRules`, `vRule`, the tab bar, and their actions; keep `vHands` with a wood-plate header. Delete the matching CSS in `template.html`.
 - **Lint (add to `tests/audit.py`):** fail if any `go('` target other than `world` and `hands` remains, and if `#sheet` is created anywhere.
 - **Storybook:** `Rehearsal · scene list`, `Rehearsal · in a scene`, `Stone trial · question`, `Stone trial · won`, `Placement · question`.

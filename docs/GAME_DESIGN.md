@@ -30,7 +30,7 @@ The design also matches real acquisition:
 
 1. **Word power tiers.** Each catchable item has a power set by length, number of suffixes and rarity. It can spawn only if all its suffixes belong to rules the player owns. Power tiers map to areas and to rarity (r1–r3). Plan: S5b resource tables, G1 frequency generator (with `E.build` forms gated by owned rules).
 2. **Word levels.** The visible level comes from SRS strength (`strength()`, card `ease`/`ivl`/`reps`). Training (the trainer's practice rounds) levels words up. Restless or due words "miss you" and come back in the wild as review encounters. Plan: S5a pouch/train activities, S5b review re-encounters.
-3. **Grammar gyms.** One gym per rule cluster, run by a character who fits the rule (bible §6: grammar names come only from trainers). Built on the existing battle (`game17.js`, the muhtar). Winning sets `g.rules[id]`, which unlocks:
+3. **Grammar gyms.** One gym per rule cluster, run by a character who fits the rule (bible §6: grammar names come only from trainers). Built on the existing battle (`engine/core/battle.js`, the muhtar). Winning sets `g.rules[id]`, which unlocks:
    - the new forms in drills and spawns
    - new reply ideas the AI may expect
    - possibly an area link
