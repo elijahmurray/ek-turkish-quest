@@ -95,40 +95,74 @@
     open: ['Aa, ekmekler geldi! Hâlâ sıcak. Sağ ol, evladım.', 'Oh, the bread’s here! Still warm. Thank you, dear.'],
     opts: [['Rica ederim!', 'You’re welcome!', 1], ['Hoş bulduk!', 'Glad to be here!', 0], ['Geçmiş olsun.', 'Get well soon.', 0]],
     why: '“Rica ederim” is how you answer “thank you”.',
+    /* stage 1: a beginner isn't picking a formula yet; Ayşe asks what you'll eat, you name a food you've caught */
+    stage: 1,
+    steps: [{ ask: ['Aa, ekmekler geldi! Hâlâ sıcak. Sağ ol, evladım. Hadi, sofraya! Ne yersin? Peynir mi, yumurta mı?', 'Oh, the bread’s here! Still warm. Thank you, dear. Come on, to the table! What will you have? Cheese or eggs?'],
+      ok: ['peynir', 'yumurta', 'süt', 'ekmek', 'elma', 'zeytin', 'domates', 'bal', 'börek', 'çay', 'su$', 'ikisi'],
+      chips: [['peynir', 'cheese'], ['yumurta', 'egg'], ['süt', 'milk']],
+      miss: ['Ne yersin, kuzum? Peynir mi, yumurta mı? Bir kelime yeter!', 'What will you have, dear? Cheese or eggs? One word is enough!'] }],
+    win: ['Al, buyur! Sıcak ekmekle çok güzel olur. Afiyet olsun, evladım!', 'Here you go! It’s lovely with warm bread. Enjoy your meal, dear!'],
+    learn: [['Rica ederim.', 'You’re welcome.'], ['Afiyet olsun!', 'Enjoy your meal!']],
   });
 
   Object.assign(Q('q3'), {
-    goal: 'Order a tea, then ask Hasan Amca if he knew Nermin.',
-    success: 'the learner ordered tea in Turkish AND asked whether he knew Nermin (e.g. Nermin’i tanıyor musunuz?)',
-    open: ['Hoş geldin, evlat! Otur, otur. Ne içersin?', 'Welcome, kid! Sit, sit. What’ll you have?'],
+    goal: 'Order a tea, then talk to Hasan Amca about Nermin. One word at a time is fine: “çay”, “Nermin”.',
+    success: 'the learner ordered tea in Turkish (just "çay" counts) AND brought up Nermin: asked whether he knew her (Nermin’i tanıyor musunuz?) or told him she is their grandmother (just "Nermin" in answer to "whose grandchild are you?" counts)',
+    open: ['Hoş geldin, evlat! Otur, otur. Ne içersin? Çay mı, kahve mi?', 'Welcome, kid! Sit, sit. What’ll you have? Tea or coffee?'],
     opts: [['Bir çay, lütfen. Nermin’i tanıyor musunuz? O benim babaannem.', 'A tea, please. Do you know Nermin? She’s my grandmother.', 1], ['Bir çay, lütfen.', 'A tea, please.', 0], ['İyiyim, teşekkürler.', 'I’m fine, thanks.', 0]],
-    win: ['Nermin mi?… Tabii tanırım. Okul arkadaşımdı. Otur evlat, anlatayım.', 'Nermin?… Of course I know her. We were at school together. Sit down, kid. Let me tell you.'],
+    win: ['Nermin mi?… Demek Nermin’in torunusun! Tabii tanırım. Okul arkadaşımdı. Otur evlat, anlatayım.', 'Nermin?… So you’re Nermin’s grandchild! Of course I know her. We were at school together. Sit down, kid. Let me tell you.'],
+    stage: 1,
+    steps: [
+      { ok: ['çay'], chips: [['çay', 'tea'], ['kahve', 'coffee'], ['su', 'water']],
+        no: { kahve: ['Kahve mi? Yok, evlat. Burası çay bahçesi! Çay içer misin?', 'Coffee? No, kid. This is a tea garden! Will you have tea?'],
+          'su$': ['Su mu? Su var, ama çay daha güzel! Çay içer misin?', 'Water? There’s water, but tea is nicer! Will you have tea?'] },
+        miss: ['Ne içersin, evlat? Çay mı?', 'What’ll you drink, kid? Tea?'],
+        then: ['Bir çay geliyor! Buyur, taze demledim. Sen Ayşe’nin misafirisin… Ama bu gözler… Sen kimin torunusun?', 'One tea coming up! Here, freshly brewed. You’re Ayşe’s guest… But those eyes… Whose grandchild are you?'] },
+      { ok: ['nermin', 'babaanne'], chips: [['Nermin', 'Nermin (your grandmother)'], ['Ayşe', 'Ayşe'], ['Mehmet', 'Mehmet']],
+        no: { 'ayşe': ['Ayşe mi? Ayşe’nin misafirisin, biliyorum. Ama babaannen kim, evlat?', 'Ayşe? You’re Ayşe’s guest, I know. But who’s your grandmother, kid?'],
+          mehmet: ['Mehmet Usta mı? Hiç sanmam! Babaannen kim, evlat?', 'Mehmet Usta? I doubt it! Who’s your grandmother, kid?'] },
+        miss: ['Babaannen kim, evlat? Adı ne?', 'Who’s your grandmother, kid? What’s her name?'] },
+    ],
     nudge: ['Çayın geliyor, evlat. Başka bir şey?', 'Your tea’s coming, kid. Anything else?'],
     learn: [['Bir çay, lütfen.', 'A tea, please.'], ['Nermin’i tanıyor musunuz?', 'Do you know Nermin?'], ['O benim babaannem.', 'She’s my grandmother.']],
   });
 
   /* q4: CAREER_Q4 fills opts[0] and win when you open it — the career line is plain and generic now (no hard-coded company) */
   Object.assign(CAREER_Q4, {
-    ent: ['Ben girişimciyim. Bir şirket kuruyorum.', 'I’m an entrepreneur. I’m starting a company.', 'Vay be! Patron musun yani? Süper!', 'Wow! So you’re the boss? Awesome!'],
-    mus: ['Ben müzisyenim. Bağlama çalıyorum.', 'I’m a musician. I play the bağlama.', 'Vay be! Bana bir şarkı çalar mısın?', 'Wow! Will you play me a song?'],
-    chef: ['Ben aşçıyım. Türk yemekleri yapıyorum.', 'I’m a chef. I cook Turkish food.', 'Vay be! Ayşe Teyze’den iyi mi? Ona söylemem!', 'Wow! Better than Ayşe Teyze? I won’t tell her!'],
+    ent: ['Ben girişimciyim. Bir şirket kuruyorum.', 'I’m an entrepreneur. I’m starting a company.', 'Vay be! Girişimcisin, yani bir şirket kuruyorsun! Patron musun? Süper!', 'Wow! You’re an entrepreneur, so you’re starting a company! Are you the boss? Awesome!'],
+    mus: ['Ben müzisyenim. Bağlama çalıyorum.', 'I’m a musician. I play the bağlama.', 'Vay be! Müzisyensin, yani bağlama çalıyorsun! Bana bir şarkı çalar mısın?', 'Wow! You’re a musician, so you play the bağlama! Will you play me a song?'],
+    chef: ['Ben aşçıyım. Türk yemekleri yapıyorum.', 'I’m a chef. I cook Turkish food.', 'Vay be! Aşçısın, yani yemek yapıyorsun! Ayşe Teyze’den iyi mi? Ona söylemem!', 'Wow! You’re a chef, so you cook! Better than Ayşe Teyze? I won’t tell her!'],
   });
   Object.assign(Q('q4'), {
     goal: 'Ali wants to know what you do. Tell him.',
-    success: 'the learner said what they do (their job or what they are working on) in at least one sentence',
-    open: ['{abi}! Muhtar Bey seni arıyor. Ama önce söyle: ne iş yapıyorsun?', 'Hey, {bro}! The muhtar is looking for you. But first, tell me: what do you do?'],
+    success: 'the learner said what they do: their job with "-(y)Im" (e.g. "girişimciyim", "aşçıyım") is enough, or a sentence about their work',
+    open: ['{abi}! Muhtar Bey seni arıyor. Ama önce söyle: ne iş yapıyorsun? Futbolcu musun? Aşçı mısın?', 'Hey, {bro}! The muhtar is looking for you. But first, tell me: what do you do? Are you a footballer? A cook?'],
     opts: [[CAREER_Q4.ent[0], CAREER_Q4.ent[1], 1], ['Muhtar Bey nerede?', 'Where is the muhtar?', 0], ['Bilmiyorum.', 'I don’t know.', 0]],
     win: [CAREER_Q4.ent[2], CAREER_Q4.ent[3]],
     nudge: ['Hadi {abi}, söyle! Ne iş yapıyorsun?', 'Come on, tell me! What do you do?'],
     gate: ['Şimdi maç var, {abi}! Sonra gel, konuşuruz.', 'There’s a match on now! Come back later and we’ll talk.'],
     learn: [['Ne iş yapıyorsun?', 'What do you do (for work)?'], ['Vay be!', 'Wow!'], ['Süper!', 'Awesome!']],
+    /* stage 2: your job word + "-(y)Im" (girişimciyim); the job word waits in a basket by the football field */
+    stage: 2,
+    steps: [{ ok: ['girişimci', 'müzisyen', 'aşçı', 'şirket', 'bağlama', 'gitar', 'yemek'],
+      chips: [['{mesleğim}.', 'I’m a … (your work).'], ['Futbolcuyum.', 'I’m a footballer.'], ['Bilmiyorum.', 'I don’t know.']],
+      no: { futbolcu: ['Futbolcu mu? Yok artık! Futbolcu benim, {abi}! Hadi, gerçekten ne iş yapıyorsun?', 'A footballer? No way! I’m the footballer! Come on, what do you really do?'],
+        bilmiyorum: ['Bilmiyor musun? Hadi {abi}! Girişimci misin? Müzisyen misin? Aşçı mısın?', 'You don’t know? Come on! Are you an entrepreneur? A musician? A cook?'] },
+      miss: ['Hadi {abi}, söyle! Girişimci misin? Müzisyen misin? Aşçı mısın?', 'Come on, tell me! Are you an entrepreneur? A musician? A cook?'] }],
   });
 
   Object.assign(Q('q5'), {
     goal: 'Your father wants a photo of Nermin’s house, and your phone is nearly dead. Ask Hüseyin for a charger.',
-    open: ['Buyurun, ne lazım? Her şey var!', 'Come in, what do you need? I’ve got everything!'],
+    success: 'the learner said they need a charger or asked if he has one: just "şarj aleti" counts',
+    open: ['Buyurun, ne lazım? Her şey var! Su mu, pil mi, şarj aleti mi?', 'Come in, what do you need? I’ve got everything! Water, batteries, a charger?'],
     opts: [['Bana bir şarj aleti lazım. Var mı?', 'I need a phone charger. Do you have one?', 1], ['Geçmiş olsun.', 'Get well soon.', 0], ['Ne kadar?', 'How much?', 0]],
-    win: ['Var tabii! Şu rafta, buyurun. İki yüz lira.', 'Of course! On that shelf, here you go. Two hundred lira.'],
+    win: ['Şarj aleti lazım, tabii! Var, şu rafta. Buyurun. İki yüz lira.', 'You need a charger, of course! I’ve got one, on that shelf. Here you go. Two hundred lira.'],
+    /* stage 2: a two-word chunk (şarj aleti); his answer models the next one, “… lazım” */
+    stage: 2,
+    steps: [{ ok: ['şarj'], chips: [['şarj aleti', 'phone charger'], ['telefon', 'phone'], ['ekmek', 'bread']],
+      no: { telefon: ['Telefon mu? Telefonunuz var… ama şarjı bitmiş galiba. Şarj aleti mi lazım?', 'A phone? You have a phone… but its battery’s dead, I think. Do you need a charger?'],
+        ekmek: ['Ekmek mi? Ekmek fırında, Mehmet Usta’da. Bende su var, pil var, şarj aleti var…', 'Bread? Bread is at the bakery, at Mehmet Usta’s. I have water, batteries, chargers…'] },
+      miss: ['Ne lazım? Şarj aleti mi? Söyleyin, bulurum.', 'What do you need? A charger? Tell me, I’ll find it.'] }],
     nudge: ['Ne lazım? Söyleyin, bulurum.', 'What do you need? Tell me, I’ll find it.'],
     learn: [['Bana bir şarj aleti lazım.', 'I need a phone charger.'], ['Var mı?', 'Do you have one?'], ['Şu rafta.', 'On that shelf.']],
   });
@@ -136,10 +170,21 @@
   /* q6: why ask a fisherman? Because Kemal rides that bus to the fish market every Tuesday (C11). No letter for tickets (P3). */
   Object.assign(Q('q6'), {
     goal: 'Kemal goes to Limanlı on Tuesdays. Ask him what time the bus leaves.',
-    success: 'the learner asked when the bus to Limanlı (or the town) leaves',
-    open: ['Salı günleri Limanlı’ya balık götürürüm. Sen de mi gidiyorsun?', 'On Tuesdays I take fish to Limanlı. Are you going too?'],
+    success: 'the learner asked when the bus to Limanlı (or the town) leaves: just "Saat kaçta?" counts',
+    open: ['Salı günleri Limanlı’ya balık götürürüm. Sen de Limanlı’ya mı gidiyorsun?', 'On Tuesdays I take fish to Limanlı. Are you going to Limanlı too?'],
     opts: [['Evet! Limanlı otobüsü saat kaçta kalkıyor?', 'Yes! What time does the Limanlı bus leave?', 1], ['Balık var mı?', 'Are there any fish?', 0], ['Deniz çok güzel.', 'The sea is lovely.', 0]],
-    win: ['Sabah dokuzda kalkar. Ama Erol hep beş dakika geç gelir!', 'It leaves at nine in the morning. But Erol is always five minutes late!'],
+    win: ['Saat kaçta mı? Sabah dokuzda kalkar. Ama Erol hep beş dakika geç gelir!', 'What time? It leaves at nine in the morning. But Erol is always five minutes late!'],
+    /* stage 2 → 3: “Limanlı’ya” (word + suffix), then the fixed phrase “Saat kaçta?” */
+    stage: 3,
+    steps: [
+      { ok: ['evet', 'limanlı', 'gidiyorum', 'istanbul'], chips: [['Evet!', 'Yes!'], ['Limanlı’ya.', 'To Limanlı.'], ['Hayır.', 'No.']],
+        no: { 'hayır': ['Hayır mı? Ama Ali dedi ki İstanbul’a gidiyorsun! İstanbul yolu Limanlı’dan geçer.', 'No? But Ali said you’re going to Istanbul! The road to Istanbul goes through Limanlı.'] },
+        miss: ['Limanlı’ya mı gidiyorsun? Evet mi, hayır mı?', 'Are you going to Limanlı? Yes or no?'],
+        then: ['Güzel! Otobüs sabah kalkıyor. Ama saati biliyor musun?', 'Nice! The bus leaves in the morning. But do you know the time?'] },
+      { ok: ['kaçta', 'kaçda', 'saat', 'ne zaman', 'bilmiyorum'], chips: [['Saat kaçta?', 'At what time?'], ['Bilmiyorum.', 'I don’t know.'], ['Evet.', 'Yes.']],
+        no: { evet: ['Biliyor musun? Söyle o zaman! … Ha ha, bilmiyorsun! Bana sor: “Saat kaçta?”', 'You know? Go on, tell me! … Ha, you don’t! Ask me: “What time?”'] },
+        miss: ['Otobüsün saatini sor bana. “Saat kaçta?”', 'Ask me the bus time. “What time?”'] },
+    ],
     nudge: ['Bir yere mi gidiyorsun? Nereye?', 'Going somewhere? Where to?'],
     learn: [['Saat kaçta?', 'At what time?'], ['Sabah dokuzda.', 'At nine in the morning.'], ['Limanlı’ya', 'to Limanlı']],
   });
@@ -165,29 +210,64 @@
      coast road (road.js / story_road.js) and takes your bag; once you've walked it, the dolmuş is fast travel. */
   Object.assign(Q('q8'), {
     goal: 'Buy a ticket to Limanlı for tomorrow morning.',
-    open: ['Nereye gidiyorsun, kardeşim?', 'Where are you headed, mate?'],
+    success: 'the learner asked for a ticket to Limanlı: "Limanlı’ya bir bilet, lütfen" or even just "bilet" counts',
+    open: ['Nereye gidiyorsun, kardeşim? Limanlı’ya mı? Bilet mi lazım?', 'Where are you headed, mate? To Limanlı? Need a ticket?'],
     opts: [['Limanlı’ya bir bilet, lütfen. Yarın sabah.', 'One ticket to Limanlı, please. Tomorrow morning.', 1], ['İstanbul’a gidiyorum!', 'I’m going to Istanbul!', 0], ['Merhaba!', 'Hello!', 0]],
     win: ['Bilet mi? Dolmuş bugün dolu, kardeşim! Sahil yolundan yürü, çok güzel. Çantanı ben getiririm.', 'A ticket? The dolmuş is full today, mate! Walk the coast road, it’s beautiful. I’ll bring your bag.'],
     nudge: ['İstanbul’a direkt otobüs yok. Önce Limanlı’ya gitmen lazım. Bilet ister misin?', 'There’s no direct bus to Istanbul. You have to go to Limanlı first. Want a ticket?'],
+    /* stage 3: a fixed phrase (after the muhtar's sentences, the shop phrase is easy) */
+    stage: 3,
+    steps: [{ ok: ['bilet', 'limanlı'], chips: [['Limanlı’ya bir bilet, lütfen.', 'One ticket to Limanlı, please.'], ['Bir bilet, lütfen.', 'One ticket, please.'], ['İstanbul’a gidiyorum!', 'I’m going to Istanbul!']],
+      no: { istanbul: ['İstanbul’a direkt otobüs yok. Önce Limanlı’ya gitmen lazım. Bilet ister misin?', 'There’s no direct bus to Istanbul. You have to go to Limanlı first. Want a ticket?'] },
+      miss: ['Bilet mi? Limanlı’ya mı? Söyle, kardeşim!', 'A ticket? To Limanlı? Tell me, mate!'] }],
   });
 
   /* ---------- career side quests ---------- */
   Object.assign(Q('qc_ent'), {
-    open: ['Ah, işler bu ara biraz yavaş…', 'Ah, business is a bit slow these days…'],
+    goal: 'Business is slow for Hüseyin. Suggest an idea: even one word, like “internet”, helps.',
+    success: 'the learner suggested an idea for his shop (even one word like "internet" or "reklam" counts), or asked how business is going and suggested something',
+    open: ['Ah, işler bu ara biraz yavaş… Siz girişimcisiniz, değil mi? Bir fikriniz var mı? İnternet mi, reklam mı?', 'Ah, business is a bit slow these days… You’re an entrepreneur, right? Any ideas? The internet? Ads?'],
     opts: [['İşler nasıl? İnternetten de satabilirsiniz!', 'How’s business? You could sell online too!', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Geçmiş olsun.', 'Get well soon.', 0]],
-    win: ['Vay, iyi fikir! Bana yardım eder misiniz?', 'Oh, good idea! Will you help me?'],
+    win: ['İnternetten satmak mı? Vay, iyi fikir! İnternetten de satabilirim! Bana yardım eder misiniz?', 'Sell online? Oh, good idea! I could sell online too! Will you help me?'],
     nudge: ['Hıh… Siz ne düşünüyorsunuz?', 'Hmm… What do you think?'],
+    /* stage 3: one idea word, or the phrase “İnternetten satın!”; the idea word glows in the square for an entrepreneur */
+    stage: 3,
+    steps: [{ ok: ['internet', 'reklam', 'instagram', 'online', 'indirim', 'satın', 'sat$', 'satabilirsiniz'],
+      chips: [['İnternet!', 'The internet!'], ['İnternetten satın!', 'Sell online!'], ['Geçmiş olsun.', 'Sorry to hear that.']],
+      no: { 'geçmiş': ['Sağ olun… Ama “geçmiş olsun” yetmez! Bir fikir lazım. İnternet mi, reklam mı?', 'Thanks… But sympathy isn’t enough! I need an idea. The internet? Ads?'] },
+      miss: ['Bir fikir… İnternet mi? Reklam mı? Ne dersiniz?', 'An idea… The internet? Ads? What do you say?'] }],
   });
   Object.assign(Q('qc_mus'), {
     open: ['{abi}, bugün benim doğum günüm! On yaşındayım!', 'Guess what, today’s my birthday! I’m ten!'],
     opts: [['İyi ki doğdun Ali! Sana bir şarkı çalayım mı?', 'Happy birthday, Ali! Shall I play you a song?', 1], ['Geçmiş olsun!', 'Get well soon!', 0], ['Afiyet olsun!', 'Enjoy your meal!', 0]],
-    win: ['Evet evet! Çal {abi}, çal!', 'Yes, yes! Play, play!'],
+    goal: 'It’s Ali’s birthday. Wish him a happy birthday, then offer to play him something.',
+    success: 'the learner wished him a happy birthday (İyi ki doğdun) and offered to play: just "şarkı" in answer to "what will you play me?" counts',
+    win: ['Şarkı mı? Evet evet! Bana bir şarkı çal, {abi}! Çal, çal!', 'A song? Yes, yes! Play me a song! Play, play!'],
     nudge: ['Hadi {abi}, bir şey söyle!', 'Come on, say something!'],
+    /* stage 3: the birthday formula, then one word (şarkı, which glows in the square for a musician) */
+    stage: 3,
+    steps: [
+      { ok: ['iyi ki', 'doğum günün', 'kutlu', 'tebrik'], chips: [['İyi ki doğdun!', 'Happy birthday! (lit. glad you were born)'], ['Geçmiş olsun!', 'Get well soon!'], ['Afiyet olsun!', 'Enjoy your meal!']],
+        no: { 'geçmiş': ['Geçmiş olsun mu? Ben hasta değilim, {abi}! Bugün doğum günüm!', 'Get well soon? I’m not sick! It’s my birthday!'],
+          afiyet: ['Afiyet olsun mu? Pasta yok ki! Bugün doğum günüm, {abi}!', 'Enjoy your meal? There’s no cake! It’s my birthday!'] },
+        miss: ['Doğum günümde ne denir, {abi}? “İyi ki doğdun!”', 'What do you say on someone’s birthday? “İyi ki doğdun!”'],
+        then: ['Teşekkürler {abi}! Sen müzisyensin, değil mi? Bana ne çalarsın? Şarkı mı, türkü mü?', 'Thanks! You’re a musician, right? What will you play me? A song? A folk song?'] },
+      { ok: ['şarkı', 'türkü', 'bağlama', 'gitar', 'çal'], chips: [['şarkı', 'song'], ['türkü', 'folk song'], ['Bir şarkı çalayım mı?', 'Shall I play a song?']],
+        miss: ['Ne çalarsın, {abi}? Şarkı mı?', 'What will you play? A song?'] },
+    ],
   });
   Object.assign(Q('qc_chef'), {
-    open: ['Benim böreğim Ayşe’ninkinden iyi, biliyor musunuz?', 'My börek is better than Ayşe’s, you know?'],
+    goal: 'Ask Mehmet Usta for his secret recipe. Even just “tarif” works.',
+    success: 'the learner asked for his recipe: just "tarif" in answer to his question counts, "Tarifinizi öğrenebilir miyim?" is the polite way',
+    open: ['Benim böreğim Ayşe’ninkinden iyi, biliyor musunuz? Ne istersiniz? Börek mi, tarif mi?', 'My börek is better than Ayşe’s, you know? What would you like? A börek, or the recipe?'],
     opts: [['Tarifinizi öğrenebilir miyim?', 'May I learn your recipe?', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Ne kadar?', 'How much?', 0]],
-    win: ['Hmm… Peki, söyleyeyim. Ama Ayşe’ye söylemeyin!', 'Hmm… All right, I’ll tell you. But don’t tell Ayşe!'],
+    win: ['Tarif mi? Hmm… Peki, tarifimi söyleyeyim. Ama Ayşe’ye söylemeyin!', 'The recipe? Hmm… All right, I’ll tell you my recipe. But don’t tell Ayşe!'],
+    /* stage 1 (it comes right after the bread): one word; “tarif” glows in the square for a chef */
+    stage: 1,
+    steps: [{ ok: ['tarif'], chips: [['tarif', 'recipe'], ['börek', 'pastry'], ['ekmek', 'bread']],
+      no: { 'börek': ['Buyurun, bir börek, benden! … Ama siz aşçısınız. Tarif mi istiyorsunuz?', 'Here, a börek, on me! … But you’re a chef. Is it the recipe you want?'],
+        ekmek: ['Ekmek mi? Yine mi? Ha ha! Siz aşçısınız… Tarif mi istiyorsunuz?', 'Bread? Again? Ha! You’re a chef… Do you want the recipe?'] },
+      miss: ['Bir şey mi istiyorsunuz? Tarif mi?', 'Is there something you’d like? The recipe?'] }],
     nudge: ['Bir şey mi istiyorsunuz?', 'Is there something you’d like?'],
     learn: [['Tarifinizi öğrenebilir miyim?', 'May I learn your recipe?'], ['Kimseye söylemem!', 'I won’t tell anyone!']],
   });
@@ -197,17 +277,61 @@
   Object.assign(NPC.yusuf, { sub: 'arıcı · beekeeper', role: 'Yusuf, 24, a shy young beekeeper (arıcı) on the hill who knows every flower; blushes and trails off with "…", brave only with bees; speaks siz; says "Bal ister misiniz?", "Korkmayın…"; talks about bees, thyme honey, flowers and the hill; knows Nermin only from the stories she told the village children' });
   Object.assign(Q('qf1'), {
     goal: 'Fadime Nine grew up with Nermin. Ask her what Nermin was like as a girl.',
-    open: ['Sen Nermin’in torunusun! Aynı onun gibi bakıyorsun.', 'You’re Nermin’s grandchild! You look at things just the way she did.'],
+    success: 'the learner asked what Nermin was like (e.g. Nermin nasıl biriydi? / çocukken), or picked what to hear about her (even one word like "defter" or "okul" in answer to her question counts)',
+    open: ['Sen Nermin’in torunusun! Aynı onun gibi bakıyorsun. Gel, kuzum, otur. Acıktın mı? Yumurta mı, süt mü?', 'You’re Nermin’s grandchild! You look at things just the way she did. Come, dear, sit. Hungry? Eggs or milk?'],
     opts: [['Evet! Nermin çocukken nasıl biriydi?', 'Yes! What was Nermin like as a child?', 1], ['Çiftlik çok güzel.', 'The farm is lovely.', 0], ['Bir yumurta, lütfen.', 'An egg, please.', 0]],
-    win: ['Çok meraklıydı, çok da inatçı! Her kelimeyi bir deftere yazardı. Sen de ona benziyorsun.', 'So curious, and so stubborn! She wrote every word in a notebook. You take after her.'],
+    win: ['Okulda en akıllısı oydu. Çok meraklıydı, çok da inatçı! Her kelimeyi bir deftere yazardı. Sen de ona benziyorsun.', 'At school she was the cleverest. So curious, and so stubborn! She wrote every word in a notebook. You take after her.'],
+    /* stage 1: a food word you caught in the grass, then one word to choose her story (defter waits by her coop) */
+    stage: 1,
+    steps: [
+      { ok: ['yumurta', 'süt', 'ekmek', 'peynir', 'bal', 'zeytin', 'elma', 'domates', 'evet', 'çay', 'su$', 'ikisi'], chips: [['yumurta', 'egg'], ['süt', 'milk'], ['peynir', 'cheese']],
+        miss: ['Ne yersin, kuzum? Yumurta mı, süt mü? Bir kelime yeter.', 'What will you have, dear? Eggs or milk? One word is enough.'],
+        then: ['Al, ye, kuzum! Nermin de bunu çok severdi. Çocukken hep beraberdik. Ne anlatayım? Okulu mu, defterini mi?', 'Here, eat, dear! Nermin loved this too. As girls we were always together. What shall I tell you about? Her school, or her notebook?'] },
+      { ok: ['defter', 'okul', 'nermin', 'çocuk', 'anlat', 'nasıl'], chips: [['defter', 'notebook'], ['okul', 'school'], ['Nermin nasıl biriydi?', 'What was Nermin like?']],
+        miss: ['Ne anlatayım, kuzum? Defterini mi, okulu mu?', 'What shall I tell you about, dear? Her notebook, or school?'] },
+    ],
     nudge: ['Ne öğrenmek istersin, kuzum?', 'What would you like to know, dear?'],
     learn: [['Nasıl biriydi?', 'What was she like?'], ['çocukken', 'as a child'], ['Ona benziyorsun.', 'You take after her.']],
   });
   Object.assign(Q('qf2'), {
-    open: ['Merhaba… Bal ister misiniz?', 'Hi… Would you like some honey?'],
+    goal: 'Buy honey from Yusuf: how many jars, and which honey. “iki kavanoz” is enough to start.',
+    success: 'the learner said how many jars they want (a number or "bir kavanoz" counts) and which honey (even one word like "kekik" or "çiçek"), or asked which honey is best and the price of a jar',
+    open: ['Merhaba… Bal ister misiniz? Kaç kavanoz…?', 'Hi… Would you like some honey? How many jars…?'],
+    words: ['kekik'],
+    /* stage 2: a number + a noun (iki kavanoz; the jar is by his hives), then one word */
+    stage: 2,
+    steps: [
+      { ok: ['#num', 'kavanoz'], chips: [['bir kavanoz', 'one jar'], ['iki kavanoz', 'two jars'], ['Hayır, teşekkürler.', 'No, thanks.']],
+        no: { 'hayır': ['Şey… peki… Ama bir tadına bakın… Bir kavanoz?', 'Um… okay… But have a taste… One jar?'] },
+        miss: ['Kaç kavanoz…? Bir mi, iki mi?', 'How many jars…? One, or two?'],
+        then: ['Peki… Hangi bal…? Kekik balı mı, çiçek balı mı?', 'All right… Which honey…? Thyme honey, or flower honey?'] },
+      { ok: ['kekik', 'çiçek', 'en iyi', 'hangisi', 'hangi'], chips: [['kekik', 'thyme'], ['çiçek', 'flower'], ['Hangisi en iyisi?', 'Which one is best?']],
+        miss: ['Hangi bal…? Kekik mi, çiçek mi?', 'Which honey…? Thyme, or flower?'] },
+    ],
     win: ['Kekik balı en iyisi… Bir kavanoz iki yüz lira. Ama size… yüz seksen olsun.', 'Thyme honey is the best… A jar is two hundred lira. But for you… one-eighty.'],
     nudge: ['Hangi bal…? Kaç kavanoz…?', 'Which honey…? How many jars…?'],
   });
+
+  /* ---------- the words each quest asks for wait nearby before it's offered (GAME_DESIGN: "a quest never comes before
+     the player has the words it needs"). Concrete A1 only; the career words follow your path. ---------- */
+  WORDS.push(Wd('defter', 'notebook', 'notebooks', 1, 'C'), Wd('kekik', 'thyme', '', 1, 'M', { soft: 1 }),
+    Wd('girişimci', 'entrepreneur', 'entrepreneurs', 2, 'C', { career: 'ent' }), Wd('müzisyen', 'musician', 'musicians', 2, 'C', { career: 'mus' }),
+    Wd('aşçı', 'cook, chef', 'cooks', 1, 'C', { career: 'chef' }), Wd('internet', 'the internet', '', 2, 'M', { career: 'ent' }));
+  for (const w of ['defter', 'kekik', 'girişimci', 'müzisyen', 'aşçı', 'internet']) WDX[w] = WORDS.find(x => x.tr === w);
+  const JOBW = { ent: 'girişimci', mus: 'müzisyen', chef: 'aşçı' }, IDEAW = { ent: 'internet', mus: 'şarkı', chef: 'tarif' };
+  const QSPOTS = [
+    { m: 'village', k: 'pot', x: 12, y: 12, w: 'çay' },          // q3: the tea garden
+    { m: 'village', k: 'basket', x: 19, y: 14, w: 'telefon' },   // q5: by the bakkal
+    { m: 'village', k: 'basket', x: 20, y: 5, w: 'bilet' },      // q8: by Erol's dolmuş
+    { m: 'village', k: 'barrel', x: 18, y: 23, w: 'saat' },      // q6: on the beach, on the way to Kemal
+    { m: 'village', k: 'pot', x: 29, y: 3, w: 'kavanoz' },       // qf2: by Yusuf's hives
+    { m: 'village', k: 'basket', x: 33, y: 21, w: 'defter' },    // qf1: by Fadime's coop
+    /* q4: your own job word, in a basket by the football field, once you've chosen a path */
+    { m: 'village', k: 'basket', x: 8, y: 20, get w() { return JOBW[game().career || 'ent']; }, c: () => !!game().career },
+  ];
+  SPOTS.push(...QSPOTS); QSPOTS.forEach(sp => { MAPS.village.SOLID[sp.y][sp.x] = true; });
+  /* the career side quests' word (internet / şarkı / tarif) glows in the square once you've chosen a path */
+  SPOTS.push({ m: 'village', k: 'glow', x: 9, y: 14, get w() { return IDEAW[game().career || 'ent']; }, c: () => !!game().career, hint: 'in the square, once you’ve chosen your path' });
 
   /* careers: dreams people mention, not promised endings (P6) */
   Object.assign(CAREERS.ent, { blurb: 'You’re building a company. People will ask you about it everywhere.', goal: 'a company of your own, one day' });
@@ -221,7 +345,7 @@
   BOSS2[0][3] = ['Ben iyiyim.', 'Adınız çok güzel.'];
   BOSS2[1][3] = ['Ekmek, lütfen.', 'İstanbul’a gidiyorum.'];
   BOSS2.splice(2, BOSS2.length - 2,
-    ['Ne iş yapıyorsunuz?', 'What do you do?', { ent: ['Ben girişimciyim. Bir şirket kuruyorum.', 'I’m an entrepreneur. I’m starting a company.'], mus: ['Ben müzisyenim. Bağlama çalıyorum.', 'I’m a musician. I play the bağlama.'], chef: ['Ben aşçıyım. Türk yemekleri yapıyorum.', 'I’m a chef. I cook Turkish food.'] }, ['Ne iş yapıyorsun?', 'Çay içiyorum.']],
+    ['Ne iş yapıyorsunuz?', 'What do you do?', { ent: ['Ben girişimciyim.', 'I’m an entrepreneur.'], mus: ['Ben müzisyenim.', 'I’m a musician.'], chef: ['Ben aşçıyım.', 'I’m a chef.'] }, ['Ne iş yapıyorsun?', 'Çay içiyorum.']],
     ['Nermin Hanım’ı nereden tanıyorsunuz?', 'How do you know Nermin Hanım?', ['O benim babaannem.', 'She’s my grandmother.'], ['Teşekkürler!', 'Bir çay, lütfen.']],
     ['Benim adım Rıza. Bu köyün muhtarıyım.', 'My name is Rıza. I’m this village’s muhtar.', ['Memnun oldum.', 'Pleased to meet you.'], ['Rica ederim.', 'Afiyet olsun.']],
     ['Çay ister misiniz?', 'Would you like some tea?', ['Evet, lütfen. Şekersiz olsun.', 'Yes, please. No sugar.'], ['Benim adım çay.', 'Ne kadar?']],
