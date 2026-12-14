@@ -1,6 +1,6 @@
 """The chapter registry (refactor S3): chapters.js + chapters/*.js.
 - arrive cards: once per chapter (g.arrived[id]); Limanlı's renders the writers' LIM_CARDS.arrive; no card by door, none twice;
-- end cards ('chapterEnd'): the village's from q7's reward (g-chapter), Limanlı's from Necati's beat (K3CARD, boards the
+- end cards ('chapterEnd'): the village's from q8's reward (g-chapter), Limanlı's from Necati's beat (K3CARD, boards the
   ferry), İstanbul's (K3CARD.end) as a storybook state; isFinale;
 - the objective's done text per chapter; the morning greeter and line per area (the road has Şükriye); trainers; rest line;
 - the book's sections and names (Çamlıköy, Sahil yolu, Limanlı, Kadıköy); the bag's Harita rows; journey();
@@ -53,9 +53,9 @@ async def main():
 
         # ---- end cards
         await ev("closeDlg(); travel('village'); closeDlg()")
-        check(await ev("isFinale(QMAP.q7) && isFinale(QMAP.q8) && !isFinale(QMAP.l6) && !isFinale(QMAP.q3) && !isFinale(QMAP.k9)"), 'isFinale: q7/q8 yes; l6 (by story), q3, k9 no')
-        await ev("DLG = { kind: 'reward', n: NPC.muhtar, q: QMAP.q7, win: ['', ''], rshown: 1, msgs: [] }; dlgRender()")
-        check(await ev("!!$('#dlg [data-act=g-chapter]')"), 'q7 reward → g-chapter')
+        check(await ev("!isFinale(QMAP.q7) && isFinale(QMAP.q8) && !isFinale(QMAP.l6) && !isFinale(QMAP.q3) && !isFinale(QMAP.k9)"), 'isFinale: q8 yes (the card shows once); q7, l6 (by story), q3, k9 no')
+        await ev("DLG = { kind: 'reward', n: NPC.erol, q: QMAP.q8, win: ['', ''], rshown: 1, msgs: [] }; dlgRender()")
+        check(await ev("!!$('#dlg [data-act=g-chapter]')"), 'q8 reward → g-chapter')
         await pg.click('#dlg [data-act=g-chapter]'); await pg.wait_for_timeout(300)
         t = await txt()
         check(await ev("DLG.kind + ':' + DLG.ch") == 'chapterEnd:village' and 'Chapter 1 complete' in t and 'Çamlıköy → Limanlı' in t and 'Erol' in t, 'village end card: ' + t[:100])

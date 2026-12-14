@@ -66,6 +66,14 @@ function reviewPick(m) {
   const tr = pickWeighted(list, tr => { const md = mood(tr), c = S.cards['z:' + tr]; return md.restless ? 6 : c && c.due <= now ? 3 : 1; });
   st.rv.w.push(tr); persistGame(); return tr;
 }
+/* a restless word to calm, anywhere you have one ("Words come back every day"): this area's first; one meeting per word per day */
+function restlessPick(m) {
+  const top = (MAPS[m] && MAPS[m].parent) || m, st = areaState(top), k = dkey();
+  if (!st.rv || st.rv.d !== k) st.rv = { d: k, w: [] };
+  const list = restlessWords().filter(tr => WDX[tr] && !st.rv.w.includes(tr) && !fledToday(tr)); if (!list.length) return null;
+  const here = list.filter(tr => wordArea(tr) === top), tr = rnd(here.length ? here : list);
+  st.rv.w.push(tr); persistGame(); return tr;
+}
 /* the roll: filters (band, season, when) → words you haven't caught → a word that missed you */
 function rollWord(m, table, not) {
   const t = resTable(m, table), news = t.entries.filter(e => fresh(e.w, not));
@@ -102,7 +110,11 @@ function grassStep(px, py) {
   const pool = resTable(CURMAP, 'grass').entries.map(e => e.w).filter(w => fresh(w));
   /* your first words come quickly and are everyday things (duck, apple, dog); the rarer ones once you have a few */
   const first = firstWordsLeft() > 0, easy = pool.filter(w => STARTER.includes(w));
-  if (pool.length && Math.random() < (first ? .35 : .1)) { W.grassCD = first ? 2 : 6; startWild(WDX[rnd(easy.length ? easy : pool)], 'grass'); return true; }
+  if (pool.length && Math.random() < (first ? .35 : .1)) {
+    W.grassCD = first ? 2 : 6;
+    /* "Words come back every day": about one meeting in four is a word that missed you, even while new ones are left */
+    if (!first && respawnOn() && Math.random() < .25) { const rv = restlessPick(CURMAP); if (rv) { startWild(WDX[rv], 'review'); return true; } }
+    startWild(WDX[rnd(easy.length ? easy : pool)], 'grass'); return true; }
   /* nothing new left here: with respawn on, a word you already have comes back to be calmed */
   if (!pool.length && respawnOn() && Math.random() < .1) { const rv = reviewPick(CURMAP); if (rv) { W.grassCD = 6; startWild(WDX[rv], 'review'); return true; } }
   return false;

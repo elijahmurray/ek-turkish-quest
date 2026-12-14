@@ -201,7 +201,9 @@ async def main():
         hp = await ev(pg, "window.__HP.pop()"); check('"name"' in hp and '"from"' in hp and '"level"' in hp, 'the judge prompt asks for name / from / level')
         await pg.screenshot(path='shots/op-p20-typed.png')
         await chip(pg, 'm')
-        check(await ev(pg, "DLG.kind") == 'reward' and await ev(pg, "game().gender") == 'm', 'level already known: no level question, straight to the welcome')
+        check(await stage(pg) == 'implist' and 'Kelime listen var mı' in await last_npc(pg), 'level already known: no level question, but she offers the word-list import')
+        await chip(pg, 'no')
+        check(await ev(pg, "DLG.kind") == 'reward' and await ev(pg, "game().gender") == 'm', '“Yok”: straight to the welcome')
         print('   win:', await ev(pg, "DLG.win[0]"))
         await ctx.close()
 
@@ -238,7 +240,7 @@ async def main():
         check(not await ev(pg, "DLG.ended") and not await ev(pg, "!!document.querySelector('#dlg .cmeter, #dlg .patnote')"), 'the first chat never ends on English')
         await pg.screenshot(path='shots/op-p30-english.png')
         await pg.click('#dlg [data-act=g-sugg][data-i="0"]'); await pg.wait_for_timeout(900)
-        check(await stage(pg) == 'gender' and 'Ohio’dan mi geldin' in await last_npc(pg), 'tapping the Turkish moves on')
+        check(await stage(pg) == 'gender' and 'Ohio’dan mı geldin' in await last_npc(pg), 'tapping the Turkish moves on')
         await ctx.close()
 
         # ---- (d) offline: no AI at all. Only the fill-in; works the same. And the AI failing mid-chat falls back to the local read ----
@@ -250,7 +252,7 @@ async def main():
         await pg.keyboard.press('1'); await pg.wait_for_timeout(300)
         await pg.keyboard.type('Ozan'); await pg.keyboard.press('Enter'); await pg.keyboard.type('Tokyo'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(900)
         check(await ev(pg, "game().name + '|' + game().from") == 'Ozan|Tokyo' and await stage(pg) == 'gender', 'keyboard only, offline: 1, type, Enter, type, Enter')
-        check('Tokyo’dan mi geldin' in await last_npc(pg), 'Tokyo’dan')
+        check('Tokyo’dan mı geldin' in await last_npc(pg), 'Tokyo’dan')
         await pg.keyboard.press('2'); await pg.wait_for_timeout(600); await pg.keyboard.press('2'); await pg.wait_for_timeout(600)
         check(await ev(pg, "game().gender + game().start + game().q.q1") == 'msomedone', 'keyboard: 2 = oğlum, 2 = biraz')
         await ctx.close()

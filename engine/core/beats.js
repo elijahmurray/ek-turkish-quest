@@ -153,8 +153,9 @@ function dlgWild(D) {
   if (D.phase === 'full') return `<div class="plate solo">Çantan doldu!</div>${card}<p class="story">Çantan yeni kelimelerle dolu (Yeni ${pouchWords().length}/${pouchCap()}). <span class="mute">Your bag is full of new words. Practise them (Çalış) at ${esc(trainerPlace())} or from your bag to make room. This one will still be here.</span></p><div class="row end"><button class="btn alt" data-act="g-nazar">Çalış</button><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
   const blanks = `<div class="wcard hide r${w.r}"><div class="blk">${[...w.tr].map(c => c === ' ' ? '<i class="sp"></i>' : '<i></i>').join('')}</div></div>`;
   const reveal = `<div class="wcard r${w.r}"><div><div class="cw">${esc(w.tr)}</div><small class="cwe">${esc(w.en)} <span class="pos">noun</span></small></div>${spk(w.tr)}</div>`;
-  /* a brand-new player meets a word before being asked for it: see it, hear it, then pick it out of two */
-  if (D.phase === 'ask' && D.src !== 'review' && !D.seen && ((typeof isNewbie === 'function' && isNewbie()) || firstWordsLeft() > 0)) {
+  /* a word you've never caught is always met first: see it, hear it, then pick it out of two (any level, even if you
+     glimpsed it on a chip or it fled before). Typed recall ("How do you say…?") is only for words you've caught. */
+  if (D.phase === 'ask' && D.src !== 'review' && !caught(w.tr)) {
     if (!D.two) { const others = (typeof myWords === 'function' ? myWords() : []).map(x => x.tr).filter(t => t && t !== w.tr); D.two = shuffle([w.tr, others[Math.floor(Math.random() * others.length)] || 'kapı']); setTimeout(() => say(w.tr), 80); }
     return `<div class="plate solo">${title}</div><p class="note" style="text-align:center;margin:4px 0 0">Bak! · Look — a new word.</p>${reveal}<p class="wq">Hangisi <b>“${esc(w.en)}”</b>? <span class="pos">Which one is it?</span></p><div class="opts">${D.two.map(t => `<button data-act="g-wsay" data-v="${esc(t)}"><b>${esc(t)}</b></button>`).join('')}</div>`;
   }
@@ -168,7 +169,7 @@ function dlgWild(D) {
   if (D.phase === 'idk') return `<div class="plate solo">Şimdi biliyorsun</div>${reveal}<p class="story" style="text-align:center">${after}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
   return `<div class="wtop"><div class="plate solo">${D.close ? 'Çok yakın!' : 'Kaçtı!'}</div><div class="wgain lost"><span>−1 energy</span></div></div>${said}${reveal}<p class="story" style="text-align:center">${D.close ? 'So close! ' : ''}${after}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
 }
-function dlgNote(D) { return `<div class="plate solo">${esc(D.t)}</div><p class="story">${esc(D.tx)}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`; }
+function dlgNote(D) { return `<div class="plate solo">${esc(D.t)}</div>${D.tr ? `<p class="story"><b class="trl">${esc(D.tr)}</b></p>` : ''}<p class="story${D.tr ? ' mute' : ''}">${esc(D.tx)}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`; }
 
 /* ---- training (taming) and the nazar ---- */
 function startTraining() { return trainStart(); }

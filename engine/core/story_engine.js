@@ -5,6 +5,7 @@
    - quick reactions: a pool per NPC, one moment a day, news once; a miss still teaches; beginners see the English
    - per-character busy / bye / gate / meet lines, and register + what they know about Nermin in the AI prompt ================= */
 const CAREER_TR = { ent: 'girişimciyim', mus: 'müzisyenim', chef: 'aşçıyım' };
+const CAREER_EN = { ent: 'an entrepreneur', mus: 'a musician', chef: 'a cook' }; /* {job}: the English gloss of {mesleğim} */
 const trUpper = c => c === 'i' ? 'İ' : c === 'ı' ? 'I' : c.toUpperCase();
 function storyTok(s, extra) {
   if (typeof s !== 'string' || s.indexOf('{') < 0) return s;
@@ -22,6 +23,7 @@ function storyTok(s, extra) {
     else if (k === 'bro') v = f === 'f' ? 'sis' : f === 'm' ? 'bro' : 'friend'; // English gloss of {abi}
     else if (k === 'oğlum') v = f === 'f' ? 'kızım' : f === 'm' ? 'oğlum' : 'evladım';
     else if (k === 'mesleğim') v = CAREER_TR[g.career] || CAREER_TR.ent;
+    else if (k === 'job') v = CAREER_EN[g.career] || CAREER_EN.ent;
     else if (k in x) v = x[k];
     else return m; // {kim} {nerede} outside their line, or not a token at all (JSON in prompts): leave it
     return v && atStart(str, i) ? trUpper(v[0]) + v.slice(1) : v;
@@ -38,7 +40,7 @@ function tokScan(obj, seen) {
     const d = Object.getOwnPropertyDescriptor(obj, k); if (!d) continue;
     if (d.get) { if (d.configurable) { const get = d.get; Object.defineProperty(obj, k, { configurable: true, enumerable: d.enumerable, get: () => fillDeep(get()) }); } continue; }
     const v = d.value;
-    if (typeof v === 'string') { if (/\{(ad|ad-bh|nereden|memleket|abi|oğlum|mesleğim|bro)\}/.test(v)) TOKSLOTS.push([obj, k, v]); }
+    if (typeof v === 'string') { if (/\{(ad|ad-bh|nereden|memleket|abi|oğlum|mesleğim|bro|job)\}/.test(v)) TOKSLOTS.push([obj, k, v]); }
     else if (v && typeof v === 'object' && typeof v !== 'function') tokScan(v, seen);
   }
 }
@@ -187,7 +189,7 @@ function begLocal(D, text) {
   return begHit(st.ok, t) || !!begNo(st, t) || D.opts.some(o => E.loose(o.tr) === E.loose(text)) || !SAMPLE || aiOff(D);
 }
 async function begTurn(text) {
-  const D = DLG, q = D.q, steps = q.steps, t = begNorm(text), seen = D.ideas || D.hint || !produce() || !SAMPLE || aiOff(D), copied = !!seen && D.opts.some(o => E.loose(o.tr) === E.loose(text));
+  const D = DLG, q = D.q, steps = q.steps, t = begNorm(text), copied = tappedLine(D, text);
   D.showLog = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; D.errOut = 0; dlgRender(); sfx('send');
   const tok = D.tok = (D.tok || 0) + 1, hinted = !!D.hintNow; D.hintNow = 0; game().stats.talk++;
   await wait(450); if (D.tok !== tok || DLG !== D) return;
@@ -196,7 +198,7 @@ async function begTurn(text) {
   if (begHit(st.ok, t)) {
     let j = D.beg.i + 1; while (j < steps.length && begHit(steps[j].ok, t)) j++; // one line may answer the next steps too
     last.score = copied ? 1 : n >= 3 ? 3 : 2; last.hinted = hinted; last.xp = (hinted ? { 3: 3, 2: 2, 1: 1 } : { 3: 8, 2: 5, 1: 2 })[last.score]; addXP(last.xp);
-    if (!copied) last.ok = n === 1 ? 'Understood: one word is enough here.' : 'Understood, and in more than one word. Nice!';
+    if (!copied) last.ok = n === 1 ? 'Kendi kelimenle söyledin! · You said it in your own words!' : 'Understood, and in more than one word. Nice!';
     if (j >= steps.length) { D.grade = last.score >= 3 ? 'great' : 'good'; return questWin(q.win); }
     D.beg.i = j; D.beg.used = []; D.opts = begChips(D); return npc(steps[j - 1].then || q.nudge);
   }

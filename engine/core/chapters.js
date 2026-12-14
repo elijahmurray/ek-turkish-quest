@@ -65,13 +65,15 @@ hooks.on('travel:arrive', (to, how) => {
 const chCardOf = (D, k) => { const c = chapterById(D && D.ch) || (D && D.q && chapterOfQuest(D.q)) || CHAPTERS.find(x => x.cards[k]); return c && c.cards[k] ? [c, c.cards[k]] : [c, null]; };
 dialog('arrive', D => {
   const [c, a] = chCardOf(D, 'arrive'); if (!a) return '';
-  return `<div class="plate solo">${esc(a.plate || `Chapter ${c.n} · ${c.name}`)}</div>${[].concat(chText(a.p) || []).map(t => `<p class="story">${t}</p>`).join('')}<div class="row end"><button class="btn co" data-act="g-close">${esc(a.btn || 'Hadi bakalım ▶')}</button></div>`;
+  return `<div class="plate solo">${esc(a.plate || `${c.n}. Bölüm · ${c.name}`)}</div>${[].concat(chText(a.p) || []).map(t => `<p class="story">${t}</p>`).join('')}<div class="row end"><button class="btn co" data-act="g-close">${esc(a.btn || 'Hadi bakalım ▶')}</button></div>`;
 }, { sbk: CH_SBK_ARRIVE });
 dialog('chapterEnd', D => {
-  const [, e] = chCardOf(D, 'end'); if (!e) return '';
+  const [c, e] = chCardOf(D, 'end'); if (!e) return '';
   const v = k => chText(e[k]), note = v('note');
+  /* the lead is Turkish first, the English smaller: "1. Bölüm bitti · Chapter 1 complete" (the default for chapter n) */
+  const ld = String(v('lead') || (c ? `${c.n}. Bölüm bitti · Chapter ${c.n} complete` : '')).split(' · '), lead = `<span lang="tr">${esc(ld[0])}</span>${ld[1] ? ` · <small class="en">${esc(ld.slice(1).join(' · '))}</small>` : ''}`;
   const btn = `<button class="btn co${e.wide ? ' wide' : ''}" data-act="${esc(e.act || 'g-close')}"${e.v ? ` data-v="${esc(e.v)}"` : ''}>${esc(v('btn') || 'Devam ▶')}${e.btnEn ? `<small>${esc(e.btnEn)}</small>` : ''}</button>`;
-  return `<div class="chap"><p class="lead">${esc(v('lead'))}</p><h2>${esc(v('h2'))}</h2><p>${v('p')}</p>${e.journey === false ? '' : `<div class="journey">${journey()}</div>`}${note ? `<p class="note">${note}</p>` : ''}${e.wide ? btn : `<div class="row end">${btn}</div>`}</div>`;
+  return `<div class="chap"><p class="lead">${lead}</p><h2>${esc(v('h2'))}</h2><p>${v('p')}</p>${e.journey === false ? '' : `<div class="journey">${journey()}</div>`}${note ? `<p class="note">${note}</p>` : ''}${e.wide ? btn : `<div class="row end">${btn}</div>`}</div>`;
 }, { sbk: CH_SBK_END });
 /* g-chapter: the finale's reward (or the boss's victory) turns into its chapter's end card */
 action('g-chapter', () => { const D = DLG || {}, c = chapterOfQuest(D.q) || chapterOf(); DLG = Object.assign(D, { kind: 'chapterEnd', ch: c && c.id }); dlgRender(); });
@@ -120,7 +122,9 @@ function mapRows() {
     out.push({ area: c.hub, tr: c.map.tr || c.name, en: c.map.en || c.sub, open: () => !!c.unlock(), act: c.map.act });
     for (const [a, l] of Object.entries(c.local)) if (l.map) out.push({ area: a, tr: l.map.tr, en: l.map.en, open: l.map.open || (() => !!c.unlock()), act: l.map.act });
   }
-  return out.filter(r => MAPS[r.area]);
+  /* an area you can walk or ride to right now (the real link state, world.js routeTo) is open, whatever the chapter says */
+  const reach = a => { try { return !!routeTo(areaTop(), a); } catch (e) { return false; } };
+  return out.filter(r => MAPS[r.area]).map(r => { const o = r.open; return Object.assign(r, { open: () => !!o() || reach(r.area) }); });
 }
 /* how much of the main story is done (the title screen) */
 function storyProgress() {

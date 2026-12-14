@@ -522,7 +522,7 @@ function dlgReact(D) {
   const e = D.kind === 'enc' ? ENC[n.id] : null, opts = D.kind === 'enc' ? e[2] : D.q.opts.map(o => o[0]), right = opts[0];
   const situ = D.kind === 'enc' ? `<p class="story">${esc(e[0])}</p>` : '';
   const ln = D.kind === 'enc' ? line(e[1], tier() === 0 || S.settings.showEn ? (e[5] || '') : '', true).replace('<div class="mute"></div>', '') : line(D.q.open[0], D.q.open[1], showEn);
-  return `${head}${situ}${ln}<p class="lead">What do you say?</p>${S.settings.typeReact && SAMPLE ? (D.pick ? typedResult(D) : typedBox(D, 'g-retyped')) : ''}<div class="opts" ${S.settings.typeReact && SAMPLE ? 'hidden' : ''}>${D.order.map(i => `<button data-act="g-react" data-v="${esc(opts[i])}" class="${D.pick ? (opts[i] === right ? 'ok' : opts[i] === D.pick ? 'no' : '') : ''}" ${D.pick ? 'disabled' : ''}><b>${esc(opts[i])}</b></button>`).join('')}</div>
+  return `${head}${situ}${ln}<p class="lead">Ne dersin? · What do you say?</p>${S.settings.typeReact && SAMPLE ? (D.pick ? typedResult(D) : typedBox(D, 'g-retyped')) : ''}<div class="opts" ${S.settings.typeReact && SAMPLE ? 'hidden' : ''}>${D.order.map(i => `<button data-act="g-react" data-v="${esc(opts[i])}" class="${D.pick ? (opts[i] === right ? 'ok' : opts[i] === D.pick ? 'no' : '') : ''}" ${D.pick ? 'disabled' : ''}><b>${esc(opts[i])}</b></button>`).join('')}</div>
     ${D.pick ? `<div class="encres ${D.pick === right ? 'ok' : D.kind === 'enc' ? 'soft' : 'no'}"><b>${D.pick === right ? 'Doğru!' : D.kind === 'enc' ? `Şimdi biliyorsun: ${esc(right)}` : 'Not quite'}</b>${D.pick === right ? `<span>+${D.kind === 'enc' ? 15 : D.q.xp} XP</span>` : ''}</div><p class="story">${esc(D.kind === 'enc' ? e[3] : D.q.why)}</p><div class="row end"><button class="btn co" data-act="${D.kind === 'enc' ? 'g-encnext' : 'g-close'}">Devam ▶</button></div>` : ''}`;
 }
 function dlgMenu(D) {
@@ -549,9 +549,9 @@ function dlgReward(D) {
   return `${head}${line(D.win[0], D.win[1], showEn)}<div class="row end"><button class="btn co" data-act="g-rnext">Devam ▶</button></div>`;
   }
   const nextAct = D.idiom ? 'g-idiom' : isFinale(D.q) ? 'g-chapter' : D.q.id === 'q1' && !D.q.daily ? 'g-q1next' : 'g-close';
-  return `${head}<div class="qdone"><p class="qd-t">${D.q.daily ? 'Request done' : 'Quest complete'}</p><b class="qd-n">${esc(D.q.title)}</b>
+  return `${head}<div class="qdone"><p class="qd-t">${D.q.daily ? 'İstek tamam · Request done' : 'Görev tamam · Quest complete'}</p><b class="qd-n">${esc(D.q.title)}</b>
     ${talkRank(D) && !D.slim ? `<div class="rankrow">${rankCard(D)}</div>` : ''}${D.outcome ? `<span class="outc g-${D.grade}">${esc(D.outcome)}</span>` : ''}
-    <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.map(esc).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">${heartIcon(true, 12)} ${esc(NPC[D.q.npc].name)}</span>` : ''}</div>${D.heartNote ? `<p class="hnote"><b>Arkadaşlık</b> · Friendship — ${esc(NPC[D.q.npc].name)} likes you more</p>` : ''}</div>${D.slim ? '' : bookReward(D)}
+    <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.length} kelime: ${D.caught.map(w => `${esc(w)}${WDX[w] ? ` (${esc(String(WDX[w].en).split(',')[0])})` : ''}`).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">${heartIcon(true, 12)} ${esc(NPC[D.q.npc].name)}</span>` : ''}</div>${D.heartNote ? `<p class="hnote"><b>Arkadaşlık</b> · Friendship — ${esc(NPC[D.q.npc].name)} likes you more</p>` : ''}</div>${D.slim ? '' : bookReward(D)}
     <div class="row end"><button class="btn co" data-act="${nextAct}">Devam ▶</button></div>`;
 }
 function dlgIdiom(D) {
@@ -581,12 +581,16 @@ function helpLine(n, t) {
    (story_engine.js word steps, game18.js Ayşe's first talk and the bakery); else the AI answers (npcAsk). */
 function npcTurn(text) {
   const D = DLG, r = hooks.first('npcTurn', D, text) || npcAsk(text);
+  if (D) D.tapped = null; /* the tap mark is read (synchronously) by the turn above; a later typed line starts clean */
   hooks.emit('npcTurn:after', D, r);
   return r;
 }
+/* a line counts as "said from the ideas" only when its chip was TAPPED (g-sugg marks D.tapped), never because the
+   words you typed happen to match a chip on show: typing "ekmek" yourself is your own words */
+function tappedLine(D, text) { return !!(D && D.tapped) && E.loose(D.tapped) === E.loose(text); }
 async function npcAsk(text) {
   const D = DLG; if (!D || D.busy || !text) return;
-  const seen = !produce() || D.hint || D.ideas || aiOff(D) || !SAMPLE, copied = seen && (D.opts.some(o => E.loose(o.tr) === E.loose(text)) || !!(D.q && D.q.opts && D.q.opts.some(o => E.loose(o[0]) === E.loose(text))));
+  const copied = tappedLine(D, text);
   D.showLog = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; D.errOut = 0; dlgRender(); sfx('send');
   const tok = D.tok = (D.tok || 0) + 1; /* leaving bumps D.tok, so a reply that arrives after that is dropped */
   const g = game(); g.stats.talk++; const hinted = !!D.hintNow; D.hintNow = 0;
@@ -594,7 +598,7 @@ async function npcAsk(text) {
   const local = D.q && D.q.opts.find(o => E.loose(o[0]) === E.loose(text));
   if (D.kind === 'quest' && (local || !SAMPLE || aiOff(D))) {
     await wait(450); if (D.tok !== tok) return;
-    D.msgs[D.msgs.length - 1].score = 1; payTurn(D.msgs[D.msgs.length - 1]);
+    D.msgs[D.msgs.length - 1].score = copied ? 1 : 2; payTurn(D.msgs[D.msgs.length - 1]);
     if (local && local[2]) return questWin(D.q.win);
     D.hint = 0; D.msgs.push({ who: 'npc', tr: D.q.nudge[0], en: D.q.nudge[1] }); D.opts = D.q.opts.filter(o => o !== local).map(o => ({ tr: o[0], en: o[1] }));
     D.busy = false; dlgRender(); if (S.settings.auto) say(D.q.nudge[0]); return;
@@ -704,7 +708,7 @@ function openImport() {
   let s = $('#sheet'); if (!s) { s = document.createElement('div'); s.id = 'sheet'; document.body.append(s); }
   const r = IMP.res;
   s.innerHTML = `<div class="sh-bg" data-act="peek-close"></div><div class="sh" role="dialog" aria-modal="true" aria-label="Import your words">
-    <h2 style="font-size:26px">Bring what you already know</h2>
+    <h2 style="font-size:26px">Bildiklerini getir<small class="en" style="display:block;font-size:14px;font-weight:600">Bring what you already know</small></h2>
     <p>Paste your Duolingo word list, an Anki export, or any list of Turkish words — one per line, with or without English.</p>
     <ol class="note" style="padding-left:18px"><li>On a computer, open duolingo.com → Practice → Words, scroll to load them all, then select and copy the list. Or export it with a free Chrome extension such as Hemiglot.</li><li>From Anki: File → Export → “Notes in Plain Text”.</li></ol>
     <textarea id="impText" placeholder="ev — house&#10;kitap&#10;gitmek, to go">${esc(IMP.text)}</textarea>
@@ -737,7 +741,7 @@ async function runImport() {
       // Keep the learner's whole list; the AI only places them and fills in missing English.
       const mean = new Map((Array.isArray(v.meanings) ? v.meanings : []).map(w => [E.lc(str(w && w.tr)), str(w && w.en)]).filter(([k, e]) => k && e));
       words = list.map(w => w.en ? w : { tr: w.tr, en: mean.get(E.lc(w.tr)) || '' });
-      head = `Placed at about ${str(v.level) || 'A2'}`; summary = str(v.summary);
+      head = `Seviyen: yaklaşık ${str(v.level) || 'A2'}`; summary = str(v.summary);
       focus = (Array.isArray(v.weak_rules) ? v.weak_rules : []).map(str).filter(id => E.RULE[id]);
     } catch (e) { head = ''; }
   }
@@ -759,7 +763,7 @@ async function runImport() {
   if (focus && focus.length) { S.settings.focus = [...new Set(['glue', 'script', ...focus])]; persistSettings(); }
   persistGame(); IMP.busy = false;
   const dup = keep.length - n - Math.max(0, keep.length - MAXIMP), notes = [skipped ? `${skipped} without an English meaning were skipped.` : '', dup > 0 ? `${dup} you already had.` : '', keep.length > MAXIMP ? `Only the first ${MAXIMP} were imported.` : ''].filter(Boolean).join(' ');
-  IMP.res = { head: head ? `${head} · ${n} words` : `Imported ${n} words`, sub: `${n} words seeded as already known — they’ll come back as light reviews, not new items.${notes ? ' ' + notes : ''}${bonus ? ` +${bonus} XP head start.` : ''}${focus && focus.length ? ` Focus set to: ${focus.map(ruleName).join(', ')}.` : ''}`, summary };
+  IMP.res = { head: head ? `${head} · ${n} kelime` : `${n} kelime geldi`, sub: `${n} word${n === 1 ? '' : 's'} you know: they come back as light reviews, not new lessons.${notes ? ' ' + notes : ''}${bonus ? ` +${bonus} XP head start.` : ''}`, summary, next: focus && focus.length ? focus.map(id => (E.PLAIN && E.PLAIN[id]) || [ruleName(id), ruleName(id)]) : null };
   if (DLG && DLG.kind === 'import') dlgRender(); else if ($('#sheet') && !$('#sheet').hidden) openImport();
   hud();
 }
@@ -827,7 +831,7 @@ function gameAct(a, t) {
       else dlgRender();
       break;
     }
-    case 'g-sugg': { const D = DLG, o = D.opts[+t.dataset.i]; if (!o || D.busy) break; D.pickI = null; say(o.tr); npcTurn(o.tr); break; }
+    case 'g-sugg': { const D = DLG, o = D.opts[+t.dataset.i]; if (!o || D.busy) break; D.pickI = null; D.tapped = o.tr; say(o.tr); npcTurn(o.tr); break; }
     case 'g-hint': DLG.hint = 1; DLG.usedHint = 1; DLG.hintNow = 1; dlgRender(); break;
     case 'g-send': { const v = ($('#gIn')?.value || '').trim(); DLG.pickI = null; npcTurn(v); break; }
     case 'g-mic': micStart('dlg', ($('#gIn')?.value || '').trim()); break;

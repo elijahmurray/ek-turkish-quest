@@ -58,12 +58,12 @@ const QUESTS = [
     nudge: ['Anlıyorum. Ama neden? Orada ne yapmak istiyorsunuz?', 'I see. But why? What do you want to do there?'],
     gate: ['Önce Türkçeni biraz daha geliştir, sonra konuşalım. Hasan Amca sana yardım eder.', 'First improve your Turkish a bit more, then we’ll talk. Hasan Amca will help you.'],
     learn: [['Bir şirket kurmak istiyorum.', 'I want to start a company.'], ['Duydum ki…', 'I heard that…'], ['Yolun açık olsun!', 'Safe travels!']] },
-  { id: 'q8', npc: 'erol', after: ['q7'], lv: 3, xp: 150, title: 'Bilet', goal: 'Buy a ticket to Limanlı for tomorrow morning.', success: 'the learner asked for a ticket to Limanlı',
-    open: ['Nereye gidiyorsun, kardeşim?', 'Where are you headed, brother?'],
-    opts: [['Limanlı’ya bir bilet, lütfen. Yarın sabah.', 'One ticket to Limanlı, please. Tomorrow morning.', 1], ['İstanbul’a gidiyorum!', 'I’m going to Istanbul!', 0], ['Merhaba!', 'Hello!', 0]],
-    win: ['Mektubun da var, harika! Buyur biletin. Yarın sabah dokuzda görüşürüz!', 'You’ve got the letter too, great! Here’s your ticket. See you tomorrow at nine!'],
-    nudge: ['İstanbul’a direkt otobüs yok. Önce Limanlı’ya gitmen lazım. Bilet ister misin?', 'There’s no direct bus to Istanbul. You need to go to Limanlı first. Want a ticket?'],
-    learn: [['Limanlı’ya bir bilet, lütfen.', 'One ticket to Limanlı, please.'], ['Nereye gidiyorsun?', 'Where are you going?'], ['Görüşürüz!', 'See you!']] },
+  { id: 'q8', npc: 'erol', after: ['q7'], lv: 3, xp: 150, title: 'Erol’un çantası', goal: 'Erol has a favor to ask: carry his bag to Limanlı. Say yes, then walk the coast road.', success: 'the learner agreed to take Erol’s bag to Limanlı',
+    open: ['Kardeşim, bir ricam var. Çantamı Limanlı’ya götürür müsün? Dolmuş dolu, ben arkadan gelirim.', 'Mate, a favor: can you take my bag to Limanlı? The dolmuş is full; I’ll come after.'],
+    opts: [['Tabii, götürürüm!', 'Sure, I’ll take it!', 1], ['İstanbul’a gidiyorum!', 'I’m going to Istanbul!', 0], ['Merhaba!', 'Hello!', 0]],
+    win: ['Sağ ol, kardeşim! Sahil yolu doğuda. Yürü, çok güzel! Limanlı’da görüşürüz.', 'Thanks, mate! The coast road is to the east. Walk it, it’s beautiful! See you in Limanlı.'],
+    nudge: ['Çanta ağır değil, söz! Götürür müsün?', 'The bag isn’t heavy, I promise! Will you take it?'],
+    learn: [['Tabii, götürürüm!', 'Sure, I’ll take it!'], ['Bir ricam var.', 'I have a favor to ask.'], ['Görüşürüz!', 'See you!']] },
 ];
 const ENC = {
   mehmet: ['Mehmet Usta is pulling hot bread out of the oven.', 'Of, çok sıcak!', ['Kolay gelsin!', 'Afiyet olsun!', 'Geçmiş olsun.'], 'Say “Kolay gelsin” to anyone hard at work.'],

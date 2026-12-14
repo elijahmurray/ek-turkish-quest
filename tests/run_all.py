@@ -3,7 +3,7 @@
     python3 tests/run_all.py --game nazar-tr    # one pack
     python3 tests/run_all.py --game all         # every pack under games/
 Per pack: build.py --game <id>; node <game.json tests.lang> (must print "bad 0"); the engine checks in engine/tests
-(world_snapshot against the pack's golden copy, registry_check, hooks_check), tests/scaffold_check.py (the scaffolding
+(world_snapshot against the pack's golden copy, registry_check, hooks_check, harmony_check), tests/scaffold_check.py (the scaffolding
 tools, in a temp copy; default pack only); then each script in the pack's
 tests/regression.json ("playwright"), which must print ERRORS []. EK_GAME is set for every script (engine/tests/lib/harness.py).
 Run from anywhere. Needs: node, python3, `pip install playwright && playwright install chromium` (or set CHROME=/path/to/chrome)."""
@@ -17,6 +17,7 @@ from ekbuild import default_game, games, load_game  # noqa: E402
 # checks: script, the line its output must contain, and whether it runs for every pack (else only the default pack's run)
 CHECKS = [('engine/tests/world_snapshot.py', 'WORLD OK', True), ('engine/tests/registry_check.py', 'REGISTRY OK', True),
           ('engine/tests/hooks_check.py', 'HOOKS OK', True),
+          ('engine/tests/harmony_check.py', 'HARMONY OK', True),  # mı/mi/mu/mü after a word agrees with its last vowel
           ('tests/scaffold_check.py', 'SCAFFOLD OK', False)]  # the tools/new_*.py scaffolds, in a temp copy of the repo
 
 

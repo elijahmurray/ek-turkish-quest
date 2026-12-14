@@ -25,10 +25,10 @@ function showTitle(next, opt) {
     const p = back ? (opt.demo ? { name: 'Elif', lv: 4, words: 37, area: 'Limanlı', pct: 42 } : titleProgress()) : null;
     return `<div class="tt-nz">${NAZAR}</div><h1 class="tt-logo">${esc(BRAND.name)}</h1>
     <p class="tt-sub">${esc(BRAND.tagline[0])}<small>${esc(BRAND.tagline[1])}</small></p>
-    ${back ? `<button class="btn co tt-go" data-tt="go">Continue ▶<small>Devam</small></button>
+    ${back ? `<button class="btn co tt-go" data-tt="go">Devam et ▶<small>Continue</small></button>
     <div class="tt-prog"><b>${p.name ? esc(p.name) + ' · ' : ''}Lv ${p.lv}</b><span>${p.words} word${p.words === 1 ? '' : 's'} · ${esc(p.area)} · ${p.pct}% of the story</span><i class="tt-bar"><i style="width:${Math.max(2, p.pct)}%"></i></i></div>`
       : `<button class="btn co tt-go" data-tt="go">Başla ▶<small>Start</small></button><p class="tt-hint">Hazır mısın? · Ready?</p>`}
-    <div class="tt-links">${acct ? `<button data-tt="restore"><u>${back ? 'Restore with a code' : 'I have a save code'}</u><small>Kodum var</small></button>` : ''}${back ? '<button data-tt="new"><u>New game</u><small>Yeni oyun</small></button>' : ''}</div>`;
+    <div class="tt-links">${acct ? `<button data-tt="restore"><u>Kodum var</u><small>${back ? 'Restore with a code' : 'I have a save code'}</small></button>` : ''}${back ? '<button data-tt="new"><u>Yeni oyun</u><small>New game</small></button>' : ''}</div>`;
   };
   const card = () => {
     if (T.card === 'restore') return `<div class="tt-card sv">${restoreCardHtml(T, 'tt')}</div>`;
@@ -122,6 +122,7 @@ const HELLO = {
   notr: ['Anlamadım, kuzum… Türkçe söyler misin?', 'I didn’t understand, dear… Can you say it in Turkish?'],
   back: ['Aa, geldin mi, kuzum?', 'Oh, you’re back, dear!'],
   gender: ['Sana “kızım” mı diyeyim, “oğlum” mu?', 'Should I call you “kızım” (my girl) or “oğlum” (my boy)?'],
+  implist: ['Türkçen çok iyi! Kelime listen var mı?', 'Your Turkish is great! Got a word list?'],
   level: ['Peki, Türkçen nasıl?', 'So, how’s your Turkish?'],
   home: ['Evimiz senin evin.', 'Our home is your home.'],
 };
@@ -132,6 +133,7 @@ const HELLO_LR = {
   some: ['Aferin! Konuşa konuşa öğrenirsin.', 'Good for you! You learn by talking.'],
   lots: ['Maşallah! O zaman bol bol konuşuruz.', 'Wonderful! Then we’ll talk lots.'],
   imp: ['Aa, kelimelerini de getirmişsin! Maşallah.', 'Oh, you brought your words with you! Wonderful.'],
+  noimp: ['Olsun! Konuşa konuşa öğrenirsin.', 'No matter! You learn by talking.'],
 };
 
 /* ---- reading a name and a home out of what you said (Turkish or English); the AI judge, when there is one, has the last word ---- */
@@ -196,6 +198,8 @@ function helloNext(D, pre) {
   const g = game(); pre = pre || ['', ''];
   if (!g.gender) { D.hello = { stage: 'gender' }; npcSays(D, joinL(pre, HELLO.gender)); }
   else if (!g.start) { D.hello = { stage: 'level' }; npcSays(D, joinL(pre, HELLO.level)); }
+  /* your first line set the level: she skips "Türkçen nasıl?" but still offers the word-list import */
+  else if (g.autoLv && !g.imported && !g.impAsk) { g.impAsk = 1; persistGame(); D.hello = { stage: 'implist' }; npcSays(D, joinL(pre, HELLO.implist)); }
   else return helloFinish(D, pre[0] ? pre : null);
   D.busy = false; D.fill = 0; D.opts = []; if (DLG === D) { dlgRender(); sfx('reply'); }
 }
@@ -210,7 +214,7 @@ function helloKnown(D, name, from, far, pre) {
   const g = game(); setPlayerName(name, from || ''); g.hiName = 1; persistGame();
   const nm = g.name, abl = from ? fromAbl(from) : '';
   if (!from && !far) { D.hello = { stage: 'from' }; D.opts = [fillChip('from'), FAR_IDEA]; D.busy = false; D.fill = 0; npcSays(D, [`${nm}! Ne güzel isim. Peki, nerelisin?`, `${nm}! What a lovely name. And where are you from?`]); if (DLG === D) { dlgRender(); sfx('reply'); } return; }
-  helloNext(D, pre || (abl ? [`${nm}! Ne güzel isim. ${abl} mi geldin? Hoş geldin!`, `${nm}! What a lovely name. All the way from ${from}? Welcome!`] : [`${nm}! Ne güzel isim. Çok uzaktan, ha? Hoş geldin!`, `${nm}! What a lovely name. From far away, eh? Welcome!`]));
+  helloNext(D, pre || (abl ? [`${nm}! Ne güzel isim. ${abl} ${E.mI(abl)} geldin? Hoş geldin!`, `${nm}! What a lovely name. All the way from ${from}? Welcome!`] : [`${nm}! Ne güzel isim. Çok uzaktan, ha? Hoş geldin!`, `${nm}! What a lovely name. From far away, eh? Welcome!`]));
 }
 function helloPrompt(D) {
   const n = D.n, st = D.hello.stage, tr = D.msgs.slice(-8).map(m => m.who === 'npc' ? `${n.name}: ${m.tr}` : `Learner: ${m.tr}`).join('\n');
@@ -233,7 +237,7 @@ Reply with JSON only: {"name": "", "from": "", "english": true or false, "level"
 async function helloTurn(text, how, known) {
   const D = DLG; text = String(text || '').trim(); if (!helloOn(D) || D.busy || !text) return;
   const st = D.hello.stage, legacy = D.hello.legacy;
-  if (!how) how = D.opts.some(o => !o.fill && E.loose(o.tr) === E.loose(text)) ? 'idea' : 'typed';
+  if (!how) how = tappedLine(D, text) ? 'idea' : 'typed'; /* only a tapped chip is "from the ideas" */
   D.fill = 0; D.showLog = 0; D.err = ''; D.errOut = 0; D.msgs.push({ who: 'me', tr: text, copied: how === 'idea' }); D.draft = ''; D.opts = []; D.busy = true; dlgRender(); sfx('send');
   const tok = D.tok = (D.tok || 0) + 1, g = game(); g.stats.talk++;
   const loc = known || parseWho(text); let v = null, err = null;
@@ -252,12 +256,12 @@ async function helloTurn(text, how, known) {
   last.xp = { 3: 8, 2: 5, 1: 2 }[last.score] || 1; addXP(last.xp);
   const english = v ? v.english === true : loc.en, rp = v && v.reply && str(v.reply.tr) ? [str(v.reply.tr), str(v.reply.en)] : null;
   /* how much Turkish you know, read from a line you wrote yourself: the level question is skipped */
-  if (v && how === 'typed' && !english && !g.start) { const lv = str(v.level), words = text.split(/\s+/).length; if (lv === 'lots' && last.score >= 3) setStart('lots'); else if ((lv === 'some' || lv === 'lots') && last.score >= 2 && words >= 7) setStart('some'); }
+  if (v && how === 'typed' && !english && !g.start) { const lv = str(v.level), words = text.split(/\s+/).length; if (lv === 'lots' && last.score >= 3) setStart('lots'); else if ((lv === 'some' || lv === 'lots') && last.score >= 2 && words >= 7) setStart('some'); if (g.start) g.autoLv = 1; }
   if (st === 'from') { // any answer will do: a place, or "far away"
     const fr = (v && capW(cleanWho(v.from))) || loc.from || (!loc.far && !english && text.split(/\s+/).length <= 2 ? capW(cleanWho(text.replace(/[.,!?]+$/, ''))) : '');
     if (english && !fr && !loc.far) return helloRetry(D, HELLO.notr, v);
     setPlayerName(g.name, fr); const abl = fr ? fromAbl(fr) : '';
-    return helloNext(D, rp && !english ? rp : abl ? [`${abl} mi geldin? Hoş geldin!`, `All the way from ${fr}? Welcome!`] : ['Çok uzaktan, ha? Hoş geldin!', 'From far away, eh? Welcome!']);
+    return helloNext(D, rp && !english ? rp : abl ? [`${abl} ${E.mI(abl)} geldin? Hoş geldin!`, `All the way from ${fr}? Welcome!`] : ['Çok uzaktan, ha? Hoş geldin!', 'From far away, eh? Welcome!']);
   }
   const ai = v ? { name: nmCap(v.name), from: capW(cleanWho(v.from)) } : {};
   const name = ai.name || loc.name || (how === 'idea' && g.name) || '';
@@ -297,6 +301,7 @@ function helloPick(v) {
     const nm = g.name;
     return helloNext(D, v === 'f' ? ['Tamam, kızım!', 'All right, dear girl!'] : v === 'm' ? ['Tamam, oğlum!', 'All right, dear boy!'] : nm ? [`Tamam, ${nm}!`, `All right, ${nm}!`] : ['Tamam, canım!', 'All right, dear!']);
   }
+  if (h.stage === 'implist') { me('Yok.'); return helloFinish(D, HELLO_LR.noimp); } /* "Var" is the import (g-import), back through helloImported */
   if (h.stage === 'level') {
     const c = HELLO_L.find(x => x[0] === v); if (!c) return;
     setStart(v); me(c[1]);
@@ -306,7 +311,7 @@ function helloPick(v) {
 /* back from the word-list import (the link under "Türkçen nasıl?"): the list placed you, so she moves on */
 function helloImported(D) {
   DLG = D; if (!helloOn(D)) { dlgRender(); return; }
-  if (D.hello.stage === 'level' && game().start) { D.msgs.push({ who: 'me', tr: 'Kelime listem var.', chip: 1 }); return helloFinish(D, HELLO_LR.imp); }
+  if ((D.hello.stage === 'level' || D.hello.stage === 'implist') && game().start && game().imported) { D.msgs.push({ who: 'me', tr: 'Kelime listem var.', chip: 1 }); return helloFinish(D, HELLO_LR.imp); }
   dlgRender();
 }
 /* "Benim adım ___. ___’den geliyorum.": the sentence with blanks for a total beginner; the suffix follows the place as you type */
@@ -345,6 +350,7 @@ function helloBody(D, showEn) {
   else if (st === 'confirm') list = [ch('g-hello', 'yes', 'Evet.', 'Yes'), ch('g-hello', 'no', 'Hayır.', 'No')];
   else if (st === 'gender') list = HELLO_G.map(([v, tr, en]) => ch('g-hello', v, tr, en));
   else if (st === 'level') list = HELLO_L.filter(([v]) => !(game().imported && v === 'new')).map(([v, tr, en]) => ch('g-hello', v, tr, en));
+  else if (st === 'implist') list = [`<button class="ch" data-act="g-import"><b>Var!</b><small>Yes: Duolingo, Anki or any list</small></button>`, ch('g-hello', 'no', 'Yok.', 'No')];
   if (!list.length) return '';
   const enOn = showEn || D.enT || !['who', 'from'].includes(st);
   return `<div class="chs talk hchs ${enOn ? 'en-on' : ''}">${list.join('')}</div>${st === 'level' && !game().imported ? `<button class="mimp" data-act="g-import">Kelime listem var · <small>I have a word list (Duolingo, Anki)</small></button>` : ''}`;
@@ -381,6 +387,7 @@ GPOOL.village = [...STARTER, ...GPOOL.village.filter(w => !STARTER.includes(w))]
 /* "ekmek" waits in a bread basket by the bakery door, on the way to Mehmet */
 SPOTS.push({ m: 'village', k: 'basket', x: 7, y: 13, w: 'ekmek' }); MAPS.village.SOLID[13][7] = true;
 TIPS.first = ['İlk kelimeler', 'Walk through the tall grass next to Ayşe’s house: words jump out. Catch 3, then go to the bakery.'];
+TIP_STALE.first = () => qDone('q2') || !firstWordsLeft(); /* "Catch 3, then go to the bakery" once that's done is noise */
 const firstWordsLeft = () => Math.max(0, 3 - Object.values(game().words || {}).filter(x => x && WILD_SRC.includes(x.src)).length); // words you caught yourself, not gifts
 hooks.on('objective', o => {
   if (o.q && o.q.id === 'q2' && !o.travel && questState(o.q) === 'open' && CURMAP === 'village' && pouchCap() && firstWordsLeft()) return { q: o.q, text: `İlk kelimelerini topla · Catch your first 3 words in the tall grass by Ayşe’s house (${3 - firstWordsLeft()}/3)`, first: 1 };
@@ -400,14 +407,14 @@ function breadLocal(D, text) {
   return /ekmek/.test(t) ? (D.words || short || !SAMPLE || aiOff(D)) : !!(D.words && short && BREAD_WORDS.some(([w]) => t.includes(w)));
 }
 async function breadTurn(text) {
-  const D = DLG, t = lowTr(E.loose(text)), copied = D.opts.some(o => E.loose(o.tr) === E.loose(text));
+  const D = DLG, t = lowTr(E.loose(text)), copied = tappedLine(D, text);
   D.showLog = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; dlgRender(); sfx('send');
   const tok = D.tok = (D.tok || 0) + 1; game().stats.talk++; await wait(450); if (D.tok !== tok || DLG !== D) return;
   const last = D.msgs[D.msgs.length - 1], ok = /ekmek/.test(t);
   last.score = copied ? 1 : ok && /iki|lütfen|lutfen|ne kadar/.test(t) ? 3 : 2; last.xp = { 3: 8, 2: 5, 1: 2 }[last.score]; addXP(last.xp);
-  if (ok) { if (!copied) last.ok = /iki/.test(t) ? 'Just right: “iki ekmek”, two loaves.' : 'He understood: one word is enough to shop.'; D.grade = last.score >= 3 ? 'great' : 'good'; D.outcome = 'Fresh bread for Ayşe Teyze’s table.'; return questWin(D.q.win); }
+  if (ok) { if (!copied) last.ok = /iki/.test(t) ? 'Just right: “iki ekmek”, two loaves.' : 'Kendi kelimenle söyledin! · You said it in your own words!'; D.grade = last.score >= 3 ? 'great' : 'good'; D.outcome = 'Fresh bread for Ayşe Teyze’s table.'; return questWin(D.q.win); }
   const w = BREAD_WORDS.find(([x]) => t.includes(x)) || ['', ''], W = w[0] ? w[0][0].toUpperCase() + w[0].slice(1) : '';
-  D.msgs.push({ who: 'npc', tr: `${W} mi? Kusura bakmayın, burası fırın. Ekmek var, sıcak sıcak!`, en: `${W ? w[1][0].toUpperCase() + w[1].slice(1) : 'That'}? Sorry, this is a bakery. There’s bread, piping hot!` });
+  D.msgs.push({ who: 'npc', tr: `${W ? `${W} ${E.mI(W)}?` : 'Hı?'} Kusura bakmayın, burası fırın. Ekmek var, sıcak sıcak!`, en: `${W ? w[1][0].toUpperCase() + w[1].slice(1) : 'That'}? Sorry, this is a bakery. There’s bread, piping hot!` });
   D.opts = BREAD_WORDS.filter(([x]) => x !== w[0]).map(([tr, en]) => ({ tr, en })); D.busy = false; dlgRender(); sfx('reply'); if (S.settings.auto) say(D.msgs[D.msgs.length - 1].tr);
 }
 

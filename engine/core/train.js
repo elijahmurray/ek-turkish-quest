@@ -72,7 +72,7 @@ function dlgTrain(D) {
   if (D.kind !== 'train') return '';
   const u = D.u, n = D.ids.length, pct = Math.round(100 * Math.min(D.i + (D.phase === 'ask' ? 0 : 1), n) / n);
   const top = `<div class="trtop"><div class="plate solo">Çalışma</div><span class="trprog"><i style="width:${pct}%"></i></span><span class="trc">${Math.min(D.i + 1, n)}/${n}</span>${D.streak >= 2 ? `<span class="trs">${flameIcon()} ${D.streak}</span>` : ''}<button class="x" data-act="g-close" aria-label="Stop">×</button></div>`;
-  if (D.phase === 'done') return `${top}<div class="qdone"><p class="qd-t">Done for today</p><b class="qd-n">Bugünlük tamam!</b><p class="note" style="margin:4px 0 0">${trainCount(D)}</p>${D.again.length ? `<p class="note" style="margin:4px 0 0">${D.again.length} tanesi bir sonraki tura kaldı · ${D.again.length} saved for next round</p>` : ''}<div class="qd-r"><span>+${D.xp} XP</span>${D.calmed ? `<span>${D.calmed} word${D.calmed > 1 ? 's' : ''} calmer</span>` : ''}${D.best >= 3 ? `<span>${flameIcon()} best streak ${D.best}</span>` : ''}</div></div><div class="row end"><button class="btn alt" data-act="g-trstart">Bir tur daha</button><button class="btn co" data-act="g-close">Bitir ▶</button></div>`;
+  if (D.phase === 'done') return `${top}<div class="qdone"><p class="qd-t">Bugünlük bu kadar · Done for today</p><b class="qd-n">Bugünlük tamam!</b><p class="note" style="margin:4px 0 0">${trainCount(D)}</p>${D.again.length ? `<p class="note" style="margin:4px 0 0">${D.again.length} tanesi bir sonraki tura kaldı · ${D.again.length} saved for next round</p>` : ''}<div class="qd-r"><span>+${D.xp} XP</span>${D.calmed ? `<span>${D.calmed} word${D.calmed > 1 ? 's' : ''} calmer</span>` : ''}${D.best >= 3 ? `<span>${flameIcon()} best streak ${D.best}</span>` : ''}</div></div><div class="row end"><button class="btn alt" data-act="g-trstart">Bir tur daha</button><button class="btn co" data-act="g-close">Bitir ▶</button></div>`;
   if (D.phase === 'res') {
     const r = D.res, d = r.v && !r.ok && D.mode !== 'pick' ? wdiff(r.v, u.tr) : null;
     const head = r.ok ? (r.typo ? 'Close enough!' : ['Doğru!', 'Harika!', 'Aferin!', 'Süper!'][D.i % 4]) : r.idk ? 'Şimdi biliyorsun' : r.close ? 'Çok yakın!' : 'Olmadı';
@@ -163,7 +163,7 @@ function hintBtn() {
   if (!b) { b = document.createElement('button'); b.id = 'gnz'; b.className = 'nzb'; b.dataset.act = 'g-nhint'; b.title = 'Your nazar glows — want a hint? (H)'; b.innerHTML = NAZAR; w.append(b); }
   const o = objective(); b.hidden = !!DLG || !pillOn() || !!o.done;
 }
-function openHint() { if (DLG) return; const o = objective(); DLG = { kind: 'nhint', o }; dlgRender(); sfx('calm'); IDLE = 0; hintBtn(); }
+function openHint() { if (DLG) return; PILL0 = SESSW; PILLK = null; const o = objective(); DLG = { kind: 'nhint', o }; dlgRender(); sfx('calm'); IDLE = 0; hintBtn(); }
 /* "Beni götür" walks you to the person, or (a walk objective with an exit tile, road.js) to the end of the lane */
 function dlgHint(D) {
   if (D.kind !== 'nhint') return '';

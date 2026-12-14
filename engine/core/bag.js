@@ -148,13 +148,16 @@ function wordTile(x, i) {
 function wordsBody(D) {
   const all = wordsAll(D);
   if (!all.length) return { html: `<div class="bg-empty">${sproutIcon(36)}<b>Çantan boş. Kelimeler uzun otlarda saklanıyor.</b><small>Your bag is empty. Words hide in the tall grass.</small></div>`, pages: 1 };
-  const areas = ['all', ...bagAreas()]; if (D.area == null) D.area = areas.includes(hereArea()) && areas.length > 2 ? hereArea() : 'all';
+  /* it opens where your words want you: "Hepsi" when any word is restless (they may live elsewhere) or you have none here yet;
+     else the area you're in. The restless count is restlessWords(), the same as the HUD chip and the morning card. */
+  const rs = D.demo ? 2 : restlessWords().length, here = hereArea();
+  const areas = ['all', ...bagAreas()]; if (D.area == null) D.area = !rs && areas.includes(here) && areas.length > 2 && all.some(x => x.area === here) ? here : 'all';
   if (!areas.includes(D.area)) D.area = 'all';
   const ai = areas.indexOf(D.area), cnt = D.demo ? { found: all.length, total: all.length + 9 } : areaCount(D.area), more = Math.max(0, cnt.total - cnt.found);
   const L = wordsShown(D), per = wordsPer(D), items = more ? [...L, null] : L, pages = Math.max(1, Math.ceil(items.length / per));
   const p = Math.min(D.page, pages - 1), list = items.slice(p * per, p * per + per);
   const cap = pouchCap(), nw = D.demo ? 2 : pouchWords().length;
-  const step = `<div class="bg-area"><button class="btn alt" data-act="g-bag-area" data-v="-1" aria-label="Önceki bölge · Previous area" ${ai > 0 ? '' : 'disabled'}>‹</button><b>${D.area === 'all' ? 'Hepsi' : esc(areaName(D.area))} · ${cnt.found} / ${cnt.total}${D.area !== 'all' && !D.demo && goalRec(`area:${D.area}:all`) ? ` <span class="bg-stamp" title="Tamam · Every word here">${stampIcon(14)}</span>` : ''}</b><button class="btn alt" data-act="g-bag-area" data-v="1" aria-label="Sonraki bölge · Next area" ${ai < areas.length - 1 ? '' : 'disabled'}>›</button>${cap || D.demo ? `<span class="bg-new ${nw >= (cap || 5) ? 'full' : ''}" title="New words you haven’t practised yet take a slot">Yeni ${nw}/${cap || 5}</span>` : ''}</div>`;
+  const step = `<div class="bg-area"><button class="btn alt" data-act="g-bag-area" data-v="-1" aria-label="Önceki bölge · Previous area" ${ai > 0 ? '' : 'disabled'}>‹</button><b>${D.area === 'all' ? 'Hepsi' : esc(areaName(D.area))} · ${cnt.found} / ${cnt.total}${rs && D.area === 'all' ? ` <span class="bg-rs" title="${rs} huzursuz · restless">${bangIcon(11)}${rs}</span>` : ''}${D.area !== 'all' && !D.demo && goalRec(`area:${D.area}:all`) ? ` <span class="bg-stamp" title="Tamam · Every word here">${stampIcon(14)}</span>` : ''}</b><button class="btn alt" data-act="g-bag-area" data-v="1" aria-label="Sonraki bölge · Next area" ${ai < areas.length - 1 ? '' : 'disabled'}>›</button>${cap || D.demo ? `<span class="bg-new ${nw >= (cap || 5) ? 'full' : ''}" title="New words you haven’t practised yet take a slot">Yeni ${nw}/${cap || 5}</span>` : ''}</div>`;
   const tiles = list.map((x, i) => x ? wordTile(x, i) : `<button class="bg-t more" data-act="g-bag-more" data-i="${i}"><b>+${more} daha</b><span class="bg-lv">${more} more</span></button>`).join('');
   return { html: `${step}<div class="bg-grid" data-cols="${bagCols()}" style="--c:${bagCols()}">${tiles}</div>`, pages };
 }
@@ -459,6 +462,8 @@ document.addEventListener('keydown', e => {
 #dlg .bag .bg-pk:hover{background:#f3e2bd}
 #dlg .bag .bg-pk.on{width:auto;padding:0 8px;background:#5b3a24;border-color:#5b3a24;color:#fdf3dc}
 #dlg .bag .bg-pk.on .px rect[fill="#5b3a24"]{fill:#fdf3dc}
+#dlg .bag .bg-pk.on .px rect[fill="#fffaf0"]{fill:#8a5a36}
+#dlg .bag .bg-rs{display:inline-flex;align-items:center;gap:2px;margin-left:6px;color:#c8352a;font-size:14px}
 #dlg .bag .bg-pk.gear{margin-left:auto}
 #dlg .bag .bg-pn{font-family:var(--px);font-size:14px;font-weight:800;line-height:1.05;text-align:left;max-width:96px}
 #dlg .bag .bg-pn small{display:none;font-family:Figtree,system-ui,sans-serif;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#e0c896}

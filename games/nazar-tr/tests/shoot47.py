@@ -91,7 +91,7 @@ async def run(b, w, h, tag, errs, full):
         s = await look(pg, 'title-new')
         t = s['title'] or ''
         if 'Başla' not in t or 'I have a save code' not in t: err(f'new-player title: {t!r}')
-        if 'Continue' in t or 'New game' in t or '% of the story' in t: err(f'new-player title shows returning-player things: {t!r}')
+        if 'Devam et' in t or 'New game' in t or '% of the story' in t: err(f'new-player title shows returning-player things: {t!r}')
         await pg.click('#title [data-tt=restore]'); await pg.wait_for_timeout(300)
         s = await look(pg, 'title-restore')
         if not await pg.query_selector('#ttCode'): err('restore card has no input')
@@ -131,7 +131,7 @@ async def run(b, w, h, tag, errs, full):
         await pg.goto('file://' + PAGE + '?title'); await pg.wait_for_timeout(1300)
         s = await look(pg, 'title-back')
         t = s['title'] or ''
-        for want in ['Continue', 'Elif · Lv', '7 words', 'Çamlıköy', '% of the story', 'Restore with a code', 'New game']:
+        for want in ['Devam et', 'Elif · Lv', '7 words', 'Çamlıköy', '% of the story', 'Restore with a code', 'New game']:
             if want not in t: err(f'returning title lacks {want!r}: {t!r}')
         pct = await ev("titleProgress().pct")
         if not (0 < pct < 100): err(f'story percent looks wrong: {pct}')
@@ -141,7 +141,7 @@ async def run(b, w, h, tag, errs, full):
         if 'This replaces your current save on this device' not in t or 'save code (if you made one) can still restore it' not in t: err(f'new-game card copy: {t!r}')
         if 'Get a save code first' not in t: err('no "get a save code first" for a player without a code')
         await pg.click('#title .tt-card [data-tt=back]'); await pg.wait_for_timeout(250)
-        if 'Continue' not in await ev("$('#title').innerText") or not await ev("game().intro"): err('Vazgeç did not keep the game')
+        if 'Devam et' not in await ev("$('#title').innerText") or not await ev("game().intro"): err('Vazgeç did not keep the game')
         # get a code from the new-game card, then erase
         await pg.click('#title [data-tt=new]'); await pg.wait_for_timeout(400)
         await pg.click('#title [data-tt=getcode]'); await pg.wait_for_timeout(400)
@@ -325,7 +325,7 @@ async def run(b, w, h, tag, errs, full):
         await ev(RETURNING); await pg.wait_for_timeout(300)
         await pg.goto('file://' + PAGE + '?title'); await pg.wait_for_timeout(1300)
         s = await look(pg, 'title-back-local')
-        if 'code' in (s['title'] or '').lower() or 'New game' not in (s['title'] or '') or 'Continue' not in (s['title'] or ''): err(f'title without accounts: {s["title"]!r}')
+        if 'code' in (s['title'] or '').lower() or 'New game' not in (s['title'] or '') or 'Devam et' not in (s['title'] or ''): err(f'title without accounts: {s["title"]!r}')
         await pg.keyboard.press('Enter'); await pg.wait_for_timeout(500)
         if await ev("!!$('#title')") or not await ev("TITLE_DONE"): err('Enter did not continue')
         await ev("W.noWander = 1; gameAct('g-settings', document.body); bagOpen('settings', 'save')"); await pg.wait_for_timeout(400)

@@ -96,7 +96,7 @@ function linkRefuse(l, why, x = W.pl.x, y = W.pl.y) {
   const face = x === 0 ? 'right' : x === MW - 1 ? 'left' : y === 0 ? 'down' : 'up';
   Object.assign(p, { x: bx, y: by, px: bx * 16, py: by * 16, path: [], pend: null, face }); HELD = [];
   const n = l.note ? l.note(why) : ['Henüz değil.', 'Not yet.'];
-  DLG = { kind: 'note', t: n[0], tx: n[1] }; dlgRender(); sfx('no');
+  DLG = { kind: 'note', t: n[0], tx: n[1], tr: n[2] }; dlgRender(); sfx('no'); /* n[2]: the Turkish line, shown first */
 }
 /* walking onto an edge tile or a door tile (mapExit → the tile:exit hook) */
 hooks.on('tile:exit', (x, y) => {

@@ -44,7 +44,7 @@ hooks.on('travel:arrive', (to, how, from) => {
 }, { order: -10, id: 'road:walked' });
 /* where to go is routeTo() over the links (world.js): the dolmuş link is closed until you've walked, so the objective,
    the nazar hint and the exit arrow send you along the road */
-/* Erol until you've walked: the dolmuş is full, the coast road is beautiful, he takes your bag */
+/* Erol until you've walked: the dolmuş is full, the coast road is beautiful, you carry his bag (q8) */
 BLOCK.walk = ROAD_TXT.busFull; /* the dolmuş link's blocked reason after q8 (world/links.js) */
 {
   const d = Object.getOwnPropertyDescriptor(AMB, 'erol'), get0 = d && d.get ? d.get : () => d && d.value;
@@ -208,7 +208,7 @@ SBK.push(
   ['Road · Şükriye teaches a piece', () => ({ kind: 'teach', n: NPC.sukriye, t: { tr: 'Sonra sola dönün.', en: 'Then turn left.', who: 'Lena', k: 2, total: 3, hook: ['Viraja gelince sol. Şöyle de:', 'At the bend it’s left. Say:'] }, then: 'menu' })],
   ['Road · Lena asks the way', () => ({ kind: 'quest', n: NPC.lena, q: QMAP.rq2, msgs: [{ who: 'npc', tr: QMAP.rq2.open[0], en: QMAP.rq2.open[1] }], opts: QMAP.rq2.opts.map(o => ({ tr: o[0], en: o[1] })), ideas: 1, draft: '' })],
   ['Road · the hill page', () => ({ kind: 'cut', b: STORY.find(s => s.id === 'rsec'), i: 1 })],
-  ['Road · Limanlı, not yet', () => ({ kind: 'note', t: ROAD_TXT.notYet[0], tx: ROAD_TXT.notYet[1] })],
+  ['Road · Limanlı, not yet', () => ({ kind: 'note', t: ROAD_TXT.notYet[0], tx: ROAD_TXT.notYet[1], tr: ROAD_TXT.notYet[2] })],
   ['Road · Erol: walk, it’s beautiful', () => ({ kind: 'blocked', what: 'walk', n: NPC.erol })],
   ['Road · nazar: walk to Limanlı', () => ({ kind: 'nhint', o: { text: 'Limanlı’ya yürü · Walk the coast road to Limanlı (east, past the beehives)', exit: [35, 7], walk: 1 } })],
 );

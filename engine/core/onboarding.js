@@ -18,6 +18,17 @@ const TIPS = {
   restless: ['Seni özledi', 'Your words missed you — calm one for +XP. They don’t take a slot in your bag.'],
   menu: ['Çanta', 'The satchel is your bag: your words, Nermin’s book, stones, journal.'],
 };
+/* a queued tip whose moment has passed is dropped, never shown late (the queue fills while a dialog is open):
+   TIP_STALE[id]() true = what it would tell you is already done. Other files add their own (opening.js: first). */
+const TIP_STALE = {
+  move: () => !!(game().tips || {}).move,
+  pouch: () => Object.keys(game().words || {}).length >= 3,
+  grass: () => Object.keys(game().words || {}).length >= 3,
+  energy: () => (game().en || 0) > 2,
+  restless: () => !restlessWords().length,
+  catch: () => !pouchWords().length,
+};
+const tipStale = id => { try { return !!(TIP_STALE[id] && TIP_STALE[id]()); } catch (e) { return false; } };
 let TIPQ = [], TIPT = null;
 function tip(id) {
   const g = game(); g.tips = g.tips || {}; if (g.tips[id] || TIPQ.includes(id)) return;
@@ -25,6 +36,10 @@ function tip(id) {
 }
 function showTipNext() {
   const el = $('#tip'); if (!el || !el.hidden || !TIPQ.length) return;
+  const g = game(); g.tips = g.tips || {};
+  while (TIPQ.length && (g.tips[TIPQ[0]] || tipStale(TIPQ[0]))) { g.tips[TIPQ[0]] = 1; TIPQ.shift(); } /* stale: drop it, for good */
+  if (!TIPQ.length) return;
+  TIPQ = TIPQ.slice(-2); /* a backlog is old news: keep only the latest two */
   const id = TIPQ[0], t = TIPS[id]; if (!t) { TIPQ.shift(); return showTipNext(); }
   sfx('pop');
   el.innerHTML = `${NAZAR}<p><b>${esc(t[0])}.</b> ${esc(t[1])}</p><button data-act="g-tipok">Tamam</button>`;
@@ -35,7 +50,7 @@ function tipOk() {
   const g = game(); g.tips = g.tips || {}; if (id) g.tips[id] = 1; persistGame();
   TIPQ = TIPQ.filter(x => x !== id);
   if (id === 'catch') tip('menu');
-  setTimeout(showTipNext, 400);
+  clearTimeout(TIPT); TIPT = setTimeout(showTipNext, 2500); /* a breath between tips, never a stack */
 }
 
 /* importing what you already know, as a game dialog */
@@ -46,7 +61,7 @@ const IMPSRC = {
 };
 function dlgImport(D) {
   const r = IMP.res;
-  if (r) return `<div class="plate solo">Bildiğin kelimeler</div><div class="qdone"><p class="qd-t">Imported</p><b class="qd-n">${esc(r.head)}</b><p class="note" style="margin:4px 0 0">${esc(r.sub)}</p>${r.summary ? `<p class="note" style="margin:6px 0 0">${esc(r.summary)}</p>` : ''}</div><div class="row end"><button class="btn co" data-act="g-impdone">Devam ▶</button></div>`;
+  if (r) return `<div class="plate solo">Bildiğin kelimeler</div><div class="qdone"><p class="qd-t">Geldi · Imported</p><b class="qd-n">${esc(r.head)}</b><p class="note" style="margin:4px 0 0">${esc(r.sub)}</p>${r.next ? `<p class="note" style="margin:6px 0 0"><b>Sıradaki: ${esc(r.next.map(x => x[0]).join(', '))}</b> · Next up: ${esc(r.next.map(x => x[1]).join(', '))}</p>` : ''}${r.summary ? `<p class="note" style="margin:6px 0 0">${esc(r.summary)}</p>` : ''}</div><div class="row end"><button class="btn co" data-act="g-impdone">Devam ▶</button></div>`;
   if (!D.src) return `<div class="dh"><div class="plate">Bildiğin kelimeler<small>Words you already know become light reviews, not lessons.</small></div><button class="x" data-act="g-impdone" aria-label="Close">×</button></div>
     <div class="chs">${Object.entries(IMPSRC).map(([k, v]) => `<button class="ch" data-act="g-impsrc" data-v="${k}"><b>${esc(v[0])}</b><small>${k === 'duo' ? 'Your Duolingo word list' : k === 'anki' ? 'An Anki deck export' : 'Paste any list of Turkish words'}</small></button>`).join('')}</div>`;
   return `<div class="dh"><div class="plate">${esc(IMPSRC[D.src][0])}<small>${esc(IMPSRC[D.src][1])}</small></div><button class="x" data-act="g-impdone" aria-label="Close">×</button></div>

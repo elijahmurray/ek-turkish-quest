@@ -107,7 +107,7 @@ async def main():
         sd = json.loads(await state(pd)); print('D restored via the title', sd)
         if not (sd['intro'] and sd['xp'] >= sa['xp'] and sd['q1'] == 'done'): errs.append('D: title restore did not load the progress ' + str(sd))
         await pd.goto(BASE + '/?title'); await pd.wait_for_function("window.__ek && __ek('BOOTED')", timeout=30000); await pd.wait_for_timeout(800)
-        if 'Continue' not in await pd.inner_text('#title'): errs.append('D: returning title lacks Continue')
+        if 'Devam et' not in await pd.inner_text('#title'): errs.append('D: returning title lacks Devam et')
         await pd.click('#title [data-tt=new]'); await pd.wait_for_timeout(500)
         await pd.click('#title [data-tt=erase]'); await pd.wait_for_timeout(2500)
         sd2 = json.loads(await state(pd)); print('D after New game', sd2)

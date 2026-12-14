@@ -152,5 +152,5 @@ document.addEventListener('click', e => {
 }, true);
 function openLog() {
   const D = DLG; if (!D || !D.msgs) return;
-  sheet(`<h2 style="font-size:24px">Conversation</h2><div class="logl">${D.msgs.map(m => m.who === 'npc' ? `<div class="lgn"><b>${esc(D.n.name)}</b><div class="row" style="flex-wrap:nowrap"><span class="trl" style="flex:1">${esc(m.tr)}</span>${spk(m.tr)}</div><small class="mute">${esc(m.en || '')}</small></div>` : `<div class="lgm"><b>Sen</b><span>${esc(m.tr)}</span>${m.fix ? `<small>✎ ${esc(m.fix.better)}</small>` : ''}</div>`).join('')}</div>`);
+  sheet(`<h2 style="font-size:24px">Sohbet <small class="en">Conversation</small></h2><div class="logl">${D.msgs.map(m => m.who === 'npc' ? `<div class="lgn"><b>${esc(D.n.name)}</b><div class="row" style="flex-wrap:nowrap"><span class="trl" style="flex:1">${esc(m.tr)}</span>${spk(m.tr)}</div><small class="mute">${esc(m.en || '')}</small></div>` : `<div class="lgm"><b>Sen</b><span>${esc(m.tr)}</span>${m.fix ? `<small>✎ ${esc(m.fix.better)}</small>` : ''}</div>`).join('')}</div>`);
 }

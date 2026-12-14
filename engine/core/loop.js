@@ -104,17 +104,26 @@ function cleanEn(en) {
   return noPl.find(p => !/[^s]s$/i.test(p)) || noPl[0] || pool[0];
 }
 
-/* ---- the objective pill: shown for the first 20 seconds you're out in the world each session ---- */
-let SESSW = 0;
-const loopPill = o => SESSW > 0 && SESSW < 20 && !DLG && !!o && (!o.done || !!o.goal) && !$('#title') && VIEW === 'world'; /* goals.js: a done thread shows its next goal */
+/* ---- the objective pill: shown for 20 seconds of world time at the start of each session, and again for 20 seconds
+   whenever the objective changes (a new quest, a quest done, another area) or you tap the HUD (pillShow) ---- */
+let SESSW = 0, PILL0 = 0, PILLK = null; /* PILL0: the world-time (SESSW) the pill last (re)started */
+const PILL_S = 20;
+const pillKey = o => o ? [CURMAP, o.q ? o.q.id : '', o.q ? questState(o.q) : '', o.done ? 1 : 0, o.goal ? 1 : 0].join('|') : '';
+function pillShow() { PILL0 = SESSW; PILLK = null; hud(); }
+const pillAge = () => SESSW >= PILL0 ? SESSW - PILL0 : SESSW; /* (SESSW set back: count from the session start) */
+const loopPill = o => {
+  const k = pillKey(o); if (PILLK !== null && k !== PILLK) PILL0 = SESSW; PILLK = k; /* it changed: show it again */
+  return SESSW > 0 && pillAge() < PILL_S && !DLG && !!o && (!o.done || !!o.goal) && !$('#title') && VIEW === 'world'; /* goals.js: a done thread shows its next goal */
+};
+document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#hud .hcol')) pillShow(); });
 setInterval(() => {
   if (typeof W === 'undefined' || !W || !$('#gwrap')) return;
   const g = game();
   /* the walk tip: once you've walked, never again */
   if (W.pl && W.pl.moving) { g.tips = g.tips || {}; if (!g.tips.move) { g.tips.move = 1; persistGame(); } const t = $('#tip'); if (t && !t.hidden && t.dataset.id === 'move') tipOk(); }
   if (VIEW !== 'world' || DLG || $('#title') || !g.intro || document.hidden) return;
-  const was = SESSW; SESSW += .25;
-  if ((was === 0) || (was < 20 && SESSW >= 20)) hud();
+  const was = SESSW, pa = pillAge(); SESSW += .25;
+  if ((was === 0) || (was < 20 && SESSW >= 20) || pa === 0 || (pa < PILL_S && pillAge() >= PILL_S)) hud();
 }, 250);
 
 /* ---- the morning card: a short "welcome back" on the first load of a new day ---- */

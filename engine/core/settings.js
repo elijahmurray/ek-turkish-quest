@@ -45,16 +45,16 @@ function codeShowHtml(code) {
 const svBtn = (pfx, a) => pfx === 'tt' ? `data-tt="${a}"` : `data-act="g-sv-${a}"`;
 function restoreCardHtml(T, pfx) {
   if (T.ok) return `<div class="sv-ok">${NAZAR}<b>Hoş geldin!</b><small>Welcome back. Loading your game…</small></div>`;
-  return `${pfx === 'tt' ? '<h2 class="sv-h">Restore with a code<small>Kodunla devam et</small></h2>' : ''}
+  return `${pfx === 'tt' ? '<h2 class="sv-h">Kodunla devam et<small>Restore with a code</small></h2>' : ''}
     <p class="sv-p"><b>Diğer cihazındaki kayıt kodunu yaz.</b><small>Type the six-word save code from your other device. This replaces the game on this device.</small></p>
     <input id="${pfx === 'tt' ? 'ttCode' : 'svCode'}" class="sv-in" type="text" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="80" placeholder="kemo-tusa-bira-lugo-defi-nopa" value="${esc(T.input || '')}" aria-label="Kayıt kodu · Save code">
     ${T.err ? `<p class="sv-err" role="alert">${T.err}</p>` : ''}
-    ${pfx === 'tt' ? `<div class="sv-btns"><button class="btn alt" ${svBtn(pfx, 'back')}>‹ Geri<small>Back</small></button><button class="btn co" ${svBtn(pfx, 'restore-go')} ${T.busy ? 'disabled' : ''}>${T.busy ? 'Bakıyorum…' : 'Restore ▶'}</button></div>` : ''}`;
+    ${pfx === 'tt' ? `<div class="sv-btns"><button class="btn alt" ${svBtn(pfx, 'back')}>‹ Geri<small>Back</small></button><button class="btn co" ${svBtn(pfx, 'restore-go')} ${T.busy ? 'disabled' : ''}>${T.busy ? 'Bakıyorum…' : 'Devam et ▶<small>Restore</small>'}</button></div>` : ''}`;
 }
 /* T.saved: the account already has a save code (null = not known yet) */
 function newGameCardHtml(acct, T, pfx) {
   const nocode = acct && T.saved === false;
-  return `${pfx === 'tt' ? '<h2 class="sv-h">Start a new game?<small>Yeni oyun</small></h2>' : ''}
+  return `${pfx === 'tt' ? '<h2 class="sv-h">Yeni oyun başlasın mı?<small>Start a new game?</small></h2>' : ''}
     ${!acct ? '<p class="sv-p"><b>Her şey silinir: kelimeler, taşlar, arkadaşlıklar.</b><small>Everything on this device is erased: words, stones, friendships.</small></p>'
       : pfx === 'tt' ? '<p class="sv-p"><b>This replaces your current save on this device.</b><small>Your save code (if you made one) can still restore it.</small></p>'
       : '<p class="sv-p"><b>Bu cihazdaki oyunun silinir.</b><small>This replaces your current save on this device. Your save code (if you made one) can still restore it.</small></p>'}

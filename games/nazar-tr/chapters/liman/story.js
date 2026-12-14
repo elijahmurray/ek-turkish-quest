@@ -600,7 +600,7 @@ Object.assign(RIDE, {
   village: ['Köye mi? Atla! Ayşe Teyze’ye selam söyle.', 'Back to the village? Hop in! Say hi to Ayşe Teyze.', 'Köye dönelim.'],
 });
 Object.assign(BLOCK, {
-  bus: ['Önce köyde işini bitir kardeşim, sonra biletini keserim!', 'Finish your business in the village first, mate. Then I’ll write your ticket!'],
+  bus: ['Önce köyde işini bitir kardeşim, sonra konuşuruz!', 'Finish your business in the village first, mate. Then we’ll talk!'],
   ferry: ['Vapur dolu evlat. Beni ikna etmeden binemezsin!', 'The ferry’s full, kid. You’re not getting on unless you convince me!'],
 });
 /* engine request 7: the arrival card's text, as data (the chapter's cards.arrive, chapters/liman.js) */

@@ -28,5 +28,5 @@ dialog('bye', dlgBye);
 function dlgBye(D) {
   if (D.kind !== 'bye') return '';
   const open = D.q && !D.q.chat && !D.q.daily && !qDone(D.q.id);
-  return `${dhead(D.n)}${D.wrapped ? line('Görüşürüz!', 'See you!', true) : (b => line(storyTok(b[0]), storyTok(b[1]), true))(vline(D.n, 'bye', ['Güle güle! Yine bekleriz.', 'Bye! Come again.']))}<div class="qdone"><p class="qd-t">Conversation</p>${rankCard(D)}<div class="qd-r">${D.rbonus ? `<span>+${D.rbonus} XP</span>` : ''}${open ? '<span>Quest still open — come back anytime</span>' : ''}</div></div><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`;
+  return `${dhead(D.n)}${D.wrapped ? line('Görüşürüz!', 'See you!', true) : (b => line(storyTok(b[0]), storyTok(b[1]), true))(vline(D.n, 'bye', ['Güle güle! Yine bekleriz.', 'Bye! Come again.']))}<div class="qdone"><p class="qd-t">Sohbet · Conversation</p>${rankCard(D)}<div class="qd-r">${D.rbonus ? `<span>+${D.rbonus} XP</span>` : ''}${open ? '<span>Quest still open — come back anytime</span>' : ''}</div></div><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`;
 }

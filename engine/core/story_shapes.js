@@ -39,7 +39,7 @@
    TOKENS (filled at render and before speech): {ad} {ad-bh} {nereden} {memleket} {abi} {oğlum} {mesleğim}; in VLINES.point
    also {kim} {nerede}. Unknown gender: {abi}→canım, {oğlum}→evladım. No name: {ad} and the space/comma before it vanish. */
 const PIECES = {}, TRADE = {}, VLINES = {}, ENCPOOL = {}, NPCX = {};
-const STORY_TOKENS = ['ad', 'ad-bh', 'nereden', 'memleket', 'abi', 'oğlum', 'mesleğim', 'kim', 'nerede', 'bro'];
+const STORY_TOKENS = ['ad', 'ad-bh', 'nereden', 'memleket', 'abi', 'oğlum', 'mesleğim', 'kim', 'nerede', 'bro', 'job'];
 
 /* checkers: one validator per item (each returns a list of problems, empty = fine), and storyCheck() over all the authored data.
    Generated content (stages G2/G3) runs through the same validators. Writers: run storyCheck() in the browser via the test hook. */

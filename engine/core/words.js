@@ -133,7 +133,7 @@ dialog('pmenu', () => dlgPMenu()); dialog('imap', () => dlgIMap()); dialog('impo
 const dlgHead2 = n => n ? `<div class="dh">${portrait(n)}<div><b>${esc(n.name)}</b><small>${esc(n.sub)}</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>` : '';
 dialog('career', D => {
   const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
-  return `<p class="lead">Choose your path</p><h2 style="font-size:26px;margin:2px 0 8px">Who are you in Turkey?</h2><p class="note" style="margin:0 0 10px">Hikâyeni biraz değiştirir · It changes some quests and the words you find.</p>
+  return `<p class="lead">Yolunu seç · Choose your path</p><h2 style="font-size:26px;margin:2px 0 8px">Türkiye’de kimsin?<small class="en" style="display:block;font-size:15px;font-weight:600;color:var(--mute2)">Who are you in Turkey?</small></h2><p class="note" style="margin:0 0 10px">Hikâyeni biraz değiştirir · It changes some quests and the words you find.</p>
     <div class="careers">${Object.entries(CAREERS).map(([k, c]) => `<button data-act="g-career" data-v="${k}"><canvas class="pt" width="16" height="20" data-npc="me-${k}"></canvas><b>${esc(c.t)}</b><small>${esc(c.en)}</small><span>${esc(c.blurb)}</span></button>`).join('')}</div>`;
 });
 dialog('catch', D => {
@@ -155,7 +155,7 @@ dialog('boss', D => {
 });
 dialog('rune', D => {
   const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
-  const id = D.id; return `<div class="catch r3">${gem(id, 64)}<p class="lead">Ek stone earned</p><div class="cw" style="font-size:26px">${esc(RUNES[id])}</div><p style="margin:6px 0">${esc(ruleName(id))}</p><p class="note">${esc(E.RULE[id].a)}</p><button class="btn co wide" data-act="g-close">Harika!</button></div>`;
+  const id = D.id; return `<div class="catch r3">${gem(id, 64)}<p class="lead">Ek taşı kazandın · Ek stone earned</p><div class="cw" style="font-size:26px">${esc(RUNES[id])}</div><p style="margin:6px 0">${esc(ruleName(id))}</p><p class="note">${esc(E.RULE[id].a)}</p><button class="btn co wide" data-act="g-close">Harika!</button></div>`;
 });
 
 /* sheets: word index and stones */
@@ -176,11 +176,11 @@ function openWord(tr) {
 }
 function openStones() {
   const g = game();
-  sheet(`<h2 style="font-size:28px">Ek stones</h2><p class="mute" style="margin:2px 0 12px">Every grammar rule is a stone. Win them in stone trials (Hasan Amca in Çamlıköy, Nuri Hoca in Limanlı) — they make your words evolve and open new paths. You have ${runeCount()}.</p><button class="btn alt wide" style="margin-bottom:12px" data-act="g-place-test">Already know some? Test out (~3 min)</button>
+  sheet(`<h2 style="font-size:28px">Ek taşları <small class="en">Ek stones</small></h2><p class="mute" style="margin:2px 0 12px">Every grammar rule is a stone. Win them in stone trials (Hasan Amca in Çamlıköy, Nuri Hoca in Limanlı) — they make your words evolve and open new paths. You have ${runeCount()}.</p><button class="btn alt wide" style="margin-bottom:12px" data-act="g-place-test">Already know some? Test out (~3 min)</button>
     <div class="stones">${Object.keys(RUNES).map(id => { const own = hasRune(id), tri = trialList().includes(id); return `<button class="sto ${own ? 'own' : ''}" data-act="${own ? 'g-peekrule' : tri && qDone('q3') ? 'g-trial' : 'g-peekrule'}" data-id="${id}">${gem(id, 34, own)}<b>${esc(RUNES[id])}</b><small>${own ? esc(ruleName(id)) : tri ? (qDone('q3') ? 'Trial available' : 'Unlocks after tea with Hasan Amca') : 'Found further along the journey'}</small></button>`; }).join('')}</div>`);
 }
 function openTrials() {
-  sheet(`<h2 style="font-size:26px">Stone trials</h2><p class="mute">Six questions on one rule. Get five right on the first try and the stone is yours.</p>
+  sheet(`<h2 style="font-size:26px">Taş sınavları <small class="en">Stone trials</small></h2><p class="mute">Six questions on one rule. Get five right on the first try and the stone is yours.</p>
     <div class="stones">${trialList().map(id => `<button class="sto ${hasRune(id) ? 'own' : ''}" data-act="${hasRune(id) ? 'g-peekrule' : 'g-trial'}" data-id="${id}">${gem(id, 34, hasRune(id))}<b>${esc(RUNES[id])}</b><small>${hasRune(id) ? 'Yours' : esc(ruleName(id))}</small></button>`).join('')}</div>`);
 }
 async function wordMnemonic(tr) {
@@ -234,9 +234,9 @@ function placementDone() {
   SES.place = { pass, miss };
 }
 const placementLine = () => { const p = SES.place; if (!p) return ''; return `<div class="reward" style="margin-top:14px"><b>${p.pass.length} Ek stone${p.pass.length === 1 ? '' : 's'} earned</b>${p.pass.length ? `<div class="row" style="gap:4px;margin:6px 0">${p.pass.map(k => gem(k, 26)).join('')}</div><span>You already know: ${p.pass.map(k => esc(ruleName(k))).join(', ')}.</span>` : ''}<span>${p.miss.length ? `Training now targets <b>${p.miss.slice(0, 4).map(k => esc(ruleName(k))).join(' · ')}</b>${p.miss.length > 4 ? `, then ${p.miss.length - 4} more` : ''}. Win those stones in the stone trials.` : 'You aced everything. Talk to people — that’s your edge now.'}</span></div>`; };
-dialog('start', () => `<p class="lead">Before you set off</p><h2 style="font-size:26px;margin:2px 0 8px">How much Turkish do you know?</h2><p class="note" style="margin:0 0 10px">This sets how villagers talk to you and where training starts. You can change it later.</p>
+dialog('start', () => `<p class="lead">Yola çıkmadan · Before you set off</p><h2 style="font-size:26px;margin:2px 0 8px">Ne kadar Türkçe biliyorsun?<small class="en" style="display:block;font-size:14px;font-weight:600">How much Turkish do you know?</small></h2><p class="note" style="margin:0 0 10px">This sets how villagers talk to you and where training starts. You can change it later.</p>
     <div class="opts">${Object.entries(STARTS).filter(([k]) => !(game().imported && k === 'new')).map(([k, o]) => `<button data-act="g-start" data-v="${k}"><b>${esc(o.t)}</b><small>${esc(o.d)}</small></button>`).join('')}</div>`);
-dialog('place', () => `<p class="lead">Skip what you know</p><h2 style="font-size:26px;margin:2px 0 8px">Let’s find your level</h2><p class="note" style="margin:0 0 10px">Two quick ways to start where you actually are. Do one, both, or neither.</p>
+dialog('place', () => `<p class="lead">Bildiğini atla · Skip what you know</p><h2 style="font-size:26px;margin:2px 0 8px">Seviyeni bulalım<small class="en" style="display:block;font-size:14px;font-weight:600">Let’s find your level</small></h2><p class="note" style="margin:0 0 10px">Two quick ways to start where you actually are. Do one, both, or neither.</p>
     <div class="opts"><button data-act="g-place-test"><b>Test out of grammar</b><small>~3 min, 26 quick taps. Every rule you pass becomes an Ek stone, and training skips it.</small></button>
     <button data-act="g-import"><b>Import my words</b><small>Paste your Duolingo or Anki list. Words you know go straight to review, not lessons.</small></button>
     <button data-act="g-close"><b>Just play</b><small>Start the story now. You can test out later from the Ek stones screen.</small></button></div>`);

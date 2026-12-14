@@ -10,7 +10,7 @@ const TEACH = {
   q5: [['Bana ___ lazım.', 'I need ___.'], ['şarj aleti', 'phone charger'], ['Var mı?', 'Do you have one?']],
   q6: [['Otobüs saat kaçta?', 'What time is the bus?'], ['Limanlı’ya', 'to Limanlı'], ['kalkıyor', 'it leaves']],
   q7: [['İstanbul’a gitmek istiyorum.', 'I want to go to Istanbul.'], ['Köyünüz çok güzel.', 'Your village is very beautiful.'], ['Çay, lütfen. Şekersiz.', 'Tea, please. No sugar.']],
-  q8: [['Bir bilet, lütfen.', 'One ticket, please.'], ['yarın sabah', 'tomorrow morning'], ['Limanlı’ya', 'to Limanlı']],
+  q8: [['Tabii, götürürüm!', 'Sure, I’ll take it!'], ['çanta', 'bag'], ['Limanlı’ya', 'to Limanlı']],
   qf1: [['Nasıl biriydi?', 'What was she like?'], ['çocukken', 'as a child'], ['Anlatır mısınız?', 'Could you tell me?']],
   qf2: [['Hangisi en iyisi?', 'Which one is the best?'], ['Bir kavanoz kaç lira?', 'How much is a jar?'], ['Bir tane alayım.', 'I’ll take one.']],
 };

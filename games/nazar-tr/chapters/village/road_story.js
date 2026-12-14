@@ -273,10 +273,10 @@ Object.assign(NPC_VOICE, { sukriye: 'Gacrux', davut: 'Orus', lena: 'Autonoe', is
 
 /* ---------- lines the road engine (road.js) uses ---------- */
 const ROAD_TXT = {
-  erolWalk: ['Sahil yolu doğuda, arıların oradan. Yürü kardeşim, çok güzel!', 'The coast road starts to the east, past the beehives. Walk it, mate. It’s beautiful!'],
-  busFull: ['Dolmuş bugün dolu, kardeşim! Sahil yolundan yürü. Çantan bende.', 'The dolmuş is full today, mate! Walk the coast road. I’ve got your bag.'],
-  tooEarly: ['Sahil yolu', 'The coast road leads to Limanlı. Say hello to Ayşe Teyze first: she’s expecting you, in the red-roofed house.'],
-  notYet: ['Limanlı · henüz değil', 'Limanlı is just ahead. But there’s nothing for you there yet: finish what you came to do in Çamlıköy first. Erol will tell you when.'],
+  erolWalk: ['Sahil yolu doğuda, arıların oradan. Çantam sende, kardeşim. Limanlı’da görüşürüz!', 'The coast road starts to the east, past the beehives. You’ve got my bag, mate. See you in Limanlı!'],
+  busFull: ['Dolmuş bugün dolu, kardeşim! Sahil yolundan yürü. Çantam sende, Limanlı’da görüşürüz.', 'The dolmuş is full today, mate! Walk the coast road. You’ve got my bag: see you in Limanlı.'],
+  tooEarly: ['Sahil yolu', 'The coast road leads to Limanlı. Say hello to Ayşe Teyze first: she’s expecting you, in the red-roofed house.', 'Önce Ayşe Teyze’ye merhaba de. Seni bekliyor.'],
+  notYet: ['Limanlı · henüz değil', 'Limanlı is just ahead. But there’s nothing for you there yet: finish what you came to do in Çamlıköy first. Erol will tell you when.', 'Limanlı hemen ileride. Ama önce Çamlıköy’de işini bitir.'],
   sign: { cam: ['Çamlıköy ←', 'Çamlıköy, back along the road'], lim: ['Limanlı →', 'Limanlı, one kilometre'], vil: ['Sahil yolu · Limanlı →', 'The coast road to Limanlı'] },
 };
 STORY.push(
@@ -286,7 +286,7 @@ STORY.push(
   { id: 'rwalk', n: 'erol2', when: () => CURMAP === 'liman' && !!game().walked, get pages() {
     return game().walkOld
       ? [['n', 'Yürüyerek mi geldin? Helal olsun, kardeşim!', 'You came on foot? Respect, mate!'], ['n', 'Ben olsam dolmuşla gelirdim. Ama manzara güzel, değil mi?', 'I’d have taken the dolmuş. But the view’s lovely, isn’t it?']]
-      : [['n', 'Yürüdün mü? Helal! Artık dolmuşla da gidebilirsin, kardeşim.', 'You walked it? Respect! From now on you can ride the dolmuş too, mate.'], ['n', 'Çantanı Zeynep’in pansiyonuna bıraktım. Hadi, git yerleş!', 'I dropped your bag at Zeynep’s pansiyon. Go on, get settled in!'],
+      : [['n', 'Yürüdün mü? Helal! Artık dolmuşla da gidebilirsin, kardeşim.', 'You walked it? Respect! From now on you can ride the dolmuş too, mate.'], ['n', 'Çantamı getirdin! Sağ ol, kardeşim. Zeynep’in pansiyonu şurada. Hadi, git yerleş!', 'You brought my bag! Thanks, mate. Zeynep’s pansiyon is right there. Go on, get settled in!'],
         ['nar', 'From now on the dolmuş is <b>fast travel</b>: Erol drives between Çamlıköy and Limanlı whenever you like. The coast road is always there for a walk.']];
   } },
   { id: 'rsec', n: 'sukriye', when: () => CURMAP === 'road' && !!game().rsec, pages: [
@@ -308,6 +308,6 @@ STORY.push(
   const q = QMAP.l3;
   if (q && q.opts && /dolmuşla/.test(q.opts[0][0])) swap(q.opts, 0, ['Dün sahil yolundan yürüdüm. Sonra pansiyona yerleştim, akşam denize girdim.', 'Yesterday I walked the coast road. Then I checked into the pansiyon, and swam in the evening.', 1]);
   if (q && q.learn && /dolmuşla/.test(q.learn[0][0])) swap(q.learn, 0, ['Dün sahil yolundan yürüdüm.', 'Yesterday I walked the coast road.']);
-  const r0 = NPC.erol2.role; if (typeof r0 === 'string') swap(NPC.erol2, 'role', r0.replace('and drove you here himself', 'and took your bag to Limanlı in his dolmuş while you walked the coast road'));
-  const x = NPCX.erol2; if (x && typeof x.knows === 'string') swap(x, 'knows', x.knows.replace('He drove you to Limanlı.', 'You walked the coast road to Limanlı; he took your bag in his dolmuş.'));
+  const r0 = NPC.erol2.role; if (typeof r0 === 'string') swap(NPC.erol2, 'role', r0.replace('and drove you here himself', 'and asked you to carry his bag to Limanlı on foot while his dolmuş was full'));
+  const x = NPCX.erol2; if (x && typeof x.knows === 'string') swap(x, 'knows', x.knows.replace('He drove you to Limanlı.', 'You walked the coast road to Limanlı carrying his bag; he came after in his dolmuş.'));
 }

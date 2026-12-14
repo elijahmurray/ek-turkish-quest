@@ -32,17 +32,18 @@ Everything from `app.js` + the game files lives inside **one block scope** (`{ �
 
 ```bash
 node games/nazar-tr/tests/lang_test.js         # 105 Turkish engine cases (lang/core.js) — must print "bad 0"
-python3 tests/run_all.py                       # the default pack: build, lang tests, world_snapshot / registry_check / hooks_check, scaffold_check, the Playwright regressions (--game <id>|all)
+python3 tests/run_all.py                       # the default pack: build, lang tests, world_snapshot / registry_check / hooks_check / harmony_check, scaffold_check, the Playwright regressions (--game <id>|all)
 python3 games/nazar-tr/tests/shoot38.py        # one scenario
 python3 engine/tests/world_snapshot.py         # every map vs the pack's golden copy (games/nazar-tr/tests/golden/world.json); --update after an intended world change
 python3 engine/tests/registry_check.py         # data checks (storyCheck, worldCheck, chapterCheck, activityCheck)
 python3 engine/tests/hooks_check.py            # hooks.js registrations (hooks.list(), dialog kinds, actions) and every hook point reached
+python3 engine/tests/harmony_check.py          # Turkish packs: mı/mi/mu/mü agrees with the word before it; no particle hard-coded after a ${value} (use E.mI(word))
 python3 tests/scaffold_check.py                # the tools/new_*.py scaffolds in a temp copy of the repo: they build and pass registry_check
 ```
 
 Every Playwright script imports the shared harness **`engine/tests/lib/harness.py`**: `MOCK` (the `window.claude` stand-in), `MOCK12` (plus the role-playing answers most shoots use), `make_page()` (writes `index_t.html`, a copy of the built page with a `window.__ek = s => eval(s)` hook so tests can drive internals), `PAGE`, `E(js)`, `open_page()`. `EK_GAME` picks the pack (`EK_PAGE` / `EK_SRC` override the paths). Each script prints `ERRORS []` on success; run `build.py` first. The regression list is `games/nazar-tr/tests/regression.json`.
 
-Useful scenarios (in `games/nazar-tr/tests/`): `shoot52` (goals, Günlük › Hedefler, friendship events, word XP), `shoot51` (activities, area resources, respawn on/off, review re-encounters, save versions), `shoot50` (chapter registry: arrive/end cards, greeters, book sections, save migration), `shoot49` (world registry), `shoot44` (the coast road: walk village → road → Limanlı and back by keys, dolmuş fast travel, road people, secrets, old save), `shoot38` (village quest chain, patience, focused practice), `shoot37` (boss battle, all difficulty modes), `shoot31` (training, doors, gender, wandering), `shoot35` (walk into Nermin's house), `shoot36` (flip through the whole storybook, screenshots to `shots/sbk-*`), `shoot25` (keyboard controls).
+Useful scenarios (in `games/nazar-tr/tests/`): `shoot53` (playtest fixes: typed vs tapped lines, the objective pill and stale tips, Bak! for uncaught words, q8 Erol's bag and the Chapter 1 card, the bag on Hepsi, the import offer, restless words in the grass, harmony), `shoot52` (goals, Günlük › Hedefler, friendship events, word XP), `shoot51` (activities, area resources, respawn on/off, review re-encounters, save versions), `shoot50` (chapter registry: arrive/end cards, greeters, book sections, save migration), `shoot49` (world registry), `shoot44` (the coast road: walk village → road → Limanlı and back by keys, dolmuş fast travel, road people, secrets, old save), `shoot38` (village quest chain, patience, focused practice), `shoot37` (boss battle, all difficulty modes), `shoot31` (training, doors, gender, wandering), `shoot35` (walk into Nermin's house), `shoot36` (flip through the whole storybook, screenshots to `shots/sbk-*`), `shoot25` (keyboard controls).
 
 ## Ship
 

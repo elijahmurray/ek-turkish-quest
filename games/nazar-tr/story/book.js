@@ -73,7 +73,7 @@ Object.assign(QUEST_WHY, {
   },
   q8: {
     need: ['Muhtar Bey mektubunu yazdı. Şimdi yola çıkma vakti.', 'The muhtar has written your letter. Now it’s time to set off.'],
-    why: ['Limanlı dolmuşunu Erol sürüyor. Bileti de o kesiyor.', 'Erol drives the Limanlı dolmuş. He sells the tickets too.'],
+    why: ['Limanlı dolmuşunu Erol sürüyor. Bugün dolmuş dolu, Erol’un bir ricası var.', 'Erol drives the Limanlı dolmuş. Today it’s full, and he has a favor to ask.'],
     change: ['Nermin’in yolundasın: sahil yolu, Limanlı, sonra vapur.', 'You’re on Nermin’s road: the coast road, Limanlı, then the ferry.'],
   },
   qf2: {

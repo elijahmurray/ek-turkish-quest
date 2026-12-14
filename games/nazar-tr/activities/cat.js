@@ -69,7 +69,7 @@ function dlgCatTrust(D) {
   const situ = ['A ginger cat watches you from a safe distance. Her tail twitches.', 'The ginger cat is back. She remembers you — and doesn’t run.', 'The cat trots over and sniffs your shoes.'][t];
   const good = CATSAY[t], opts = D.order || (D.order = shuffle([good, CATBAD[t]]));
   const typed = S.settings.typeReact && SAMPLE;
-  return `${head}<p class="story">${situ}</p><p class="lead">What do you say?</p>${typed ? typedBox(D, 'g-catsay') : `<div class="opts">${opts.map(o => `<button data-act="g-catsay" data-v="${esc(o[0])}"><b>${esc(o[0])}</b></button>`).join('')}</div>`}`;
+  return `${head}<p class="story">${situ}</p><p class="lead">Ne dersin? · What do you say?</p>${typed ? typedBox(D, 'g-catsay') : `<div class="opts">${opts.map(o => `<button data-act="g-catsay" data-v="${esc(o[0])}"><b>${esc(o[0])}</b></button>`).join('')}</div>`}`;
 }
 async function catSay(text) {
   const D = DLG, g = game(), t = g.catT || 0, good = CATSAY[t];

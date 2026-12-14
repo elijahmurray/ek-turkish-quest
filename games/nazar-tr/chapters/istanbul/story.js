@@ -451,12 +451,12 @@ STORY.push({ id: 'k_sofra', n: 'selim', when: () => qDone('k9') && CURMAP === 'k
 
 /* ---------- the chapter-2 → 3 hand-off card and the end card (ENGINE REQUESTS 2, 3) ---------- */
 const K3CARD = {
-  lead: 'Chapter 2 complete', h2: 'Limanlı → İstanbul',
+  lead: '2. Bölüm bitti · Chapter 2 complete', h2: 'Limanlı → İstanbul',
   p: 'You talked your way onto Kaptan Necati’s ferry. Tomorrow at seven: the Bosphorus, and Turkish at full speed.',
   note: 'Selim Bey, Nermin’s little brother, is waiting in Kadıköy. He has never met you.',
   btn: 'Vapura bin ▶', btnEn: 'Board the ferry',
   endObj: 'Kadıköy is yours. The blank pages of Nermin’s book are yours to fill.',
-  end: { lead: 'The story so far', h2: 'Sofra', p: 'You crossed the sea with your grandmother’s words and sat at her table in Kadıköy.', note: 'The book’s last pages are blank. They’re yours.' },
+  end: { lead: 'Şimdiye kadar · The story so far', h2: 'Sofra', p: 'You crossed the sea with your grandmother’s words and sat at her table in Kadıköy.', note: 'The book’s last pages are blank. They’re yours.' },
 };
 
 /* ---------- districts, ferries, travel hints ---------- */

@@ -114,7 +114,7 @@ Voice ids are the Google Chirp 3 HD names in `game18.js` `NPC_VOICE`. "Teaches" 
 **Erol** (`erol`, and `erol2` in Limanlı: same person, same voice)
 - **Personality:** a cheerful dolmuş driver, always five minutes late and always in a hurry. He drove you in on day one and he drives you between the village and Limanlı. He loves arabesk on the radio. The goats on the road are his nemesis.
 - **Speech:** sen. `kardeşim`, `Atla!`, `Hadi hadi!`, `Sabır, sabır…`, `Haydi bakalım`. He's fast but simple.
-- **Teaches:** first words on arrival (`Merhaba`, `Hoş bulduk`), place and direction (`nereye`, `-(y)A`, `Limanlı'ya`), time (`saat kaçta`, `sabah dokuzda`), tickets.
+- **Teaches:** first words on arrival (`Merhaba`, `Hoş bulduk`), place and direction (`nereye`, `-(y)A`, `Limanlı'ya`), time (`saat kaçta`, `sabah dokuzda`), asking a favor (`Bir ricam var`, `götürür müsün?`).
 
 **Mehmet Usta** (`mehmet`)
 - **Personality:** the village baker. He's up at four, proud of his bread, gruff in the morning and soft by noon. He has a running feud with Ayşe over whose börek is better (a comic bit; both sides lose gracefully).
@@ -290,7 +290,7 @@ How to read this table:
 | q5 Şarj aleti (side) | huseyin | ask for a thing you need | `Bana … lazım`, `var mı?` | side: no lesson cards; `learn` only |
 | q6 Otobüs (side) | kemal | ask about a time | `saat kaçta?`, dative `-(y)A` | side: learn only |
 | q7 Mektup (boss) | muhtar | give reasons, be interviewed | `istiyorum`, `çünkü`, siz questions | `İstanbul'a gitmek istiyorum.` → hasan, erol · `Çünkü Nermin'in sayfaları orada.` → ayse, hasan · `Memnun oldum.` → erol, huseyin. Everything else in `BOSS2` must already have been taught by q1–q4. |
-| q8 Bilet | erol | ask for a ticket; the dolmuş is full, so Erol sends you walking down the coast road and keeps your bag | | `TEACH.q8` |
+| q8 Erol’un çantası | erol | a favor: the dolmuş is full today, so Erol asks you to carry his bag to Limanlı (“Çantamı Limanlı’ya götürür müsün? Dolmuş dolu, ben arkadan gelirim.”). Saying yes wins the quest; walking the coast road keeps your word. The Chapter 1 card shows once, here (not after q7), and says walk the coast road | | `TEACH.q8` |
 | qc_ent İşler nasıl? | huseyin | ask about business, suggest | `-(y)Abilirsiniz` | side |
 | qc_mus Doğum günü | ali | wish happy birthday, offer | `-(y)AyIm mı?` | side |
 | qc_chef Gizli tarif | mehmet | ask politely for a recipe | `öğrenebilir miyim?` | side |
@@ -308,7 +308,7 @@ How to read this table:
 | q5 | 2 | Hüseyin: "Su mu, pil mi, şarj aleti mi?" | `şarj aleti` |
 | q6 | 3 | Kemal: "Limanlı’ya mı gidiyorsun?" → "Saati biliyor musun?" | `Evet` / `Limanlı’ya` → `Saat kaçta?` |
 | q7 | 4 | the muhtar's interview (`BOSS2`, picks for beginners) | short sentences: `Ben girişimciyim.`, `O benim babaannem.`, `Çünkü Nermin’in sayfaları orada.` |
-| q8 | 3 | Erol: "Limanlı’ya mı? Bilet mi lazım?" | `Limanlı’ya bir bilet, lütfen.` (or `bilet`) |
+| q8 | 3 | Erol: "Çantamı Limanlı’ya götürür müsün?" | `Tabii, götürürüm!` (or `tabii` / `olur` / `tamam`) |
 | qc_chef | 1 | Mehmet: "Börek mi, tarif mi?" | `tarif` |
 | qc_mus | 3 | Ali: birthday → "Şarkı mı, türkü mü?" | `İyi ki doğdun!` → `şarkı` |
 | qc_ent | 3 | Hüseyin: "İnternet mi, reklam mı?" | `İnternet!` / `İnternetten satın!` |
@@ -481,7 +481,7 @@ Every setup in the game, where it pays off, and its status. Add a row whenever y
 | "Hoş geldin" → "Hoş bulduk" | q1, Nermin's first page | Kadıköy pier page (k1): she says it herself on arrival; `LETTER2` page 1 (“Hoş geldin. Cevabını biliyorsun.”) | **Paid** |
 | Bread for Ayşe | q2 | Reframed: it's for your welcome dinner (q2 `give`, `QUEST_WHY.q2`); q2b is the thanks | **Paid** |
 | The charger | q5 | Reframed: a photo of Nermin's house for your father, her son; the q5 page is her son's Sunday calls | **Paid** |
-| The bus | q6 | Kemal rides it on Tuesdays (q6 `open`), Erol sells the ticket (q8) | **Paid** |
+| The bus | q6 | Kemal rides it on Tuesdays (q6 `open`); on your day it's full, so you walk with Erol's bag (q8), and after that the dolmuş is fast travel | **Paid** |
 | "Başın sağ olsun" (once, about Nermin) | Bible §7 | `MOMENTS.village`: Hasan, after q3; the player says "Dostlar sağ olsun. O benim babaannem." Until `book.js` plays the moment, the same beat lives as Hasan's one-off `ENCPOOL` reaction; drop that one when the moment goes live, so it's said once | **Paid** |
 | Nermin's chair at the tea garden | `MOMENTS.village` open ("Şu sandalyeye kimse oturmuyor. Nermin’in yeri.") | Hasan's epilogue line: "Nermin’in sandalyesi artık senin" | **Paid** |
 | "Fiş lazım değil, şiir lazım" | k6 page | Mert's epilogue line: "Şiir lazım mı?" | **Paid** |
@@ -499,7 +499,7 @@ Every setup in the game, where it pays off, and its status. Add a row whenever y
 | Selin's shy niece | Limanlı daily | Selin's epilogue line | **Paid** (lightly) |
 | Kemal in Limanlı on Tuesdays | q6 | Not in the Limanlı map | **Open**: never say "see you in Limanlı" until he's there |
 | Nermin walked the coast road to school | `story_road.js` (CANON, Şükriye's role, `rq1` win) | `rq1` page “Okul yolu” (Şükriye kept it in the plane tree); hidden `rsec` page “Tepeden” (she skipped school once to climb the hill and promised to come back every summer: pays off the canon that she returned every summer) | **Paid** |
-| The dolmuş is full: walk the coast road (q8) | q8 `win` (Erol keeps your bag) | `rwalk` beat in Limanlı: “Yürüdün mü? Helal! Artık dolmuşla da gidebilirsin.” — the dolmuş becomes fast travel | **Paid** |
+| The dolmuş is full: carry Erol's bag down the coast road (q8) | q8 `open`/`win` (“Çantamı Limanlı’ya götürür müsün?”); Erol on the road (`ROAD_TXT.erolWalk`, `busFull`: “Çantam sende”) | `rwalk` beat in Limanlı: “Yürüdün mü? Helal! … Çantamı getirdin! Sağ ol, kardeşim.” — the dolmuş becomes fast travel | **Paid** |
 | Davut's goats block Erol's dolmuş | Davut's role, ENC, AMB; Erol's existing goat lines | `rq3`: you find the white goat on the hill; `QUEST_WHY.rq3` (“tomorrow Erol finds the road clear”) is a joke, not a promise | **Paid** (lightly) |
 | Something glows in the cove | İsmail's AMB | the glow word `sıla` in the cove's far corner | **Paid** |
 | Lena, a learner like you | `rq2` | Her epilogue line (“now I even dream in Turkish”) | **Paid** (lightly) |

@@ -673,7 +673,25 @@ const FEATURED = [
   ['otur', ['an', 'pl', 'dat'], 'to the ones who are sitting'], ['git', ['madan'], 'without going / before going'],
 ];
 
-return { SUF, PERS, POSS, CASES, NOUNS, VERBS, ROOTS, RULES, RULE, GROUPS, ITEMS, POOL, CAUS, FEATURED,
+/* each grammar rule in plain words, for players (the import result: "Sıradaki: geçmişi anlatmak · Next up: talking about the past") */
+const PLAIN = {
+  glue: ['sohbeti sürdürmek', 'keeping a chat going'], script: ['Türkçe harfler', 'Turkish letters and sounds'],
+  cases: ['nerede, nereye, nereden', 'saying where: in, to, from'], accusative: ['“the” ile nesneler', 'pointing at the thing you mean'],
+  possessive: ['benim, senin, onun', 'saying whose it is'], ki: ['“-ki” ile işaret etmek', 'saying “the one that’s…”'],
+  iyor: ['şu an ne yapıyorsun', 'saying what you’re doing now'], aorist: ['her zaman ne yaparsın', 'habits, offers and polite asks'],
+  past: ['geçmişi anlatmak', 'talking about the past'], future: ['yarın ne yapacaksın', 'talking about plans'],
+  abil: ['yapabilmek', 'saying what you can and can’t do'], causative: ['birine yaptırmak', 'getting something done'],
+  lazim: ['lazım ve gerek', 'saying what you need to do'], mak_ma: ['“gitmek”, “gitmesi”', 'saying “to go” and “his going”'],
+  dik: ['“yaptığım şey”', 'saying “the thing I did”'], an: ['“konuşan adam”', 'saying “the man who talks”'],
+  ken_inca: ['olayları bağlamak', 'linking events: when, while, after'], conditional: ['“eğer” ve dilekler', 'saying “if” and wishes'],
+};
+/* the question particle after a word, from its last vowel (four-way harmony): Londra’dan → mı, su → mu, köy → mü, ev → mi */
+function mI(word) {
+  const w = lc(String(word || '')); let v = 'e';
+  for (let i = w.length - 1; i >= 0; i--) if (isV(w[i])) { v = w[i]; break; }
+  return 'm' + ({ a: 'ı', ı: 'ı', e: 'i', i: 'i', o: 'u', u: 'u', ö: 'ü', ü: 'ü' })[v];
+}
+return { SUF, PERS, POSS, CASES, NOUNS, VERBS, ROOTS, RULES, RULE, GROUPS, ITEMS, POOL, CAUS, FEATURED, mI, PLAIN,
   build, options, apply, newState, typedRoot, findRoot, check, answersFor, norm, lc, loose, UNITS, UPOOL, formAlts, causAlts, GLUE, SOUNDS };
 })();
 if (typeof module !== 'undefined') module.exports = EK;

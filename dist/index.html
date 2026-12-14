@@ -1762,7 +1762,25 @@ const FEATURED = [
   ['otur', ['an', 'pl', 'dat'], 'to the ones who are sitting'], ['git', ['madan'], 'without going / before going'],
 ];
 
-return { SUF, PERS, POSS, CASES, NOUNS, VERBS, ROOTS, RULES, RULE, GROUPS, ITEMS, POOL, CAUS, FEATURED,
+/* each grammar rule in plain words, for players (the import result: "Sıradaki: geçmişi anlatmak · Next up: talking about the past") */
+const PLAIN = {
+  glue: ['sohbeti sürdürmek', 'keeping a chat going'], script: ['Türkçe harfler', 'Turkish letters and sounds'],
+  cases: ['nerede, nereye, nereden', 'saying where: in, to, from'], accusative: ['“the” ile nesneler', 'pointing at the thing you mean'],
+  possessive: ['benim, senin, onun', 'saying whose it is'], ki: ['“-ki” ile işaret etmek', 'saying “the one that’s…”'],
+  iyor: ['şu an ne yapıyorsun', 'saying what you’re doing now'], aorist: ['her zaman ne yaparsın', 'habits, offers and polite asks'],
+  past: ['geçmişi anlatmak', 'talking about the past'], future: ['yarın ne yapacaksın', 'talking about plans'],
+  abil: ['yapabilmek', 'saying what you can and can’t do'], causative: ['birine yaptırmak', 'getting something done'],
+  lazim: ['lazım ve gerek', 'saying what you need to do'], mak_ma: ['“gitmek”, “gitmesi”', 'saying “to go” and “his going”'],
+  dik: ['“yaptığım şey”', 'saying “the thing I did”'], an: ['“konuşan adam”', 'saying “the man who talks”'],
+  ken_inca: ['olayları bağlamak', 'linking events: when, while, after'], conditional: ['“eğer” ve dilekler', 'saying “if” and wishes'],
+};
+/* the question particle after a word, from its last vowel (four-way harmony): Londra’dan → mı, su → mu, köy → mü, ev → mi */
+function mI(word) {
+  const w = lc(String(word || '')); let v = 'e';
+  for (let i = w.length - 1; i >= 0; i--) if (isV(w[i])) { v = w[i]; break; }
+  return 'm' + ({ a: 'ı', ı: 'ı', e: 'i', i: 'i', o: 'u', u: 'u', ö: 'ü', ü: 'ü' })[v];
+}
+return { SUF, PERS, POSS, CASES, NOUNS, VERBS, ROOTS, RULES, RULE, GROUPS, ITEMS, POOL, CAUS, FEATURED, mI, PLAIN,
   build, options, apply, newState, typedRoot, findRoot, check, answersFor, norm, lc, loose, UNITS, UPOOL, formAlts, causAlts, GLUE, SOUNDS };
 })();
 if (typeof module !== 'undefined') module.exports = EK;
@@ -1770,7 +1788,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 </script>
 <script>
 const PACK = {"id": "nazar-tr", "version": "0.6.0", "storage": "ek", "start": {"area": "village", "pos": [17, 7]}, "branding": {"name": "Nazar", "title": "Nazar · Türkçe konuşarak öğren", "description": "A cozy pixel-art village where you learn Turkish by talking to the people who live there. Free to play.", "shortDescription": "A cozy pixel-art village where you learn Turkish by talking. Free to play.", "shareTitle": "Nazar · Learn Turkish by talking", "ogAlt": "Nazar: a pixel-art Turkish village with the evil-eye bead logo", "search": "A Turkish speaking and conversation trainer. You explore a pixel-art Turkish village, level up a character and finish quests by talking to villagers in Turkish, role-play conversations with an AI partner, drill by listening, tapping and speaking instead of typing, follow a daily three-step path with XP and streaks, run a hands-free Pimsleur-style audio lesson, and look up plain-English grammar rules and a suffix-building lab. Mobile-first app in Iznik-tile blue, coral and turquoise. Like Duolingo, Pimsleur or Anki, but conversation-focused.", "themeColor": "#0b1222", "public": "public/", "copy": "branding/copy.js", "logo": "branding/logo.js"}, "lang": {"target": "tr", "bcp47": "tr-TR", "nameEn": "Turkish", "nameSelf": "Türkçe", "support": "en", "core": "lang/core.js", "tts": {"voices": {"tr": "tr-TR-Chirp3-HD-Aoede", "en": "en-US-Chirp3-HD-Aoede"}}}, "chapters": ["village", "liman", "istanbul"], "areas": ["village", "nhouse", "road", "liman", "kadikoy"]};
-const EK_BUILD = '2026-12-14 11:20 · 173f650';
+const EK_BUILD = '2026-12-14 12:58 · 2512d0e*';
 /* @@file engine/ui/app.js */
 {
 const E = EK;
@@ -3041,12 +3059,12 @@ const QUESTS = [
     nudge: ['Anlıyorum. Ama neden? Orada ne yapmak istiyorsunuz?', 'I see. But why? What do you want to do there?'],
     gate: ['Önce Türkçeni biraz daha geliştir, sonra konuşalım. Hasan Amca sana yardım eder.', 'First improve your Turkish a bit more, then we’ll talk. Hasan Amca will help you.'],
     learn: [['Bir şirket kurmak istiyorum.', 'I want to start a company.'], ['Duydum ki…', 'I heard that…'], ['Yolun açık olsun!', 'Safe travels!']] },
-  { id: 'q8', npc: 'erol', after: ['q7'], lv: 3, xp: 150, title: 'Bilet', goal: 'Buy a ticket to Limanlı for tomorrow morning.', success: 'the learner asked for a ticket to Limanlı',
-    open: ['Nereye gidiyorsun, kardeşim?', 'Where are you headed, brother?'],
-    opts: [['Limanlı’ya bir bilet, lütfen. Yarın sabah.', 'One ticket to Limanlı, please. Tomorrow morning.', 1], ['İstanbul’a gidiyorum!', 'I’m going to Istanbul!', 0], ['Merhaba!', 'Hello!', 0]],
-    win: ['Mektubun da var, harika! Buyur biletin. Yarın sabah dokuzda görüşürüz!', 'You’ve got the letter too, great! Here’s your ticket. See you tomorrow at nine!'],
-    nudge: ['İstanbul’a direkt otobüs yok. Önce Limanlı’ya gitmen lazım. Bilet ister misin?', 'There’s no direct bus to Istanbul. You need to go to Limanlı first. Want a ticket?'],
-    learn: [['Limanlı’ya bir bilet, lütfen.', 'One ticket to Limanlı, please.'], ['Nereye gidiyorsun?', 'Where are you going?'], ['Görüşürüz!', 'See you!']] },
+  { id: 'q8', npc: 'erol', after: ['q7'], lv: 3, xp: 150, title: 'Erol’un çantası', goal: 'Erol has a favor to ask: carry his bag to Limanlı. Say yes, then walk the coast road.', success: 'the learner agreed to take Erol’s bag to Limanlı',
+    open: ['Kardeşim, bir ricam var. Çantamı Limanlı’ya götürür müsün? Dolmuş dolu, ben arkadan gelirim.', 'Mate, a favor: can you take my bag to Limanlı? The dolmuş is full; I’ll come after.'],
+    opts: [['Tabii, götürürüm!', 'Sure, I’ll take it!', 1], ['İstanbul’a gidiyorum!', 'I’m going to Istanbul!', 0], ['Merhaba!', 'Hello!', 0]],
+    win: ['Sağ ol, kardeşim! Sahil yolu doğuda. Yürü, çok güzel! Limanlı’da görüşürüz.', 'Thanks, mate! The coast road is to the east. Walk it, it’s beautiful! See you in Limanlı.'],
+    nudge: ['Çanta ağır değil, söz! Götürür müsün?', 'The bag isn’t heavy, I promise! Will you take it?'],
+    learn: [['Tabii, götürürüm!', 'Sure, I’ll take it!'], ['Bir ricam var.', 'I have a favor to ask.'], ['Görüşürüz!', 'See you!']] },
 ];
 const ENC = {
   mehmet: ['Mehmet Usta is pulling hot bread out of the oven.', 'Of, çok sıcak!', ['Kolay gelsin!', 'Afiyet olsun!', 'Geçmiş olsun.'], 'Say “Kolay gelsin” to anyone hard at work.'],
@@ -3590,7 +3608,7 @@ function dlgReact(D) {
   const e = D.kind === 'enc' ? ENC[n.id] : null, opts = D.kind === 'enc' ? e[2] : D.q.opts.map(o => o[0]), right = opts[0];
   const situ = D.kind === 'enc' ? `<p class="story">${esc(e[0])}</p>` : '';
   const ln = D.kind === 'enc' ? line(e[1], tier() === 0 || S.settings.showEn ? (e[5] || '') : '', true).replace('<div class="mute"></div>', '') : line(D.q.open[0], D.q.open[1], showEn);
-  return `${head}${situ}${ln}<p class="lead">What do you say?</p>${S.settings.typeReact && SAMPLE ? (D.pick ? typedResult(D) : typedBox(D, 'g-retyped')) : ''}<div class="opts" ${S.settings.typeReact && SAMPLE ? 'hidden' : ''}>${D.order.map(i => `<button data-act="g-react" data-v="${esc(opts[i])}" class="${D.pick ? (opts[i] === right ? 'ok' : opts[i] === D.pick ? 'no' : '') : ''}" ${D.pick ? 'disabled' : ''}><b>${esc(opts[i])}</b></button>`).join('')}</div>
+  return `${head}${situ}${ln}<p class="lead">Ne dersin? · What do you say?</p>${S.settings.typeReact && SAMPLE ? (D.pick ? typedResult(D) : typedBox(D, 'g-retyped')) : ''}<div class="opts" ${S.settings.typeReact && SAMPLE ? 'hidden' : ''}>${D.order.map(i => `<button data-act="g-react" data-v="${esc(opts[i])}" class="${D.pick ? (opts[i] === right ? 'ok' : opts[i] === D.pick ? 'no' : '') : ''}" ${D.pick ? 'disabled' : ''}><b>${esc(opts[i])}</b></button>`).join('')}</div>
     ${D.pick ? `<div class="encres ${D.pick === right ? 'ok' : D.kind === 'enc' ? 'soft' : 'no'}"><b>${D.pick === right ? 'Doğru!' : D.kind === 'enc' ? `Şimdi biliyorsun: ${esc(right)}` : 'Not quite'}</b>${D.pick === right ? `<span>+${D.kind === 'enc' ? 15 : D.q.xp} XP</span>` : ''}</div><p class="story">${esc(D.kind === 'enc' ? e[3] : D.q.why)}</p><div class="row end"><button class="btn co" data-act="${D.kind === 'enc' ? 'g-encnext' : 'g-close'}">Devam ▶</button></div>` : ''}`;
 }
 function dlgMenu(D) {
@@ -3617,9 +3635,9 @@ function dlgReward(D) {
   return `${head}${line(D.win[0], D.win[1], showEn)}<div class="row end"><button class="btn co" data-act="g-rnext">Devam ▶</button></div>`;
   }
   const nextAct = D.idiom ? 'g-idiom' : isFinale(D.q) ? 'g-chapter' : D.q.id === 'q1' && !D.q.daily ? 'g-q1next' : 'g-close';
-  return `${head}<div class="qdone"><p class="qd-t">${D.q.daily ? 'Request done' : 'Quest complete'}</p><b class="qd-n">${esc(D.q.title)}</b>
+  return `${head}<div class="qdone"><p class="qd-t">${D.q.daily ? 'İstek tamam · Request done' : 'Görev tamam · Quest complete'}</p><b class="qd-n">${esc(D.q.title)}</b>
     ${talkRank(D) && !D.slim ? `<div class="rankrow">${rankCard(D)}</div>` : ''}${D.outcome ? `<span class="outc g-${D.grade}">${esc(D.outcome)}</span>` : ''}
-    <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.map(esc).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">${heartIcon(true, 12)} ${esc(NPC[D.q.npc].name)}</span>` : ''}</div>${D.heartNote ? `<p class="hnote"><b>Arkadaşlık</b> · Friendship — ${esc(NPC[D.q.npc].name)} likes you more</p>` : ''}</div>${D.slim ? '' : bookReward(D)}
+    <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.length} kelime: ${D.caught.map(w => `${esc(w)}${WDX[w] ? ` (${esc(String(WDX[w].en).split(',')[0])})` : ''}`).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">${heartIcon(true, 12)} ${esc(NPC[D.q.npc].name)}</span>` : ''}</div>${D.heartNote ? `<p class="hnote"><b>Arkadaşlık</b> · Friendship — ${esc(NPC[D.q.npc].name)} likes you more</p>` : ''}</div>${D.slim ? '' : bookReward(D)}
     <div class="row end"><button class="btn co" data-act="${nextAct}">Devam ▶</button></div>`;
 }
 function dlgIdiom(D) {
@@ -3649,12 +3667,16 @@ function helpLine(n, t) {
    (story_engine.js word steps, game18.js Ayşe's first talk and the bakery); else the AI answers (npcAsk). */
 function npcTurn(text) {
   const D = DLG, r = hooks.first('npcTurn', D, text) || npcAsk(text);
+  if (D) D.tapped = null; /* the tap mark is read (synchronously) by the turn above; a later typed line starts clean */
   hooks.emit('npcTurn:after', D, r);
   return r;
 }
+/* a line counts as "said from the ideas" only when its chip was TAPPED (g-sugg marks D.tapped), never because the
+   words you typed happen to match a chip on show: typing "ekmek" yourself is your own words */
+function tappedLine(D, text) { return !!(D && D.tapped) && E.loose(D.tapped) === E.loose(text); }
 async function npcAsk(text) {
   const D = DLG; if (!D || D.busy || !text) return;
-  const seen = !produce() || D.hint || D.ideas || aiOff(D) || !SAMPLE, copied = seen && (D.opts.some(o => E.loose(o.tr) === E.loose(text)) || !!(D.q && D.q.opts && D.q.opts.some(o => E.loose(o[0]) === E.loose(text))));
+  const copied = tappedLine(D, text);
   D.showLog = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; D.errOut = 0; dlgRender(); sfx('send');
   const tok = D.tok = (D.tok || 0) + 1; /* leaving bumps D.tok, so a reply that arrives after that is dropped */
   const g = game(); g.stats.talk++; const hinted = !!D.hintNow; D.hintNow = 0;
@@ -3662,7 +3684,7 @@ async function npcAsk(text) {
   const local = D.q && D.q.opts.find(o => E.loose(o[0]) === E.loose(text));
   if (D.kind === 'quest' && (local || !SAMPLE || aiOff(D))) {
     await wait(450); if (D.tok !== tok) return;
-    D.msgs[D.msgs.length - 1].score = 1; payTurn(D.msgs[D.msgs.length - 1]);
+    D.msgs[D.msgs.length - 1].score = copied ? 1 : 2; payTurn(D.msgs[D.msgs.length - 1]);
     if (local && local[2]) return questWin(D.q.win);
     D.hint = 0; D.msgs.push({ who: 'npc', tr: D.q.nudge[0], en: D.q.nudge[1] }); D.opts = D.q.opts.filter(o => o !== local).map(o => ({ tr: o[0], en: o[1] }));
     D.busy = false; dlgRender(); if (S.settings.auto) say(D.q.nudge[0]); return;
@@ -3772,7 +3794,7 @@ function openImport() {
   let s = $('#sheet'); if (!s) { s = document.createElement('div'); s.id = 'sheet'; document.body.append(s); }
   const r = IMP.res;
   s.innerHTML = `<div class="sh-bg" data-act="peek-close"></div><div class="sh" role="dialog" aria-modal="true" aria-label="Import your words">
-    <h2 style="font-size:26px">Bring what you already know</h2>
+    <h2 style="font-size:26px">Bildiklerini getir<small class="en" style="display:block;font-size:14px;font-weight:600">Bring what you already know</small></h2>
     <p>Paste your Duolingo word list, an Anki export, or any list of Turkish words — one per line, with or without English.</p>
     <ol class="note" style="padding-left:18px"><li>On a computer, open duolingo.com → Practice → Words, scroll to load them all, then select and copy the list. Or export it with a free Chrome extension such as Hemiglot.</li><li>From Anki: File → Export → “Notes in Plain Text”.</li></ol>
     <textarea id="impText" placeholder="ev — house&#10;kitap&#10;gitmek, to go">${esc(IMP.text)}</textarea>
@@ -3805,7 +3827,7 @@ async function runImport() {
       // Keep the learner's whole list; the AI only places them and fills in missing English.
       const mean = new Map((Array.isArray(v.meanings) ? v.meanings : []).map(w => [E.lc(str(w && w.tr)), str(w && w.en)]).filter(([k, e]) => k && e));
       words = list.map(w => w.en ? w : { tr: w.tr, en: mean.get(E.lc(w.tr)) || '' });
-      head = `Placed at about ${str(v.level) || 'A2'}`; summary = str(v.summary);
+      head = `Seviyen: yaklaşık ${str(v.level) || 'A2'}`; summary = str(v.summary);
       focus = (Array.isArray(v.weak_rules) ? v.weak_rules : []).map(str).filter(id => E.RULE[id]);
     } catch (e) { head = ''; }
   }
@@ -3827,7 +3849,7 @@ async function runImport() {
   if (focus && focus.length) { S.settings.focus = [...new Set(['glue', 'script', ...focus])]; persistSettings(); }
   persistGame(); IMP.busy = false;
   const dup = keep.length - n - Math.max(0, keep.length - MAXIMP), notes = [skipped ? `${skipped} without an English meaning were skipped.` : '', dup > 0 ? `${dup} you already had.` : '', keep.length > MAXIMP ? `Only the first ${MAXIMP} were imported.` : ''].filter(Boolean).join(' ');
-  IMP.res = { head: head ? `${head} · ${n} words` : `Imported ${n} words`, sub: `${n} words seeded as already known — they’ll come back as light reviews, not new items.${notes ? ' ' + notes : ''}${bonus ? ` +${bonus} XP head start.` : ''}${focus && focus.length ? ` Focus set to: ${focus.map(ruleName).join(', ')}.` : ''}`, summary };
+  IMP.res = { head: head ? `${head} · ${n} kelime` : `${n} kelime geldi`, sub: `${n} word${n === 1 ? '' : 's'} you know: they come back as light reviews, not new lessons.${notes ? ' ' + notes : ''}${bonus ? ` +${bonus} XP head start.` : ''}`, summary, next: focus && focus.length ? focus.map(id => (E.PLAIN && E.PLAIN[id]) || [ruleName(id), ruleName(id)]) : null };
   if (DLG && DLG.kind === 'import') dlgRender(); else if ($('#sheet') && !$('#sheet').hidden) openImport();
   hud();
 }
@@ -3895,7 +3917,7 @@ function gameAct(a, t) {
       else dlgRender();
       break;
     }
-    case 'g-sugg': { const D = DLG, o = D.opts[+t.dataset.i]; if (!o || D.busy) break; D.pickI = null; say(o.tr); npcTurn(o.tr); break; }
+    case 'g-sugg': { const D = DLG, o = D.opts[+t.dataset.i]; if (!o || D.busy) break; D.pickI = null; D.tapped = o.tr; say(o.tr); npcTurn(o.tr); break; }
     case 'g-hint': DLG.hint = 1; DLG.usedHint = 1; DLG.hintNow = 1; dlgRender(); break;
     case 'g-send': { const v = ($('#gIn')?.value || '').trim(); DLG.pickI = null; npcTurn(v); break; }
     case 'g-mic': micStart('dlg', ($('#gIn')?.value || '').trim()); break;
@@ -4023,7 +4045,7 @@ function linkRefuse(l, why, x = W.pl.x, y = W.pl.y) {
   const face = x === 0 ? 'right' : x === MW - 1 ? 'left' : y === 0 ? 'down' : 'up';
   Object.assign(p, { x: bx, y: by, px: bx * 16, py: by * 16, path: [], pend: null, face }); HELD = [];
   const n = l.note ? l.note(why) : ['Henüz değil.', 'Not yet.'];
-  DLG = { kind: 'note', t: n[0], tx: n[1] }; dlgRender(); sfx('no');
+  DLG = { kind: 'note', t: n[0], tx: n[1], tr: n[2] }; dlgRender(); sfx('no'); /* n[2]: the Turkish line, shown first */
 }
 /* walking onto an edge tile or a door tile (mapExit → the tile:exit hook) */
 hooks.on('tile:exit', (x, y) => {
@@ -4787,13 +4809,15 @@ hooks.on('travel:arrive', (to, how) => {
 const chCardOf = (D, k) => { const c = chapterById(D && D.ch) || (D && D.q && chapterOfQuest(D.q)) || CHAPTERS.find(x => x.cards[k]); return c && c.cards[k] ? [c, c.cards[k]] : [c, null]; };
 dialog('arrive', D => {
   const [c, a] = chCardOf(D, 'arrive'); if (!a) return '';
-  return `<div class="plate solo">${esc(a.plate || `Chapter ${c.n} · ${c.name}`)}</div>${[].concat(chText(a.p) || []).map(t => `<p class="story">${t}</p>`).join('')}<div class="row end"><button class="btn co" data-act="g-close">${esc(a.btn || 'Hadi bakalım ▶')}</button></div>`;
+  return `<div class="plate solo">${esc(a.plate || `${c.n}. Bölüm · ${c.name}`)}</div>${[].concat(chText(a.p) || []).map(t => `<p class="story">${t}</p>`).join('')}<div class="row end"><button class="btn co" data-act="g-close">${esc(a.btn || 'Hadi bakalım ▶')}</button></div>`;
 }, { sbk: CH_SBK_ARRIVE });
 dialog('chapterEnd', D => {
-  const [, e] = chCardOf(D, 'end'); if (!e) return '';
+  const [c, e] = chCardOf(D, 'end'); if (!e) return '';
   const v = k => chText(e[k]), note = v('note');
+  /* the lead is Turkish first, the English smaller: "1. Bölüm bitti · Chapter 1 complete" (the default for chapter n) */
+  const ld = String(v('lead') || (c ? `${c.n}. Bölüm bitti · Chapter ${c.n} complete` : '')).split(' · '), lead = `<span lang="tr">${esc(ld[0])}</span>${ld[1] ? ` · <small class="en">${esc(ld.slice(1).join(' · '))}</small>` : ''}`;
   const btn = `<button class="btn co${e.wide ? ' wide' : ''}" data-act="${esc(e.act || 'g-close')}"${e.v ? ` data-v="${esc(e.v)}"` : ''}>${esc(v('btn') || 'Devam ▶')}${e.btnEn ? `<small>${esc(e.btnEn)}</small>` : ''}</button>`;
-  return `<div class="chap"><p class="lead">${esc(v('lead'))}</p><h2>${esc(v('h2'))}</h2><p>${v('p')}</p>${e.journey === false ? '' : `<div class="journey">${journey()}</div>`}${note ? `<p class="note">${note}</p>` : ''}${e.wide ? btn : `<div class="row end">${btn}</div>`}</div>`;
+  return `<div class="chap"><p class="lead">${lead}</p><h2>${esc(v('h2'))}</h2><p>${v('p')}</p>${e.journey === false ? '' : `<div class="journey">${journey()}</div>`}${note ? `<p class="note">${note}</p>` : ''}${e.wide ? btn : `<div class="row end">${btn}</div>`}</div>`;
 }, { sbk: CH_SBK_END });
 /* g-chapter: the finale's reward (or the boss's victory) turns into its chapter's end card */
 action('g-chapter', () => { const D = DLG || {}, c = chapterOfQuest(D.q) || chapterOf(); DLG = Object.assign(D, { kind: 'chapterEnd', ch: c && c.id }); dlgRender(); });
@@ -4842,7 +4866,9 @@ function mapRows() {
     out.push({ area: c.hub, tr: c.map.tr || c.name, en: c.map.en || c.sub, open: () => !!c.unlock(), act: c.map.act });
     for (const [a, l] of Object.entries(c.local)) if (l.map) out.push({ area: a, tr: l.map.tr, en: l.map.en, open: l.map.open || (() => !!c.unlock()), act: l.map.act });
   }
-  return out.filter(r => MAPS[r.area]);
+  /* an area you can walk or ride to right now (the real link state, world.js routeTo) is open, whatever the chapter says */
+  const reach = a => { try { return !!routeTo(areaTop(), a); } catch (e) { return false; } };
+  return out.filter(r => MAPS[r.area]).map(r => { const o = r.open; return Object.assign(r, { open: () => !!o() || reach(r.area) }); });
 }
 /* how much of the main story is done (the title screen) */
 function storyProgress() {
@@ -4924,7 +4950,7 @@ hooks.on('questPrep', (q, g) => { if (q.id === 'q4') { const c = CAREER_Q4[g.car
 
 /* @@file games/nazar-tr/chapters/village/quests.js */
 /* ================= Çamlıköy's quests: the words each one gives, the boss and the stone, the word each encounter gives (ENCW). Loaded before engine/core/words.js ================= */
-const QW = { q1: ['ev'], q2: ['ekmek'], q3: ['çay'], q4: ['iş'], q5: ['telefon'], q6: ['otobüs', 'saat'], q7: ['mektup'], q8: ['bilet'] };
+const QW = { q1: ['ev'], q2: ['ekmek'], q3: ['çay'], q4: ['iş'], q5: ['telefon'], q6: ['otobüs', 'saat'], q7: ['mektup'], q8: ['çanta'] };
 QUESTS.forEach(q => { if (QW[q.id]) q.words = QW[q.id]; });
 const Q8 = QUESTS.find(q => q.id === 'q8');
 const Q7 = QUESTS.find(q => q.id === 'q7'); Q7.boss = 1;
@@ -5067,7 +5093,7 @@ dialog('pmenu', () => dlgPMenu()); dialog('imap', () => dlgIMap()); dialog('impo
 const dlgHead2 = n => n ? `<div class="dh">${portrait(n)}<div><b>${esc(n.name)}</b><small>${esc(n.sub)}</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>` : '';
 dialog('career', D => {
   const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
-  return `<p class="lead">Choose your path</p><h2 style="font-size:26px;margin:2px 0 8px">Who are you in Turkey?</h2><p class="note" style="margin:0 0 10px">Hikâyeni biraz değiştirir · It changes some quests and the words you find.</p>
+  return `<p class="lead">Yolunu seç · Choose your path</p><h2 style="font-size:26px;margin:2px 0 8px">Türkiye’de kimsin?<small class="en" style="display:block;font-size:15px;font-weight:600;color:var(--mute2)">Who are you in Turkey?</small></h2><p class="note" style="margin:0 0 10px">Hikâyeni biraz değiştirir · It changes some quests and the words you find.</p>
     <div class="careers">${Object.entries(CAREERS).map(([k, c]) => `<button data-act="g-career" data-v="${k}"><canvas class="pt" width="16" height="20" data-npc="me-${k}"></canvas><b>${esc(c.t)}</b><small>${esc(c.en)}</small><span>${esc(c.blurb)}</span></button>`).join('')}</div>`;
 });
 dialog('catch', D => {
@@ -5089,7 +5115,7 @@ dialog('boss', D => {
 });
 dialog('rune', D => {
   const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
-  const id = D.id; return `<div class="catch r3">${gem(id, 64)}<p class="lead">Ek stone earned</p><div class="cw" style="font-size:26px">${esc(RUNES[id])}</div><p style="margin:6px 0">${esc(ruleName(id))}</p><p class="note">${esc(E.RULE[id].a)}</p><button class="btn co wide" data-act="g-close">Harika!</button></div>`;
+  const id = D.id; return `<div class="catch r3">${gem(id, 64)}<p class="lead">Ek taşı kazandın · Ek stone earned</p><div class="cw" style="font-size:26px">${esc(RUNES[id])}</div><p style="margin:6px 0">${esc(ruleName(id))}</p><p class="note">${esc(E.RULE[id].a)}</p><button class="btn co wide" data-act="g-close">Harika!</button></div>`;
 });
 
 /* sheets: word index and stones */
@@ -5110,11 +5136,11 @@ function openWord(tr) {
 }
 function openStones() {
   const g = game();
-  sheet(`<h2 style="font-size:28px">Ek stones</h2><p class="mute" style="margin:2px 0 12px">Every grammar rule is a stone. Win them in stone trials (Hasan Amca in Çamlıköy, Nuri Hoca in Limanlı) — they make your words evolve and open new paths. You have ${runeCount()}.</p><button class="btn alt wide" style="margin-bottom:12px" data-act="g-place-test">Already know some? Test out (~3 min)</button>
+  sheet(`<h2 style="font-size:28px">Ek taşları <small class="en">Ek stones</small></h2><p class="mute" style="margin:2px 0 12px">Every grammar rule is a stone. Win them in stone trials (Hasan Amca in Çamlıköy, Nuri Hoca in Limanlı) — they make your words evolve and open new paths. You have ${runeCount()}.</p><button class="btn alt wide" style="margin-bottom:12px" data-act="g-place-test">Already know some? Test out (~3 min)</button>
     <div class="stones">${Object.keys(RUNES).map(id => { const own = hasRune(id), tri = trialList().includes(id); return `<button class="sto ${own ? 'own' : ''}" data-act="${own ? 'g-peekrule' : tri && qDone('q3') ? 'g-trial' : 'g-peekrule'}" data-id="${id}">${gem(id, 34, own)}<b>${esc(RUNES[id])}</b><small>${own ? esc(ruleName(id)) : tri ? (qDone('q3') ? 'Trial available' : 'Unlocks after tea with Hasan Amca') : 'Found further along the journey'}</small></button>`; }).join('')}</div>`);
 }
 function openTrials() {
-  sheet(`<h2 style="font-size:26px">Stone trials</h2><p class="mute">Six questions on one rule. Get five right on the first try and the stone is yours.</p>
+  sheet(`<h2 style="font-size:26px">Taş sınavları <small class="en">Stone trials</small></h2><p class="mute">Six questions on one rule. Get five right on the first try and the stone is yours.</p>
     <div class="stones">${trialList().map(id => `<button class="sto ${hasRune(id) ? 'own' : ''}" data-act="${hasRune(id) ? 'g-peekrule' : 'g-trial'}" data-id="${id}">${gem(id, 34, hasRune(id))}<b>${esc(RUNES[id])}</b><small>${hasRune(id) ? 'Yours' : esc(ruleName(id))}</small></button>`).join('')}</div>`);
 }
 async function wordMnemonic(tr) {
@@ -5168,9 +5194,9 @@ function placementDone() {
   SES.place = { pass, miss };
 }
 const placementLine = () => { const p = SES.place; if (!p) return ''; return `<div class="reward" style="margin-top:14px"><b>${p.pass.length} Ek stone${p.pass.length === 1 ? '' : 's'} earned</b>${p.pass.length ? `<div class="row" style="gap:4px;margin:6px 0">${p.pass.map(k => gem(k, 26)).join('')}</div><span>You already know: ${p.pass.map(k => esc(ruleName(k))).join(', ')}.</span>` : ''}<span>${p.miss.length ? `Training now targets <b>${p.miss.slice(0, 4).map(k => esc(ruleName(k))).join(' · ')}</b>${p.miss.length > 4 ? `, then ${p.miss.length - 4} more` : ''}. Win those stones in the stone trials.` : 'You aced everything. Talk to people — that’s your edge now.'}</span></div>`; };
-dialog('start', () => `<p class="lead">Before you set off</p><h2 style="font-size:26px;margin:2px 0 8px">How much Turkish do you know?</h2><p class="note" style="margin:0 0 10px">This sets how villagers talk to you and where training starts. You can change it later.</p>
+dialog('start', () => `<p class="lead">Yola çıkmadan · Before you set off</p><h2 style="font-size:26px;margin:2px 0 8px">Ne kadar Türkçe biliyorsun?<small class="en" style="display:block;font-size:14px;font-weight:600">How much Turkish do you know?</small></h2><p class="note" style="margin:0 0 10px">This sets how villagers talk to you and where training starts. You can change it later.</p>
     <div class="opts">${Object.entries(STARTS).filter(([k]) => !(game().imported && k === 'new')).map(([k, o]) => `<button data-act="g-start" data-v="${k}"><b>${esc(o.t)}</b><small>${esc(o.d)}</small></button>`).join('')}</div>`);
-dialog('place', () => `<p class="lead">Skip what you know</p><h2 style="font-size:26px;margin:2px 0 8px">Let’s find your level</h2><p class="note" style="margin:0 0 10px">Two quick ways to start where you actually are. Do one, both, or neither.</p>
+dialog('place', () => `<p class="lead">Bildiğini atla · Skip what you know</p><h2 style="font-size:26px;margin:2px 0 8px">Seviyeni bulalım<small class="en" style="display:block;font-size:14px;font-weight:600">Let’s find your level</small></h2><p class="note" style="margin:0 0 10px">Two quick ways to start where you actually are. Do one, both, or neither.</p>
     <div class="opts"><button data-act="g-place-test"><b>Test out of grammar</b><small>~3 min, 26 quick taps. Every rule you pass becomes an Ek stone, and training skips it.</small></button>
     <button data-act="g-import"><b>Import my words</b><small>Paste your Duolingo or Anki list. Words you know go straight to review, not lessons.</small></button>
     <button data-act="g-close"><b>Just play</b><small>Start the story now. You can test out later from the Ek stones screen.</small></button></div>`);
@@ -5249,7 +5275,7 @@ function dlgCatTrust(D) {
   const situ = ['A ginger cat watches you from a safe distance. Her tail twitches.', 'The ginger cat is back. She remembers you — and doesn’t run.', 'The cat trots over and sniffs your shoes.'][t];
   const good = CATSAY[t], opts = D.order || (D.order = shuffle([good, CATBAD[t]]));
   const typed = S.settings.typeReact && SAMPLE;
-  return `${head}<p class="story">${situ}</p><p class="lead">What do you say?</p>${typed ? typedBox(D, 'g-catsay') : `<div class="opts">${opts.map(o => `<button data-act="g-catsay" data-v="${esc(o[0])}"><b>${esc(o[0])}</b></button>`).join('')}</div>`}`;
+  return `${head}<p class="story">${situ}</p><p class="lead">Ne dersin? · What do you say?</p>${typed ? typedBox(D, 'g-catsay') : `<div class="opts">${opts.map(o => `<button data-act="g-catsay" data-v="${esc(o[0])}"><b>${esc(o[0])}</b></button>`).join('')}</div>`}`;
 }
 async function catSay(text) {
   const D = DLG, g = game(), t = g.catT || 0, good = CATSAY[t];
@@ -5626,7 +5652,7 @@ document.addEventListener('click', e => {
 }, true);
 function openLog() {
   const D = DLG; if (!D || !D.msgs) return;
-  sheet(`<h2 style="font-size:24px">Conversation</h2><div class="logl">${D.msgs.map(m => m.who === 'npc' ? `<div class="lgn"><b>${esc(D.n.name)}</b><div class="row" style="flex-wrap:nowrap"><span class="trl" style="flex:1">${esc(m.tr)}</span>${spk(m.tr)}</div><small class="mute">${esc(m.en || '')}</small></div>` : `<div class="lgm"><b>Sen</b><span>${esc(m.tr)}</span>${m.fix ? `<small>✎ ${esc(m.fix.better)}</small>` : ''}</div>`).join('')}</div>`);
+  sheet(`<h2 style="font-size:24px">Sohbet <small class="en">Conversation</small></h2><div class="logl">${D.msgs.map(m => m.who === 'npc' ? `<div class="lgn"><b>${esc(D.n.name)}</b><div class="row" style="flex-wrap:nowrap"><span class="trl" style="flex:1">${esc(m.tr)}</span>${spk(m.tr)}</div><small class="mute">${esc(m.en || '')}</small></div>` : `<div class="lgm"><b>Sen</b><span>${esc(m.tr)}</span>${m.fix ? `<small>✎ ${esc(m.fix.better)}</small>` : ''}</div>`).join('')}</div>`);
 }
 
 /* @@file engine/core/friendship.js */
@@ -5813,8 +5839,9 @@ function dlgWild(D) {
   if (D.phase === 'full') return `<div class="plate solo">Çantan doldu!</div>${card}<p class="story">Çantan yeni kelimelerle dolu (Yeni ${pouchWords().length}/${pouchCap()}). <span class="mute">Your bag is full of new words. Practise them (Çalış) at ${esc(trainerPlace())} or from your bag to make room. This one will still be here.</span></p><div class="row end"><button class="btn alt" data-act="g-nazar">Çalış</button><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
   const blanks = `<div class="wcard hide r${w.r}"><div class="blk">${[...w.tr].map(c => c === ' ' ? '<i class="sp"></i>' : '<i></i>').join('')}</div></div>`;
   const reveal = `<div class="wcard r${w.r}"><div><div class="cw">${esc(w.tr)}</div><small class="cwe">${esc(w.en)} <span class="pos">noun</span></small></div>${spk(w.tr)}</div>`;
-  /* a brand-new player meets a word before being asked for it: see it, hear it, then pick it out of two */
-  if (D.phase === 'ask' && D.src !== 'review' && !D.seen && ((typeof isNewbie === 'function' && isNewbie()) || firstWordsLeft() > 0)) {
+  /* a word you've never caught is always met first: see it, hear it, then pick it out of two (any level, even if you
+     glimpsed it on a chip or it fled before). Typed recall ("How do you say…?") is only for words you've caught. */
+  if (D.phase === 'ask' && D.src !== 'review' && !caught(w.tr)) {
     if (!D.two) { const others = (typeof myWords === 'function' ? myWords() : []).map(x => x.tr).filter(t => t && t !== w.tr); D.two = shuffle([w.tr, others[Math.floor(Math.random() * others.length)] || 'kapı']); setTimeout(() => say(w.tr), 80); }
     return `<div class="plate solo">${title}</div><p class="note" style="text-align:center;margin:4px 0 0">Bak! · Look — a new word.</p>${reveal}<p class="wq">Hangisi <b>“${esc(w.en)}”</b>? <span class="pos">Which one is it?</span></p><div class="opts">${D.two.map(t => `<button data-act="g-wsay" data-v="${esc(t)}"><b>${esc(t)}</b></button>`).join('')}</div>`;
   }
@@ -5828,7 +5855,7 @@ function dlgWild(D) {
   if (D.phase === 'idk') return `<div class="plate solo">Şimdi biliyorsun</div>${reveal}<p class="story" style="text-align:center">${after}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
   return `<div class="wtop"><div class="plate solo">${D.close ? 'Çok yakın!' : 'Kaçtı!'}</div><div class="wgain lost"><span>−1 energy</span></div></div>${said}${reveal}<p class="story" style="text-align:center">${D.close ? 'So close! ' : ''}${after}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
 }
-function dlgNote(D) { return `<div class="plate solo">${esc(D.t)}</div><p class="story">${esc(D.tx)}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`; }
+function dlgNote(D) { return `<div class="plate solo">${esc(D.t)}</div>${D.tr ? `<p class="story"><b class="trl">${esc(D.tr)}</b></p>` : ''}<p class="story${D.tr ? ' mute' : ''}">${esc(D.tx)}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`; }
 
 /* ---- training (taming) and the nazar ---- */
 function startTraining() { return trainStart(); }
@@ -6125,6 +6152,17 @@ const TIPS = {
   restless: ['Seni özledi', 'Your words missed you — calm one for +XP. They don’t take a slot in your bag.'],
   menu: ['Çanta', 'The satchel is your bag: your words, Nermin’s book, stones, journal.'],
 };
+/* a queued tip whose moment has passed is dropped, never shown late (the queue fills while a dialog is open):
+   TIP_STALE[id]() true = what it would tell you is already done. Other files add their own (opening.js: first). */
+const TIP_STALE = {
+  move: () => !!(game().tips || {}).move,
+  pouch: () => Object.keys(game().words || {}).length >= 3,
+  grass: () => Object.keys(game().words || {}).length >= 3,
+  energy: () => (game().en || 0) > 2,
+  restless: () => !restlessWords().length,
+  catch: () => !pouchWords().length,
+};
+const tipStale = id => { try { return !!(TIP_STALE[id] && TIP_STALE[id]()); } catch (e) { return false; } };
 let TIPQ = [], TIPT = null;
 function tip(id) {
   const g = game(); g.tips = g.tips || {}; if (g.tips[id] || TIPQ.includes(id)) return;
@@ -6132,6 +6170,10 @@ function tip(id) {
 }
 function showTipNext() {
   const el = $('#tip'); if (!el || !el.hidden || !TIPQ.length) return;
+  const g = game(); g.tips = g.tips || {};
+  while (TIPQ.length && (g.tips[TIPQ[0]] || tipStale(TIPQ[0]))) { g.tips[TIPQ[0]] = 1; TIPQ.shift(); } /* stale: drop it, for good */
+  if (!TIPQ.length) return;
+  TIPQ = TIPQ.slice(-2); /* a backlog is old news: keep only the latest two */
   const id = TIPQ[0], t = TIPS[id]; if (!t) { TIPQ.shift(); return showTipNext(); }
   sfx('pop');
   el.innerHTML = `${NAZAR}<p><b>${esc(t[0])}.</b> ${esc(t[1])}</p><button data-act="g-tipok">Tamam</button>`;
@@ -6142,7 +6184,7 @@ function tipOk() {
   const g = game(); g.tips = g.tips || {}; if (id) g.tips[id] = 1; persistGame();
   TIPQ = TIPQ.filter(x => x !== id);
   if (id === 'catch') tip('menu');
-  setTimeout(showTipNext, 400);
+  clearTimeout(TIPT); TIPT = setTimeout(showTipNext, 2500); /* a breath between tips, never a stack */
 }
 
 /* importing what you already know, as a game dialog */
@@ -6153,7 +6195,7 @@ const IMPSRC = {
 };
 function dlgImport(D) {
   const r = IMP.res;
-  if (r) return `<div class="plate solo">Bildiğin kelimeler</div><div class="qdone"><p class="qd-t">Imported</p><b class="qd-n">${esc(r.head)}</b><p class="note" style="margin:4px 0 0">${esc(r.sub)}</p>${r.summary ? `<p class="note" style="margin:6px 0 0">${esc(r.summary)}</p>` : ''}</div><div class="row end"><button class="btn co" data-act="g-impdone">Devam ▶</button></div>`;
+  if (r) return `<div class="plate solo">Bildiğin kelimeler</div><div class="qdone"><p class="qd-t">Geldi · Imported</p><b class="qd-n">${esc(r.head)}</b><p class="note" style="margin:4px 0 0">${esc(r.sub)}</p>${r.next ? `<p class="note" style="margin:6px 0 0"><b>Sıradaki: ${esc(r.next.map(x => x[0]).join(', '))}</b> · Next up: ${esc(r.next.map(x => x[1]).join(', '))}</p>` : ''}${r.summary ? `<p class="note" style="margin:6px 0 0">${esc(r.summary)}</p>` : ''}</div><div class="row end"><button class="btn co" data-act="g-impdone">Devam ▶</button></div>`;
   if (!D.src) return `<div class="dh"><div class="plate">Bildiğin kelimeler<small>Words you already know become light reviews, not lessons.</small></div><button class="x" data-act="g-impdone" aria-label="Close">×</button></div>
     <div class="chs">${Object.entries(IMPSRC).map(([k, v]) => `<button class="ch" data-act="g-impsrc" data-v="${k}"><b>${esc(v[0])}</b><small>${k === 'duo' ? 'Your Duolingo word list' : k === 'anki' ? 'An Anki deck export' : 'Paste any list of Turkish words'}</small></button>`).join('')}</div>`;
   return `<div class="dh"><div class="plate">${esc(IMPSRC[D.src][0])}<small>${esc(IMPSRC[D.src][1])}</small></div><button class="x" data-act="g-impdone" aria-label="Close">×</button></div>
@@ -6361,7 +6403,7 @@ dialog('bye', dlgBye);
 function dlgBye(D) {
   if (D.kind !== 'bye') return '';
   const open = D.q && !D.q.chat && !D.q.daily && !qDone(D.q.id);
-  return `${dhead(D.n)}${D.wrapped ? line('Görüşürüz!', 'See you!', true) : (b => line(storyTok(b[0]), storyTok(b[1]), true))(vline(D.n, 'bye', ['Güle güle! Yine bekleriz.', 'Bye! Come again.']))}<div class="qdone"><p class="qd-t">Conversation</p>${rankCard(D)}<div class="qd-r">${D.rbonus ? `<span>+${D.rbonus} XP</span>` : ''}${open ? '<span>Quest still open — come back anytime</span>' : ''}</div></div><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`;
+  return `${dhead(D.n)}${D.wrapped ? line('Görüşürüz!', 'See you!', true) : (b => line(storyTok(b[0]), storyTok(b[1]), true))(vline(D.n, 'bye', ['Güle güle! Yine bekleriz.', 'Bye! Come again.']))}<div class="qdone"><p class="qd-t">Sohbet · Conversation</p>${rankCard(D)}<div class="qd-r">${D.rbonus ? `<span>+${D.rbonus} XP</span>` : ''}${open ? '<span>Quest still open — come back anytime</span>' : ''}</div></div><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`;
 }
 
 /* @@file engine/core/teach.js */
@@ -6377,7 +6419,7 @@ const TEACH = {
   q5: [['Bana ___ lazım.', 'I need ___.'], ['şarj aleti', 'phone charger'], ['Var mı?', 'Do you have one?']],
   q6: [['Otobüs saat kaçta?', 'What time is the bus?'], ['Limanlı’ya', 'to Limanlı'], ['kalkıyor', 'it leaves']],
   q7: [['İstanbul’a gitmek istiyorum.', 'I want to go to Istanbul.'], ['Köyünüz çok güzel.', 'Your village is very beautiful.'], ['Çay, lütfen. Şekersiz.', 'Tea, please. No sugar.']],
-  q8: [['Bir bilet, lütfen.', 'One ticket, please.'], ['yarın sabah', 'tomorrow morning'], ['Limanlı’ya', 'to Limanlı']],
+  q8: [['Tabii, götürürüm!', 'Sure, I’ll take it!'], ['çanta', 'bag'], ['Limanlı’ya', 'to Limanlı']],
   qf1: [['Nasıl biriydi?', 'What was she like?'], ['çocukken', 'as a child'], ['Anlatır mısınız?', 'Could you tell me?']],
   qf2: [['Hangisi en iyisi?', 'Which one is the best?'], ['Bir kavanoz kaç lira?', 'How much is a jar?'], ['Bir tane alayım.', 'I’ll take one.']],
 };
@@ -6644,7 +6686,7 @@ function dlgTrain(D) {
   if (D.kind !== 'train') return '';
   const u = D.u, n = D.ids.length, pct = Math.round(100 * Math.min(D.i + (D.phase === 'ask' ? 0 : 1), n) / n);
   const top = `<div class="trtop"><div class="plate solo">Çalışma</div><span class="trprog"><i style="width:${pct}%"></i></span><span class="trc">${Math.min(D.i + 1, n)}/${n}</span>${D.streak >= 2 ? `<span class="trs">${flameIcon()} ${D.streak}</span>` : ''}<button class="x" data-act="g-close" aria-label="Stop">×</button></div>`;
-  if (D.phase === 'done') return `${top}<div class="qdone"><p class="qd-t">Done for today</p><b class="qd-n">Bugünlük tamam!</b><p class="note" style="margin:4px 0 0">${trainCount(D)}</p>${D.again.length ? `<p class="note" style="margin:4px 0 0">${D.again.length} tanesi bir sonraki tura kaldı · ${D.again.length} saved for next round</p>` : ''}<div class="qd-r"><span>+${D.xp} XP</span>${D.calmed ? `<span>${D.calmed} word${D.calmed > 1 ? 's' : ''} calmer</span>` : ''}${D.best >= 3 ? `<span>${flameIcon()} best streak ${D.best}</span>` : ''}</div></div><div class="row end"><button class="btn alt" data-act="g-trstart">Bir tur daha</button><button class="btn co" data-act="g-close">Bitir ▶</button></div>`;
+  if (D.phase === 'done') return `${top}<div class="qdone"><p class="qd-t">Bugünlük bu kadar · Done for today</p><b class="qd-n">Bugünlük tamam!</b><p class="note" style="margin:4px 0 0">${trainCount(D)}</p>${D.again.length ? `<p class="note" style="margin:4px 0 0">${D.again.length} tanesi bir sonraki tura kaldı · ${D.again.length} saved for next round</p>` : ''}<div class="qd-r"><span>+${D.xp} XP</span>${D.calmed ? `<span>${D.calmed} word${D.calmed > 1 ? 's' : ''} calmer</span>` : ''}${D.best >= 3 ? `<span>${flameIcon()} best streak ${D.best}</span>` : ''}</div></div><div class="row end"><button class="btn alt" data-act="g-trstart">Bir tur daha</button><button class="btn co" data-act="g-close">Bitir ▶</button></div>`;
   if (D.phase === 'res') {
     const r = D.res, d = r.v && !r.ok && D.mode !== 'pick' ? wdiff(r.v, u.tr) : null;
     const head = r.ok ? (r.typo ? 'Close enough!' : ['Doğru!', 'Harika!', 'Aferin!', 'Süper!'][D.i % 4]) : r.idk ? 'Şimdi biliyorsun' : r.close ? 'Çok yakın!' : 'Olmadı';
@@ -6735,7 +6777,7 @@ function hintBtn() {
   if (!b) { b = document.createElement('button'); b.id = 'gnz'; b.className = 'nzb'; b.dataset.act = 'g-nhint'; b.title = 'Your nazar glows — want a hint? (H)'; b.innerHTML = NAZAR; w.append(b); }
   const o = objective(); b.hidden = !!DLG || !pillOn() || !!o.done;
 }
-function openHint() { if (DLG) return; const o = objective(); DLG = { kind: 'nhint', o }; dlgRender(); sfx('calm'); IDLE = 0; hintBtn(); }
+function openHint() { if (DLG) return; PILL0 = SESSW; PILLK = null; const o = objective(); DLG = { kind: 'nhint', o }; dlgRender(); sfx('calm'); IDLE = 0; hintBtn(); }
 /* "Beni götür" walks you to the person, or (a walk objective with an exit tile, road.js) to the end of the lane */
 function dlgHint(D) {
   if (D.kind !== 'nhint') return '';
@@ -7056,7 +7098,7 @@ function renderBattle(D) {
   if (D.phase === 'start') box = `<p class="bt-say"><b>${esc(D.n.name)}</b> seni sorguya çekiyor! <span>${esc(D.n.name)} starts the interview — convince him.</span></p><div class="bt-row"><button class="btn co" data-act="g-bgo">Başla ▶</button></div>`;
   else if (D.phase === 'lost') box = `<p class="bt-say">Hmm… Henüz ikna olmadım. <span>I’m not convinced yet. Study a bit more, then come back.</span></p><div class="bt-row"><button class="btn alt" data-act="g-close">Sonra</button><button class="btn alt" data-act="g-train">Practice his questions</button><button class="btn co" data-act="g-boss">Tekrar ▶</button></div>`;
   else if (D.phase === 'won') box = `<p class="bt-say good">İkna oldu! <span>He’s convinced.</span></p>`;
-  else if (D.phase === 'victory') box = `<p class="bt-win">Kazandın!</p><p class="bt-say" style="text-align:center">Tamam, ikna oldum! Mektubunuzu hemen yazıyorum. <span>All right, I’m convinced! I’m writing your letter right away.</span></p><div class="bt-loot"><span class="xp">+${D.gain} XP</span><span>${D.left} heart${D.left === 1 ? '' : 's'} left · +${50 * D.left} bonus</span><span>Muhtar’ın mektubu · the letter</span>${D.rune ? `<span>Ek taşı · ${esc(RUNES[D.rune])}</span>` : ''}</div><div class="bt-row"><button class="btn co" data-act="g-chapter">Devam ▶</button></div>`;
+  else if (D.phase === 'victory') box = `<p class="bt-win">Kazandın!</p><p class="bt-say" style="text-align:center">Tamam, ikna oldum! Mektubunuzu hemen yazıyorum. <span>All right, I’m convinced! I’m writing your letter right away.</span></p><div class="bt-loot"><span class="xp">+${D.gain} XP</span><span>${D.left} heart${D.left === 1 ? '' : 's'} left · +${50 * D.left} bonus</span><span>Muhtar’ın mektubu · the letter</span>${D.rune ? `<span>Ek taşı · ${esc(RUNES[D.rune])}</span>` : ''}</div><div class="bt-row"><button class="btn co" data-act="${isFinale(D.q) ? 'g-chapter' : 'g-close'}">Devam ▶</button></div>`; /* the chapter card only if this fight ends the chapter */
   else {
     const q = `<div class="bt-q">${spk(c.q)}<div><b class="trl">${esc(c.q)}</b>${mode === 'easy' ? `<small>${esc(c.en)}</small>` : ''}</div></div>`;
     const timer = mode === 'easy' ? '' : `<div class="timer bt-timer" ${D.phase === 'ask' ? '' : 'data-off'}><i style="animation-name:${D.k % 2 ? 'tdrain' : 'tdrain2'};animation-duration:${mode === 'type' ? 30 : 14}s"></i></div>`;
@@ -7202,10 +7244,10 @@ function showTitle(next, opt) {
     const p = back ? (opt.demo ? { name: 'Elif', lv: 4, words: 37, area: 'Limanlı', pct: 42 } : titleProgress()) : null;
     return `<div class="tt-nz">${NAZAR}</div><h1 class="tt-logo">${esc(BRAND.name)}</h1>
     <p class="tt-sub">${esc(BRAND.tagline[0])}<small>${esc(BRAND.tagline[1])}</small></p>
-    ${back ? `<button class="btn co tt-go" data-tt="go">Continue ▶<small>Devam</small></button>
+    ${back ? `<button class="btn co tt-go" data-tt="go">Devam et ▶<small>Continue</small></button>
     <div class="tt-prog"><b>${p.name ? esc(p.name) + ' · ' : ''}Lv ${p.lv}</b><span>${p.words} word${p.words === 1 ? '' : 's'} · ${esc(p.area)} · ${p.pct}% of the story</span><i class="tt-bar"><i style="width:${Math.max(2, p.pct)}%"></i></i></div>`
       : `<button class="btn co tt-go" data-tt="go">Başla ▶<small>Start</small></button><p class="tt-hint">Hazır mısın? · Ready?</p>`}
-    <div class="tt-links">${acct ? `<button data-tt="restore"><u>${back ? 'Restore with a code' : 'I have a save code'}</u><small>Kodum var</small></button>` : ''}${back ? '<button data-tt="new"><u>New game</u><small>Yeni oyun</small></button>' : ''}</div>`;
+    <div class="tt-links">${acct ? `<button data-tt="restore"><u>Kodum var</u><small>${back ? 'Restore with a code' : 'I have a save code'}</small></button>` : ''}${back ? '<button data-tt="new"><u>Yeni oyun</u><small>New game</small></button>' : ''}</div>`;
   };
   const card = () => {
     if (T.card === 'restore') return `<div class="tt-card sv">${restoreCardHtml(T, 'tt')}</div>`;
@@ -7299,6 +7341,7 @@ const HELLO = {
   notr: ['Anlamadım, kuzum… Türkçe söyler misin?', 'I didn’t understand, dear… Can you say it in Turkish?'],
   back: ['Aa, geldin mi, kuzum?', 'Oh, you’re back, dear!'],
   gender: ['Sana “kızım” mı diyeyim, “oğlum” mu?', 'Should I call you “kızım” (my girl) or “oğlum” (my boy)?'],
+  implist: ['Türkçen çok iyi! Kelime listen var mı?', 'Your Turkish is great! Got a word list?'],
   level: ['Peki, Türkçen nasıl?', 'So, how’s your Turkish?'],
   home: ['Evimiz senin evin.', 'Our home is your home.'],
 };
@@ -7309,6 +7352,7 @@ const HELLO_LR = {
   some: ['Aferin! Konuşa konuşa öğrenirsin.', 'Good for you! You learn by talking.'],
   lots: ['Maşallah! O zaman bol bol konuşuruz.', 'Wonderful! Then we’ll talk lots.'],
   imp: ['Aa, kelimelerini de getirmişsin! Maşallah.', 'Oh, you brought your words with you! Wonderful.'],
+  noimp: ['Olsun! Konuşa konuşa öğrenirsin.', 'No matter! You learn by talking.'],
 };
 
 /* ---- reading a name and a home out of what you said (Turkish or English); the AI judge, when there is one, has the last word ---- */
@@ -7373,6 +7417,8 @@ function helloNext(D, pre) {
   const g = game(); pre = pre || ['', ''];
   if (!g.gender) { D.hello = { stage: 'gender' }; npcSays(D, joinL(pre, HELLO.gender)); }
   else if (!g.start) { D.hello = { stage: 'level' }; npcSays(D, joinL(pre, HELLO.level)); }
+  /* your first line set the level: she skips "Türkçen nasıl?" but still offers the word-list import */
+  else if (g.autoLv && !g.imported && !g.impAsk) { g.impAsk = 1; persistGame(); D.hello = { stage: 'implist' }; npcSays(D, joinL(pre, HELLO.implist)); }
   else return helloFinish(D, pre[0] ? pre : null);
   D.busy = false; D.fill = 0; D.opts = []; if (DLG === D) { dlgRender(); sfx('reply'); }
 }
@@ -7387,7 +7433,7 @@ function helloKnown(D, name, from, far, pre) {
   const g = game(); setPlayerName(name, from || ''); g.hiName = 1; persistGame();
   const nm = g.name, abl = from ? fromAbl(from) : '';
   if (!from && !far) { D.hello = { stage: 'from' }; D.opts = [fillChip('from'), FAR_IDEA]; D.busy = false; D.fill = 0; npcSays(D, [`${nm}! Ne güzel isim. Peki, nerelisin?`, `${nm}! What a lovely name. And where are you from?`]); if (DLG === D) { dlgRender(); sfx('reply'); } return; }
-  helloNext(D, pre || (abl ? [`${nm}! Ne güzel isim. ${abl} mi geldin? Hoş geldin!`, `${nm}! What a lovely name. All the way from ${from}? Welcome!`] : [`${nm}! Ne güzel isim. Çok uzaktan, ha? Hoş geldin!`, `${nm}! What a lovely name. From far away, eh? Welcome!`]));
+  helloNext(D, pre || (abl ? [`${nm}! Ne güzel isim. ${abl} ${E.mI(abl)} geldin? Hoş geldin!`, `${nm}! What a lovely name. All the way from ${from}? Welcome!`] : [`${nm}! Ne güzel isim. Çok uzaktan, ha? Hoş geldin!`, `${nm}! What a lovely name. From far away, eh? Welcome!`]));
 }
 function helloPrompt(D) {
   const n = D.n, st = D.hello.stage, tr = D.msgs.slice(-8).map(m => m.who === 'npc' ? `${n.name}: ${m.tr}` : `Learner: ${m.tr}`).join('\n');
@@ -7410,7 +7456,7 @@ Reply with JSON only: {"name": "", "from": "", "english": true or false, "level"
 async function helloTurn(text, how, known) {
   const D = DLG; text = String(text || '').trim(); if (!helloOn(D) || D.busy || !text) return;
   const st = D.hello.stage, legacy = D.hello.legacy;
-  if (!how) how = D.opts.some(o => !o.fill && E.loose(o.tr) === E.loose(text)) ? 'idea' : 'typed';
+  if (!how) how = tappedLine(D, text) ? 'idea' : 'typed'; /* only a tapped chip is "from the ideas" */
   D.fill = 0; D.showLog = 0; D.err = ''; D.errOut = 0; D.msgs.push({ who: 'me', tr: text, copied: how === 'idea' }); D.draft = ''; D.opts = []; D.busy = true; dlgRender(); sfx('send');
   const tok = D.tok = (D.tok || 0) + 1, g = game(); g.stats.talk++;
   const loc = known || parseWho(text); let v = null, err = null;
@@ -7429,12 +7475,12 @@ async function helloTurn(text, how, known) {
   last.xp = { 3: 8, 2: 5, 1: 2 }[last.score] || 1; addXP(last.xp);
   const english = v ? v.english === true : loc.en, rp = v && v.reply && str(v.reply.tr) ? [str(v.reply.tr), str(v.reply.en)] : null;
   /* how much Turkish you know, read from a line you wrote yourself: the level question is skipped */
-  if (v && how === 'typed' && !english && !g.start) { const lv = str(v.level), words = text.split(/\s+/).length; if (lv === 'lots' && last.score >= 3) setStart('lots'); else if ((lv === 'some' || lv === 'lots') && last.score >= 2 && words >= 7) setStart('some'); }
+  if (v && how === 'typed' && !english && !g.start) { const lv = str(v.level), words = text.split(/\s+/).length; if (lv === 'lots' && last.score >= 3) setStart('lots'); else if ((lv === 'some' || lv === 'lots') && last.score >= 2 && words >= 7) setStart('some'); if (g.start) g.autoLv = 1; }
   if (st === 'from') { // any answer will do: a place, or "far away"
     const fr = (v && capW(cleanWho(v.from))) || loc.from || (!loc.far && !english && text.split(/\s+/).length <= 2 ? capW(cleanWho(text.replace(/[.,!?]+$/, ''))) : '');
     if (english && !fr && !loc.far) return helloRetry(D, HELLO.notr, v);
     setPlayerName(g.name, fr); const abl = fr ? fromAbl(fr) : '';
-    return helloNext(D, rp && !english ? rp : abl ? [`${abl} mi geldin? Hoş geldin!`, `All the way from ${fr}? Welcome!`] : ['Çok uzaktan, ha? Hoş geldin!', 'From far away, eh? Welcome!']);
+    return helloNext(D, rp && !english ? rp : abl ? [`${abl} ${E.mI(abl)} geldin? Hoş geldin!`, `All the way from ${fr}? Welcome!`] : ['Çok uzaktan, ha? Hoş geldin!', 'From far away, eh? Welcome!']);
   }
   const ai = v ? { name: nmCap(v.name), from: capW(cleanWho(v.from)) } : {};
   const name = ai.name || loc.name || (how === 'idea' && g.name) || '';
@@ -7474,6 +7520,7 @@ function helloPick(v) {
     const nm = g.name;
     return helloNext(D, v === 'f' ? ['Tamam, kızım!', 'All right, dear girl!'] : v === 'm' ? ['Tamam, oğlum!', 'All right, dear boy!'] : nm ? [`Tamam, ${nm}!`, `All right, ${nm}!`] : ['Tamam, canım!', 'All right, dear!']);
   }
+  if (h.stage === 'implist') { me('Yok.'); return helloFinish(D, HELLO_LR.noimp); } /* "Var" is the import (g-import), back through helloImported */
   if (h.stage === 'level') {
     const c = HELLO_L.find(x => x[0] === v); if (!c) return;
     setStart(v); me(c[1]);
@@ -7483,7 +7530,7 @@ function helloPick(v) {
 /* back from the word-list import (the link under "Türkçen nasıl?"): the list placed you, so she moves on */
 function helloImported(D) {
   DLG = D; if (!helloOn(D)) { dlgRender(); return; }
-  if (D.hello.stage === 'level' && game().start) { D.msgs.push({ who: 'me', tr: 'Kelime listem var.', chip: 1 }); return helloFinish(D, HELLO_LR.imp); }
+  if ((D.hello.stage === 'level' || D.hello.stage === 'implist') && game().start && game().imported) { D.msgs.push({ who: 'me', tr: 'Kelime listem var.', chip: 1 }); return helloFinish(D, HELLO_LR.imp); }
   dlgRender();
 }
 /* "Benim adım ___. ___’den geliyorum.": the sentence with blanks for a total beginner; the suffix follows the place as you type */
@@ -7522,6 +7569,7 @@ function helloBody(D, showEn) {
   else if (st === 'confirm') list = [ch('g-hello', 'yes', 'Evet.', 'Yes'), ch('g-hello', 'no', 'Hayır.', 'No')];
   else if (st === 'gender') list = HELLO_G.map(([v, tr, en]) => ch('g-hello', v, tr, en));
   else if (st === 'level') list = HELLO_L.filter(([v]) => !(game().imported && v === 'new')).map(([v, tr, en]) => ch('g-hello', v, tr, en));
+  else if (st === 'implist') list = [`<button class="ch" data-act="g-import"><b>Var!</b><small>Yes: Duolingo, Anki or any list</small></button>`, ch('g-hello', 'no', 'Yok.', 'No')];
   if (!list.length) return '';
   const enOn = showEn || D.enT || !['who', 'from'].includes(st);
   return `<div class="chs talk hchs ${enOn ? 'en-on' : ''}">${list.join('')}</div>${st === 'level' && !game().imported ? `<button class="mimp" data-act="g-import">Kelime listem var · <small>I have a word list (Duolingo, Anki)</small></button>` : ''}`;
@@ -7558,6 +7606,7 @@ GPOOL.village = [...STARTER, ...GPOOL.village.filter(w => !STARTER.includes(w))]
 /* "ekmek" waits in a bread basket by the bakery door, on the way to Mehmet */
 SPOTS.push({ m: 'village', k: 'basket', x: 7, y: 13, w: 'ekmek' }); MAPS.village.SOLID[13][7] = true;
 TIPS.first = ['İlk kelimeler', 'Walk through the tall grass next to Ayşe’s house: words jump out. Catch 3, then go to the bakery.'];
+TIP_STALE.first = () => qDone('q2') || !firstWordsLeft(); /* "Catch 3, then go to the bakery" once that's done is noise */
 const firstWordsLeft = () => Math.max(0, 3 - Object.values(game().words || {}).filter(x => x && WILD_SRC.includes(x.src)).length); // words you caught yourself, not gifts
 hooks.on('objective', o => {
   if (o.q && o.q.id === 'q2' && !o.travel && questState(o.q) === 'open' && CURMAP === 'village' && pouchCap() && firstWordsLeft()) return { q: o.q, text: `İlk kelimelerini topla · Catch your first 3 words in the tall grass by Ayşe’s house (${3 - firstWordsLeft()}/3)`, first: 1 };
@@ -7577,14 +7626,14 @@ function breadLocal(D, text) {
   return /ekmek/.test(t) ? (D.words || short || !SAMPLE || aiOff(D)) : !!(D.words && short && BREAD_WORDS.some(([w]) => t.includes(w)));
 }
 async function breadTurn(text) {
-  const D = DLG, t = lowTr(E.loose(text)), copied = D.opts.some(o => E.loose(o.tr) === E.loose(text));
+  const D = DLG, t = lowTr(E.loose(text)), copied = tappedLine(D, text);
   D.showLog = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; dlgRender(); sfx('send');
   const tok = D.tok = (D.tok || 0) + 1; game().stats.talk++; await wait(450); if (D.tok !== tok || DLG !== D) return;
   const last = D.msgs[D.msgs.length - 1], ok = /ekmek/.test(t);
   last.score = copied ? 1 : ok && /iki|lütfen|lutfen|ne kadar/.test(t) ? 3 : 2; last.xp = { 3: 8, 2: 5, 1: 2 }[last.score]; addXP(last.xp);
-  if (ok) { if (!copied) last.ok = /iki/.test(t) ? 'Just right: “iki ekmek”, two loaves.' : 'He understood: one word is enough to shop.'; D.grade = last.score >= 3 ? 'great' : 'good'; D.outcome = 'Fresh bread for Ayşe Teyze’s table.'; return questWin(D.q.win); }
+  if (ok) { if (!copied) last.ok = /iki/.test(t) ? 'Just right: “iki ekmek”, two loaves.' : 'Kendi kelimenle söyledin! · You said it in your own words!'; D.grade = last.score >= 3 ? 'great' : 'good'; D.outcome = 'Fresh bread for Ayşe Teyze’s table.'; return questWin(D.q.win); }
   const w = BREAD_WORDS.find(([x]) => t.includes(x)) || ['', ''], W = w[0] ? w[0][0].toUpperCase() + w[0].slice(1) : '';
-  D.msgs.push({ who: 'npc', tr: `${W} mi? Kusura bakmayın, burası fırın. Ekmek var, sıcak sıcak!`, en: `${W ? w[1][0].toUpperCase() + w[1].slice(1) : 'That'}? Sorry, this is a bakery. There’s bread, piping hot!` });
+  D.msgs.push({ who: 'npc', tr: `${W ? `${W} ${E.mI(W)}?` : 'Hı?'} Kusura bakmayın, burası fırın. Ekmek var, sıcak sıcak!`, en: `${W ? w[1][0].toUpperCase() + w[1].slice(1) : 'That'}? Sorry, this is a bakery. There’s bread, piping hot!` });
   D.opts = BREAD_WORDS.filter(([x]) => x !== w[0]).map(([tr, en]) => ({ tr, en })); D.busy = false; dlgRender(); sfx('reply'); if (S.settings.auto) say(D.msgs[D.msgs.length - 1].tr);
 }
 
@@ -7742,17 +7791,26 @@ function cleanEn(en) {
   return noPl.find(p => !/[^s]s$/i.test(p)) || noPl[0] || pool[0];
 }
 
-/* ---- the objective pill: shown for the first 20 seconds you're out in the world each session ---- */
-let SESSW = 0;
-const loopPill = o => SESSW > 0 && SESSW < 20 && !DLG && !!o && (!o.done || !!o.goal) && !$('#title') && VIEW === 'world'; /* goals.js: a done thread shows its next goal */
+/* ---- the objective pill: shown for 20 seconds of world time at the start of each session, and again for 20 seconds
+   whenever the objective changes (a new quest, a quest done, another area) or you tap the HUD (pillShow) ---- */
+let SESSW = 0, PILL0 = 0, PILLK = null; /* PILL0: the world-time (SESSW) the pill last (re)started */
+const PILL_S = 20;
+const pillKey = o => o ? [CURMAP, o.q ? o.q.id : '', o.q ? questState(o.q) : '', o.done ? 1 : 0, o.goal ? 1 : 0].join('|') : '';
+function pillShow() { PILL0 = SESSW; PILLK = null; hud(); }
+const pillAge = () => SESSW >= PILL0 ? SESSW - PILL0 : SESSW; /* (SESSW set back: count from the session start) */
+const loopPill = o => {
+  const k = pillKey(o); if (PILLK !== null && k !== PILLK) PILL0 = SESSW; PILLK = k; /* it changed: show it again */
+  return SESSW > 0 && pillAge() < PILL_S && !DLG && !!o && (!o.done || !!o.goal) && !$('#title') && VIEW === 'world'; /* goals.js: a done thread shows its next goal */
+};
+document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#hud .hcol')) pillShow(); });
 setInterval(() => {
   if (typeof W === 'undefined' || !W || !$('#gwrap')) return;
   const g = game();
   /* the walk tip: once you've walked, never again */
   if (W.pl && W.pl.moving) { g.tips = g.tips || {}; if (!g.tips.move) { g.tips.move = 1; persistGame(); } const t = $('#tip'); if (t && !t.hidden && t.dataset.id === 'move') tipOk(); }
   if (VIEW !== 'world' || DLG || $('#title') || !g.intro || document.hidden) return;
-  const was = SESSW; SESSW += .25;
-  if ((was === 0) || (was < 20 && SESSW >= 20)) hud();
+  const was = SESSW, pa = pillAge(); SESSW += .25;
+  if ((was === 0) || (was < 20 && SESSW >= 20) || pa === 0 || (pa < PILL_S && pillAge() >= PILL_S)) hud();
 }, 250);
 
 /* ---- the morning card: a short "welcome back" on the first load of a new day ---- */
@@ -7883,6 +7941,14 @@ function reviewPick(m) {
   const tr = pickWeighted(list, tr => { const md = mood(tr), c = S.cards['z:' + tr]; return md.restless ? 6 : c && c.due <= now ? 3 : 1; });
   st.rv.w.push(tr); persistGame(); return tr;
 }
+/* a restless word to calm, anywhere you have one ("Words come back every day"): this area's first; one meeting per word per day */
+function restlessPick(m) {
+  const top = (MAPS[m] && MAPS[m].parent) || m, st = areaState(top), k = dkey();
+  if (!st.rv || st.rv.d !== k) st.rv = { d: k, w: [] };
+  const list = restlessWords().filter(tr => WDX[tr] && !st.rv.w.includes(tr) && !fledToday(tr)); if (!list.length) return null;
+  const here = list.filter(tr => wordArea(tr) === top), tr = rnd(here.length ? here : list);
+  st.rv.w.push(tr); persistGame(); return tr;
+}
 /* the roll: filters (band, season, when) → words you haven't caught → a word that missed you */
 function rollWord(m, table, not) {
   const t = resTable(m, table), news = t.entries.filter(e => fresh(e.w, not));
@@ -7919,7 +7985,11 @@ function grassStep(px, py) {
   const pool = resTable(CURMAP, 'grass').entries.map(e => e.w).filter(w => fresh(w));
   /* your first words come quickly and are everyday things (duck, apple, dog); the rarer ones once you have a few */
   const first = firstWordsLeft() > 0, easy = pool.filter(w => STARTER.includes(w));
-  if (pool.length && Math.random() < (first ? .35 : .1)) { W.grassCD = first ? 2 : 6; startWild(WDX[rnd(easy.length ? easy : pool)], 'grass'); return true; }
+  if (pool.length && Math.random() < (first ? .35 : .1)) {
+    W.grassCD = first ? 2 : 6;
+    /* "Words come back every day": about one meeting in four is a word that missed you, even while new ones are left */
+    if (!first && respawnOn() && Math.random() < .25) { const rv = restlessPick(CURMAP); if (rv) { startWild(WDX[rv], 'review'); return true; } }
+    startWild(WDX[rnd(easy.length ? easy : pool)], 'grass'); return true; }
   /* nothing new left here: with respawn on, a word you already have comes back to be calmed */
   if (!pool.length && respawnOn() && Math.random() < .1) { const rv = reviewPick(CURMAP); if (rv) { W.grassCD = 6; startWild(WDX[rv], 'review'); return true; } }
   return false;
@@ -8123,7 +8193,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey 
    TOKENS (filled at render and before speech): {ad} {ad-bh} {nereden} {memleket} {abi} {oğlum} {mesleğim}; in VLINES.point
    also {kim} {nerede}. Unknown gender: {abi}→canım, {oğlum}→evladım. No name: {ad} and the space/comma before it vanish. */
 const PIECES = {}, TRADE = {}, VLINES = {}, ENCPOOL = {}, NPCX = {};
-const STORY_TOKENS = ['ad', 'ad-bh', 'nereden', 'memleket', 'abi', 'oğlum', 'mesleğim', 'kim', 'nerede', 'bro'];
+const STORY_TOKENS = ['ad', 'ad-bh', 'nereden', 'memleket', 'abi', 'oğlum', 'mesleğim', 'kim', 'nerede', 'bro', 'job'];
 
 /* checkers: one validator per item (each returns a list of problems, empty = fine), and storyCheck() over all the authored data.
    Generated content (stages G2/G3) runs through the same validators. Writers: run storyCheck() in the browser via the test hook. */
@@ -8354,7 +8424,7 @@ let LETTER2 = null, EPILOGUE = null;
     /* stage 2: your job word + "-(y)Im" (girişimciyim); the job word waits in a basket by the football field */
     stage: 2,
     steps: [{ ok: ['girişimci', 'müzisyen', 'aşçı', 'şirket', 'bağlama', 'gitar', 'yemek'],
-      chips: [['{mesleğim}.', 'I’m a … (your work).'], ['Futbolcuyum.', 'I’m a footballer.'], ['Bilmiyorum.', 'I don’t know.']],
+      chips: [['{mesleğim}.', 'I’m {job}.'], ['Futbolcuyum.', 'I’m a footballer.'], ['Bilmiyorum.', 'I don’t know.']],
       no: { futbolcu: ['Futbolcu mu? Yok artık! Futbolcu benim, {abi}! Hadi, gerçekten ne iş yapıyorsun?', 'A footballer? No way! I’m the footballer! Come on, what do you really do?'],
         bilmiyorum: ['Bilmiyor musun? Hadi {abi}! Girişimci misin? Müzisyen misin? Aşçı mısın?', 'You don’t know? Come on! Are you an entrepreneur? A musician? A cook?'] },
       miss: ['Hadi {abi}, söyle! Girişimci misin? Müzisyen misin? Aşçı mısın?', 'Come on, tell me! Are you an entrepreneur? A musician? A cook?'] }],
@@ -8415,20 +8485,23 @@ let LETTER2 = null, EPILOGUE = null;
     learn: [['İstanbul’a gitmek istiyorum.', 'I want to go to Istanbul.'], ['Çünkü…', 'Because…'], ['Yolunuz açık olsun!', 'Safe travels! (lit. may your road be open)']],
   });
 
-  /* q8: the letter is an introduction, not a ticket requirement (P3). The dolmuş is full: Erol sends you walking down the
-     coast road (road.js / story_road.js) and takes your bag; once you've walked it, the dolmuş is fast travel. */
+  /* q8: a favor, not a ticket (the letter is an introduction, P3). The dolmuş is full today, so Erol asks you to carry his
+     bag to Limanlı on foot: saying yes wins the quest, and walking the coast road (road.js / road_story.js) is how you keep
+     your word. Erol comes after in the dolmuş and thanks you in Limanlı (rwalk); from then on the dolmuş is fast travel. */
   Object.assign(Q('q8'), {
-    goal: 'Buy a ticket to Limanlı for tomorrow morning.',
-    success: 'the learner asked for a ticket to Limanlı: "Limanlı’ya bir bilet, lütfen" or even just "bilet" counts',
-    open: ['Nereye gidiyorsun, kardeşim? Limanlı’ya mı? Bilet mi lazım?', 'Where are you headed, mate? To Limanlı? Need a ticket?'],
-    opts: [['Limanlı’ya bir bilet, lütfen. Yarın sabah.', 'One ticket to Limanlı, please. Tomorrow morning.', 1], ['İstanbul’a gidiyorum!', 'I’m going to Istanbul!', 0], ['Merhaba!', 'Hello!', 0]],
-    win: ['Bilet mi? Dolmuş bugün dolu, kardeşim! Sahil yolundan yürü, çok güzel. Çantanı ben getiririm.', 'A ticket? The dolmuş is full today, mate! Walk the coast road, it’s beautiful. I’ll bring your bag.'],
-    nudge: ['İstanbul’a direkt otobüs yok. Önce Limanlı’ya gitmen lazım. Bilet ister misin?', 'There’s no direct bus to Istanbul. You have to go to Limanlı first. Want a ticket?'],
-    /* stage 3: a fixed phrase (after the muhtar's sentences, the shop phrase is easy) */
+    title: 'Erol’un çantası', words: ['çanta'],
+    goal: 'Erol has a favor to ask: carry his bag to Limanlı. Say yes, then walk the coast road.',
+    success: 'the learner agreed to take Erol’s bag to Limanlı: "Tabii, götürürüm!" or even just "tabii", "olur" or "tamam" counts',
+    open: ['Kardeşim, bir ricam var. Çantamı Limanlı’ya götürür müsün? Dolmuş dolu, ben arkadan gelirim.', 'Mate, a favor: can you take my bag to Limanlı? The dolmuş is full; I’ll come after.'],
+    opts: [['Tabii, götürürüm!', 'Sure, I’ll take it!', 1], ['İstanbul’a gidiyorum!', 'I’m going to Istanbul!', 0], ['Merhaba!', 'Hello!', 0]],
+    win: ['Sağ ol, kardeşim! Sahil yolu doğuda, arıların oradan. Yürü, çok güzel! Limanlı’da görüşürüz.', 'Thanks, mate! The coast road starts to the east, past the beehives. Walk it, it’s beautiful! See you in Limanlı.'],
+    nudge: ['Çanta ağır değil, söz! Götürür müsün?', 'The bag isn’t heavy, I promise! Will you take it?'],
+    /* stage 3: a fixed phrase (after the muhtar's sentences, a short yes is easy) */
     stage: 3,
-    steps: [{ ok: ['bilet', 'limanlı'], chips: [['Limanlı’ya bir bilet, lütfen.', 'One ticket to Limanlı, please.'], ['Bir bilet, lütfen.', 'One ticket, please.'], ['İstanbul’a gidiyorum!', 'I’m going to Istanbul!']],
-      no: { istanbul: ['İstanbul’a direkt otobüs yok. Önce Limanlı’ya gitmen lazım. Bilet ister misin?', 'There’s no direct bus to Istanbul. You have to go to Limanlı first. Want a ticket?'] },
-      miss: ['Bilet mi? Limanlı’ya mı? Söyle, kardeşim!', 'A ticket? To Limanlı? Tell me, mate!'] }],
+    steps: [{ ok: ['tabii', 'tabi', 'götürürüm', 'olur', 'tamam', 'evet'], chips: [['Tabii, götürürüm!', 'Sure, I’ll take it!'], ['İstanbul’a gidiyorum!', 'I’m going to Istanbul!'], ['Merhaba!', 'Hello!']],
+      no: { istanbul: ['İstanbul’a mı? Önce Limanlı, kardeşim. Çantamı götürür müsün?', 'To Istanbul? Limanlı first, mate. Will you take my bag?'], merhaba: ['Merhaba, merhaba! E, çantamı götürür müsün?', 'Hello, hello! So, will you take my bag?'] },
+      miss: ['Çantam, kardeşim! Limanlı’ya götürür müsün?', 'My bag, mate! Will you take it to Limanlı?'] }],
+    learn: [['Tabii, götürürüm!', 'Sure, I’ll take it!'], ['Bir ricam var.', 'I have a favor to ask.'], ['Limanlı’da görüşürüz!', 'See you in Limanlı!']],
   });
 
   /* ---------- career side quests ---------- */
@@ -8525,13 +8598,14 @@ let LETTER2 = null, EPILOGUE = null;
      the player has the words it needs"). Concrete A1 only; the career words follow your path. ---------- */
   WORDS.push(Wd('defter', 'notebook', 'notebooks', 1, 'C'), Wd('kekik', 'thyme', '', 1, 'M', { soft: 1 }),
     Wd('girişimci', 'entrepreneur', 'entrepreneurs', 2, 'C', { career: 'ent' }), Wd('müzisyen', 'musician', 'musicians', 2, 'C', { career: 'mus' }),
-    Wd('aşçı', 'cook, chef', 'cooks', 1, 'C', { career: 'chef' }), Wd('internet', 'the internet', '', 2, 'M', { career: 'ent' }));
-  for (const w of ['defter', 'kekik', 'girişimci', 'müzisyen', 'aşçı', 'internet']) WDX[w] = WORDS.find(x => x.tr === w);
+    Wd('aşçı', 'cook, chef', 'cooks', 1, 'C', { career: 'chef' }), Wd('internet', 'the internet', '', 2, 'M', { career: 'ent' }),
+    Wd('çanta', 'bag', 'bags', 1, 'C')); /* q8: Erol's bag */
+  for (const w of ['defter', 'kekik', 'girişimci', 'müzisyen', 'aşçı', 'internet', 'çanta']) WDX[w] = WORDS.find(x => x.tr === w);
   const JOBW = { ent: 'girişimci', mus: 'müzisyen', chef: 'aşçı' }, IDEAW = { ent: 'internet', mus: 'şarkı', chef: 'tarif' };
   const QSPOTS = [
     { m: 'village', k: 'pot', x: 12, y: 12, w: 'çay' },          // q3: the tea garden
     { m: 'village', k: 'basket', x: 19, y: 14, w: 'telefon' },   // q5: by the bakkal
-    { m: 'village', k: 'basket', x: 20, y: 5, w: 'bilet' },      // q8: by Erol's dolmuş
+    { m: 'village', k: 'basket', x: 20, y: 5, w: 'çanta' },      // q8: by Erol's dolmuş (his bag)
     { m: 'village', k: 'barrel', x: 18, y: 23, w: 'saat' },      // q6: on the beach, on the way to Kemal
     { m: 'village', k: 'pot', x: 29, y: 3, w: 'kavanoz' },       // qf2: by Yusuf's hives
     { m: 'village', k: 'basket', x: 33, y: 21, w: 'defter' },    // qf1: by Fadime's coop
@@ -8599,7 +8673,7 @@ let LETTER2 = null, EPILOGUE = null;
         fadime: ['Başını kaldır, söyle, kuzum:', 'Chin up and say it, dear:'] }),
     ],
     q4: [
-      P('Ben {mesleğim}.', 'I’m a … (your work).', {
+      P('Ben {mesleğim}.', 'I’m {job}.', {
         kemal: ['Ben balıkçıyım. Sen? Şöyle de:', 'I’m a fisherman. You? Say it like this:'],
         mehmet: ['Ben fırıncıyım. Siz? Şöyle söyleyin:', 'I’m a baker. And you? Say it like this:'] }),
       P('Bir şirket kuruyorum.', 'I’m starting a company.', {
@@ -8653,7 +8727,7 @@ let LETTER2 = null, EPILOGUE = null;
     q4: q4For('ent', 'girişimciyim', 'I’m an entrepreneur.'), q4mus: q4For('mus', 'müzisyenim', 'I’m a musician.'), q4chef: q4For('chef', 'aşçıyım', 'I’m a chef.'),
     q5: [['Bana … lazım.', 'I need …'], ['şarj aleti', 'phone charger'], ['Var mı?', 'Do you have one?']],
     q6: [['Otobüs saat kaçta kalkıyor?', 'What time does the bus leave?'], ['Limanlı’ya', 'to Limanlı'], ['sabah dokuzda', 'at nine in the morning']],
-    q8: [['Limanlı’ya bir bilet, lütfen.', 'One ticket to Limanlı, please.'], ['yarın sabah', 'tomorrow morning'], ['Teşekkürler!', 'Thanks!']],
+    q8: [['Tabii, götürürüm!', 'Sure, I’ll take it!'], ['çanta', 'bag'], ['Limanlı’ya', 'to Limanlı']],
   });
 
   /* why someone is waiting, said the way a neighbor would — anyone may say these, so they name the place (C25) */
@@ -8664,7 +8738,7 @@ let LETTER2 = null, EPILOGUE = null;
     q3: ['Hasan Amca Nermin’i tanırdı. Çay bahçesine git.', 'Hasan Amca knew Nermin — go to the tea garden, just north of the square.'],
     q4: ['Ali seni arıyor. Futbol sahasında.', 'Ali is looking for you — he’s on the football field.'],
     q7: ['Muhtar Bey seni bekliyor. Hazır mısın?', 'The muhtar is expecting you. He’ll ask your name, home, work, Nermin, and why Istanbul.'],
-    q8: ['Bilet Erol’da. Otobüsün yanında.', 'Erol has the tickets — he’s by the minibus at the top of the road.'],
+    q8: ['Erol seni arıyor. Dolmuşun yanında.', 'Erol is looking for you: he’s by the dolmuş at the top of the road.'],
   });
 
   /* =====================================================================
@@ -9625,7 +9699,7 @@ Object.assign(RIDE, {
   village: ['Köye mi? Atla! Ayşe Teyze’ye selam söyle.', 'Back to the village? Hop in! Say hi to Ayşe Teyze.', 'Köye dönelim.'],
 });
 Object.assign(BLOCK, {
-  bus: ['Önce köyde işini bitir kardeşim, sonra biletini keserim!', 'Finish your business in the village first, mate. Then I’ll write your ticket!'],
+  bus: ['Önce köyde işini bitir kardeşim, sonra konuşuruz!', 'Finish your business in the village first, mate. Then we’ll talk!'],
   ferry: ['Vapur dolu evlat. Beni ikna etmeden binemezsin!', 'The ferry’s full, kid. You’re not getting on unless you convince me!'],
 });
 /* engine request 7: the arrival card's text, as data (the chapter's cards.arrive, chapters/liman.js) */
@@ -10087,12 +10161,12 @@ STORY.push({ id: 'k_sofra', n: 'selim', when: () => qDone('k9') && CURMAP === 'k
 
 /* ---------- the chapter-2 → 3 hand-off card and the end card (ENGINE REQUESTS 2, 3) ---------- */
 const K3CARD = {
-  lead: 'Chapter 2 complete', h2: 'Limanlı → İstanbul',
+  lead: '2. Bölüm bitti · Chapter 2 complete', h2: 'Limanlı → İstanbul',
   p: 'You talked your way onto Kaptan Necati’s ferry. Tomorrow at seven: the Bosphorus, and Turkish at full speed.',
   note: 'Selim Bey, Nermin’s little brother, is waiting in Kadıköy. He has never met you.',
   btn: 'Vapura bin ▶', btnEn: 'Board the ferry',
   endObj: 'Kadıköy is yours. The blank pages of Nermin’s book are yours to fill.',
-  end: { lead: 'The story so far', h2: 'Sofra', p: 'You crossed the sea with your grandmother’s words and sat at her table in Kadıköy.', note: 'The book’s last pages are blank. They’re yours.' },
+  end: { lead: 'Şimdiye kadar · The story so far', h2: 'Sofra', p: 'You crossed the sea with your grandmother’s words and sat at her table in Kadıköy.', note: 'The book’s last pages are blank. They’re yours.' },
 };
 
 /* ---------- districts, ferries, travel hints ---------- */
@@ -10448,7 +10522,7 @@ Object.assign(QUEST_WHY, {
   },
   q8: {
     need: ['Muhtar Bey mektubunu yazdı. Şimdi yola çıkma vakti.', 'The muhtar has written your letter. Now it’s time to set off.'],
-    why: ['Limanlı dolmuşunu Erol sürüyor. Bileti de o kesiyor.', 'Erol drives the Limanlı dolmuş. He sells the tickets too.'],
+    why: ['Limanlı dolmuşunu Erol sürüyor. Bugün dolmuş dolu, Erol’un bir ricası var.', 'Erol drives the Limanlı dolmuş. Today it’s full, and he has a favor to ask.'],
     change: ['Nermin’in yolundasın: sahil yolu, Limanlı, sonra vapur.', 'You’re on Nermin’s road: the coast road, Limanlı, then the ferry.'],
   },
   qf2: {
@@ -10906,10 +10980,10 @@ Object.assign(NPC_VOICE, { sukriye: 'Gacrux', davut: 'Orus', lena: 'Autonoe', is
 
 /* ---------- lines the road engine (road.js) uses ---------- */
 const ROAD_TXT = {
-  erolWalk: ['Sahil yolu doğuda, arıların oradan. Yürü kardeşim, çok güzel!', 'The coast road starts to the east, past the beehives. Walk it, mate. It’s beautiful!'],
-  busFull: ['Dolmuş bugün dolu, kardeşim! Sahil yolundan yürü. Çantan bende.', 'The dolmuş is full today, mate! Walk the coast road. I’ve got your bag.'],
-  tooEarly: ['Sahil yolu', 'The coast road leads to Limanlı. Say hello to Ayşe Teyze first: she’s expecting you, in the red-roofed house.'],
-  notYet: ['Limanlı · henüz değil', 'Limanlı is just ahead. But there’s nothing for you there yet: finish what you came to do in Çamlıköy first. Erol will tell you when.'],
+  erolWalk: ['Sahil yolu doğuda, arıların oradan. Çantam sende, kardeşim. Limanlı’da görüşürüz!', 'The coast road starts to the east, past the beehives. You’ve got my bag, mate. See you in Limanlı!'],
+  busFull: ['Dolmuş bugün dolu, kardeşim! Sahil yolundan yürü. Çantam sende, Limanlı’da görüşürüz.', 'The dolmuş is full today, mate! Walk the coast road. You’ve got my bag: see you in Limanlı.'],
+  tooEarly: ['Sahil yolu', 'The coast road leads to Limanlı. Say hello to Ayşe Teyze first: she’s expecting you, in the red-roofed house.', 'Önce Ayşe Teyze’ye merhaba de. Seni bekliyor.'],
+  notYet: ['Limanlı · henüz değil', 'Limanlı is just ahead. But there’s nothing for you there yet: finish what you came to do in Çamlıköy first. Erol will tell you when.', 'Limanlı hemen ileride. Ama önce Çamlıköy’de işini bitir.'],
   sign: { cam: ['Çamlıköy ←', 'Çamlıköy, back along the road'], lim: ['Limanlı →', 'Limanlı, one kilometre'], vil: ['Sahil yolu · Limanlı →', 'The coast road to Limanlı'] },
 };
 STORY.push(
@@ -10919,7 +10993,7 @@ STORY.push(
   { id: 'rwalk', n: 'erol2', when: () => CURMAP === 'liman' && !!game().walked, get pages() {
     return game().walkOld
       ? [['n', 'Yürüyerek mi geldin? Helal olsun, kardeşim!', 'You came on foot? Respect, mate!'], ['n', 'Ben olsam dolmuşla gelirdim. Ama manzara güzel, değil mi?', 'I’d have taken the dolmuş. But the view’s lovely, isn’t it?']]
-      : [['n', 'Yürüdün mü? Helal! Artık dolmuşla da gidebilirsin, kardeşim.', 'You walked it? Respect! From now on you can ride the dolmuş too, mate.'], ['n', 'Çantanı Zeynep’in pansiyonuna bıraktım. Hadi, git yerleş!', 'I dropped your bag at Zeynep’s pansiyon. Go on, get settled in!'],
+      : [['n', 'Yürüdün mü? Helal! Artık dolmuşla da gidebilirsin, kardeşim.', 'You walked it? Respect! From now on you can ride the dolmuş too, mate.'], ['n', 'Çantamı getirdin! Sağ ol, kardeşim. Zeynep’in pansiyonu şurada. Hadi, git yerleş!', 'You brought my bag! Thanks, mate. Zeynep’s pansiyon is right there. Go on, get settled in!'],
         ['nar', 'From now on the dolmuş is <b>fast travel</b>: Erol drives between Çamlıköy and Limanlı whenever you like. The coast road is always there for a walk.']];
   } },
   { id: 'rsec', n: 'sukriye', when: () => CURMAP === 'road' && !!game().rsec, pages: [
@@ -10941,8 +11015,8 @@ STORY.push(
   const q = QMAP.l3;
   if (q && q.opts && /dolmuşla/.test(q.opts[0][0])) swap(q.opts, 0, ['Dün sahil yolundan yürüdüm. Sonra pansiyona yerleştim, akşam denize girdim.', 'Yesterday I walked the coast road. Then I checked into the pansiyon, and swam in the evening.', 1]);
   if (q && q.learn && /dolmuşla/.test(q.learn[0][0])) swap(q.learn, 0, ['Dün sahil yolundan yürüdüm.', 'Yesterday I walked the coast road.']);
-  const r0 = NPC.erol2.role; if (typeof r0 === 'string') swap(NPC.erol2, 'role', r0.replace('and drove you here himself', 'and took your bag to Limanlı in his dolmuş while you walked the coast road'));
-  const x = NPCX.erol2; if (x && typeof x.knows === 'string') swap(x, 'knows', x.knows.replace('He drove you to Limanlı.', 'You walked the coast road to Limanlı; he took your bag in his dolmuş.'));
+  const r0 = NPC.erol2.role; if (typeof r0 === 'string') swap(NPC.erol2, 'role', r0.replace('and drove you here himself', 'and asked you to carry his bag to Limanlı on foot while his dolmuş was full'));
+  const x = NPCX.erol2; if (x && typeof x.knows === 'string') swap(x, 'knows', x.knows.replace('He drove you to Limanlı.', 'You walked the coast road to Limanlı carrying his bag; he came after in his dolmuş.'));
 }
 
 /* @@file games/nazar-tr/chapters/village/friends.js */
@@ -10969,7 +11043,7 @@ for (const [id, lines] of Object.entries(FRIEND_BEATS)) if (NPC[id]) STORY.push(
 defineChapter({
   id: 'village', n: 1, name: 'Çamlıköy', sub: 'village', lockedLabel: 'Lv 1+', unlock: () => true,
   areas: ['village', 'nhouse', 'road'], hub: 'village',
-  quests: { prefix: ['q', 'rq'], finale: ['q7', 'q8'] },
+  quests: { prefix: ['q', 'rq'], finale: 'q8' }, /* the card shows once, after Erol's favor (q8), not after the muhtar too */
   greeter: 'ayse', morning: ['Günaydın{n}! Kahvaltı hazır, otur biraz.', 'Good morning{n}! Breakfast is ready — sit a moment.'],
   trainer: { npc: 'desk', place: 'Nermin’s old house' },
   restLine: ['Köy dinleniyor.', 'The village is resting'],
@@ -10977,9 +11051,9 @@ defineChapter({
   friendGate: { q7: { friends: 2, words: 6 } },
   doneText: () => qDone('l6') ? 'Istanbul awaits — take the ferry' : 'Chapter complete — Limanlı is next',
   cards: {
-    end: { lead: 'Chapter 1 complete', h2: 'Çamlıköy → Limanlı',
-      p: 'You talked your way out of the village. Next stop: <b>Limanlı</b>, a harbor town — jobs, a ferry, and a much faster crowd.',
-      note: () => qDone('q8') && !dolmusOk() ? 'Walk the coast road to Limanlı: it starts at the east end of the lane, past the beehives. Erol is taking your bag.' : 'Erol’s dolmuş is waiting at the bus stop — go find him when you’re ready. You can always ride back to visit.',
+    end: { lead: '1. Bölüm bitti · Chapter 1 complete', h2: 'Çamlıköy → Limanlı',
+      p: () => !dolmusOk() ? '<span class="trl">Sahil yolundan yürü.</span> You talked your way out of the village. Now carry Erol’s bag to <b>Limanlı</b>, a harbor town: jobs, a ferry, and a much faster crowd.' : 'You talked your way out of the village. Next stop: <b>Limanlı</b>, a harbor town: jobs, a ferry, and a much faster crowd.',
+      note: () => !dolmusOk() ? 'Sahil yolu doğuda · Walk the coast road: it starts at the east end of the lane, past the beehives. Erol comes after in his dolmuş.' : 'Erol’s dolmuş is waiting at the bus stop. Go find him when you’re ready; you can always ride back to visit.',
       btn: 'Devam ▶' },
   },
   map: { en: 'a small Aegean village' }, book: { name: 'Çamlıköy' },
@@ -11033,6 +11107,7 @@ defineChapter({
    - quick reactions: a pool per NPC, one moment a day, news once; a miss still teaches; beginners see the English
    - per-character busy / bye / gate / meet lines, and register + what they know about Nermin in the AI prompt ================= */
 const CAREER_TR = { ent: 'girişimciyim', mus: 'müzisyenim', chef: 'aşçıyım' };
+const CAREER_EN = { ent: 'an entrepreneur', mus: 'a musician', chef: 'a cook' }; /* {job}: the English gloss of {mesleğim} */
 const trUpper = c => c === 'i' ? 'İ' : c === 'ı' ? 'I' : c.toUpperCase();
 function storyTok(s, extra) {
   if (typeof s !== 'string' || s.indexOf('{') < 0) return s;
@@ -11050,6 +11125,7 @@ function storyTok(s, extra) {
     else if (k === 'bro') v = f === 'f' ? 'sis' : f === 'm' ? 'bro' : 'friend'; // English gloss of {abi}
     else if (k === 'oğlum') v = f === 'f' ? 'kızım' : f === 'm' ? 'oğlum' : 'evladım';
     else if (k === 'mesleğim') v = CAREER_TR[g.career] || CAREER_TR.ent;
+    else if (k === 'job') v = CAREER_EN[g.career] || CAREER_EN.ent;
     else if (k in x) v = x[k];
     else return m; // {kim} {nerede} outside their line, or not a token at all (JSON in prompts): leave it
     return v && atStart(str, i) ? trUpper(v[0]) + v.slice(1) : v;
@@ -11066,7 +11142,7 @@ function tokScan(obj, seen) {
     const d = Object.getOwnPropertyDescriptor(obj, k); if (!d) continue;
     if (d.get) { if (d.configurable) { const get = d.get; Object.defineProperty(obj, k, { configurable: true, enumerable: d.enumerable, get: () => fillDeep(get()) }); } continue; }
     const v = d.value;
-    if (typeof v === 'string') { if (/\{(ad|ad-bh|nereden|memleket|abi|oğlum|mesleğim|bro)\}/.test(v)) TOKSLOTS.push([obj, k, v]); }
+    if (typeof v === 'string') { if (/\{(ad|ad-bh|nereden|memleket|abi|oğlum|mesleğim|bro|job)\}/.test(v)) TOKSLOTS.push([obj, k, v]); }
     else if (v && typeof v === 'object' && typeof v !== 'function') tokScan(v, seen);
   }
 }
@@ -11215,7 +11291,7 @@ function begLocal(D, text) {
   return begHit(st.ok, t) || !!begNo(st, t) || D.opts.some(o => E.loose(o.tr) === E.loose(text)) || !SAMPLE || aiOff(D);
 }
 async function begTurn(text) {
-  const D = DLG, q = D.q, steps = q.steps, t = begNorm(text), seen = D.ideas || D.hint || !produce() || !SAMPLE || aiOff(D), copied = !!seen && D.opts.some(o => E.loose(o.tr) === E.loose(text));
+  const D = DLG, q = D.q, steps = q.steps, t = begNorm(text), copied = tappedLine(D, text);
   D.showLog = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; D.errOut = 0; dlgRender(); sfx('send');
   const tok = D.tok = (D.tok || 0) + 1, hinted = !!D.hintNow; D.hintNow = 0; game().stats.talk++;
   await wait(450); if (D.tok !== tok || DLG !== D) return;
@@ -11224,7 +11300,7 @@ async function begTurn(text) {
   if (begHit(st.ok, t)) {
     let j = D.beg.i + 1; while (j < steps.length && begHit(steps[j].ok, t)) j++; // one line may answer the next steps too
     last.score = copied ? 1 : n >= 3 ? 3 : 2; last.hinted = hinted; last.xp = (hinted ? { 3: 3, 2: 2, 1: 1 } : { 3: 8, 2: 5, 1: 2 })[last.score]; addXP(last.xp);
-    if (!copied) last.ok = n === 1 ? 'Understood: one word is enough here.' : 'Understood, and in more than one word. Nice!';
+    if (!copied) last.ok = n === 1 ? 'Kendi kelimenle söyledin! · You said it in your own words!' : 'Understood, and in more than one word. Nice!';
     if (j >= steps.length) { D.grade = last.score >= 3 ? 'great' : 'good'; return questWin(q.win); }
     D.beg.i = j; D.beg.used = []; D.opts = begChips(D); return npc(steps[j - 1].then || q.nudge);
   }
@@ -11738,7 +11814,7 @@ hooks.on('travel:arrive', (to, how, from) => {
 }, { order: -10, id: 'road:walked' });
 /* where to go is routeTo() over the links (world.js): the dolmuş link is closed until you've walked, so the objective,
    the nazar hint and the exit arrow send you along the road */
-/* Erol until you've walked: the dolmuş is full, the coast road is beautiful, he takes your bag */
+/* Erol until you've walked: the dolmuş is full, the coast road is beautiful, you carry his bag (q8) */
 BLOCK.walk = ROAD_TXT.busFull; /* the dolmuş link's blocked reason after q8 (world/links.js) */
 {
   const d = Object.getOwnPropertyDescriptor(AMB, 'erol'), get0 = d && d.get ? d.get : () => d && d.value;
@@ -11902,7 +11978,7 @@ SBK.push(
   ['Road · Şükriye teaches a piece', () => ({ kind: 'teach', n: NPC.sukriye, t: { tr: 'Sonra sola dönün.', en: 'Then turn left.', who: 'Lena', k: 2, total: 3, hook: ['Viraja gelince sol. Şöyle de:', 'At the bend it’s left. Say:'] }, then: 'menu' })],
   ['Road · Lena asks the way', () => ({ kind: 'quest', n: NPC.lena, q: QMAP.rq2, msgs: [{ who: 'npc', tr: QMAP.rq2.open[0], en: QMAP.rq2.open[1] }], opts: QMAP.rq2.opts.map(o => ({ tr: o[0], en: o[1] })), ideas: 1, draft: '' })],
   ['Road · the hill page', () => ({ kind: 'cut', b: STORY.find(s => s.id === 'rsec'), i: 1 })],
-  ['Road · Limanlı, not yet', () => ({ kind: 'note', t: ROAD_TXT.notYet[0], tx: ROAD_TXT.notYet[1] })],
+  ['Road · Limanlı, not yet', () => ({ kind: 'note', t: ROAD_TXT.notYet[0], tx: ROAD_TXT.notYet[1], tr: ROAD_TXT.notYet[2] })],
   ['Road · Erol: walk, it’s beautiful', () => ({ kind: 'blocked', what: 'walk', n: NPC.erol })],
   ['Road · nazar: walk to Limanlı', () => ({ kind: 'nhint', o: { text: 'Limanlı’ya yürü · Walk the coast road to Limanlı (east, past the beehives)', exit: [35, 7], walk: 1 } })],
 );
@@ -12058,13 +12134,16 @@ function wordTile(x, i) {
 function wordsBody(D) {
   const all = wordsAll(D);
   if (!all.length) return { html: `<div class="bg-empty">${sproutIcon(36)}<b>Çantan boş. Kelimeler uzun otlarda saklanıyor.</b><small>Your bag is empty. Words hide in the tall grass.</small></div>`, pages: 1 };
-  const areas = ['all', ...bagAreas()]; if (D.area == null) D.area = areas.includes(hereArea()) && areas.length > 2 ? hereArea() : 'all';
+  /* it opens where your words want you: "Hepsi" when any word is restless (they may live elsewhere) or you have none here yet;
+     else the area you're in. The restless count is restlessWords(), the same as the HUD chip and the morning card. */
+  const rs = D.demo ? 2 : restlessWords().length, here = hereArea();
+  const areas = ['all', ...bagAreas()]; if (D.area == null) D.area = !rs && areas.includes(here) && areas.length > 2 && all.some(x => x.area === here) ? here : 'all';
   if (!areas.includes(D.area)) D.area = 'all';
   const ai = areas.indexOf(D.area), cnt = D.demo ? { found: all.length, total: all.length + 9 } : areaCount(D.area), more = Math.max(0, cnt.total - cnt.found);
   const L = wordsShown(D), per = wordsPer(D), items = more ? [...L, null] : L, pages = Math.max(1, Math.ceil(items.length / per));
   const p = Math.min(D.page, pages - 1), list = items.slice(p * per, p * per + per);
   const cap = pouchCap(), nw = D.demo ? 2 : pouchWords().length;
-  const step = `<div class="bg-area"><button class="btn alt" data-act="g-bag-area" data-v="-1" aria-label="Önceki bölge · Previous area" ${ai > 0 ? '' : 'disabled'}>‹</button><b>${D.area === 'all' ? 'Hepsi' : esc(areaName(D.area))} · ${cnt.found} / ${cnt.total}${D.area !== 'all' && !D.demo && goalRec(`area:${D.area}:all`) ? ` <span class="bg-stamp" title="Tamam · Every word here">${stampIcon(14)}</span>` : ''}</b><button class="btn alt" data-act="g-bag-area" data-v="1" aria-label="Sonraki bölge · Next area" ${ai < areas.length - 1 ? '' : 'disabled'}>›</button>${cap || D.demo ? `<span class="bg-new ${nw >= (cap || 5) ? 'full' : ''}" title="New words you haven’t practised yet take a slot">Yeni ${nw}/${cap || 5}</span>` : ''}</div>`;
+  const step = `<div class="bg-area"><button class="btn alt" data-act="g-bag-area" data-v="-1" aria-label="Önceki bölge · Previous area" ${ai > 0 ? '' : 'disabled'}>‹</button><b>${D.area === 'all' ? 'Hepsi' : esc(areaName(D.area))} · ${cnt.found} / ${cnt.total}${rs && D.area === 'all' ? ` <span class="bg-rs" title="${rs} huzursuz · restless">${bangIcon(11)}${rs}</span>` : ''}${D.area !== 'all' && !D.demo && goalRec(`area:${D.area}:all`) ? ` <span class="bg-stamp" title="Tamam · Every word here">${stampIcon(14)}</span>` : ''}</b><button class="btn alt" data-act="g-bag-area" data-v="1" aria-label="Sonraki bölge · Next area" ${ai < areas.length - 1 ? '' : 'disabled'}>›</button>${cap || D.demo ? `<span class="bg-new ${nw >= (cap || 5) ? 'full' : ''}" title="New words you haven’t practised yet take a slot">Yeni ${nw}/${cap || 5}</span>` : ''}</div>`;
   const tiles = list.map((x, i) => x ? wordTile(x, i) : `<button class="bg-t more" data-act="g-bag-more" data-i="${i}"><b>+${more} daha</b><span class="bg-lv">${more} more</span></button>`).join('');
   return { html: `${step}<div class="bg-grid" data-cols="${bagCols()}" style="--c:${bagCols()}">${tiles}</div>`, pages };
 }
@@ -12369,6 +12448,8 @@ document.addEventListener('keydown', e => {
 #dlg .bag .bg-pk:hover{background:#f3e2bd}
 #dlg .bag .bg-pk.on{width:auto;padding:0 8px;background:#5b3a24;border-color:#5b3a24;color:#fdf3dc}
 #dlg .bag .bg-pk.on .px rect[fill="#5b3a24"]{fill:#fdf3dc}
+#dlg .bag .bg-pk.on .px rect[fill="#fffaf0"]{fill:#8a5a36}
+#dlg .bag .bg-rs{display:inline-flex;align-items:center;gap:2px;margin-left:6px;color:#c8352a;font-size:14px}
 #dlg .bag .bg-pk.gear{margin-left:auto}
 #dlg .bag .bg-pn{font-family:var(--px);font-size:14px;font-weight:800;line-height:1.05;text-align:left;max-width:96px}
 #dlg .bag .bg-pn small{display:none;font-family:Figtree,system-ui,sans-serif;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#e0c896}
@@ -12549,16 +12630,16 @@ function codeShowHtml(code) {
 const svBtn = (pfx, a) => pfx === 'tt' ? `data-tt="${a}"` : `data-act="g-sv-${a}"`;
 function restoreCardHtml(T, pfx) {
   if (T.ok) return `<div class="sv-ok">${NAZAR}<b>Hoş geldin!</b><small>Welcome back. Loading your game…</small></div>`;
-  return `${pfx === 'tt' ? '<h2 class="sv-h">Restore with a code<small>Kodunla devam et</small></h2>' : ''}
+  return `${pfx === 'tt' ? '<h2 class="sv-h">Kodunla devam et<small>Restore with a code</small></h2>' : ''}
     <p class="sv-p"><b>Diğer cihazındaki kayıt kodunu yaz.</b><small>Type the six-word save code from your other device. This replaces the game on this device.</small></p>
     <input id="${pfx === 'tt' ? 'ttCode' : 'svCode'}" class="sv-in" type="text" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="80" placeholder="kemo-tusa-bira-lugo-defi-nopa" value="${esc(T.input || '')}" aria-label="Kayıt kodu · Save code">
     ${T.err ? `<p class="sv-err" role="alert">${T.err}</p>` : ''}
-    ${pfx === 'tt' ? `<div class="sv-btns"><button class="btn alt" ${svBtn(pfx, 'back')}>‹ Geri<small>Back</small></button><button class="btn co" ${svBtn(pfx, 'restore-go')} ${T.busy ? 'disabled' : ''}>${T.busy ? 'Bakıyorum…' : 'Restore ▶'}</button></div>` : ''}`;
+    ${pfx === 'tt' ? `<div class="sv-btns"><button class="btn alt" ${svBtn(pfx, 'back')}>‹ Geri<small>Back</small></button><button class="btn co" ${svBtn(pfx, 'restore-go')} ${T.busy ? 'disabled' : ''}>${T.busy ? 'Bakıyorum…' : 'Devam et ▶<small>Restore</small>'}</button></div>` : ''}`;
 }
 /* T.saved: the account already has a save code (null = not known yet) */
 function newGameCardHtml(acct, T, pfx) {
   const nocode = acct && T.saved === false;
-  return `${pfx === 'tt' ? '<h2 class="sv-h">Start a new game?<small>Yeni oyun</small></h2>' : ''}
+  return `${pfx === 'tt' ? '<h2 class="sv-h">Yeni oyun başlasın mı?<small>Start a new game?</small></h2>' : ''}
     ${!acct ? '<p class="sv-p"><b>Her şey silinir: kelimeler, taşlar, arkadaşlıklar.</b><small>Everything on this device is erased: words, stones, friendships.</small></p>'
       : pfx === 'tt' ? '<p class="sv-p"><b>This replaces your current save on this device.</b><small>Your save code (if you made one) can still restore it.</small></p>'
       : '<p class="sv-p"><b>Bu cihazdaki oyunun silinir.</b><small>This replaces your current save on this device. Your save code (if you made one) can still restore it.</small></p>'}

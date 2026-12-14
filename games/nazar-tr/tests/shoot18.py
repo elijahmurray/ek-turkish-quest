@@ -41,7 +41,8 @@ async def main():
         await pg.click('[data-act=g-close]'); await pg.wait_for_timeout(300)
         # grass encounter forced
         await pg.evaluate(E("['elma','kuş'].forEach(w => catchWord(w, 'grass')); startWild(WDX['deniz'],'grass')")); await pg.wait_for_timeout(300)
-        await pg.fill('#gWi', 'yanlis'); await pg.click('[data-act=g-wtype]'); await pg.wait_for_timeout(300)
+        # a never-caught word is always the Bak! card (see it, pick it from two): pick the wrong one
+        await pg.click('#dlg [data-act=g-wsay]:not([data-v="deniz"])'); await pg.wait_for_timeout(300)
         await pg.screenshot(path='shots/s6-after.png')
         await pg.click('[data-act=g-close]'); await pg.wait_for_timeout(300)
         await pg.click('[data-act=g-pmenu]'); await pg.wait_for_timeout(300); await pg.click('[data-act=g-bag-pk][data-v=book]'); await pg.wait_for_timeout(200)

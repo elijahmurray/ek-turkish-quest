@@ -145,7 +145,7 @@
     /* stage 2: your job word + "-(y)Im" (girişimciyim); the job word waits in a basket by the football field */
     stage: 2,
     steps: [{ ok: ['girişimci', 'müzisyen', 'aşçı', 'şirket', 'bağlama', 'gitar', 'yemek'],
-      chips: [['{mesleğim}.', 'I’m a … (your work).'], ['Futbolcuyum.', 'I’m a footballer.'], ['Bilmiyorum.', 'I don’t know.']],
+      chips: [['{mesleğim}.', 'I’m {job}.'], ['Futbolcuyum.', 'I’m a footballer.'], ['Bilmiyorum.', 'I don’t know.']],
       no: { futbolcu: ['Futbolcu mu? Yok artık! Futbolcu benim, {abi}! Hadi, gerçekten ne iş yapıyorsun?', 'A footballer? No way! I’m the footballer! Come on, what do you really do?'],
         bilmiyorum: ['Bilmiyor musun? Hadi {abi}! Girişimci misin? Müzisyen misin? Aşçı mısın?', 'You don’t know? Come on! Are you an entrepreneur? A musician? A cook?'] },
       miss: ['Hadi {abi}, söyle! Girişimci misin? Müzisyen misin? Aşçı mısın?', 'Come on, tell me! Are you an entrepreneur? A musician? A cook?'] }],
@@ -206,20 +206,23 @@
     learn: [['İstanbul’a gitmek istiyorum.', 'I want to go to Istanbul.'], ['Çünkü…', 'Because…'], ['Yolunuz açık olsun!', 'Safe travels! (lit. may your road be open)']],
   });
 
-  /* q8: the letter is an introduction, not a ticket requirement (P3). The dolmuş is full: Erol sends you walking down the
-     coast road (road.js / story_road.js) and takes your bag; once you've walked it, the dolmuş is fast travel. */
+  /* q8: a favor, not a ticket (the letter is an introduction, P3). The dolmuş is full today, so Erol asks you to carry his
+     bag to Limanlı on foot: saying yes wins the quest, and walking the coast road (road.js / road_story.js) is how you keep
+     your word. Erol comes after in the dolmuş and thanks you in Limanlı (rwalk); from then on the dolmuş is fast travel. */
   Object.assign(Q('q8'), {
-    goal: 'Buy a ticket to Limanlı for tomorrow morning.',
-    success: 'the learner asked for a ticket to Limanlı: "Limanlı’ya bir bilet, lütfen" or even just "bilet" counts',
-    open: ['Nereye gidiyorsun, kardeşim? Limanlı’ya mı? Bilet mi lazım?', 'Where are you headed, mate? To Limanlı? Need a ticket?'],
-    opts: [['Limanlı’ya bir bilet, lütfen. Yarın sabah.', 'One ticket to Limanlı, please. Tomorrow morning.', 1], ['İstanbul’a gidiyorum!', 'I’m going to Istanbul!', 0], ['Merhaba!', 'Hello!', 0]],
-    win: ['Bilet mi? Dolmuş bugün dolu, kardeşim! Sahil yolundan yürü, çok güzel. Çantanı ben getiririm.', 'A ticket? The dolmuş is full today, mate! Walk the coast road, it’s beautiful. I’ll bring your bag.'],
-    nudge: ['İstanbul’a direkt otobüs yok. Önce Limanlı’ya gitmen lazım. Bilet ister misin?', 'There’s no direct bus to Istanbul. You have to go to Limanlı first. Want a ticket?'],
-    /* stage 3: a fixed phrase (after the muhtar's sentences, the shop phrase is easy) */
+    title: 'Erol’un çantası', words: ['çanta'],
+    goal: 'Erol has a favor to ask: carry his bag to Limanlı. Say yes, then walk the coast road.',
+    success: 'the learner agreed to take Erol’s bag to Limanlı: "Tabii, götürürüm!" or even just "tabii", "olur" or "tamam" counts',
+    open: ['Kardeşim, bir ricam var. Çantamı Limanlı’ya götürür müsün? Dolmuş dolu, ben arkadan gelirim.', 'Mate, a favor: can you take my bag to Limanlı? The dolmuş is full; I’ll come after.'],
+    opts: [['Tabii, götürürüm!', 'Sure, I’ll take it!', 1], ['İstanbul’a gidiyorum!', 'I’m going to Istanbul!', 0], ['Merhaba!', 'Hello!', 0]],
+    win: ['Sağ ol, kardeşim! Sahil yolu doğuda, arıların oradan. Yürü, çok güzel! Limanlı’da görüşürüz.', 'Thanks, mate! The coast road starts to the east, past the beehives. Walk it, it’s beautiful! See you in Limanlı.'],
+    nudge: ['Çanta ağır değil, söz! Götürür müsün?', 'The bag isn’t heavy, I promise! Will you take it?'],
+    /* stage 3: a fixed phrase (after the muhtar's sentences, a short yes is easy) */
     stage: 3,
-    steps: [{ ok: ['bilet', 'limanlı'], chips: [['Limanlı’ya bir bilet, lütfen.', 'One ticket to Limanlı, please.'], ['Bir bilet, lütfen.', 'One ticket, please.'], ['İstanbul’a gidiyorum!', 'I’m going to Istanbul!']],
-      no: { istanbul: ['İstanbul’a direkt otobüs yok. Önce Limanlı’ya gitmen lazım. Bilet ister misin?', 'There’s no direct bus to Istanbul. You have to go to Limanlı first. Want a ticket?'] },
-      miss: ['Bilet mi? Limanlı’ya mı? Söyle, kardeşim!', 'A ticket? To Limanlı? Tell me, mate!'] }],
+    steps: [{ ok: ['tabii', 'tabi', 'götürürüm', 'olur', 'tamam', 'evet'], chips: [['Tabii, götürürüm!', 'Sure, I’ll take it!'], ['İstanbul’a gidiyorum!', 'I’m going to Istanbul!'], ['Merhaba!', 'Hello!']],
+      no: { istanbul: ['İstanbul’a mı? Önce Limanlı, kardeşim. Çantamı götürür müsün?', 'To Istanbul? Limanlı first, mate. Will you take my bag?'], merhaba: ['Merhaba, merhaba! E, çantamı götürür müsün?', 'Hello, hello! So, will you take my bag?'] },
+      miss: ['Çantam, kardeşim! Limanlı’ya götürür müsün?', 'My bag, mate! Will you take it to Limanlı?'] }],
+    learn: [['Tabii, götürürüm!', 'Sure, I’ll take it!'], ['Bir ricam var.', 'I have a favor to ask.'], ['Limanlı’da görüşürüz!', 'See you in Limanlı!']],
   });
 
   /* ---------- career side quests ---------- */
@@ -316,13 +319,14 @@
      the player has the words it needs"). Concrete A1 only; the career words follow your path. ---------- */
   WORDS.push(Wd('defter', 'notebook', 'notebooks', 1, 'C'), Wd('kekik', 'thyme', '', 1, 'M', { soft: 1 }),
     Wd('girişimci', 'entrepreneur', 'entrepreneurs', 2, 'C', { career: 'ent' }), Wd('müzisyen', 'musician', 'musicians', 2, 'C', { career: 'mus' }),
-    Wd('aşçı', 'cook, chef', 'cooks', 1, 'C', { career: 'chef' }), Wd('internet', 'the internet', '', 2, 'M', { career: 'ent' }));
-  for (const w of ['defter', 'kekik', 'girişimci', 'müzisyen', 'aşçı', 'internet']) WDX[w] = WORDS.find(x => x.tr === w);
+    Wd('aşçı', 'cook, chef', 'cooks', 1, 'C', { career: 'chef' }), Wd('internet', 'the internet', '', 2, 'M', { career: 'ent' }),
+    Wd('çanta', 'bag', 'bags', 1, 'C')); /* q8: Erol's bag */
+  for (const w of ['defter', 'kekik', 'girişimci', 'müzisyen', 'aşçı', 'internet', 'çanta']) WDX[w] = WORDS.find(x => x.tr === w);
   const JOBW = { ent: 'girişimci', mus: 'müzisyen', chef: 'aşçı' }, IDEAW = { ent: 'internet', mus: 'şarkı', chef: 'tarif' };
   const QSPOTS = [
     { m: 'village', k: 'pot', x: 12, y: 12, w: 'çay' },          // q3: the tea garden
     { m: 'village', k: 'basket', x: 19, y: 14, w: 'telefon' },   // q5: by the bakkal
-    { m: 'village', k: 'basket', x: 20, y: 5, w: 'bilet' },      // q8: by Erol's dolmuş
+    { m: 'village', k: 'basket', x: 20, y: 5, w: 'çanta' },      // q8: by Erol's dolmuş (his bag)
     { m: 'village', k: 'barrel', x: 18, y: 23, w: 'saat' },      // q6: on the beach, on the way to Kemal
     { m: 'village', k: 'pot', x: 29, y: 3, w: 'kavanoz' },       // qf2: by Yusuf's hives
     { m: 'village', k: 'basket', x: 33, y: 21, w: 'defter' },    // qf1: by Fadime's coop
@@ -390,7 +394,7 @@
         fadime: ['Başını kaldır, söyle, kuzum:', 'Chin up and say it, dear:'] }),
     ],
     q4: [
-      P('Ben {mesleğim}.', 'I’m a … (your work).', {
+      P('Ben {mesleğim}.', 'I’m {job}.', {
         kemal: ['Ben balıkçıyım. Sen? Şöyle de:', 'I’m a fisherman. You? Say it like this:'],
         mehmet: ['Ben fırıncıyım. Siz? Şöyle söyleyin:', 'I’m a baker. And you? Say it like this:'] }),
       P('Bir şirket kuruyorum.', 'I’m starting a company.', {
@@ -444,7 +448,7 @@
     q4: q4For('ent', 'girişimciyim', 'I’m an entrepreneur.'), q4mus: q4For('mus', 'müzisyenim', 'I’m a musician.'), q4chef: q4For('chef', 'aşçıyım', 'I’m a chef.'),
     q5: [['Bana … lazım.', 'I need …'], ['şarj aleti', 'phone charger'], ['Var mı?', 'Do you have one?']],
     q6: [['Otobüs saat kaçta kalkıyor?', 'What time does the bus leave?'], ['Limanlı’ya', 'to Limanlı'], ['sabah dokuzda', 'at nine in the morning']],
-    q8: [['Limanlı’ya bir bilet, lütfen.', 'One ticket to Limanlı, please.'], ['yarın sabah', 'tomorrow morning'], ['Teşekkürler!', 'Thanks!']],
+    q8: [['Tabii, götürürüm!', 'Sure, I’ll take it!'], ['çanta', 'bag'], ['Limanlı’ya', 'to Limanlı']],
   });
 
   /* why someone is waiting, said the way a neighbor would — anyone may say these, so they name the place (C25) */
@@ -455,7 +459,7 @@
     q3: ['Hasan Amca Nermin’i tanırdı. Çay bahçesine git.', 'Hasan Amca knew Nermin — go to the tea garden, just north of the square.'],
     q4: ['Ali seni arıyor. Futbol sahasında.', 'Ali is looking for you — he’s on the football field.'],
     q7: ['Muhtar Bey seni bekliyor. Hazır mısın?', 'The muhtar is expecting you. He’ll ask your name, home, work, Nermin, and why Istanbul.'],
-    q8: ['Bilet Erol’da. Otobüsün yanında.', 'Erol has the tickets — he’s by the minibus at the top of the road.'],
+    q8: ['Erol seni arıyor. Dolmuşun yanında.', 'Erol is looking for you: he’s by the dolmuş at the top of the road.'],
   });
 
   /* =====================================================================

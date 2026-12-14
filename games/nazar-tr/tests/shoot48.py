@@ -48,7 +48,7 @@ async def main():
         ctx, pg = await page()
         await ev(pg, setup())
         spots = json.loads(await ev(pg, "JSON.stringify(SPOTS.filter(s => s.m === 'village').map(s => s.w))"))
-        for w in ['çay', 'telefon', 'saat', 'bilet', 'kavanoz', 'defter', 'girişimci', 'internet', 'ekmek', 'bal', 'çiçek']:
+        for w in ['çay', 'telefon', 'saat', 'çanta', 'kavanoz', 'defter', 'girişimci', 'internet', 'ekmek', 'bal', 'çiçek']:
             check(w in spots and await ev(pg, f"!!WDX['{w}']"), f'“{w}” is catchable in the village')
         check(await ev(pg, "['peynir','yumurta','süt'].every(w => STARTER.includes(w))"), 'food words for q2b/qf1 are starter grass words')
 
