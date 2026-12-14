@@ -5,7 +5,7 @@ import os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
-REGRESSION = [12, 18, 19, 21, 22, 23, 24, 25, 26, 30, 31, 35, 37, 38, 40, 41, 42]
+REGRESSION = [12, 18, 19, 21, 22, 23, 24, 25, 26, 30, 31, 35, 37, 38, 40, 41, 42, 43]
 
 def run(cmd):
     r = subprocess.run(cmd, capture_output=True, text=True)

@@ -597,7 +597,7 @@ function dlgRender() {
   if (D.kind === 'intro') {
     body = dlgIntro(D);
   } else if (D.kind === 'give') {
-    body = `${head}${line(D.q.give[0], D.q.give[1], showEn)}<div class="opts"><button data-act="g-accept"><b>${esc(D.q.accept[0])}</b><small>${esc(D.q.accept[1])}</small></button></div>`;
+    body = `${head}${line(D.q.give[0], D.q.give[1], showEn)}${questWhyHtml(D.q)}<div class="opts"><button data-act="g-accept"><b>${esc(D.q.accept[0])}</b><small>${esc(D.q.accept[1])}</small></button></div>`;
   } else if (D.kind === 'gate' && fgateHtml(D)) {
     body = fgateHtml(D);
   } else if (D.kind === 'gate') {
@@ -621,7 +621,7 @@ function dlgRender() {
       </div>`;
   } else if (D.kind === 'quest' || D.kind === 'chat') {
     const ideas = !!(D.ideas || !produce() || D.hint || !SAMPLE || aiOff(D)), canHint = !D.busy && D.opts.length && !ideas && !D.showLog && !D.errOut; /* ideas = the numbered reply ideas are on show */
-    body = `${head}${showGoal(D) ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q, D.have) : ''}${talkMeter(D)}<div class="dlog">${exchange(D, showEn)}${D.err ? errBox(D) : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
+    body = `${head}${D.kind === 'quest' ? questWhyHead(D.q) : ''}${showGoal(D) ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q, D.have) : ''}${talkMeter(D)}<div class="dlog">${exchange(D, showEn)}${D.err ? errBox(D) : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
       ${!D.busy && !D.showLog && D.opts.length && ideas && !D.errOut ? `<div class="chs talk ${showEn || D.enT ? 'en-on' : ''}">${D.opts.map((o, i) => `<button class="ch ${D.pickI === i ? 'sel' : ''}" data-act="g-sugg" data-i="${i}"><b>${esc(o.tr)}</b><small>${esc(o.en)}</small></button>`).join('')}</div>` : ''}
       ${D.ended ? `<div class="row end"><button class="btn co" data-act="g-bye">Görüşürüz ▶</button></div>` : D.errOut ? '' : SAMPLE && !aiOff(D) ? `<div class="inrow">${DICT ? `<button class="mic ${DSTATE === 'listening' ? 'on' : ''}" data-act="g-mic" aria-label="Speak">${MIC}</button>` : ''}<input type="text" id="gIn" value="${esc(D.draft || '')}" placeholder="${!D.busy && D.opts.length && ideas ? '…ya da kendin söyle / or your way' : 'Kendin söyle / say it your way'}" autocomplete="off" enterkeyhint="send"><button class="send" data-act="g-send" aria-label="Send" ${D.busy ? 'disabled' : ''}>${SEND}</button></div>`
         : `<p class="note">Tap a reply to hear it, say it out loud, then tap it again to say it.</p>`}
@@ -632,7 +632,7 @@ function dlgRender() {
     const nextAct = D.idiom ? 'g-idiom' : ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : 'g-close';
     body = `${head}<div class="qdone"><p class="qd-t">${D.q.daily ? 'Request done' : 'Quest complete'}</p><b class="qd-n">${esc(D.q.title)}</b>
       ${talkRank(D) ? `<div class="rankrow">${rankCard(D)}</div>` : ''}${D.outcome ? `<span class="outc g-${D.grade}"><i>${D.grade === 'great' ? 'Great' : D.grade === 'ok' ? 'Okay' : 'Good'}</i> ${esc(D.outcome)}</span>` : ''}
-      <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.map(esc).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">${heartIcon(true, 12)} ${esc(NPC[D.q.npc].name)}</span>` : ''}</div>${D.heartNote ? `<p class="hnote"><b>Arkadaşlık</b> · Friendship — ${esc(NPC[D.q.npc].name)} likes you more</p>` : ''}</div>
+      <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.map(esc).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">${heartIcon(true, 12)} ${esc(NPC[D.q.npc].name)}</span>` : ''}</div>${D.heartNote ? `<p class="hnote"><b>Arkadaşlık</b> · Friendship — ${esc(NPC[D.q.npc].name)} likes you more</p>` : ''}</div>${bookReward(D)}
       <div class="row end"><button class="btn co" data-act="${nextAct}">Devam ▶</button></div>`;
   } else if (D.kind === 'idiom') {
     body = `${head}${idiomCard(n, D.idiom)}<div class="row end"><button class="btn co" data-act="${D.q && ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : 'g-close'}">Devam ▶</button></div>`;
@@ -672,7 +672,7 @@ async function npcTurn(text) {
   const tr = D.msgs.slice(-14).map(m => m.who === 'npc' ? `${n.name}: ${m.tr}` : `Learner: ${m.tr}`).join('\n');
   const prompt = `${persona()}
 This is a role-playing game set in ${MAPS[CURMAP].desc}. You are ${n.name}, ${n.role}. Stay in character.${npcxPrompt(n)} ${npcLevel()}
-${relPrompt(n)}
+${relPrompt(n)}${bookPrompt(n)}
 ${q && q.tier === 2 ? 'This is a Level II scene: speak naturally at B1+, a little faster, with everyday expressions.\n' : ''}React like a real person: warmth and effort make you warmer; rudeness, nonsense or zero effort make you cooler. In a negotiation or a request, a weak attempt gets a worse result. The goal can be met with a mediocre result: grade it honestly.
 ${q ? `The learner's goal in this scene (they see it in English): ${q.goal}\nThe goal is met when: ${q.success}.\nHelp them get there naturally, but don't do it for them; if they're stuck, nudge with a simpler question.${stuck ? ' They have been trying for a while: make your nudge very direct, almost telling them what to say.' : ''}${wrap ? ' This is the last turn of this chat: if the goal is not met yet, wrap up warmly in one sentence (you have to get back to work) and set goal_met false.' : ''}` : ''}
 They speak through speech-to-text or quick typing: ignore spelling, missing Turkish letters, capitals and punctuation. Only correct grammar, word choice or meaning, and only the single most useful fix.

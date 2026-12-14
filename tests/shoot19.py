@@ -15,7 +15,7 @@ async def main():
         pg.on('console', lambda m: errs.append(m.text) if m.type=='error' else None)
         await pg.add_init_script(MOCK)
         await pg.goto('file://'+ROOT+'/index_t.html'); await pg.wait_for_timeout(900)
-        await pg.evaluate(E("closeDlg(); const g=game(); g.intro=1; g.gender='m'; g.start='lots'; g.career='ent'; g.seen={pouch:1,tame:1}; g.pouch=5; ['q1','q2','q2b','q3'].forEach(k=>g.q[k]='done'); persistGame(); hud()"))
+        await pg.evaluate(E("closeDlg(); const g=game(); g.intro=1; g.gender='m'; g.start='lots'; g.career='ent'; g.seen={pouch:1,tame:1}; g.pouch=5; g.moments={village:1}; ['q1','q2','q2b','q3'].forEach(k=>g.q[k]='done'); persistGame(); hud()"))
         await pg.wait_for_timeout(600)
         # chat with Hasan (enc first)
         await pg.evaluate(E("game().enc.hasan=dkey(); openNpc(NPC.hasan)")); await pg.wait_for_timeout(400)

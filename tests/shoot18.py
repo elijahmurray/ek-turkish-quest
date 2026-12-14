@@ -46,6 +46,7 @@ async def main():
         await pg.screenshot(path='shots/s7-menu.png')
         await pg.click('[data-act=g-book]'); await pg.wait_for_timeout(500)
         await pg.screenshot(path='shots/s8-book.png')
+        await pg.click('[data-act=g-grammar]'); await pg.wait_for_timeout(500)
         await pg.click('.toworld'); await pg.wait_for_timeout(800)
         # tea garden: train
         await pg.evaluate(E("game().q.q3='done'; closeDlg(); openNpc(NPC.hasan)")); await pg.wait_for_timeout(400)
