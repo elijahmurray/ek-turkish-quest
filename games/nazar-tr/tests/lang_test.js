@@ -1,4 +1,4 @@
-const E=require('./core.js');
+const E=require('../lang/core.js');
 const R=(w,k)=>E.findRoot(w,k);
 const cases=[
 ['ev','noun',['pl','p1p','loc','ki','pl'],'evlerimizdekiler'],

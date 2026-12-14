@@ -1,4 +1,4 @@
-import os, sys
+import os, shutil, sys
 from build import build, shims, BuildError
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 try:
@@ -23,4 +23,8 @@ h = h.replace('<title>', SHARE + '<title>', 1)
 h = h.replace('<title>', '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>', 1)
 os.makedirs('dist', exist_ok=True)
 open('dist/index.html', 'w').write(h)
+# the server (engine/server) and the share card + icons (the pack's public/) go next to the page; Railway runs dist/server/server.js
+for src, dst in (('engine/server', 'dist/server'), ('games/nazar-tr/public', 'dist/public')):
+    if os.path.isdir(dst): shutil.rmtree(dst)
+    shutil.copytree(src, dst)
 print('dist/index.html', len(h))

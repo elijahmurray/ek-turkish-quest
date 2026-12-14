@@ -18,7 +18,9 @@ import datetime, json, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 # top-level .js files that are not game files (engine, app shell, standalone shims, engine tests)
-NOT_GAME = {'core.js', 'app.js', 'shim.js', 'tts-shim.js', 'account-shim.js', 'test.js'}
+# .js files under these folders that are not game files (the standalone server, the engine tests)
+SCAN = ['engine/core', 'engine/ui', 'engine/runtime', 'games']
+NOT_GAME = {'games/nazar-tr/tests/lang_test.js'}
 BANNER = '/* @@file {} */'
 
 
@@ -42,13 +44,18 @@ def banner(name, text):
 
 
 def load_manifest():
-    with open(os.path.join(ROOT, 'manifest.json'), encoding='utf-8') as f: return json.load(f)
+    with open(os.path.join(ROOT, 'engine', 'manifest.json'), encoding='utf-8') as f: return json.load(f)
 
 
 def check_unlisted(m):
     listed = set(m['game']) | {m['core'], m['app']} | set(m.get('shims', []))
-    extra = sorted(f for f in os.listdir(ROOT) if f.endswith('.js') and os.path.isfile(os.path.join(ROOT, f)) and f not in listed and f not in NOT_GAME)
-    if extra: raise BuildError('top-level .js not in manifest.json (add it to "game" in the right place, or to NOT_GAME in build.py): ' + ', '.join(extra))
+    found = set()
+    for d in SCAN:
+        for dp, dn, fn in os.walk(os.path.join(ROOT, d)):
+            dn[:] = [x for x in dn if x not in ('node_modules', '__pycache__')]
+            found |= {os.path.relpath(os.path.join(dp, f), ROOT).replace(os.sep, '/') for f in fn if f.endswith('.js')}
+    extra = sorted(found - listed - NOT_GAME)
+    if extra: raise BuildError('.js file not in engine/manifest.json (add it to "game" in the right place, or to NOT_GAME in build.py): ' + ', '.join(extra))
 
 
 DECL = re.compile(r'^(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)|^(?:const|let|var)\s+([A-Za-z_$][\w$]*)')
@@ -140,7 +147,7 @@ def build(game=None, stamp=True, out='index.html'):
     app = banner(m['app'], head + game_block + '\n' + BANNER.format(f"{m['app']}:{nxt}") + tail)
     if stamp:
         # Build stamp shown in Ayarlar: UTC date + the commit this was built from (+ "*" if built with uncommitted changes).
-        dirty = _git('status', '--porcelain', '--', '*.js', 'template.html', 'manifest.json')
+        dirty = _git('status', '--porcelain', '--', 'engine', 'games')
         BUILD = f"{datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%M} · {_git('rev-parse', '--short', 'HEAD') or 'nogit'}{'*' if dirty else ''}"
         app = 'const EK_BUILD = ' + repr(BUILD) + ';\n' + app
     t = texts[m['template']]

@@ -15,7 +15,7 @@ def run(cmd):
 
 subprocess.run([sys.executable, 'build.py'], check=True)
 
-code, out = run(['node', 'test.js'])
+code, out = run(['node', 'games/nazar-tr/tests/lang_test.js'])
 ok_engine = 'bad 0' in out or ' 0 bad' in out
 print('engine  ', 'ok' if ok_engine else 'FAIL', out.strip().splitlines()[-1] if out.strip() else '')
 
