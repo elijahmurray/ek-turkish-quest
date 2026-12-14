@@ -1752,7 +1752,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 
 </script>
 <script>
-const EK_BUILD = '2026-12-14 03:28 · 9b145d0*';
+const EK_BUILD = '2026-12-14 04:07 · 2dced85';
 {
 const E = EK;
 const $ = s => document.querySelector(s);
@@ -3259,7 +3259,7 @@ function dlgRender() {
       ${n.trainer ? `<button data-act="g-sub" data-v="practice"><b>Çalışalım</b><small>${wildWords().length ? `Kelimelerin seni özledi · ` : ''}train, stone trials, listen & repeat</small></button>` : ''}
       ${REST[n.id] && !(game().rest || {})[n.id] && energy() < EMAX ? `<button data-act="g-rest"><b>${esc(REST[n.id][0])}</b><small>${esc(REST[n.id][1])} · +${REST[n.id][2]} energy</small></button>` : ''}
       ${SAMPLE && !chatDone(n.id) ? `<button data-act="g-chat"><b>Sohbet et · Chat</b><small>Optional — ${esc(chatTopic(n.id).goal.replace(/^./, c => c.toLowerCase()))} · +${chatTopic(n.id).xp} XP</small></button>` : ''}
-      ${n.id === 'erol' && qDone('q8') ? `<button data-act="g-travel" data-v="liman"><b>Limanlı’ya gidelim!</b><small>Ride the dolmuş to Limanlı</small></button>` : ''}${n.id === 'erol2' ? `<button data-act="g-travel" data-v="village"><b>Köye dönelim.</b><small>Ride back to Çamlıköy</small></button>` : ''}${(n.id === 'necati' && qDone('l6')) || n.id === 'kenan' ? `<button data-act="g-imap"><b>${n.id === 'kenan' ? 'Haritaya bakalım' : 'İstanbul’a gidelim!'}</b><small>Choose a district</small></button>` : ''}
+      ${n.id === 'erol' && qDone('q8') && dolmusOk() ? `<button data-act="g-travel" data-v="liman"><b>Limanlı’ya gidelim!</b><small>Ride the dolmuş to Limanlı</small></button>` : ''}${n.id === 'erol2' ? `<button data-act="g-travel" data-v="village"><b>Köye dönelim.</b><small>Ride back to Çamlıköy</small></button>` : ''}${(n.id === 'necati' && qDone('l6')) || n.id === 'kenan' ? `<button data-act="g-imap"><b>${n.id === 'kenan' ? 'Haritaya bakalım' : 'İstanbul’a gidelim!'}</b><small>Choose a district</small></button>` : ''}
       </div>`;
   } else if (D.kind === 'quest' || D.kind === 'chat') {
     const ideas = !!(D.ideas || !produce() || D.hint || !SAMPLE || aiOff(D)), canHint = !D.busy && D.opts.length && !ideas && !D.showLog && !D.errOut; /* ideas = the numbered reply ideas are on show */
@@ -3280,7 +3280,7 @@ function dlgRender() {
     body = `${head}${idiomCard(n, D.idiom)}<div class="row end"><button class="btn co" data-act="${D.q && ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : 'g-close'}">Devam ▶</button></div>`;
   } else if (D.kind === 'chapter') {
     body = `<div class="chap"><p class="lead">Chapter 1 complete</p><h2>Çamlıköy → Limanlı</h2><p>You talked your way out of the village. Next stop: <b>Limanlı</b>, a harbor town — jobs, a ferry, and a much faster crowd.</p>
-      <div class="journey">${journey()}</div><p class="note">Erol’s dolmuş is waiting at the bus stop — go find him when you’re ready. You can always ride back to visit.</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div></div>`;
+      <div class="journey">${journey()}</div><p class="note">${qDone('q8') && !dolmusOk() ? 'Walk the coast road to Limanlı: it starts at the east end of the lane, past the beehives. Erol is taking your bag.' : 'Erol’s dolmuş is waiting at the bus stop — go find him when you’re ready. You can always ride back to visit.'}</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div></div>`;
   }
   if (!body) body = dlgMeet(D) || dlgPhr(D) || dlgFeedback(D) || dlgTeach(D) || dlgBye(D) || dlgCatTrust(D) || dlgTrain(D) || dlgDesk(D) || dlgDoor(D) || dlgWho(D) || dlgHint(D) || dlg2(D) || '';
   d.innerHTML = `<div class="dbox ${D.kind}">${body}</div>`; d.hidden = false; paintCats(); typeIn(d, D);
@@ -6540,12 +6540,13 @@ function storyCheck() {
     learn: [['İstanbul’a gitmek istiyorum.', 'I want to go to Istanbul.'], ['Çünkü…', 'Because…'], ['Yolunuz açık olsun!', 'Safe travels! (lit. may your road be open)']],
   });
 
-  /* q8: the letter is an introduction, not a ticket requirement (P3) */
+  /* q8: the letter is an introduction, not a ticket requirement (P3). The dolmuş is full: Erol sends you walking down the
+     coast road (road.js / story_road.js) and takes your bag; once you've walked it, the dolmuş is fast travel. */
   Object.assign(Q('q8'), {
     goal: 'Buy a ticket to Limanlı for tomorrow morning.',
     open: ['Nereye gidiyorsun, kardeşim?', 'Where are you headed, mate?'],
     opts: [['Limanlı’ya bir bilet, lütfen. Yarın sabah.', 'One ticket to Limanlı, please. Tomorrow morning.', 1], ['İstanbul’a gidiyorum!', 'I’m going to Istanbul!', 0], ['Merhaba!', 'Hello!', 0]],
-    win: ['Muhtar mektup mu yazdı? Helal olsun! Buyur biletin. Yarın sabah dokuzda!', 'The muhtar wrote you a letter? Good for you! Here’s your ticket. Tomorrow, nine o’clock!'],
+    win: ['Bilet mi? Dolmuş bugün dolu, kardeşim! Sahil yolundan yürü, çok güzel. Çantanı ben getiririm.', 'A ticket? The dolmuş is full today, mate! Walk the coast road, it’s beautiful. I’ll bring your bag.'],
     nudge: ['İstanbul’a direkt otobüs yok. Önce Limanlı’ya gitmen lazım. Bilet ister misin?', 'There’s no direct bus to Istanbul. You have to go to Limanlı first. Want a ticket?'],
   });
 
@@ -6959,7 +6960,7 @@ function storyCheck() {
     erol: amb('Limanlı’ya mı? Önce köyde işini bitir, kardeşim.', 'Going to Limanlı? Finish your business in the village first, mate.', [
       { tr: 'Radyoda arabesk var. Dinle, dinle!', en: 'There’s arabesk on the radio. Listen, listen!' },
       { tr: 'Yine keçiler yolu kapattı. Sabır, sabır…', en: 'The goats blocked the road again. Patience, patience…' },
-      { tr: 'Atla, kardeşim! Limanlı’ya gidiyoruz!', en: 'Hop in, mate! We’re off to Limanlı!', after: 'q8' }]),
+      { tr: 'Sahil yolu doğuda, kardeşim. Bir gün yürü, çok güzel!', en: 'The coast road is to the east, mate. Walk it one day, it’s beautiful!', after: 'q8' }]),
     mehmet: amb('Ekmeklerimiz her sabah taze. Buyurun!', 'Our bread is fresh every morning. Come in!', [
       { tr: 'Sabah dörtten beri buradayım. Sıcak sıcak!', en: 'I’ve been here since four. Piping hot!', time: 'morning' },
       { tr: 'Ayşe Teyze ekmeği beğendi mi?', en: 'Did Ayşe Teyze like the bread?', after: 'q2' },
@@ -8500,7 +8501,7 @@ Object.assign(QUEST_WHY, {
   q8: {
     need: ['Muhtar Bey mektubunu yazdı. Şimdi yola çıkma vakti.', 'The muhtar has written your letter. Now it’s time to set off.'],
     why: ['Limanlı dolmuşunu Erol sürüyor. Bileti de o kesiyor.', 'Erol drives the Limanlı dolmuş. He sells the tickets too.'],
-    change: ['Yarın sabah Nermin’in yolundasın: önce Limanlı, sonra vapur.', 'Tomorrow morning you’re on Nermin’s road: first Limanlı, then the ferry.'],
+    change: ['Nermin’in yolundasın: sahil yolu, Limanlı, sonra vapur.', 'You’re on Nermin’s road: the coast road, Limanlı, then the ferry.'],
   },
   qf2: {
     need: ['Ayşe Teyze kahvaltıda kekik balı ister. Kavanoz boş.', 'Ayşe Teyze likes thyme honey at breakfast. The jar is empty.'],
@@ -8680,6 +8681,337 @@ CANON.push(
   'The player’s work (a company, music or cooking) is a dream people ask about, never a promised outcome.',
   'Never invent anything else about Nermin: no other relatives, no husband’s name, no new dates, places or memories.',
 );
+
+/* chapter story layer — see story.js for shapes and docs/STORY_BIBLE.md for canon */
+/* ================= The coast road · Sahil yolu (between Çamlıköy and Limanlı) =================
+   The walk from the village to the harbor town: A1–A2, warm, slow. Everything that is CONTENT lives here; the map,
+   walking between maps, goats, markers and the secrets are engine code in road.js (loaded later, after book.js).
+   Loaded after story_pages.js (it adds PAGES / QUEST_WHY / EPILOGUE / CANON entries) and before story_engine.js
+   (so tokens, ENCPOOL getters and AMB pools are wired for this cast like everyone else's).
+
+   Cast (all new): sukriye (çay stand, knew Nermin), davut (shepherd), lena (lost tourist), ismail (fisherman at the cove),
+   elif (sells figs at the bus stop; Davut's granddaughter).
+   Quests (side, map 'road'): rq1 Yol çayı (Şükriye) · rq2 Ne tarafta? (Lena) · rq3 Beyaz keçi (Davut).
+   Pages: rq1 "Okul yolu" (Şükriye kept it), rsec "Tepeden" (hidden under the bench on the hill; no keeper).
+   New canon: as a girl Nermin walked this road every morning to the middle school in Limanlı and stopped for tea at the
+   stand under the plane tree, where Şükriye's mother sold tea. */
+
+const RNPCS = [
+  { id: 'sukriye', x: 19, y: 12, name: 'Şükriye Nine', sub: 'çay ocağı · knew Nermin', where: 'at the tea stand under the big plane tree, halfway along the coast road',
+    look: { scarf: '#7a4f9a', shirt: '#3a6f5a', apron: '#efe6d2', pants: '#4a4a55', skin: '#e2a87f' },
+    role: 'Şükriye Nine, 82, keeps the little çay ocağı under the plane tree on the coast road, as her mother did before her; slow, sharp-eyed and funny, she has watched the whole valley walk past for seventy years; speaks sen and calls the learner "kuzum" or "yavrum"; says "Otur, otur", "Tavşan kanı!", "Yol uzun, çay sıcak"; talks about tea, the road, the weather and who walked by today; she and Nermin were girls together: Nermin walked this road every morning to the middle school in Limanlı, stopped for a glass of tea and wrote words in her notebook' },
+  { id: 'davut', x: 26, y: 10, name: 'Çoban Davut', sub: 'shepherd · çoban', where: 'with his goats on the slope above the road, past the çeşme',
+    look: { cap: '#4a3a2a', hair: '#cfcfd4', shirt: '#6b5a44', pants: '#3a3a44', skin: '#c98d66', stache: '#cfcfd4' },
+    role: 'Davut, 66, the shepherd whose black goats graze the slope above the coast road and block Erol’s dolmuş every morning; a man of very few words, dry and kind; speaks sen and calls the learner "evlat"; says "Hı.", "Olur.", "Keçi bu, ne yaparsın"; talks about his goats, the hills, the weather, cheese and his granddaughter Elif; knows Nermin only as the lady from Çamlıköy who waved at his father’s goats from the road' },
+  { id: 'lena', x: 36, y: 12, name: 'Lena', sub: 'turist · lost', where: 'on the road just before the bend up to Limanlı, frowning at a paper map',
+    look: { hair: '#d9b25a', shirt: '#e0533a', pants: '#3a5a7a', skin: '#f4d0b0', long: 1, pack: '#2f8f6f' },
+    role: 'Lena, 26, a backpacker from Hamburg on her first trip to Turkey, walking the coast with a paper map and a phrasebook; cheerful, a little lost, brave about speaking; speaks slow, simple, careful Turkish with siz (sen once you are friends) and sometimes searches for a word; says "Pardon…", "Bir dakika…", "Doğru mu?"; talks about her trip, her map, Turkish food and how hard (and how fun) Turkish is; she is a learner like the player and is happy to meet one; knows nothing about Nermin' },
+  { id: 'ismail', x: 27, y: 17, name: 'İsmail Dayı', sub: 'fisherman at the cove', where: 'down in the little cove below the road, fishing off the rocks', stay: 1,
+    look: { cap: '#2f4a6b', hair: '#d9d9de', shirt: '#e9e2cf', pants: '#4a5a6a', skin: '#c98d66', stache: '#d9d9de' },
+    role: 'İsmail Dayı, 70, a retired harbor worker from Limanlı who fishes from the rocks of the little cove every day and rarely catches anything; calm, patient and a bit of a philosopher; speaks sen and calls the learner "evladım"; says "Sabır", "Deniz ne verirse", "Rast gele"; talks about the sea, fish, the wind and forty years at the Limanlı harbor; knows Nermin only from what Şükriye tells everyone: the storyteller walked this road to school as a girl' },
+  { id: 'elif', x: 11, y: 12, name: 'Elif', sub: 'kid · sells figs', where: 'by the bus stop at the start of the coast road, with a basket of figs',
+    look: { hair: '#3a2418', shirt: '#f1c40f', pants: '#7a4f9a', skin: '#e9b896', kid: 1, long: 1 },
+    role: 'Elif, 9, Davut’s granddaughter, who sells figs from a basket at the bus stop on the coast road; bossy, quick and very good at counting money; speaks sen in short kid sentences and calls the learner "abi" (a man) or "abla" (a woman); says "İncir! Taze incir!", "Tanesi beş lira!", "Bal gibi!"; talks about figs, numbers, her grandfather’s goats and Ali from Çamlıköy, who she says cheats at football; knows Nermin only as "the old lady from the stories"; never formal' },
+];
+RNPCS.forEach(n => { NPC[n.id] = n; });
+
+/* ---------- quests on the road (side: none of them blocks Limanlı) ---------- */
+const RQ = [
+  { id: 'rq1', map: 'road', side: 1, npc: 'sukriye', after: ['q3'], lv: 1, xp: 100, title: 'Yol çayı', goal: 'Have a tea at Şükriye Nine’s stand and ask her how far Limanlı is.',
+    success: 'the learner ordered or accepted a tea AND asked how far Limanlı is or how long the walk takes (e.g. uzak mı / ne kadar sürer / kaç dakika)',
+    open: ['Gel kuzum, otur. Yorgunsun. Çay içer misin?', 'Come, dear, sit down. You look tired. Will you have a tea?'],
+    opts: [['Evet, bir çay lütfen. Limanlı buradan uzak mı?', 'Yes, a tea please. Is Limanlı far from here?', 1], ['Hayır, yorgun değilim.', 'No, I’m not tired.', 0], ['Çay sıcak.', 'The tea is hot.', 0]],
+    win: ['Uzak değil, yürüyerek yarım saat. Nermin de bu yoldan okula yürürdü. Al, bu onun.', 'Not far, half an hour on foot. Nermin used to walk this road to school. Here, this is hers.'],
+    nudge: ['Çayın geliyor. Bir şey sormak ister misin?', 'Your tea’s coming. Anything you want to ask me?'],
+    learn: [['Buradan uzak mı?', 'Is it far from here?'], ['Yürüyerek ne kadar sürer?', 'How long is it on foot?'], ['Yürüyerek yarım saat.', 'Half an hour on foot.']], words: ['yol'] },
+  { id: 'rq2', map: 'road', side: 1, npc: 'lena', after: ['q4'], lv: 2, xp: 110, title: 'Ne tarafta?', goal: 'Lena is lost. Tell her how to get to Limanlı: straight on, then left at the bend.',
+    success: 'the learner gave directions to Limanlı with at least one direction word (düz, sağ, sol, dön, ileride, viraj) or a time or distance',
+    open: ['Pardon… Limanlı ne tarafta? Galiba kayboldum.', 'Excuse me… Which way is Limanlı? I think I’m lost.'],
+    opts: [['Düz gidin, sonra sola dönün. Yirmi dakika.', 'Go straight on, then turn left. Twenty minutes.', 1], ['Ben de turistim.', 'I’m a tourist too.', 0], ['Limanlı çok güzel.', 'Limanlı is lovely.', 0]],
+    win: ['Düz, sonra sol. Tamam! Çok teşekkür ederim. Türkçeniz çok güzel!', 'Straight, then left. Got it! Thank you so much. Your Turkish is really good!'],
+    nudge: ['Sağ mı, sol mu? Düz mü gideyim?', 'Right or left? Should I go straight?'],
+    learn: [['Düz gidin.', 'Go straight on.'], ['Sola dönün.', 'Turn left.'], ['Ne tarafta?', 'Which way is it?']], words: ['harita'] },
+  { id: 'rq3', map: 'road', side: 1, npc: 'davut', after: ['q8'], lv: 2, xp: 120, title: 'Beyaz keçi', goal: 'Davut’s white goat ran off. You saw her up on the hill, by the bench. Tell him where she is.',
+    success: 'the learner said where the goat is (e.g. tepede, bankın yanında, kayaların yanında); any place on the coast road is fine',
+    open: ['Beyaz keçim yine kaçtı. Sen gördün mü?', 'My white goat ran off again. Have you seen her?'],
+    opts: [['Evet, tepede gördüm. Bankın yanında.', 'Yes, I saw her on the hill. Next to the bench.', 1], ['Keçiler çok güzel.', 'The goats are lovely.', 0], ['Hayır, keçi sevmem.', 'No, I don’t like goats.', 0]],
+    win: ['Tepede mi? Hep oraya kaçar. Manzarayı sever, benim gibi. Sağ ol, evlat.', 'On the hill? She always runs off up there. She loves the view, like me. Thanks, kid.'],
+    nudge: ['Hı. Nerede gördün? Tepede mi, koyda mı?', 'Hm. Where did you see her? On the hill, or down at the cove?'],
+    learn: [['Tepede gördüm.', 'I saw her on the hill.'], ['Bankın yanında.', 'Next to the bench.'], ['Gördün mü?', 'Did you see?']], words: ['tepe'] },
+];
+QUESTS.push(...RQ); RQ.forEach(q => { QMAP[q.id] = q; });
+/* the hidden page on the hill isn't a quest; this entry only tells the book which chapter it belongs to */
+QMAP.rsec = { id: 'rsec', map: 'road', side: 1, title: 'Tepeden' };
+
+/* ---------- lesson pieces: what YOU will say, taught by other people on the road (road.js teaches them) ---------- */
+{
+  const P = (tr, en, hooks) => ({ tr, en, by: Object.keys(hooks), hook: hooks });
+  Object.assign(PIECES, {
+    rq1: [
+      P('Bir çay, lütfen.', 'A tea, please.', {
+        elif: ['Şükriye Nine’nin çayı çok güzel! De ki:', 'Şükriye Nine’s tea is the best! Say:'],
+        davut: ['Çay iç, dinlen. Şöyle iste:', 'Have a tea, rest. Ask like this:'] }),
+      P('Limanlı buradan uzak mı?', 'Is Limanlı far from here?', {
+        ismail: ['Yol mu soracaksın? Şöyle sor:', 'Asking about the road? Ask like this:'],
+        lena: ['Ben de bunu sordum! Şöyle:', 'I asked that too! Like this:'] }),
+      P('Yürüyerek ne kadar sürer?', 'How long is it on foot?', {
+        elif: ['Ben koşarak gidiyorum! Sen sor:', 'I run there! You ask:'],
+        ismail: ['Yaya mısın? Şunu da sor:', 'On foot? Ask this too:'] }),
+    ],
+    rq2: [
+      P('Düz gidin.', 'Go straight on.', {
+        davut: ['Yol tarif etmek kolay. Bak:', 'Giving directions is easy. Look:'],
+        sukriye: ['Turistlere hep böyle derim:', 'I always tell tourists this:'] }),
+      P('Sonra sola dönün.', 'Then turn left.', {
+        sukriye: ['Viraja gelince sol. Şöyle de:', 'At the bend it’s left. Say:'],
+        elif: ['Sol bu taraf! Şöyle de:', 'Left is this way! Say:'] }),
+      P('Yirmi dakika.', 'Twenty minutes.', {
+        ismail: ['Limanlı yirmi dakika. Söyle ona:', 'Limanlı is twenty minutes. Tell her:'],
+        elif: ['Ben on dakikada koşarım! Ama de ki:', 'I run it in ten! But say:'] }),
+    ],
+    rq3: [
+      P('Gördüm!', 'I saw her!', {
+        elif: ['Dedem keçisini arıyor! De ki:', 'Grandpa’s looking for his goat! Say:'],
+        ismail: ['Davut yine keçi arıyor. Şöyle de:', 'Davut’s looking for a goat again. Say:'] }),
+      P('Tepede.', 'On the hill.', {
+        sukriye: ['O keçi hep tepeye kaçar. De ki:', 'That goat always runs up the hill. Say:'],
+        lena: ['Tepede beyaz bir keçi var! Çobana deyin:', 'There’s a white goat on the hill! Tell the shepherd:'] }),
+      P('Bankın yanında.', 'Next to the bench.', {
+        lena: ['Tepede bir bank var. Şöyle deyin:', 'There’s a bench on the hill. Say:'],
+        elif: ['Tepedeki bankı biliyor musun? De ki:', 'Know the bench on the hill? Say:'] }),
+    ],
+  });
+}
+
+/* ---------- why each quest matters (book.js shows these when the quest is offered) ---------- */
+Object.assign(QUEST_WHY, {
+  rq1: { need: ['Yol uzun, sen yorgunsun. Şükriye Nine’nin çay ocağı tam yolun ortasında.', 'The road is long and you’re tired. Şükriye Nine’s tea stand is right at the halfway point.'],
+    why: ['Şükriye Nine yoldan geçen herkesi tanır. Nermin’i de tanırdı.', 'Şükriye Nine knows everyone who walks this road. She knew Nermin too.'],
+    change: ['Bir çay içersin, yol kısalır.', 'You have a tea, and the road gets shorter.'] },
+  rq2: { need: ['Lena kayboldu. Haritası var ama tabelaları okuyamıyor.', 'Lena is lost. She has a map, but she can’t read the signs.'],
+    why: ['Sen bu yolu biliyorsun. Limanlı ileride, virajdan sonra.', 'You know this road. Limanlı is up ahead, past the bend.'],
+    change: ['Lena yolunu bulur. Sen de ilk kez birine yol tarif edersin.', 'Lena finds her way. And for the first time, you give someone directions.'] },
+  rq3: { need: ['Davut’un beyaz keçisi yine kaçtı. Sürü onsuz gitmiyor.', 'Davut’s white goat ran off again. The herd won’t move without her.'],
+    why: ['Davut yaşlı, tepe yüksek. Senin gözlerin genç.', 'Davut is old and the hill is high. Your eyes are young.'],
+    change: ['Keçi eve döner. Yarın Erol’un dolmuşu da yolu açık bulur!', 'The goat goes home. And tomorrow Erol’s dolmuş finds the road clear!'] },
+});
+
+/* ---------- Nermin's pages on the road ---------- */
+Object.assign(PAGES, {
+  rq1: {
+    by: 'sukriye', found: ['Fırtınadan sonra çınarın dalındaydı. Yazısını hemen tanıdım, kuzum.', 'After the storm it was caught in the plane tree. I knew her writing at once, dear.'],
+    title: ['Okul yolu', 'The road to school'],
+    lines: [
+      ['Okulum Limanlı’da. Her sabah bu yoldan yürüyorum. Bir saat sürüyor.', 'My school is in Limanlı. Every morning I walk this road. It takes an hour.'],
+      ['Yolun ortasında bir çınar var. Altında Şükriye’nin annesi çay satıyor.', 'Halfway there’s a plane tree. Under it, Şükriye’s mother sells tea.'],
+      ['Şükriye bana çay veriyor, ben ona kelime veriyorum: rüzgâr, dalga, yol.', 'Şükriye gives me tea, and I give her words: wind, wave, road.'],
+      ['O gülüyor: “Kelime içilmez ki!” Ama yol kısalıyor.', 'She laughs: “You can’t drink words!” But the road gets shorter.'],
+    ],
+  },
+  rsec: {
+    title: ['Tepeden', 'From the hill'],
+    lines: [
+      ['Bugün okula gitmedim. Tepeye çıktım. Kimseye söyleme!', 'I didn’t go to school today. I climbed the hill. Don’t tell anyone!'],
+      ['Buradan her şey görünüyor: köyüm, yol, Limanlı, deniz.', 'From up here you can see everything: my village, the road, Limanlı, the sea.'],
+      ['Denizin bittiği yere “ufuk” diyorlar. Bir gün oraya gideceğim.', 'Where the sea ends, they call it the “horizon”. One day I’ll go there.'],
+      ['Ama her yaz bu tepeye döneceğim. Söz.', 'But every summer I’ll come back to this hill. Promise.'],
+    ],
+  },
+});
+CANON.push('As a girl Nermin walked the coast road every morning to the middle school in Limanlı. Halfway, under a big plane tree, Şükriye’s mother sold tea; Şükriye (now 82) was her friend and still keeps the tea stand.');
+Object.assign(EPILOGUE.lines, {
+  sukriye: ['Otur {ad}, kuzum. Çayın tavşan kanı, tam senin için. Yol uzun, çay sıcak.', 'Sit, {ad}, dear. Your tea is just the right colour, just for you. The road is long, the tea is hot.'],
+  davut: ['Hı. {ad}. Beyaz keçi seni sordu.', 'Hm. {ad}. The white goat was asking about you.'],
+  lena: ['{ad}! Bak, artık rüyalarım da Türkçe!', '{ad}! Guess what, now I even dream in Turkish!'],
+  ismail: ['Otur şu taşa, {ad}. Balık yok ama sohbet var.', 'Sit on that rock, {ad}. No fish, but there’s a chat.'],
+  elif: ['{ad} {abi}! Sana en güzel inciri ayırdım. Bedava! Bu seferlik.', '{ad}! I saved you the best fig. Free! Just this once.'],
+});
+
+/* ---------- register and what they know (AI prompt) ---------- */
+Object.assign(NPCX, {
+  sukriye: { reg: 'sen', knows: 'You and Nermin were girls together. She walked this coast road every morning to the middle school in Limanlı, stopped at your mother’s tea stand under the plane tree, drank one glass of tea and wrote words in her notebook. After she moved to Istanbul you saw her in the summers. After the storm you found one of her pages in the plane tree.' },
+  davut: { reg: 'sen', knows: 'Only that she was the storyteller from Çamlıköy who waved at your father’s goats from the road.' },
+  lena: { reg: 'siz→sen', knows: 'Nothing. You have never heard of her.' },
+  ismail: { reg: 'sen', knows: 'Only what Şükriye tells everyone: the storyteller walked this road to school as a girl.' },
+  elif: { reg: 'sen', knows: 'Only that she was “the old lady from the stories” in Çamlıköy.' },
+});
+
+/* ---------- per-character lines ---------- */
+Object.assign(VLINES, {
+  sukriye: { busy: ['Kuzum, çaylar demleniyor. Sonra gel, olur mu?', 'Dear, the tea is brewing. Come back in a bit, all right?'], bye: ['Yolun açık olsun, kuzum!', 'Safe travels, dear!'],
+    gate: ['Önce biraz dinlen, sonra konuşuruz.', 'Rest a little first, then we’ll talk.'], meet: ['Gel, otur kuzum. Seni bir tanıyayım.', 'Come, sit down, dear. Let me get to know you.'], point: ['Onu {kim} bilir. Bir sor, kuzum.', '{kim} would know that. Go ask, dear.'] },
+  davut: { busy: ['Keçiler kaçıyor. Sonra, evlat.', 'The goats are getting away. Later, kid.'], bye: ['Hadi, yolun açık olsun.', 'Go on, safe travels.'],
+    gate: ['Daha erken, evlat.', 'Too soon, kid.'], meet: ['Hı. Sen kimsin?', 'Hm. Who are you?'], point: ['Bilmem. {kim} bilir.', 'Don’t know. {kim} would.'] },
+  lena: { busy: ['Pardon, haritama bakıyorum. Sonra konuşalım mı?', 'Sorry, I’m looking at my map. Can we talk later?'], bye: ['Görüşürüz! İyi yolculuklar!', 'See you! Have a good trip!'],
+    gate: ['Bir dakika… Sonra, lütfen.', 'One moment… Later, please.'], meet: ['Merhaba! Ben de burada yeniyim. Siz kimsiniz?', 'Hello! I’m new here too. Who are you?'], point: ['Bilmiyorum, ama {kim} biliyor galiba.', 'I don’t know, but I think {kim} does.'] },
+  ismail: { busy: ['Şşş… Balık geliyor. Sonra, evladım.', 'Shh… a fish is coming. Later, dear.'], bye: ['Güle güle, evladım. Yine gel.', 'Bye, dear. Come again.'],
+    gate: ['Acele etme. Deniz bekler.', 'No hurry. The sea will wait.'], meet: ['Hoş geldin, evladım. Otur şu taşa.', 'Welcome, dear. Sit on that rock.'], point: ['Onu {kim} bilir, evladım.', '{kim} would know that, dear.'] },
+  elif: { busy: ['{abi}, müşteri var! Sonra gel!', 'Hey, I’ve got a customer! Come back later!'], bye: ['Görüşürüz! İncir lazım olursa buradayım!', 'See you! If you need figs, I’m here!'],
+    gate: ['Daha olmaz! Sonra!', 'Not yet! Later!'], meet: ['Merhaba! Sen kimsin? İncir ister misin?', 'Hi! Who are you? Want a fig?'], point: ['Onu {kim} bilir! Hadi, sor!', '{kim} knows that! Go on, ask!'] },
+});
+
+/* ---------- quick reactions: ≥4 moments each, from their own life; distractors are real formulas that are wrong HERE ---------- */
+Object.assign(ENCPOOL, {
+  sukriye: [
+    { sit: 'Şükriye Nine pours you a glass of tea, deep red like rabbit’s blood.', line: ['Buyur kuzum, taze demledim.', 'Here you go, dear, I just brewed it.'], opts: ['Eline sağlık!', 'Geçmiş olsun.', 'Hayırlı olsun!'], gloss: 'Thanks, that’s lovely (lit. health to your hand)', tip: 'Tea someone brewed for you: “Eline sağlık.”' },
+    { sit: 'Şükriye Nine carries a heavy tray of glasses to the tables.', line: ['Of, bu tepsi çok ağır!', 'Phew, this tray is so heavy!'], opts: ['Kolay gelsin!', 'Afiyet olsun!', 'Çok yaşa!'], gloss: 'Hope it goes easy!', tip: '“Kolay gelsin” is for anyone working right now.' },
+    { sit: 'The smoke from her little stove makes Şükriye Nine sneeze.', line: ['Hapşu! Bu duman…', 'Achoo! This smoke…'], opts: ['Çok yaşa!', 'Kolay gelsin!', 'Geçmiş olsun.'], gloss: 'Bless you! (lit. live long)', tip: 'After a sneeze: “Çok yaşa!” She’ll answer “Sen de gör!”' },
+    { sit: 'Şükriye Nine finally sits down with a glass of her own.', line: ['Ben de bir çay içeyim artık.', 'Time I had a tea myself.'], opts: ['Afiyet olsun!', 'Eline sağlık!', 'Hoş bulduk!'], gloss: 'Enjoy!', tip: '“Afiyet olsun” is for someone eating or drinking.' },
+    { sit: 'You arrive at the tea stand, dusty from the road.', line: ['Hoş geldin kuzum! Otur, otur.', 'Welcome, dear! Sit, sit.'], opts: ['Hoş bulduk!', 'Hoş geldin!', 'Rica ederim.'], gloss: 'Glad to be here!', tip: 'The answer to “Hoş geldin” is always “Hoş bulduk.”', once: 1 },
+  ],
+  davut: [
+    { sit: 'A goat is chewing the corner of Davut’s newspaper.', line: ['Yine gazetemi yedi!', 'She ate my newspaper again!'], opts: ['Boş ver!', 'Eline sağlık!', 'Hayırlı olsun!'], gloss: 'Never mind!', tip: '“Boş ver”: let it go, never mind.' },
+    { sit: 'A baby goat was born this morning. Davut shows her to you, beaming.', line: ['Bak, bu sabah doğdu!', 'Look, she was born this morning!'], opts: ['Maşallah! Çok tatlı.', 'Geçmiş olsun.', 'Afiyet olsun!'], gloss: 'How wonderful! She’s so sweet.', tip: '“Maşallah” admires something lovely without jinxing it.' },
+    { sit: 'Davut is driving the goats up the slope in the midday heat.', line: ['Hadi, hadi! Yukarı!', 'Come on, come on! Up you go!'], opts: ['Kolay gelsin!', 'Afiyet olsun!', 'Hoş bulduk!'], gloss: 'Hope it goes easy!', tip: '“Kolay gelsin” is for anyone hard at work.' },
+    { sit: 'Davut twisted his ankle on a stone yesterday.', line: ['Dün ayağım burkuldu.', 'I twisted my ankle yesterday.'], opts: ['Geçmiş olsun!', 'Kolay gelsin!', 'Maşallah!'], gloss: 'I hope it gets better soon!', tip: '“Geçmiş olsun” (may it pass) is for illness or a small accident.', once: 1 },
+    { sit: 'Behind the goats, Erol’s dolmuş is honking and honking.', line: ['Erol yine korna çalıyor!', 'Erol is honking again!'], opts: ['Sabır, sabır…', 'Afiyet olsun!', 'Çok yaşa!'], gloss: 'Patience, patience…', tip: '“Sabır” means patience. People often say it twice.' },
+  ],
+  lena: [
+    { sit: 'Lena proudly tells you she ordered her first tea in Turkish.', line: ['İlk kez Türkçe çay söyledim!', 'I ordered tea in Turkish for the first time!'], opts: ['Helal olsun!', 'Geçmiş olsun.', 'Hoş bulduk!'], gloss: 'Well done, respect!', tip: '“Helal olsun”: respect, you earned it.' },
+    { sit: 'The olive pollen makes Lena sneeze.', line: ['Hapşu! Pardon!', 'Achoo! Sorry!'], opts: ['Çok yaşayın!', 'Kolay gelsin!', 'Afiyet olsun!'], gloss: 'Bless you! (lit. live long)', tip: 'After a sneeze: “Çok yaşa(yın)!” — with siz, “yaşayın”.' },
+    { sit: 'The strap of Lena’s backpack has just snapped.', line: ['Ah, çantam koptu!', 'Oh no, my bag strap broke!'], opts: ['Geçmiş olsun!', 'Maşallah!', 'Hayırlı olsun!'], gloss: 'Oh no, sorry about that!', tip: '“Geçmiş olsun” is for any small mishap.' },
+    { sit: 'Lena is eating a fig she bought from Elif.', line: ['Mmm, incir çok tatlı!', 'Mmm, the fig is so sweet!'], opts: ['Afiyet olsun!', 'Eline sağlık!', 'Kolay gelsin!'], gloss: 'Enjoy!', tip: '“Afiyet olsun” to someone eating. “Eline sağlık” is for whoever made the food.' },
+    { sit: 'Lena reads an email and gasps: she got the job she wanted back home.', line: ['Yeni işi aldım!', 'I got the new job!'], opts: ['Hayırlı olsun!', 'Geçmiş olsun.', 'Afiyet olsun!'], gloss: 'Congratulations! (may it bring luck)', tip: '“Hayırlı olsun” greets anything new: a job, a home.', once: 1 },
+  ],
+  ismail: [
+    { sit: 'İsmail Dayı casts his line into the cove.', line: ['Bakalım bugün ne çıkacak.', 'Let’s see what bites today.'], opts: ['Rast gele!', 'Afiyet olsun!', 'Geçmiş olsun.'], gloss: 'Good luck! (said to people fishing)', tip: 'To anyone fishing, say “Rast gele!”' },
+    { sit: 'İsmail Dayı unwraps his lunch on a rock: bread, cheese, tomatoes.', line: ['Gel, beraber yiyelim.', 'Come, let’s eat together.'], opts: ['Afiyet olsun!', 'Kolay gelsin!', 'Çok yaşa!'], gloss: 'Enjoy your meal!', tip: '“Afiyet olsun” to someone about to eat.' },
+    { sit: 'İsmail Dayı is mending his net in the sun.', line: ['Bu ağ hep yırtılıyor.', 'This net keeps tearing.'], opts: ['Kolay gelsin!', 'Afiyet olsun!', 'Hayırlı olsun!'], gloss: 'Hope it goes easy!', tip: '“Kolay gelsin” is for anyone working right now.' },
+    { sit: 'İsmail Dayı gets a hook caught in his thumb.', line: ['Ah, parmağım!', 'Ow, my thumb!'], opts: ['Geçmiş olsun!', 'Rast gele!', 'Maşallah!'], gloss: 'Ouch, I hope it’s okay!', tip: '“Geçmiş olsun” is for any small accident.' },
+  ],
+  elif: [
+    { sit: 'Elif shows you a basket full to the brim.', line: ['Bak, otuz incir topladım!', 'Look, I picked thirty figs!'], opts: ['Maşallah!', 'Geçmiş olsun.', 'Afiyet olsun!'], gloss: 'Wow, well done!', tip: '“Maşallah” admires something, especially a child’s work.' },
+    { sit: 'Elif presses a fig into your hand.', line: ['Al, bu senin. Bedava!', 'Here, this one’s yours. Free!'], opts: ['Çok naziksin, sağ ol!', 'Eline sağlık!', 'Kolay gelsin!'], gloss: 'That’s very kind, thanks!', tip: 'For a small gift: “Çok naziksin.” “Eline sağlık” is for something someone made.' },
+    { sit: 'Elif fell off the wall and scraped her knee.', line: ['Dizim kanadı…', 'My knee is bleeding…'], opts: ['Geçmiş olsun!', 'Maşallah!', 'Afiyet olsun!'], gloss: 'Oh no, I hope it gets better!', tip: '“Geçmiş olsun” is for any small accident.' },
+    { sit: 'Elif bites into a fig that was too soft to sell.', line: ['Bu çok yumuşak. Bunu ben yerim!', 'This one’s too soft. I’ll eat it!'], opts: ['Afiyet olsun!', 'Kolay gelsin!', 'Hoş bulduk!'], gloss: 'Enjoy!', tip: '“Afiyet olsun” to someone eating.' },
+  ],
+});
+Object.assign(ENCW, { sukriye: 'çınar', davut: 'çoban', lena: 'turist', ismail: 'olta', elif: 'incir' });
+
+/* ---------- words of the day from their own lives ---------- */
+{
+  const T = (tr, en, h, he) => ({ tr, en, hook: [h, he] });
+  Object.assign(TRADE, {
+    sukriye: [
+      T('Tavşan kanı', 'just right (tea the colour of rabbit’s blood)', 'Çayın en güzel rengi:', 'The best colour for tea:'),
+      T('Açık mı, demli mi?', 'Light or strong?', 'Çay verirken hep sorarım:', 'I always ask this when I pour:'),
+      T('ince belli bardak', 'the tulip-shaped tea glass (lit. thin-waisted)', 'Çay bunda içilir:', 'Tea is drunk from this:'),
+      T('Yol uzun, çay sıcak.', 'The road is long, the tea is hot.', 'Annem hep derdi:', 'My mother always said:'),
+    ],
+    davut: [
+      T('sürü', 'herd, flock', 'Bunların hepsi benim:', 'All of these are mine:'),
+      T('oğlak', 'kid (a baby goat)', 'Bak, bu daha bebek:', 'Look, this one’s still a baby:'),
+      T('otlak', 'pasture', 'Keçiler burada yer:', 'The goats eat here:'),
+      T('keçi gibi inatçı', 'stubborn as a goat', 'Benim keçiler gibi:', 'Like my goats:'),
+    ],
+    lena: [
+      T('Kayboldum.', 'I’m lost.', 'İlk öğrendiğim cümle bu:', 'The first sentence I learned:'),
+      T('harita', 'map', 'Bu benim en iyi arkadaşım:', 'This is my best friend:'),
+      T('Tabelada ne yazıyor?', 'What does the sign say?', 'Ben bunu hep soruyorum:', 'I ask this all the time:'),
+      T('sırt çantası', 'backpack', 'Çok ağır! Adı da uzun:', 'So heavy! Long name, too:'),
+    ],
+    ismail: [
+      T('Rast gele!', 'Good luck! (said to people fishing)', 'Balıkçıya hep bunu de:', 'Always say this to someone fishing:'),
+      T('olta', 'fishing rod', 'Benim tek arkadaşım:', 'My only friend:'),
+      T('yem', 'bait', 'Balık bunu sever:', 'The fish love this:'),
+      T('Deniz ne verirse.', 'Whatever the sea gives.', 'Benim felsefem bu:', 'That’s my philosophy:'),
+    ],
+    elif: [
+      T('incir', 'fig', 'En güzel meyve bu!', 'This is the best fruit!'),
+      T('Tanesi beş lira!', 'Five lira each!', 'Ben hep böyle bağırırım:', 'I always shout this:'),
+      T('Bal gibi!', 'Sweet as honey!', 'İncirlerim böyle:', 'My figs are like this:'),
+      T('Kaç tane?', 'How many?', 'Müşteriye bunu sorarım:', 'I ask customers this:'),
+    ],
+  });
+}
+
+/* ---------- ambient lines (rotating pools, like the village; story_engine turns .pool into a getter) ---------- */
+{
+  const amb = (tr, en, pool) => Object.assign([tr, en], { pool });
+  Object.assign(AMB, {
+    sukriye: amb('Otur kuzum, bir çay iç. Yol uzun.', 'Sit, dear, have a tea. The road is long.', [
+      { tr: 'Günaydın kuzum! Çay yeni demlendi.', en: 'Morning, dear! The tea’s just brewed.', time: 'morning' },
+      { tr: 'Bugün yoldan kimler geçti, bir bilsen!', en: 'If you knew who walked past today!' },
+      { tr: 'Akşam deniz pembe olur. Buradan izle.', en: 'In the evening the sea turns pink. Watch it from here.', time: 'evening' },
+      { tr: 'Nermin’in sayfasını okudun mu? Yazısı hep güzeldi.', en: 'Have you read Nermin’s page? Her handwriting was always lovely.', after: 'rq1' }]),
+    davut: amb('Hı. Keçilere dikkat et.', 'Hm. Mind the goats.', [
+      { tr: 'Erol yine korna çaldı. Keçiler sağır değil ki!', en: 'Erol honked again. The goats aren’t deaf, you know!' },
+      { tr: 'Tepedeki bankta oturdun mu? Herkes orada bir şey bulur.', en: 'Have you sat on the bench up on the hill? Everyone finds something up there.' },
+      { tr: 'Sabah erken çıkarız. Keçi beklemez.', en: 'We head out early. Goats don’t wait.', time: 'morning' },
+      { tr: 'Beyaz keçi evde. Sağ ol, evlat.', en: 'The white goat’s home. Thanks, kid.', after: 'rq3' }]),
+    lena: amb('Türkçe zor ama çok güzel, değil mi?', 'Turkish is hard, but it’s so beautiful, isn’t it?', [
+      { tr: 'Bu yol harika! Deniz çok mavi.', en: 'This road is amazing! The sea is so blue.' },
+      { tr: 'Dün “teşekkürler” yerine “tebrikler” dedim. Ayıp oldu!', en: 'Yesterday I said “congratulations” instead of “thanks”. So embarrassing!' },
+      { tr: 'Limanlı’ya gitmeden önce manzarayı çiziyorum.', en: 'Before I go on to Limanlı, I’m drawing the view.', after: 'rq2' }]),
+    ismail: amb('Deniz bugün sakin. Balık da sakin.', 'The sea’s calm today. So are the fish.', [
+      { tr: 'Koyun köşesinde bazen bir şey parlıyor. Gördün mü?', en: 'Sometimes something glows in the corner of the cove. Have you seen it?' },
+      { tr: 'Kırk yıl limanda çalıştım. Şimdi sadece balık tutuyorum.', en: 'I worked forty years at the harbor. Now I just fish.' },
+      { tr: 'Sabah balığı en iyisidir.', en: 'Morning fish is the best fish.', time: 'morning' }]),
+    elif: amb('İncir! Taze incir! Tanesi beş lira!', 'Figs! Fresh figs! Five lira each!', [
+      { tr: 'Dedem keçilerle yukarıda. Ben de burada çalışıyorum!', en: 'Grandpa’s up the hill with the goats. I’m working down here!' },
+      { tr: 'Ali’yi tanıyor musun? Futbolda hep hile yapıyor!', en: 'Do you know Ali? He always cheats at football!' },
+      { tr: 'Dolmuş yine geç! Erol Abi hep geç kalır.', en: 'The dolmuş is late again! Erol is always late.' }]),
+  });
+}
+Object.assign(REST, { sukriye: ['Bir çay iç', 'Have a tea', 2], elif: ['Bir incir ye', 'Eat a fig', 1] });
+Object.assign(IDIOMS, {
+  sukriye: ['Gülü seven dikenine katlanır.', 'Whoever loves the rose puts up with its thorns.', 'If you love something, you accept the hard parts too.'],
+  davut: ['Sürüden ayrılanı kurt kapar.', 'The wolf catches the one that leaves the flock.', 'Stay close to your people.'],
+  lena: ['Sora sora Bağdat bulunur.', 'By asking and asking, you find Baghdad.', 'Keep asking and you’ll get anywhere.'],
+  ismail: ['Sabır acıdır, meyvesi tatlıdır.', 'Patience is bitter, but its fruit is sweet.', 'Waiting is hard, but it pays off.'],
+  elif: ['Bugünün işini yarına bırakma.', 'Don’t leave today’s work for tomorrow.', 'Do it now.'],
+});
+Object.assign(MYCHATS, {
+  sukriye: ['Ask how she brews her tea', 'Ask what the road was like when she was young', 'Tell her about the road you walked today'],
+  davut: ['Ask how many goats he has', 'Ask what the goats eat on the hill', 'Tell him about an animal you like'],
+  lena: ['Ask where she is from and where she is going', 'Ask which Turkish word she likes best', 'Tell her how you are learning Turkish'],
+  ismail: ['Ask what he caught today', 'Ask about his years at the harbor', 'Tell him about the sea or a lake near your home'],
+  elif: ['Ask how many figs she sold today', 'Ask what she wants to be when she grows up', 'Tell her which fruit you like best'],
+});
+Object.assign(NPC_VOICE, { sukriye: 'Gacrux', davut: 'Orus', lena: 'Autonoe', ismail: 'Charon', elif: 'Despina' });
+Object.assign(MORNWHO, { road: 'sukriye' });
+Object.assign(MORNLINE, { sukriye: ['Günaydın{n}! Çay hazır, kuzum.', 'Good morning{n}! The tea’s ready, dear.'] });
+
+/* ---------- lines the road engine (road.js) uses ---------- */
+const ROAD_TXT = {
+  erolWalk: ['Sahil yolu doğuda, arıların oradan. Yürü kardeşim, çok güzel!', 'The coast road starts to the east, past the beehives. Walk it, mate. It’s beautiful!'],
+  busFull: ['Dolmuş bugün dolu, kardeşim! Sahil yolundan yürü. Çantan bende.', 'The dolmuş is full today, mate! Walk the coast road. I’ve got your bag.'],
+  tooEarly: ['Sahil yolu', 'The coast road leads to Limanlı. Say hello to Ayşe Teyze first: she’s expecting you, in the red-roofed house.'],
+  notYet: ['Limanlı · henüz değil', 'Limanlı is just ahead. But there’s nothing for you there yet: finish what you came to do in Çamlıköy first. Erol will tell you when.'],
+  sign: { cam: ['Çamlıköy ←', 'Çamlıköy, back along the road'], lim: ['Limanlı →', 'Limanlı, one kilometre'], vil: ['Sahil yolu · Limanlı →', 'The coast road to Limanlı'] },
+};
+STORY.push(
+  { id: 'road1', n: 'sukriye', when: () => CURMAP === 'road', pages: [
+    ['nar', '<b>Sahil yolu</b> · the coast road. Pines and olive trees on one side, the sea on the other. Goats somewhere up the hill. An hour’s walk to Limanlı, if you don’t stop.'],
+    ['nar', 'People walk this road. Talk to them on the way: the tall grass hides words, and the old roads keep old stories.'] ] },
+  { id: 'rwalk', n: 'erol2', when: () => CURMAP === 'liman' && !!game().walked, get pages() {
+    return game().walkOld
+      ? [['n', 'Yürüyerek mi geldin? Helal olsun, kardeşim!', 'You came on foot? Respect, mate!'], ['n', 'Ben olsam dolmuşla gelirdim. Ama manzara güzel, değil mi?', 'I’d have taken the dolmuş. But the view’s lovely, isn’t it?']]
+      : [['n', 'Yürüdün mü? Helal! Artık dolmuşla da gidebilirsin, kardeşim.', 'You walked it? Respect! From now on you can ride the dolmuş too, mate.'], ['n', 'Çantanı Zeynep’in pansiyonuna bıraktım. Hadi, git yerleş!', 'I dropped your bag at Zeynep’s pansiyon. Go on, get settled in!'],
+        ['nar', 'From now on the dolmuş is <b>fast travel</b>: Erol drives between Çamlıköy and Limanlı whenever you like. The coast road is always there for a walk.']];
+  } },
+  { id: 'rsec', n: 'sukriye', when: () => CURMAP === 'road' && !!game().rsec, pages: [
+    ['nar', 'The top of the hill. Below you: Çamlıköy, the whole coast road, the harbor of Limanlı. Under the old bench, held down by a flat stone: a folded page.'],
+    ['nar', '<span class="trl" style="font-size:20px">“Denizin bittiği yere ufuk diyorlar.”</span><br><span class="mute">Where the sea ends, they call it the horizon.</span>'],
+    ['nar', 'One word on the page glows: <b>ufuk</b>, the horizon. It slips into your pouch, and the page goes into Nermin’s book.'] ],
+    after: () => roadSecretFound() },
+);
+
+/* ---------- Limanlı lines that assumed you came by dolmuş: if you walked in, they say so ---------- */
+{
+  const walkedIn = () => { try { const g = game(); return !!g.walked && !g.walkOld; } catch (e) { return false; } };
+  const swap = (obj, key, alt) => { if (!obj || !(key in obj)) return; const v0 = obj[key]; Object.defineProperty(obj, key, { configurable: true, enumerable: true, get: () => walkedIn() ? alt : v0 }); };
+  const p = (PIECES.l3 || [])[0];
+  if (p && p.tr === 'Dün dolmuşla geldim.') {
+    swap(p, 'tr', 'Dün sahil yolundan yürüdüm.'); swap(p, 'en', 'Yesterday I walked the coast road.');
+    swap(p.hook, 'erol2', ['Dün yürüdün ya! Şöyle anlat:', 'You walked here yesterday! Tell it like this:']);
+  }
+  const q = QMAP.l3;
+  if (q && q.opts && /dolmuşla/.test(q.opts[0][0])) swap(q.opts, 0, ['Dün sahil yolundan yürüdüm. Sonra pansiyona yerleştim, akşam denize girdim.', 'Yesterday I walked the coast road. Then I checked into the pansiyon, and swam in the evening.', 1]);
+  if (q && q.learn && /dolmuşla/.test(q.learn[0][0])) swap(q.learn, 0, ['Dün sahil yolundan yürüdüm.', 'Yesterday I walked the coast road.']);
+  const r0 = NPC.erol2.role; if (typeof r0 === 'string') swap(NPC.erol2, 'role', r0.replace('and drove you here himself', 'and took your bag to Limanlı in his dolmuş while you walked the coast road'));
+  const x = NPCX.erol2; if (x && typeof x.knows === 'string') swap(x, 'knows', x.knows.replace('He drove you to Limanlı.', 'You walked the coast road to Limanlı; he took your bag in his dolmuş.'));
+}
 
 /* ================= story engine: makes the chapter files (story_*.js) live. Loaded after them.
    - tokens ({ad} {abi} {oğlum} {nereden} …) filled into the data itself, refilled when name/gender/home/career change
@@ -9320,6 +9652,404 @@ new MutationObserver(() => { if (!KB || !DLG || DLG.kind !== 'moment' || DLG.til
 `;
   document.head.append(st);
 })();
+
+/* ================= the coast road (Sahil yolu): a walkable route between Çamlıköy and Limanlı =================
+   Content (people, quests, pages, lines) is in story_road.js; this is the engine side. Loaded after book.js, so every
+   wrapper here sits on top of the final versions of objective / teachNext / openThing / paintStatic / drawSpots.
+   - MAPS.road, 48×28: pines on the hills (north), olive groves, a winding dirt road, the beach and the sea (south);
+     a çay stand under a plane tree, a çeşme, a bus stop, Davut's goats, a cove with cliffs, a bench on the hilltop.
+   - Walking between maps: the village lane's east end (35,7) ↔ the road's west end; the road's east end ↔ Limanlı's
+     lane (0,7). A short fade, a footstep jingle, the right spawn and facing, the camera snapped and clamped.
+   - The dolmuş is fast travel once you've walked into Limanlı (or reached it before the road existed): dolmusOk().
+     Until then, after q8 the objective pill, the nazar hint and an arrow at the lane's end send you walking.
+   - Before q8 the road is open for a stroll, but the Limanlı end is "not yet".
+   - Secrets: the hidden page on the hilltop (step in front of the bench), a glow word in the cove's far corner.
+   Save fields: g.walked (walked into Limanlı on foot), g.walkOld (had already been there by dolmuş), g.rsec (found the
+   hill page). Tile 'K' is a cliff rock (solid), painted here. */
+
+/* ---- words ---- */
+WORDS.push(
+  Wd('yol', 'road, way', 'roads', 1, 'C'), Wd('tepe', 'hill', 'hills', 1, 'C'),
+  Wd('rüzgâr', 'wind', 'winds', 1, 'C', { forms: ['rüzgâr', 'rüzgârım', 'rüzgârlarımızda', 'rüzgârımdaki'] }),
+  Wd('koy', 'cove, small bay', 'coves', 1, 'C'), Wd('kaya', 'rock', 'rocks', 1, 'C'), Wd('çoban', 'shepherd', 'shepherds', 1, 'C'),
+  Wd('incir', 'fig', 'figs', 1, 'C'), Wd('çınar', 'plane tree', 'plane trees', 2, 'C'), Wd('çeşme', 'village fountain', 'fountains', 2, 'C'),
+  Wd('harita', 'map', 'maps', 1, 'C'), Wd('olta', 'fishing rod', 'fishing rods', 2, 'C'), Wd('turist', 'tourist', 'tourists', 1, 'C'),
+  Wd('ufuk', 'the horizon, where the sea ends', '', 3, 'L', { drop: 'ufk' }), Wd('sıla', 'home, and the joy of coming back to your people', '', 3, 'L'));
+['yol', 'tepe', 'rüzgâr', 'koy', 'kaya', 'çoban', 'incir', 'çınar', 'çeşme', 'harita', 'olta', 'turist', 'ufuk', 'sıla'].forEach(t => { WDX[t] = WORDS.find(w => w.tr === t); });
+
+/* ---- the map ---- */
+const RW = 48, RH = 28;
+const ROAD = {
+  cinar: [15, 11], stall: [18, 11], cesme: [22, 12], durak: [10, 12], figs: [12, 12], trough: [29, 11], hay: [29, 10],
+  herd: [[24, 10, 'r'], [25, 9, 'l'], [28, 10, 'l'], [27, 11, 'r']], goatHill: [29, 3], bench: [32, 2], page: [32, 3],
+  signW: [2, 6], signE: [45, 6],
+};
+(function buildRoad() {
+  const T = [...Array(RH)].map((_, j) => [...Array(RW)].map((_, i) => hrand(i, j, 23) < .07 ? 'f' : 'g'));
+  const set = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (j >= 0 && j < RH && i >= 0 && i < RW) T[j][i] = c; };
+  const at = (x, y, c) => set(x, y, 1, 1, c);
+  /* hills: pines thick at the top, thinning out toward the road; olives on the lower slopes */
+  set(0, 0, RW, 1, 'T');
+  const dens = [1, .8, .66, .5, .3, .12];
+  for (let j = 1; j <= 5; j++) for (let i = 0; i < RW; i++) if (hrand(i, j, 31) < dens[j]) T[j][i] = 'T';
+  for (let j = 6; j <= 11; j++) for (let i = 0; i < RW; i++) if (hrand(i, j, 37) < .08) T[j][i] = 'o';
+  /* hilltop clearing with a path down to the road */
+  set(27, 1, 9, 4, 'g'); [[28, 1, 'f'], [33, 1, 'f'], [27, 3, 'f'], [35, 4, 'f'], [30, 1, 'f']].forEach(([x, y, c]) => at(x, y, c));
+  set(29, 5, 5, 7, 'g'); set(31, 4, 1, 9, 'p');
+  /* landmarks along the road: cleared ground */
+  set(9, 9, 30, 4, 'g'); set(0, 9, 8, 4, 'g'); set(40, 9, 8, 4, 'g');
+  [[1, 9], [4, 9], [7, 10], [1, 12], [6, 12], [40, 9], [46, 10], [43, 12], [13, 6], [21, 9], [36, 9], [9, 10], [33, 12]].forEach(([x, y]) => at(x, y, 'o'));
+  at(...ROAD.signW, 'g'); at(...ROAD.signE, 'g'); set(0, 6, 3, 1, 'g'); set(45, 6, 3, 1, 'g');
+  /* the road: in at the west (y 7–8), down to the coast, along it (y 13–14), up the bend and out east (y 7–8) */
+  set(0, 7, 10, 2, 'p'); set(8, 7, 2, 8, 'p'); set(8, 13, 32, 2, 'p'); set(38, 7, 2, 8, 'p'); set(38, 7, 10, 2, 'p');
+  /* the coast: a grass verge, a beach, the sea */
+  set(0, 15, RW, 1, 'g'); set(0, 16, RW, 3, 's'); set(0, 19, RW, RH - 19, 'w');
+  /* the cove: cliffs all round, stone steps down, a hidden corner behind a rock */
+  set(20, 15, 1, 5, 'K'); set(29, 15, 1, 5, 'K'); set(21, 15, 8, 1, 'K'); at(24, 15, 'q'); set(21, 16, 8, 3, 's'); at(23, 16, 'K'); at(23, 17, 'K');
+  /* the çay garden: two tea tables in the plane tree's shade */
+  set(13, 11, 7, 2, 'q'); at(14, 12, 't'); at(16, 12, 't');
+  const S = T.map(r => r.map(c => 'TowtFK'.includes(c)));
+  const solid = (x, y) => { if (S[y] && x >= 0 && x < RW) S[y][x] = true; };
+  for (let j = 9; j <= 10; j++) for (let i = 13; i <= 17; i++) solid(i, j); /* under the plane tree's crown */
+  [ROAD.cinar, ROAD.stall, [19, 11], [18, 10], [19, 10], ROAD.cesme, ROAD.durak, ROAD.figs, ROAD.trough, ROAD.hay, ROAD.goatHill, ROAD.signW, ROAD.signE, ...ROAD.herd].forEach(([x, y]) => solid(x, y));
+  const D = [{ k: 'bench', x: ROAD.bench[0], y: ROAD.bench[1] }, { k: 'boat', x: 25, y: 21 }];
+  solid(...ROAD.bench);
+  MAPS.road = { TER: T, BLD: [], SOLID: S, NPCS: RNPCS, DECOR: D, name: 'Sahil yolu', w: RW, h: RH, bus: false, spawn: [1, 7],
+    desc: 'the coast road (Sahil yolu) between the village of Çamlıköy and the harbor town of Limanlı on the Aegean: pines and olive groves on the hills, goats on the slope, a çay stand under a big plane tree, an old stone çeşme, a quiet cove with fishing rocks, the sea all along' };
+})();
+/* tall grass, things to search, a glow in the cove */
+GRASS.road = [[2, 10, 4, 2], [33, 9, 3, 2], [41, 10, 4, 2], [29, 6, 2, 3]];
+GPOOL.road = ['yol', 'tepe', 'rüzgâr', 'keçi', 'zeytin'];
+{
+  const T = MAPS.road.TER; for (const [x, y, w, h] of GRASS.road) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if ('gf'.includes(T[j][i])) T[j][i] = 'h';
+  const RS = [{ m: 'road', k: 'rock', x: 34, y: 2, w: 'kaya' }, { m: 'road', k: 'rock', x: 26, y: 16, w: 'koy' }, { m: 'road', k: 'pot', x: 23, y: 12, w: 'çeşme' },
+    { m: 'road', k: 'glow', x: 21, y: 16, w: 'sıla', hint: 'in the far corner of the cove on the coast road' }];
+  SPOTS.push(...RS); RS.forEach(s => { if (s.k !== 'glow') MAPS.road.SOLID[s.y][s.x] = true; });
+  ORBS.push({ w: 'sıla', x: 21, y: 16, m: 'road', hint: 'in the far corner of the cove on the coast road' }, { w: 'ufuk', x: 32, y: 3, m: 'road', hint: 'on top of the hill above the coast road' });
+}
+/* open the village lane's east end and Limanlı's west lane onto the road */
+{
+  const V = MAPS.village; for (let i = 30; i <= 35; i++) { V.TER[7][i] = 'p'; V.SOLID[7][i] = false; }
+  V.SOLID[8][34] = true; /* signpost */
+  const L = MAPS.liman; L.TER[7][0] = 'p'; L.SOLID[7][0] = false; L.SOLID[6][1] = true; if (L.TER[6][1] !== 'g') L.TER[6][1] = 'g';
+}
+BK_CH.splice(1, 0, 'road'); /* the book: Çamlıköy, the coast road, Limanlı, Kadıköy */
+
+/* ---- walking between maps ---- */
+const RX = {
+  village: [{ at: (x, y) => x === 35 && y === 7, to: 'road', pos: [1, 7], face: 'right', gate: () => qDone('q1'), note: () => ROAD_TXT.tooEarly }],
+  road: [{ at: (x, y) => x === 0 && (y === 7 || y === 8), to: 'village', pos: [34, 7], face: 'left' }, { at: (x, y) => x === RW - 1 && (y === 7 || y === 8), to: 'liman', pos: [1, 7], face: 'right', gate: () => qDone('q8'), note: () => ROAD_TXT.notYet }],
+  liman: [{ at: (x, y) => x === 0 && y === 7, to: 'road', pos: [RW - 2, 7], face: 'left' }],
+};
+function dolmusOk() { const g = game(); return !!(g.walked || g.arrived2 || qDone('l1')); }
+function roadExitAt(x, y) { return (RX[CURMAP] || []).find(e => e.at(x, y)) || null; }
+function roadGo(to, pos, face) {
+  if (!W || W.mapGo) return; W.mapGo = 1;
+  const g = game(), from = CURMAP, p = W.pl; p.path = []; p.pend = null; W.spotGo = null; W.doorGo = null; hideLook();
+  const fade = $('#fade') || (() => { const f = document.createElement('div'); f.id = 'fade'; $('#gwrap').append(f); return f; })();
+  fade.classList.add('on'); sfx('path');
+  setTimeout(() => {
+    g.map = to; g.pos = { x: pos[0], y: pos[1] }; useMap(to);
+    if (W) {
+      W.st = paintStatic(); W.cat = null; W.camHold = null; W.camFor = null;
+      Object.assign(W.pl, { x: pos[0], y: pos[1], px: pos[0] * 16, py: pos[1] * 16, path: [], pend: null, face: face || 'down', moving: false });
+      const cl = (v, m) => m < 0 ? m / 2 : Math.min(m, Math.max(0, v));
+      W.cam = { x: cl(pos[0] * 16 + 8 - W.vw / 2, MW * 16 - W.vw), y: cl(pos[1] * 16 + 8 - W.vh / 2, MH * 16 - W.vh) };
+    }
+    persistGame(); hud(); W.mapGo = 0;
+    setTimeout(() => fade.classList.remove('on'), 60);
+    roadArrived(from, to);
+  }, 180);
+}
+function roadArrived(from, to) {
+  const g = game();
+  if (to === 'liman' && from === 'road') {
+    if (!g.walked) { g.walked = 1; g.walkOld = g.arrived2 ? 1 : 0; persistGame(); }
+    if (!g.arrived2) { g.arrived2 = 1; persistGame(); DLG = { kind: 'arrive' }; setTimeout(() => dlgRender(), 300); return; }
+  }
+  toast(MAPS[to].name + (to === 'road' ? ' · the coast road' : ''));
+  setTimeout(nextSetup, 350);
+}
+{
+  const mx0 = mapExit;
+  mapExit = function (x, y) {
+    const e = roadExitAt(x, y);
+    if (e) {
+      if (e.gate && !e.gate()) { /* too early (the road before Ayşe, Limanlı before q8): a note, one step back */
+        const p = W.pl, bx = x === 0 ? 1 : x - 1, n = e.note(); Object.assign(p, { x: bx, y, px: bx * 16, py: y * 16, path: [], pend: null, face: x === 0 ? 'right' : 'left' }); HELD = [];
+        DLG = { kind: 'note', t: n[0], tx: n[1] }; dlgRender(); sfx('no'); return true;
+      }
+      roadGo(e.to, e.pos, e.face); return true;
+    }
+    return mx0(x, y);
+  };
+}
+/* holding a key against the map edge on an exit row also takes you through */
+{
+  const ks0 = keyStep;
+  keyStep = function (p) {
+    const r = ks0(p); if (r || !W || W.mapGo || DLG) return r;
+    const k = HELD[HELD.length - 1], v = k && KDIR[k]; if (!v) return r;
+    const e = roadExitAt(p.x, p.y); if (e && (p.x + v[0] < 0 || p.x + v[0] >= MW)) { mapExit(p.x, p.y); return false; }
+    return r;
+  };
+}
+
+/* ---- where to go: walk the road until you've done it once; the dolmuş after that ---- */
+{
+  const nh0 = nextHop;
+  nextHop = (from, to) => from === to ? null : from === 'road' ? (to === 'village' ? 'village' : 'liman') : nh0(from, to);
+  const ob0 = objective;
+  objective = function () {
+    const o = ob0(); if (!o || !o.travel) return o;
+    const here = (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP;
+    if (here === 'road') { const west = o.to === 'village'; return Object.assign({}, o, { text: west ? 'Köye yürü · Walk west, back to Çamlıköy' : 'Limanlı’ya yürü · Walk east to Limanlı, up the bend', npc: null, exit: west ? [0, 7] : [RW - 1, 7], walk: 1 }); }
+    if (here === 'village' && o.to === 'liman' && !dolmusOk()) return Object.assign({}, o, { text: 'Limanlı’ya yürü · Walk the coast road to Limanlı (east, past the beehives)', npc: null, exit: [35, 7], walk: 1 });
+    return o;
+  };
+}
+/* Erol until you've walked: the dolmuş is full, the coast road is beautiful, he takes your bag */
+BLOCK.walk = ROAD_TXT.busFull;
+{
+  const ot0 = openThing;
+  openThing = function (k) {
+    if (k === 'bus' && CURMAP === 'village' && qDone('q8') && !dolmusOk()) { hideLook(); DLG = { kind: 'blocked', what: 'walk', n: NPC.erol }; dlgRender(); say(BLOCK.walk[0]); return; }
+    return ot0(k);
+  };
+  const d = Object.getOwnPropertyDescriptor(AMB, 'erol'), get0 = d && d.get ? d.get : () => d && d.value;
+  Object.defineProperty(AMB, 'erol', { configurable: true, enumerable: true, get: () => qDone('q8') && !dolmusOk() ? ROAD_TXT.erolWalk : get0() });
+}
+/* the nazar hint: "Beni götür" walks you to the end of the lane */
+{
+  const dh0 = dlgHint;
+  dlgHint = function (D) {
+    if (D.kind !== 'nhint' || !D.o || !D.o.exit || D.o.npc) return dh0(D);
+    return `<div class="nzrow">${NAZAR}<div><p class="story" style="margin:0"><b>Nazarın parlıyor…</b> Your nazar glows.</p><p class="story" style="margin:6px 0 0">${esc(D.o.text)}</p></div></div><div class="row end"><button class="btn alt" data-act="g-hintexit">Beni götür</button><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+  };
+  const ga0 = gameAct;
+  gameAct = function (a, t) {
+    if (a === 'g-hintexit') {
+      const o = DLG && DLG.o; closeDlg(); if (!o || !o.exit || !W) return;
+      const p = W.pl, [ex, ey] = o.exit, path = pathTo(p.x, p.y, (x, y) => x === ex && y === ey);
+      if (path && path.length) { p.path = path; p.pend = null; W.tap = { x: ex, y: ey, t: W.t }; }
+      return;
+    }
+    return ga0(a, t);
+  };
+}
+
+/* ---- lesson pieces for the road's side quests: taught by the other people on the road ---- */
+function roadPiece(n) {
+  const g = game();
+  for (const q of QUESTS) {
+    if (q.map !== 'road' || !PIECES[q.id] || q.npc === n.id || questState(q) !== 'open') continue;
+    const P = PIECES[q.id], have = taughtOf(q), i = P.findIndex((p, k) => !have.includes(k) && (p.by || []).includes(n.id));
+    if (i < 0) continue;
+    g.taught = g.taught || {}; g.taught[q.id] = [...have, i]; persistGame();
+    const p = P[i], tr = storyTok(p.tr), en = storyTok(p.en); learnPhrases([[tr, en]]);
+    return { tr, en, who: NPC[q.npc].name, k: have.length + 1, total: P.length, hook: p.hook && p.hook[n.id] ? fillDeep(p.hook[n.id]) : null };
+  }
+  return null;
+}
+{
+  const dt0 = dlgTeach; /* "others in town know the rest" — on the road it's the people along the road */
+  dlgTeach = D => { const h = dt0(D); return CURMAP === 'road' && h ? h.replace('others in town know the rest', 'others on the road know the rest') : h; };
+  const tn0 = teachNext;
+  teachNext = function (n) {
+    if (n && CURMAP === 'road' && !(tier() >= 2 || game().imported)) { const t = roadPiece(n); if (t) return t; }
+    return tn0(n);
+  };
+}
+
+/* ---- secrets ---- */
+function roadSecretFound() {
+  catchWord('ufuk', 'story');
+  if (addPage('rsec')) pageFx('rsec');
+  hud();
+}
+{
+  const onT0 = onTile;
+  onTile = function (x, y) {
+    if (CURMAP === 'road' && x === ROAD.page[0] && y === ROAD.page[1] && !game().rsec && !DLG) { const g = game(); g.rsec = 1; persistGame(); nextSetup(); return true; }
+    return onT0(x, y);
+  };
+}
+
+/* ---- look tags ---- */
+Object.assign(LOOK, {
+  cinar: ['çınar', 'plane tree', 'Bu çınar yüz yaşında, belki daha yaşlı.', 'This plane tree is a hundred years old, maybe older.'],
+  ocak: ['çay ocağı', 'tea stand', 'Çaydanlık hep kaynıyor.', 'The teapot is always on the boil.'],
+  cesme: ['çeşme', 'village fountain', 'Çeşmenin suyu buz gibi.', 'The fountain’s water is ice cold.'],
+  durak: ['durak', 'bus stop', 'Dolmuş burada durur. Bazen.', 'The dolmuş stops here. Sometimes.'],
+  keci: ['keçi', 'goat', 'Keçi sana bakıyor. Meee!', 'The goat is looking at you. Meh-eh-eh!'],
+  tabela: ['tabela', 'signpost', 'Tabelada ne yazıyor?', 'What does the sign say?'],
+  incirs: ['incir sepeti', 'basket of figs', 'İncirler bal gibi kokuyor.', 'The figs smell like honey.'],
+  cliff: ['kaya', 'rock', 'Kayalar sıcak ve tuzlu.', 'The rocks are warm and salty.'],
+  yalak: ['yalak', 'water trough', 'Keçiler buradan su içer.', 'The goats drink here.'],
+});
+{
+  const oa0 = objAt;
+  objAt = function (x, y) {
+    if (CURMAP === 'road') {
+      const eq = (a, b) => a && b && a[0] === b[0] && a[1] === b[1], xy = [x, y];
+      if (x >= 13 && x <= 17 && y >= 9 && y <= 11 && !(y === 11 && x !== 15)) return 'cinar';
+      if ((x === 18 || x === 19) && (y === 10 || y === 11)) return 'ocak';
+      if (eq(xy, ROAD.cesme)) return 'cesme';
+      if (eq(xy, ROAD.durak)) return 'durak';
+      if (eq(xy, ROAD.figs)) return 'incirs';
+      if (eq(xy, ROAD.signW) || eq(xy, ROAD.signE)) return 'tabela';
+      if (eq(xy, ROAD.trough)) return 'yalak';
+      if (ROAD.herd.some(h => h[0] === x && h[1] === y) || (eq(xy, ROAD.goatHill) && !qDone('rq3')) || (eq(xy, ROAD.hay) && qDone('rq3'))) return 'keci';
+      if ((TER[y] || [])[x] === 'K') return 'cliff';
+    }
+    if ((CURMAP === 'village' && x === 34 && y === 8) || (CURMAP === 'liman' && x === 1 && y === 6)) return 'tabela';
+    return oa0(x, y);
+  };
+}
+
+/* ---- painting: cliffs and landmarks on top of the normal static layer ---- */
+function rpaint(x) {
+  const R = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
+  return R;
+}
+function paintSignpost(x, i, j, dir) {
+  const R = rpaint(x), X = i * 16, Y = j * 16;
+  x.fillStyle = 'rgba(30,40,20,.22)'; x.fillRect(X + 4, Y + 13, 9, 2);
+  R(X + 7, Y - 2, 2, 16, '#6b4a2e'); R(X + 7, Y - 2, 1, 16, '#8a6440');
+  const bx = X + 1, by = Y - 6;
+  R(bx, by, 14, 7, '#c99766'); R(bx, by, 14, 1, '#e0b685'); R(bx, by + 6, 14, 1, '#8a6440');
+  if (dir > 0) { R(bx + 14, by + 1, 1, 5, '#c99766'); R(bx + 15, by + 2, 1, 3, '#c99766'); R(bx + 16, by + 3, 1, 1, '#c99766'); }
+  else { R(bx - 1, by + 1, 1, 5, '#c99766'); R(bx - 2, by + 2, 1, 3, '#c99766'); R(bx - 3, by + 3, 1, 1, '#c99766'); }
+  R(bx + 3, by + 2, 8, 1, '#5b3a24'); R(bx + 3, by + 4, 5, 1, '#5b3a24');
+}
+function paintRoad(x) {
+  const R = rpaint(x), T = MAPS.road.TER, h = (a, b, s) => hrand(a, b, s);
+  /* cliffs */
+  for (let j = 0; j < RH; j++) for (let i = 0; i < RW; i++) {
+    if (T[j][i] !== 'K') continue;
+    const X = i * 16, Y = j * 16, sea = (T[j + 1] || [])[i] === 'w' || j >= 19;
+    R(X, Y, 16, 16, sea ? '#3f91d2' : '#dcc285');
+    R(X + 1, Y + 1, 14, 14, '#8d8579'); R(X, Y + 3, 16, 10, '#8d8579');
+    R(X + 2, Y + 1, 9, 3, '#b5ad9f'); R(X + 1, Y + 4, 4, 2, '#a59d8f'); R(X + 9, Y + 6, 5, 2, '#a59d8f');
+    R(X + 4, Y + 8, 1, 4, '#6d665b'); R(X + 5, Y + 11, 3, 1, '#6d665b'); R(X + 11, Y + 3, 1, 3, '#6d665b');
+    R(X + 1, Y + 13, 14, 2, '#6d665b');
+    if (h(i, j, 5) < .5) { R(X + 10, Y + 1, 3, 2, '#6f8d5c'); R(X + 11, Y, 1, 1, '#93b07a'); }
+    if (sea) { R(X, Y + 14, 16, 2, '#e9f6ff'); R(X + 3, Y + 15, 4, 1, '#86c7f0'); }
+  }
+  /* the plane tree: a wide mottled trunk, a huge crown over the tea tables */
+  { const X = ROAD.cinar[0] * 16, Y = ROAD.cinar[1] * 16;
+    x.fillStyle = 'rgba(30,50,20,.2)'; for (let k = -34; k <= 42; k++) { const hh = Math.round(4 * Math.sqrt(Math.max(0, 1 - ((k - 4) / 38) ** 2))); x.fillRect(X + k, Y + 13 - hh, 1, hh * 2 + 1); }
+    R(X + 4, Y - 6, 8, 22, '#9a8a70'); R(X + 4, Y - 6, 2, 22, '#b8a888'); R(X + 10, Y - 6, 2, 22, '#7a6a52');
+    [[5, 0, '#c9bea0'], [8, 4, '#d8cfb4'], [6, 9, '#c9bea0'], [9, 12, '#7a6a52']].forEach(([a, b, c]) => R(X + a, Y + b, 3, 2, c));
+    R(X + 2, Y + 14, 12, 2, '#7a6a52'); R(X + 1, Y - 10, 4, 6, '#9a8a70'); R(X + 11, Y - 12, 4, 7, '#9a8a70');
+    /* the crown: overlapping leaf clusters, lit from the top left */
+    const blobs = [[-26, -14, 15], [-12, -24, 17], [8, -28, 18], [26, -20, 16], [32, -6, 13], [-28, -2, 12], [-10, -6, 16], [14, -8, 17], [2, -16, 19]];
+    for (const [ox, oy, r] of blobs) { const cx = X + 8 + ox, cy = Y - 14 + oy;
+      for (let dy = -r; dy <= r; dy++) { const hw = Math.round(Math.sqrt(r * r - dy * dy)); for (let dx = -hw; dx <= hw; dx++) { const d = dx + dy; R(cx + dx, cy + dy, 1, 1, Math.abs(dx) >= hw - 1 || dy >= r - 1 ? GP.leafD : d > r * .5 ? GP.leafD : d < -r * .55 ? GP.leafL : GP.leaf); } } }
+    for (const [ox, oy, r] of blobs) { const cx = X + 8 + ox, cy = Y - 14 + oy; for (let k = 0; k < 5; k++) R(cx - r / 2 + (h(ox + k, oy, 7) * r | 0), cy - r / 2 + (h(oy, ox + k, 7) * r * .6 | 0), 3, 2, GP.leafH); for (let k = 0; k < 3; k++) R(cx - r / 2 + (h(k, ox, 3) * r | 0), cy + (h(ox, k, 3) * r * .6 | 0), 3, 1, GP.leafD); }
+  }
+  /* the çay ocağı: a wooden counter, a striped awning, the double teapot steaming */
+  { const X = ROAD.stall[0] * 16, Y = ROAD.stall[1] * 16;
+    x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(X + 1, Y + 14, 31, 2);
+    R(X + 2, Y - 14, 2, 28, '#6b4a2e'); R(X + 28, Y - 14, 2, 28, '#6b4a2e');
+    for (let k = 0; k < 34; k++) { const c = ((k / 4 | 0) % 2) ? '#f6f1e6' : '#c8442c'; R(X - 1 + k, Y - 18, 1, 6, c); R(X - 1 + k, Y - 12, 1, 1, shade(c, .8)); }
+    R(X - 1, Y - 19, 34, 1, '#8a2e1e');
+    for (let k = 1; k < 33; k += 4) R(X - 1 + k, Y - 11, 2, 2, ((k / 4 | 0) % 2) ? '#f6f1e6' : '#c8442c');
+    R(X + 1, Y + 1, 30, 13, '#9b6a40'); R(X + 1, Y + 1, 30, 2, '#b88452'); for (let k = 4; k < 30; k += 6) R(X + 1 + k, Y + 4, 1, 10, '#7c5333');
+    R(X + 5, Y - 6, 9, 7, '#c84b31'); R(X + 6, Y - 5, 3, 2, '#e07a5a'); R(X + 14, Y - 4, 2, 2, '#c84b31'); R(X + 7, Y - 10, 5, 4, '#f6f1e6'); R(X + 8, Y - 11, 3, 1, '#d8d0c0'); R(X + 12, Y - 9, 2, 1, '#f6f1e6');
+    R(X + 9, Y - 14, 1, 2, 'rgba(255,255,255,.7)'); R(X + 10, Y - 16, 1, 2, 'rgba(255,255,255,.5)');
+    [[18, '#c4391f'], [22, '#c4391f'], [26, '#b8321a']].forEach(([a, c]) => { R(X + a, Y - 3, 3, 4, c); R(X + a, Y - 4, 3, 1, '#f6c7a0'); R(X + a - 1, Y + 1, 5, 1, '#ffffff'); });
+  }
+  /* the çeşme: a stone slab with an arch, a brass tap, a basin */
+  { const X = ROAD.cesme[0] * 16, Y = ROAD.cesme[1] * 16;
+    x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(X + 1, Y + 13, 15, 3);
+    R(X + 1, Y - 8, 14, 20, '#cfc5b0'); R(X + 3, Y - 10, 10, 2, '#cfc5b0'); R(X + 5, Y - 11, 6, 1, '#cfc5b0'); R(X + 1, Y - 8, 14, 1, '#e8e2d2');
+    R(X + 4, Y - 5, 8, 9, '#b5ab94'); R(X + 5, Y - 6, 6, 1, '#b5ab94'); R(X + 7, Y - 3, 2, 3, '#d9a520'); R(X + 7, Y, 1, 2, '#86c7f0');
+    R(X, Y + 7, 16, 6, '#a89e88'); R(X + 2, Y + 8, 12, 3, GP.w); R(X + 3, Y + 8, 4, 1, GP.wL); R(X, Y + 12, 16, 1, '#8a8070');
+  }
+  /* the bus stop: a pole and a blue sign with a little bus */
+  { const X = ROAD.durak[0] * 16, Y = ROAD.durak[1] * 16;
+    x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(X + 4, Y + 13, 8, 2);
+    R(X + 7, Y - 6, 2, 20, '#8a8a8a'); R(X + 2, Y - 13, 12, 9, '#1f5aa6'); R(X + 3, Y - 12, 10, 7, '#2f8fc2');
+    R(X + 4, Y - 11, 8, 4, '#ffffff'); R(X + 5, Y - 10, 2, 1, '#2f8fc2'); R(X + 8, Y - 10, 2, 1, '#2f8fc2'); R(X + 5, Y - 7, 2, 1, '#ffffff'); R(X + 9, Y - 7, 2, 1, '#ffffff');
+  }
+  /* Elif's basket of figs */
+  { const X = ROAD.figs[0] * 16, Y = ROAD.figs[1] * 16;
+    x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(X + 2, Y + 12, 12, 3);
+    R(X + 2, Y + 6, 12, 7, '#b88452'); R(X + 2, Y + 6, 12, 1, '#d8a873'); for (let k = 3; k < 14; k += 3) R(X + k, Y + 7, 1, 6, '#8f623a');
+    [[3, 3], [6, 2], [9, 3], [5, 4], [8, 4], [11, 4]].forEach(([a, b]) => { R(X + a, Y + b, 3, 3, '#6b3a5a'); R(X + a, Y + b, 1, 1, '#9a5a82'); });
+    R(X + 10, Y + 1, 4, 2, '#4f9a3a'); R(X + 2, Y + 2, 2, 2, '#4f9a3a');
+  }
+  /* the goats' trough and a hay pile where the white goat sleeps */
+  { const X = ROAD.trough[0] * 16, Y = ROAD.trough[1] * 16;
+    x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(X + 1, Y + 12, 14, 3);
+    R(X + 1, Y + 6, 14, 6, '#8f623a'); R(X + 2, Y + 7, 12, 2, GP.w); R(X + 3, Y + 7, 3, 1, GP.wL); R(X + 2, Y + 12, 2, 2, '#6b4a2e'); R(X + 12, Y + 12, 2, 2, '#6b4a2e');
+    const HX = ROAD.hay[0] * 16, HY = ROAD.hay[1] * 16;
+    R(HX + 2, HY + 8, 12, 6, '#d9b45a'); R(HX + 3, HY + 7, 10, 1, '#e8c870'); for (let k = 3; k < 14; k += 2) R(HX + k, HY + 9 + (k % 3), 1, 3, '#b8923a');
+  }
+  paintSignpost(x, ...ROAD.signW, -1); paintSignpost(x, ...ROAD.signE, 1);
+}
+{
+  const ps0 = paintStatic;
+  paintStatic = function (only) {
+    const c = ps0(only);
+    if (!only) { const x = c.getContext('2d'); if (CURMAP === 'road') paintRoad(x); else if (CURMAP === 'village') paintSignpost(x, 34, 8, 1); else if (CURMAP === 'liman') paintSignpost(x, 1, 6, -1); }
+    return c;
+  };
+}
+
+/* ---- moving things: the goats, and an arrow where the objective leaves the map ---- */
+function drawGoat(x, X, Y, c, face, t, k) {
+  const R = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(X + (face === 'l' ? 15 - a - w + 1 : a), Y + b, w, h); };
+  const dark = c === 'w' ? '#d8d2c4' : '#1b1715', body = c === 'w' ? '#f4f1e8' : '#2b2522', horn = c === 'w' ? '#a89878' : '#8a7a62';
+  const chew = Math.sin(t * 3 + k) > .6 ? 1 : 0, lift = Math.sin(t * 1.3 + k * 2) > .85 ? -1 : 0;
+  x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(X + 2, Y + 13, 12, 2);
+  R(3, 6, 9, 5, body); R(2, 7, 1, 3, body); R(4, 11, 2, 3, dark); R(10, 11, 2, 3, dark); R(3, 6, 9, 1, c === 'w' ? '#ffffff' : '#3d3532');
+  R(11, 3 + lift, 4, 4, body); R(12, 2 + lift, 1, 1, horn); R(14, 2 + lift, 1, 1, horn); R(12, 1 + lift, 1, 1, horn);
+  R(13, 4 + lift, 1, 1, c === 'w' ? '#2b2230' : '#e9c46a'); R(14, 7 + lift + chew, 1, 2, dark); R(1, 6, 2, 1, dark);
+}
+function drawExitArrow(x, X, Y, dir, t) {
+  const o = Math.round(Math.sin(t * 5) * 2) * dir, cx = X + 8 + o, cy = Y - 4;
+  for (const s of [0, 5]) {
+    const ax = cx + s * dir - 4 * dir;
+    x.fillStyle = '#7a4a20'; for (let k = -4; k <= 4; k++) x.fillRect(ax + (4 - Math.abs(k)) * dir - (dir > 0 ? 1 : 0), cy + k, 3, 1);
+    x.fillStyle = '#ffd36b'; for (let k = -3; k <= 3; k++) x.fillRect(ax + (3 - Math.abs(k)) * dir, cy + k, 1, 1);
+  }
+}
+{
+  const ds0 = drawSpots;
+  drawSpots = function (x, cx, cy) {
+    const out = ds0(x, cx, cy);
+    if (CURMAP === 'road') {
+      const back = qDone('rq3'), t = W.t;
+      SOLID[ROAD.goatHill[1]][ROAD.goatHill[0]] = !back;
+      ROAD.herd.forEach(([gx, gy, f], k) => out.push({ y: gy * 16 - 1, draw: () => drawGoat(x, gx * 16 - cx, gy * 16 - cy, 'b', f, t, k) }));
+      const [wx, wy] = back ? ROAD.hay : ROAD.goatHill;
+      out.push({ y: wy * 16 - 1, draw: () => drawGoat(x, wx * 16 - cx, wy * 16 - cy - (back ? 2 : 0), 'w', back ? 'l' : 'r', t, 7) });
+    }
+    /* the objective is worked out a few times a second, not every frame */
+    if (!W.rObj || W.rObjM !== CURMAP || W.t - W.rObjT > .4) { try { W.rObj = objective(); } catch (e) { W.rObj = {}; } W.rObjT = W.t; W.rObjM = CURMAP; }
+    const o = W.rObj;
+    if (o && o.exit && !DLG) { const [ex, ey] = o.exit, dir = ex === 0 ? -1 : 1; out.push({ y: 1e6, draw: () => drawExitArrow(x, ex * 16 - cx, ey * 16 - cy, dir, W.t) }); }
+    return out;
+  };
+}
+
+/* ---- music and sounds ---- */
+SONGS.road = { bpm: 96, root: 62, prog: [[0, 4, 7], [-5, -1, 2], [-3, 0, 4], [-7, -3, 0]], tunes: [[7, 0, 9, 0, 11, 9, 7, 0, 4, 0, 7, 0, 5, 4, 2, 0], [12, 0, 11, 9, 7, 0, 9, 11, 12, 0, 9, 0, 7, 0, 0, 0], [4, 5, 7, 0, 7, 9, 7, 5, 4, 0, 2, 0, 4, 0, 0, 0]], form: [0, -1, 1, 0, 2, -1, 1, -1] };
+Object.assign(JINGLES, { path: [[64, .04, 'triangle'], [0, .03], [67, .04, 'triangle'], [0, .03], [72, .08, 'triangle']] });
+
+/* ---- storybook ---- */
+SBK.push(
+  ['Road · first steps', () => ({ kind: 'cut', b: STORY.find(s => s.id === 'road1'), i: 0 })],
+  ['Road · Erol: you walked it!', () => ({ kind: 'cut', b: STORY.find(s => s.id === 'rwalk'), i: 0 })],
+  ['Road · Şükriye teaches a piece', () => ({ kind: 'teach', n: NPC.sukriye, t: { tr: 'Sonra sola dönün.', en: 'Then turn left.', who: 'Lena', k: 2, total: 3, hook: ['Viraja gelince sol. Şöyle de:', 'At the bend it’s left. Say:'] }, then: 'menu' })],
+  ['Road · Lena asks the way', () => ({ kind: 'quest', n: NPC.lena, q: QMAP.rq2, msgs: [{ who: 'npc', tr: QMAP.rq2.open[0], en: QMAP.rq2.open[1] }], opts: QMAP.rq2.opts.map(o => ({ tr: o[0], en: o[1] })), ideas: 1, draft: '' })],
+  ['Road · the hill page', () => ({ kind: 'cut', b: STORY.find(s => s.id === 'rsec'), i: 1 })],
+  ['Road · Limanlı, not yet', () => ({ kind: 'note', t: ROAD_TXT.notYet[0], tx: ROAD_TXT.notYet[1] })],
+  ['Road · Erol: walk, it’s beautiful', () => ({ kind: 'blocked', what: 'walk', n: NPC.erol })],
+  ['Road · nazar: walk to Limanlı', () => ({ kind: 'nhint', o: { text: 'Limanlı’ya yürü · Walk the coast road to Limanlı (east, past the beehives)', exit: [35, 7], walk: 1 } })],
+);
 
 /* ================= tap any Turkish word for English ================= */
 const FW = { ve: 'and', ama: 'but', fakat: 'but', veya: 'or', ya: 'or / well', bir: 'a, one', çok: 'very, a lot', bu: 'this', şu: 'that', o: 'he, she, it, that', ben: 'I', sen: 'you', biz: 'we', siz: 'you (plural/polite)', onlar: 'they',
