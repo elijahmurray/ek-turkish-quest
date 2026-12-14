@@ -86,7 +86,7 @@ function wordArea(tr) {
     Object.entries(ENCW).forEach(([id, w]) => put(w, npcAt[id] || PACK.start.area));
     QUESTS.forEach(q => (q.words || []).forEach(w => put(w, q.map || npcAt[q.npc] || PACK.start.area)));
   }
-  return WAREA.get(tr) || PACK.start.area;
+  return WAREA.get(tr) || (WDX[tr] && WDX[tr].gen && freqArea(tr)) || PACK.start.area;
 }
 const hereArea = () => (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP || PACK.start.area;
 /* areas you've been to (or own words from), in world order; unvisited areas don't appear */
@@ -94,7 +94,7 @@ function bagAreas() {
   const have = new Set(Object.keys(game().words || {}).filter(tr => WDX[tr]).map(wordArea)); have.add(hereArea());
   return Object.keys(MAPS).filter(m => !MAPS[m].parent && have.has(m));
 }
-function areaCount(m) { const ws = myWords().filter(w => m === 'all' || wordArea(w.tr) === m); return { found: ws.filter(w => caught(w.tr)).length, total: ws.length }; }
+function areaCount(m) { const ws = myWords().filter(w => !w.gen && (m === 'all' || wordArea(w.tr) === m)); return { found: ws.filter(w => caught(w.tr)).length, total: ws.length }; }
 const SRC_TR = { grass: 'uzun ot', spot: 'saklı köşe', glow: 'parıltı', orb: 'parıltı', cat: 'Tarçın', story: 'hikâye', x: 'hediye' };
 function wordWhere(tr) {
   const src = ((game().words || {})[tr] || {}).src, q = typeof QMAP !== 'undefined' && QMAP[src];

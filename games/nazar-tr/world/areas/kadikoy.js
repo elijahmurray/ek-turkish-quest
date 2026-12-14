@@ -11,7 +11,8 @@ const KNPCS = [
 ];
 
 defineArea({
-  id: 'kadikoy', name: 'Kadıköy', desc: 'Kadıköy, a lively market neighborhood on the Asian side of Istanbul, full of food shops', spawn: [15, 21], song: 'kadikoy',
+  id: 'kadikoy', topics: ['town', 'shop', 'art', 'work', 'feeling', 'idea', 'food', 'clothes'], /* what its everyday words are about (engine/activities/freq.js) */
+  name: 'Kadıköy', desc: 'Kadıköy, a lively market neighborhood on the Asian side of Istanbul, full of food shops', spawn: [15, 21], song: 'kadikoy',
   resources: {
     spots: [{ k: 'basket', x: 7, y: 13, w: 'baharat' }, { k: 'pot', x: 12, y: 5, w: 'fincan' }, { k: 'barrel', x: 7, y: 9, w: 'çatal' },
       { k: 'basket', x: 19, y: 16, w: 'lokum' }, { k: 'bush', x: 9, y: 2, w: 'nane' }, { k: 'barrel', x: 1, y: 20, w: 'bıçak' }],

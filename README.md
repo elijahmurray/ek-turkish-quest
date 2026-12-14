@@ -26,3 +26,7 @@ python3 tests/run_all.py       # engine + browser regressions
 ## Feedback
 
 Players can send feedback from the bag (Geri bildirim). Each message is logged as a `[feedback] {json}` line in the server logs, and posted to `EK_FEEDBACK_WEBHOOK` (a Slack or Discord incoming-webhook URL) when that variable is set.
+
+## Credits
+
+Nazar's everyday words are ranked with Hermit Dave's [FrequencyWords](https://github.com/hermitdave/FrequencyWords) Turkish list, built from OpenSubtitles 2018 (opensubtitles.org via opus.nlpl.eu) and licensed CC-BY-SA 4.0. The derived word list (`games/nazar-tr/words/freq_gloss.txt`, `freq.js`) is CC-BY-SA 4.0 too; see `games/nazar-tr/words/CREDITS.md`.

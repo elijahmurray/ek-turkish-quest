@@ -151,6 +151,9 @@ function saveRows(D) {
 const buildLine = () => `<button class="st-build" data-act="g-sv-build" title="Sürüm · Build">Sürüm · Build ${esc(typeof EK_BUILD === 'string' ? EK_BUILD : 'dev')}${window.EK_DEPLOY ? ` · live ${esc(window.EK_DEPLOY)}` : ''}</button>`;
 
 /* ---- the cards ---- */
+/* the pack's credits (game.json branding.credits: [[tr, en], …]), behind a small link next to the build line */
+const CREDITS = () => (PACK.branding && PACK.branding.credits) || [];
+const creditsLink = () => CREDITS().length ? `<button class="st-build st-cred" data-act="g-sv-credits" title="Emeği geçenler · Credits">Emeği geçenler · Credits</button>` : '';
 const SV_TITLE = { code: 'Kayıt kodu', have: 'Kayıt kodu', rotate: 'Yeni kod', restore: 'Kodla devam et', new: 'Yeni oyun', studied: 'Daha önce çalıştın mı?', backup: 'Yedek', aikey: 'Yapay zekâ anahtarı' };
 function setCard(D) {
   const c = D.card, back = `<button class="btn alt" data-act="g-bag-back">‹ Geri<span class="bg-dk"> · Back</span></button>`;
@@ -181,7 +184,7 @@ definePocket({
     if (D.card) { const r = setCard(D); if (r) return Object.assign({ pages: 1 }, r); }
     if (D.chip === 'save') {
       if (!D.demo) credFetch();
-      return { html: `${syncLine(D)}${bagRows(saveRows(D))}${credHtml(D)}`, pages: 1, foot: buildLine() };
+      return { html: `${syncLine(D)}${bagRows(saveRows(D))}${credHtml(D)}`, pages: 1, foot: buildLine() + creditsLink() };
     }
     const rows = SETROWS[D.chip] || SETROWS.sound, per = Math.max(3, rowsPer('st', 56, 214)), pages = Math.ceil(rows.length / per), p = Math.min(D.page || 0, pages - 1);
     return { html: `<div class="st-rows">${rows.slice(p * per, p * per + per).map(setRowHtml).join('')}</div>`, pages };
@@ -239,6 +242,7 @@ async function svAct(a, t) {
     case 'g-sv-bakload': { const ta = $('#svBak'); if (!ta || !ta.value.trim()) { toast('Önce bir yedek yapıştır · Paste a backup first'); sfx('no'); return; } if (backupRestore(ta.value)) { sfx('quest'); bagOpen('settings', 'save'); } else sfx('no'); return; }
     case 'g-sv-aikey': card('aikey'); return;
     case 'g-sv-fb': openFeedback(); if (DLG && DLG.kind === 'fb') DLG.back = 'settings'; return;
+    case 'g-sv-credits': { const c = CREDITS(); DLG = { kind: 'note', t: 'Emeği geçenler · Credits', tr: c.map(x => x[0]).join(' · '), tx: c.map(x => x[1]).join(' · ') }; sfx('select'); dlgRender(); return; }
     case 'g-sv-build': { SVTAP = Date.now() - SVTAPT < 1500 ? SVTAP + 1 : 1; SVTAPT = Date.now(); if (SVTAP >= 5) { SVTAP = 0; closeDlg(); openStorybook(); } return; }
   }
 }
@@ -364,7 +368,7 @@ document.addEventListener('keydown', e => {
 #dlg .bag .bg-rows.list .bg-row{min-height:48px;padding:4px 10px}
 #dlg .bag .bg-ic svg.nazar{width:18px;height:18px}
 #dlg .bag .bg-foot>.btn:first-child{margin-left:auto}
-#dlg .bag .bg-foot .st-build{margin:0 auto 0 0;padding:4px 2px;border:0;background:none;font-size:14px;font-weight:500;color:#8a6e55;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#dlg .bag .bg-foot .st-build{margin:0 auto 0 0;padding:4px 2px;border:0;background:none;font-size:14px;font-weight:500;color:#8a6e55;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#dlg .bag .bg-foot .st-cred{margin:0;flex:none;color:#5b3a24;text-decoration:underline}
 .sv-code{margin:4px 0 10px;padding:12px 14px;background:#fffaf0;border:3px dashed #5b3a24;border-radius:8px;font-size:20px;font-weight:800;letter-spacing:.08em;line-height:1.4;color:#3b2a20;text-align:center;user-select:all;-webkit-user-select:all}
 .sv-p{margin:4px 0 10px}.sv-p b{display:block;font-size:16px;font-weight:800;color:#3b2a20;line-height:1.3}
 .sv-p small{display:block;font-size:14px;font-weight:500;color:#735a44;line-height:1.35;margin-top:2px}

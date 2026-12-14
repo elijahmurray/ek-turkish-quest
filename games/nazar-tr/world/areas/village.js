@@ -2,7 +2,8 @@
    the olive grove, the farm) and the beach. The terrain is the final grid (tools/map_dump.py); the people are game.js's
    village table (NPCS), plus Fadime and Yusuf (game7.js) and anyone a later file adds. */
 defineArea({
-  id: 'village', name: 'Çamlıköy', desc: 'Çamlıköy, a small Aegean village', spawn: [17, 7], song: 'village',
+  id: 'village', topics: ['food', 'home', 'family', 'animal', 'nature', 'people', 'body', 'time'], /* what its everyday words are about (engine/activities/freq.js) */
+  name: 'Çamlıköy', desc: 'Çamlıköy, a small Aegean village', spawn: [17, 7], song: 'village',
   resources: {
     /* wild words (engine/activities/harvest.js). The engine builds SPOTS / GRASS / GPOOL / ORBS from these; other files may still add to those */
     spots: [{ k: 'bush', x: 8, y: 2, w: 'çiçek' }, { k: 'pot', x: 1, y: 6, w: 'su' }, { k: 'rock', x: 20, y: 4, w: 'çam' },

@@ -3,7 +3,8 @@
    the area files (world/areas/*.js) and the link graph (world/links.js) come right after this one.
 
    defineArea({ id, name, desc, grid, legend?, buildings, decor, npcs, spawn, stops, doors, obj?, parent?, bg?, paint?,
-                song?, sub?, others?, picker?, seen?, resources?, solid: { extra, walk } })
+                song?, sub?, others?, picker?, seen?, resources?, topics?, solid: { extra, walk } })
+     - topics: what the area's everyday words are about (activities/freq.js weights the grass toward them), e.g. ['food', 'home'].
      writes MAPS[id] in the shape the rest of the game reads (TER, SOLID, BLD, NPCS, DECOR, OBJ, spawn, w, h, bus…).
      - grid: the terrain rows as strings (tools/map_dump.py prints them); legend maps a grid letter to a tile code.
      - SOLID is one standard rule (areaRuleSolid) plus `solid.extra` (also solid) and `solid.walk` (walkable after all).
@@ -41,7 +42,7 @@ function defineArea(a) {
   const m = { TER, BLD: a.buildings || [], NPCS: a.npcs || [], DECOR: a.decor || [], name: a.name, desc: a.desc, spawn: a.spawn,
     w: TER[0].length, h: TER.length, bus: (a.stops || []).some(s => s.kind === 'bus'), stops: a.stops || [], doors: a.doors || {}, resources: a.resources || {} };
   if (a.obj) m.OBJ = a.obj;
-  for (const k of ['parent', 'bg', 'paint', 'song', 'sub', 'others', 'picker', 'seen', 'stub']) if (a[k] !== undefined) m[k] = a[k];
+  for (const k of ['parent', 'bg', 'paint', 'song', 'sub', 'others', 'picker', 'seen', 'stub', 'topics']) if (a[k] !== undefined) m[k] = a[k];
   m.SOLID = areaRuleSolid(m);
   const sol = a.solid || {};
   (sol.extra || []).forEach(([x, y]) => { m.SOLID[y][x] = true; });

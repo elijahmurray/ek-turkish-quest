@@ -23,7 +23,8 @@ const CHAINS = {
 };
 const wroot = w => E.findRoot(w.tr, 'noun') || { w: w.tr, en: w.en, kind: 'noun', soft: !!w.soft, drop: w.drop };
 const wforms = w => w.forms || CHAINS[w.ch].keys.map(k => E.build(wroot(w), k).w);
-const myWords = () => WORDS.filter(w => !w.career || w.career === (game().career || 'ent'));
+/* generated everyday words (activities/freq.js) count once you have them */
+const myWords = () => WORDS.filter(w => (!w.career || w.career === (game().career || 'ent')) && (!w.gen || caught(w.tr)));
 const caught = tr => !!(game().words || {})[tr];
 function strength(c) { if (!c || !c.reps) return 0; const i = c.ivl || 0; return i >= 14 ? 3 : i >= 4 ? 2 : i >= 1 ? 1 : 0; }
 function runeCap(w) { const r = CHAINS[w.ch].rune; let k = 0; while (k < 3 && hasRune(r[k + 1])) k++; return k; }
@@ -35,7 +36,7 @@ function zUnit(id) {
 }
 function catchWord(tr, src) {
   const w = WDX[tr], g = game(); if (!w || caught(tr)) return null;
-  g.words = g.words || {}; g.words[tr] = { t: Date.now(), src };
+  g.words = g.words || {}; g.words[tr] = Object.assign({ t: Date.now(), src }, w.gen ? { m: CURMAP } : {}); /* a generated word (activities/freq.js) remembers where it was caught */
   addCustom('z:' + tr, 'word', { kind: 'sent', tr: w.tr, en: w.en });
   /* words handed to you (quests, reactions, the cat, story) or that you already know from an import go in calm: no pouch slot */
   const known = knownImported(tr); if (known || !WILD_SRC.includes(src)) giftCalm(tr, known);

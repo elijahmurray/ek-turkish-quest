@@ -19,7 +19,8 @@ const RNPCS = [
 ];
 
 defineArea({
-  id: 'road', name: 'Sahil yolu', sub: 'the coast road', others: 'on the road', spawn: [1, 7], song: 'road',
+  id: 'road', topics: ['nature', 'travel', 'weather', 'animal', 'sea', 'time'], /* what its everyday words are about (engine/activities/freq.js) */
+  name: 'Sahil yolu', sub: 'the coast road', others: 'on the road', spawn: [1, 7], song: 'road',
   resources: {
     spots: [{ k: 'rock', x: 34, y: 2, w: 'kaya' }, { k: 'rock', x: 26, y: 16, w: 'koy' }, { k: 'pot', x: 23, y: 12, w: 'çeşme' }],
     glows: [{ x: 21, y: 16, w: 'sıla', hint: 'in the far corner of the cove on the coast road' }],

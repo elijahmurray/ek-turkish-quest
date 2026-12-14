@@ -3,6 +3,8 @@
    - each area's resource table (world/areas/<id>.js `resources`) and the legacy lists built from it at load (resSpots → SPOTS,
      resGrass → GRASS, resPools → GPOOL, resOrbs → ORBS; pack files may still push to those, and the roll reads them live)
    - the tall-grass roll (the `tile` hook → onTile) and what a spot holds today (spotNow)
+   - everyday words (activities/freq.js): once your first words are in, the grass also brings the pack's frequency-list
+     words, and keeps bringing them after the area's own words are caught (this is not respawn)
    - respawn (only with S.settings.respawn, Ayarlar › Oyun, default off): a spot whose word you caught gets a new word each
      day, rolled from the area's tables; when nothing new is left, the grass and the spots bring back words you already
      caught as review encounters (startWild(w, 'review')), weighted toward restless and due words. Off = as before.
@@ -110,11 +112,15 @@ function grassStep(px, py) {
   const pool = resTable(CURMAP, 'grass').entries.map(e => e.w).filter(w => fresh(w));
   /* your first words come quickly and are everyday things (duck, apple, dog); the rarer ones once you have a few */
   const first = firstWordsLeft() > 0, easy = pool.filter(w => STARTER.includes(w));
-  if (pool.length && Math.random() < (first ? .35 : .1)) {
-    W.grassCD = first ? 2 : 6;
+  /* everyday words (activities/freq.js): once your first words are in, about one meeting in three while the area's own
+     words last, and every meeting after that, so the grass never runs dry */
+  const everyday = !first && freqOn();
+  if ((pool.length || everyday) && Math.random() < (first ? .35 : .1)) {
     /* "Words come back every day": about one meeting in four is a word that missed you, even while new ones are left */
-    if (!first && respawnOn() && Math.random() < .25) { const rv = restlessPick(CURMAP); if (rv) { startWild(WDX[rv], 'review'); return true; } }
-    startWild(WDX[rnd(easy.length ? easy : pool)], 'grass'); return true; }
+    /* (and once the area's own words are all caught, one in four is any word of yours from here: old friends, not only new words) */
+    if (!first && respawnOn() && Math.random() < .25) { const rv = restlessPick(CURMAP) || (!pool.length && reviewPick(CURMAP)); if (rv) { W.grassCD = 6; startWild(WDX[rv], 'review'); return true; } }
+    const gen = everyday && (!pool.length || Math.random() < .35) ? freqPick(CURMAP) : null;
+    if (gen || pool.length) { W.grassCD = first ? 2 : 6; startWild(WDX[gen || rnd(easy.length ? easy : pool)], 'grass'); return true; } }
   /* nothing new left here: with respawn on, a word you already have comes back to be calmed */
   if (!pool.length && respawnOn() && Math.random() < .1) { const rv = reviewPick(CURMAP); if (rv) { W.grassCD = 6; startWild(WDX[rv], 'review'); return true; } }
   return false;

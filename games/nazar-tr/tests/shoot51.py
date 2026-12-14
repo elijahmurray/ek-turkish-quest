@@ -3,7 +3,7 @@
   points dispatch to them (the trainer's menu and practice menu, the ★ marker from Limanlı's resources.daily, the morning
   card's restless row, the tall grass through the `tile` hook, the cat through `poke`);
 - the area resource tables build SPOTS / GRASS / GPOOL / ORBS (every map's spots are where the golden snapshot has them);
-- respawn OFF (the default): a caught spot stays empty, the grass brings nothing once its words are caught, g.area stays unset;
+- respawn OFF (the default): a caught spot stays empty, the grass brings only new everyday words once its own are caught, g.area stays unset;
 - respawn ON: a spot caught on an earlier day rolls a word you haven't caught first, then a review encounter (src 'review')
   of a word you have; searching it opens the wild card, calming it spends the spot for the day; a new day rolls again;
   the grass brings back a caught word as a review; review picks lean toward restless words;
@@ -64,8 +64,8 @@ async def main():
         check(await ev("!S.settings.respawn"), 'respawn is off by default')
         check(await ev("SPOTS.filter(s => s.m === 'village' && s.k !== 'glow').every(s => !spotLive(s))"), 'respawn off: caught spots stay empty')
         await ev("closeDlg(); useMap('village'); Object.assign(W.pl, { x: 6, y: 9, path: [] }); W.grassCD = 0; window.__R = Math.random; Math.random = () => 0.01")
-        r = await ev("const r = onTile(6, 9); const k = DLG && DLG.kind; closeDlg(); JSON.stringify([r, k])")
-        check(json.loads(r) == [False, None], f'respawn off: the grass brings nothing once its words are caught {r}')
+        r = await ev("const r = onTile(6, 9); const k = DLG && [DLG.kind, DLG.src, !!DLG.w.gen, caught(DLG.w.tr)]; closeDlg(); JSON.stringify([r, k])")
+        check(json.loads(r) == [True, ['wild', 'grass', True, False]], f'respawn off: once its words are caught, the grass brings only new everyday words (activities/freq.js), never an old one {r}')
         check(await ev("game().area === undefined"), 'respawn off: g.area is never written')
 
         # ---- respawn ON

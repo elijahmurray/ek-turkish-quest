@@ -1,0 +1,2258 @@
+# Nazar's everyday-word list: the reviewed base words that tools/freq_build.py ranks by the Hermit Dave FrequencyWords
+# Turkish list (OpenSubtitles 2018, CC-BY-SA 4.0) and turns into words/freq.js. This file is a derived work and is
+# shared under CC-BY-SA 4.0 too (see games/nazar-tr/words/CREDITS.md).
+#
+# Review rules: base words only (no inflected forms); no names, profanity, slurs, sex, drugs or violence; no English
+# loan noise (okay, hey…); everyday spoken Turkish first. A word missing from the frequency list is dropped by the build.
+#
+# Lines: one word each, `|`-separated, under a `## <part of speech>` heading.
+#   ## n    nouns:      tr | en | plural (blank = regular English plural) | flags | topics
+#           flags: s = the last consonant softens (kitap → kitabı), d = the last vowel drops (ağız → ağzı),
+#                  m = mass noun (no plural; trains like su)
+#           topics: fo food, ho home, fa family, pe people, bo body, an animal, na nature, we weather, ti time,
+#                   se sea, tr travel, to town, wo work, sc school, sh shop, he health, fe feeling, ar art & music,
+#                   sp sport, th thing, cl clothes, id idea
+#   ## v    verbs:      stem | en (bare: "come")
+#   ## a    adjectives: tr | en
+#   ## r    adverbs and other words: tr | en
+
+## n
+şey|thing||m|id
+zaman|time|times||ti
+iş|work, job|jobs||wo
+gün|day|||ti
+para|money||m|sh,wo
+çocuk|child|children|s|fa,pe
+kız|girl|||fa,pe
+ev|house|||ho
+baba|father|||fa
+anne|mother|||fa
+adam|man|men||pe
+kadın|woman|women||pe
+insan|person|people||pe
+yer|place|||to
+gece|night|||ti
+yol|road|||tr
+el|hand|||bo
+göz|eye|||bo
+baş|head|||bo
+arkadaş|friend|||pe
+kardeş|sibling|||fa
+yardım|help||m|id
+hayat|life|lives||id
+dünya|world|||na
+su|water||m|fo
+kapı|door|||ho
+oda|room|||ho
+araba|car|||tr
+yıl|year|||ti
+saat|hour, clock|||ti
+dakika|minute|||ti
+hafta|week|||ti
+ay|month, moon|||ti,na
+sabah|morning|||ti
+akşam|evening|||ti
+öğle|noon|||ti
+yarın|tomorrow|||ti
+dün|yesterday|||ti
+bugün|today|||ti
+söz|word, promise|||id
+kelime|word|||sc
+ses|voice, sound|||ar
+isim|name|||pe|d
+ad|name|||pe
+aile|family|families||fa
+oğul|son|||fa|d
+abi|older brother|||fa
+abla|older sister|||fa
+amca|uncle (father's side)|||fa
+dayı|uncle (mother's side)|||fa
+teyze|aunt (mother's side)|||fa
+dede|grandfather|||fa
+nine|grandmother|||fa
+büyükanne|grandmother|||fa
+büyükbaba|grandfather|||fa
+torun|grandchild|grandchildren||fa
+eş|spouse|||fa
+koca|husband|||fa
+karı|wife|wives||fa
+bebek|baby|babies|s|fa
+yeğen|nephew, niece|||fa
+kuzen|cousin|||fa
+akraba|relative|||fa
+komşu|neighbor|||pe,ho
+misafir|guest|||pe,ho
+sevgili|darling, partner|||pe,fe
+dost|close friend|||pe
+çift|couple|||pe
+genç|young person|||pe
+yaşlı|old person|||pe
+efendi|master, sir|||pe
+bey|gentleman, Mr.|||pe
+hanım|lady, Mrs.|||pe
+hanımefendi|madam|||pe
+beyefendi|sir|||pe
+çocukluk|childhood||s m|fa,ti
+gençlik|youth||s m|ti
+düğün|wedding|||fa
+nişan|engagement|||fa
+doğum|birth|||fa
+bayram|holiday, feast|||ti
+tatil|vacation|||tr
+hediye|gift|||sh
+parti|party|parties||pe
+yemek|meal, food||s|fo
+kahvaltı|breakfast|||fo
+ekmek|bread|loaves|s|fo
+peynir|cheese||m|fo
+süt|milk||m|fo
+yumurta|egg|||fo
+tavuk|chicken|||fo,an|s
+balık|fish|fish|s|fo,se
+çay|tea||m|fo
+kahve|coffee||m|fo
+şeker|sugar, candy||m|fo
+tuz|salt||m|fo
+biber|pepper|||fo
+yağ|oil, butter||m|fo
+bal|honey||m|fo
+reçel|jam||m|fo
+zeytin|olive|||fo
+domates|tomato|tomatoes||fo
+patates|potato|potatoes||fo
+soğan|onion|||fo
+sebze|vegetable|||fo
+meyve|fruit|||fo
+elma|apple|||fo
+armut|pear||s|fo
+portakal|orange|||fo
+limon|lemon|||fo
+muz|banana|||fo
+üzüm|grape|||fo
+çilek|strawberry|strawberries|s|fo
+karpuz|watermelon|||fo
+kiraz|cherry|cherries||fo
+incir|fig|||fo
+fındık|hazelnut||s|fo
+ceviz|walnut|||fo
+pirinç|rice||s m|fo
+pilav|rice dish|||fo
+makarna|pasta||m|fo
+çorba|soup|||fo
+salata|salad|||fo
+börek|pastry|pastries|s|fo
+pasta|cake|||fo
+kek|cake|||fo
+kurabiye|cookie|||fo
+çikolata|chocolate||m|fo
+dondurma|ice cream||m|fo
+tatlı|dessert|||fo
+simit|sesame ring||s|fo
+sandviç|sandwich|||fo
+pizza|pizza|||fo
+hamburger|burger|||fo
+sosis|sausage|||fo
+biftek|steak|||fo
+kuzu|lamb|||fo,an
+yoğurt|yogurt||s m|fo
+ayran|ayran (yogurt drink)||m|fo
+şarap|wine||s m|fo
+bira|beer||m|fo
+içki|drink|||fo
+meze|meze, small dish|||fo
+lokanta|eatery|||fo,to
+restoran|restaurant|||fo,to
+mutfak|kitchen||s|ho,fo
+fırın|oven, bakery|||fo,to
+tabak|plate||s|ho,fo
+bardak|glass (cup)|glasses|s|ho,fo
+fincan|cup|||ho,fo
+kaşık|spoon||s|ho,fo
+çatal|fork|||ho,fo
+bıçak|knife|knives|s|ho,fo
+tencere|pot|||ho,fo
+tava|pan|||ho,fo
+şişe|bottle|||fo
+kavanoz|jar|||fo
+masa|table|||ho
+sandalye|chair|||ho
+koltuk|armchair||s|ho
+kanepe|sofa|||ho
+yatak|bed||s|ho
+yastık|pillow||s|ho
+battaniye|blanket|||ho
+dolap|cupboard||s|ho
+raf|shelf|shelves||ho
+pencere|window|||ho
+duvar|wall|||ho
+tavan|ceiling|||ho
+zemin|floor|||ho
+merdiven|stairs|stairs||ho
+çatı|roof|||ho
+bahçe|garden|||ho,na
+balkon|balcony|balconies||ho
+banyo|bathroom|||ho
+tuvalet|toilet|||ho
+duş|shower|||ho
+lavabo|sink|||ho
+ayna|mirror|||ho
+lamba|lamp|||ho
+ışık|light|||ho|s
+anahtar|key|||ho
+kilit|lock||s|ho
+perde|curtain|||ho
+halı|carpet|||ho
+saksı|flowerpot|||ho
+buzdolabı|fridge|||ho
+televizyon|television|||ho
+radyo|radio|||ho
+telefon|phone|||th
+bilgisayar|computer|||th,wo
+ekran|screen|||th
+kamera|camera|||th
+fotoğraf|photo|||th
+resim|picture|||ar|d
+mektup|letter||s|th
+kâğıt|paper||s|th,sc
+kalem|pen, pencil|||sc,th
+defter|notebook|||sc
+kitap|book||s|sc
+dergi|magazine|||sc
+gazete|newspaper|||to
+harita|map|||tr
+saat|watch, clock|||th
+gözlük|glasses|glasses|s|th
+çanta|bag|||th
+cüzdan|wallet|||th
+kutu|box|boxes||th
+sepet|basket|||th
+torba|sack|||th
+ip|rope|||th
+kurdele|ribbon|||th
+mum|candle|||ho
+kibrit|match (for fire)|matches||ho
+sabun|soap||m|ho
+havlu|towel|||ho
+tarak|comb||s|th
+fırça|brush|brushes||th
+makas|scissors|scissors||th
+çekiç|hammer||s|th
+çivi|nail (metal)|||th
+alet|tool|||th,wo
+makine|machine|||th,wo
+motor|engine|||th
+pil|battery|batteries||th
+kablo|cable|||th
+oyuncak|toy||s|th
+top|ball|||sp
+oyun|game|||sp
+şarkı|song|||ar
+müzik|music||s m|ar
+film|film|||ar
+dans|dance|||ar
+resim|painting|||ar
+şiir|poem|||ar
+hikâye|story|stories||ar
+masal|fairy tale|||ar
+roman|novel|||ar
+tiyatro|theater|||ar
+sahne|stage|||ar
+konser|concert|||ar
+gitar|guitar|||ar
+piyano|piano|||ar
+davul|drum|||ar
+sanat|art||m|ar
+sanatçı|artist|||ar,pe
+kıyafet|outfit, clothes|||cl
+elbise|dress|dresses||cl
+gömlek|shirt||s|cl
+pantolon|trousers|trousers||cl
+etek|skirt||s|cl
+ceket|jacket|||cl
+palto|coat|||cl
+kazak|sweater||s|cl
+şapka|hat|||cl
+ayakkabı|shoe|||cl
+çorap|sock||s|cl
+eldiven|glove|||cl
+kemer|belt|||cl
+cep|pocket||s|cl
+düğme|button|||cl
+yüzük|ring||s|cl
+kolye|necklace|||cl
+saç|hair||m|bo
+ağız|mouth|||bo|d
+burun|nose|||bo|d
+kulak|ear||s|bo
+dil|tongue, language|||bo,sc
+diş|tooth|teeth||bo
+dudak|lip||s|bo
+boyun|neck|||bo|d
+omuz|shoulder|||bo|d
+kol|arm|||bo
+parmak|finger||s|bo
+ayak|foot|feet|s|bo
+bacak|leg||s|bo
+diz|knee|||bo
+sırt|back|||bo
+göğüs|chest|chests||bo|d
+karın|belly|bellies||bo|d
+kalp|heart||s|bo
+kemik|bone||s|bo
+deri|skin||m|bo
+beyin|brain|||bo|d
+vücut|body||s|bo
+mide|stomach|||bo
+nefes|breath||m|bo
+ter|sweat||m|bo
+gözyaşı|tear (crying)|||bo,fe
+sağlık|health||s m|he
+hasta|patient|||he
+hastane|hospital|||he,to
+doktor|doctor|||he,pe
+hemşire|nurse|||he,pe
+ilaç|medicine||s|he
+ağrı|pain|||he
+ateş|fever, fire|||he
+grip|flu||m|he
+öksürük|cough||s|he
+eczane|pharmacy|pharmacies||he,to
+ameliyat|operation|||he
+kedi|cat|||an
+köpek|dog||s|an
+kuş|bird|||an
+inek|cow||s|an
+koyun|sheep|sheep||an
+keçi|goat|||an
+eşek|donkey||s|an
+tavşan|rabbit|||an
+fare|mouse|mice||an
+arı|bee|||an
+kelebek|butterfly|butterflies|s|an
+böcek|bug||s|an
+sinek|fly|flies|s|an
+örümcek|spider||s|an
+yılan|snake|||an
+kaplumbağa|turtle|||an,se
+kurbağa|frog|||an
+ördek|duck||s|an
+horoz|rooster|||an
+civciv|chick|||an
+ayı|bear|||an
+kurt|wolf|wolves|s|an
+tilki|fox|foxes||an
+aslan|lion|||an
+fil|elephant|||an
+maymun|monkey|||an
+geyik|deer|deer|s|an
+sincap|squirrel||s|an
+yunus|dolphin|||an,se
+balina|whale|||an,se
+martı|seagull|||an,se
+yengeç|crab||s|an,se
+kartal|eagle|||an
+güvercin|pigeon|||an,to
+hayvan|animal|||an
+yavru|baby animal|||an
+yuva|nest, home|||an,ho
+tüy|feather|||an
+kanat|wing|||an
+kuyruk|tail||s|an
+boynuz|horn|||an
+deniz|sea|||se
+kum|sand||m|se,na
+sahil|shore|||se
+plaj|beach|beaches||se
+dalga|wave|||se
+liman|harbor|||se
+gemi|ship|||se,tr
+tekne|boat|||se
+vapur|ferry|ferries||se,tr
+kayık|rowboat||s|se
+ada|island|||se
+kıyı|coast|||se
+körfez|bay|bays||se
+okyanus|ocean|||se
+balıkçı|fisherman|fishermen||se,pe
+ağ|net|||se
+çapa|anchor|||se
+yelken|sail|||se
+denizci|sailor|||se,pe
+kaptan|captain|||se,pe
+iskele|pier|||se
+fener|lighthouse|||se
+dağ|mountain|||na
+tepe|hill|||na
+orman|forest|||na
+ağaç|tree||s|na
+çiçek|flower||s|na
+yaprak|leaf|leaves|s|na
+dal|branch|branches||na
+kök|root|||na
+tohum|seed|||na
+ot|grass, herb|||na
+çim|lawn|||na
+taş|stone|||na
+kaya|rock|||na
+toprak|soil, earth||s m|na
+nehir|river|||na|d
+göl|lake|||na
+dere|stream|||na
+çeşme|fountain|||to,na
+kuyu|well (water)|||na
+çöl|desert|||na
+mağara|cave|||na
+vadi|valley|valleys||na
+tarla|field|||na,wo
+çiftlik|farm||s|na,wo
+köy|village|||to
+bağ|vineyard|||na
+zeytinlik|olive grove||s|na
+gökyüzü|sky|skies||na
+güneş|sun||m|we,na
+yıldız|star|||na
+bulut|cloud|||we
+yağmur|rain||m|we
+kar|snow||m|we
+rüzgâr|wind|||we
+fırtına|storm|||we
+sis|fog||m|we
+hava|weather, air||m|we
+gökkuşağı|rainbow|||we
+şimşek|lightning||s m|we
+buz|ice||m|we
+sıcak|heat||s m|we
+soğuk|cold||s m|we
+mevsim|season|||ti
+ilkbahar|spring|||ti
+bahar|spring|||ti
+sonbahar|autumn|||ti
+kış|winter|||ti
+pazartesi|Monday|||ti
+salı|Tuesday|||ti
+çarşamba|Wednesday|||ti
+perşembe|Thursday|||ti
+cuma|Friday|||ti
+cumartesi|Saturday|||ti
+pazar|Sunday, market|||ti,sh
+ocak|January, hearth||s|ti
+şubat|February|||ti
+mart|March|||ti
+nisan|April|||ti
+mayıs|May|||ti
+haziran|June|||ti
+temmuz|July|||ti
+ağustos|August|||ti
+eylül|September|||ti
+ekim|October|||ti
+kasım|November|||ti
+aralık|December||s|ti
+saniye|second|||ti
+dönem|period|||ti
+yüzyıl|century|centuries||ti
+geçmiş|past||m|ti
+gelecek|future||s m|ti
+tarih|date, history|||ti,sc
+şehir|city|cities||to|d
+kasaba|town|||to
+mahalle|neighborhood|||to
+sokak|street||s|to
+cadde|avenue|||to
+meydan|square|||to
+köprü|bridge|||to,tr
+bina|building|||to
+apartman|apartment block|||to,ho
+dükkân|shop|||sh,to
+mağaza|store|||sh,to
+market|grocery store|||sh,to
+bakkal|corner shop|||sh,to
+manav|greengrocer|||sh,to
+kasap|butcher||s|sh,to
+fırıncı|baker|||sh,pe
+berber|barber|||to,pe
+çarşı|bazaar|||sh,to
+okul|school|||sc
+sınıf|class|||sc
+öğretmen|teacher|||sc,pe
+öğrenci|student|||sc,pe
+ders|lesson|||sc
+ödev|homework||m|sc
+sınav|exam|||sc
+soru|question|||sc
+cevap|answer||s|sc
+üniversite|university|universities||sc
+kütüphane|library|libraries||sc,to
+müze|museum|||to,ar
+park|park|||to
+cami|mosque|||to
+kilise|church|churches||to
+hastane|hospital|||he,to
+otel|hotel|||tr,to
+banka|bank|||to,wo
+postane|post office|||to
+karakol|police station|||to
+polis|police officer|||to,pe
+itfaiye|fire brigade||m|to
+belediye|town hall|||to
+muhtar|village head|||to,pe
+ofis|office|||wo
+şirket|company|companies||wo
+fabrika|factory|factories||wo
+patron|boss|||wo,pe
+müdür|manager|||wo,pe
+çalışan|worker|||wo,pe
+işçi|laborer|||wo,pe
+toplantı|meeting|||wo
+proje|project|||wo
+plan|plan|||wo,id
+fikir|idea|||id|d
+karar|decision|||id
+sorun|problem|||id
+mesele|matter|||id
+konu|topic|||id
+haber|news||m|to
+mesaj|message|||th
+not|note|||sc
+liste|list|||sc
+sayfa|page|||sc
+numara|number|||th
+fiyat|price|||sh
+ücret|fee|||sh
+hesap|bill, account||s|sh
+fatura|invoice|||sh
+bilet|ticket|||tr
+pasaport|passport|||tr
+bavul|suitcase|||tr
+otobüs|bus|buses||tr
+dolmuş|shared minibus||m|tr
+minibüs|minibus|minibuses||tr
+taksi|taxi|||tr
+tren|train|||tr
+istasyon|station|||tr
+durak|stop||s|tr
+uçak|plane||s|tr
+havaalanı|airport|||tr
+bisiklet|bicycle|||tr
+motosiklet|motorcycle|||tr
+kamyon|truck|||tr
+yolculuk|journey|journeys|s|tr
+seyahat|trip|||tr
+gezi|outing|||tr
+harita|map|||tr
+yön|direction|||tr
+kuzey|north||m|tr
+güney|south||m|tr
+doğu|east||m|tr
+batı|west||m|tr
+köşe|corner|||to
+taraf|side|||id
+arka|back|||id
+üst|top|||id
+alt|bottom|||id
+orta|middle|||id
+dış|outside|||id
+kenar|edge|||id
+başlangıç|beginning||s|id
+sıra|turn, row|||id
+parça|piece|||th
+kısım|part|||id|d
+yarım|half|||id
+çeşit|kind, sort|||id
+tür|type|||id
+renk|color||s|id
+şekil|shape|||id|d
+boy|height|||bo
+ağırlık|weight||s m|id
+boyut|size|||id
+miktar|amount|||id
+sayı|number|||sc
+puan|point, score|||sp
+oyuncu|player|||sp,pe
+takım|team|||sp
+maç|match (game)|matches||sp
+futbol|football||m|sp
+spor|sport||m|sp
+yarış|race|||sp
+koşu|run|||sp
+yüzme|swimming||m|sp
+kazanan|winner|||sp
+ödül|prize|||sp
+kupa|cup, trophy|||sp
+kalabalık|crowd||s|pe
+halk|the people||m|pe
+millet|nation, folks||m|pe
+ülke|country|countries||tr
+devlet|state|||to
+dünya|world|||na
+memleket|homeland|||fa,tr
+vatan|motherland||m|fa
+köylü|villager|||pe
+şehirli|city dweller|||pe
+yabancı|foreigner|||pe
+turist|tourist|||tr,pe
+rehber|guide|||tr,pe
+şoför|driver|||tr,pe
+garson|waiter|||fo,pe
+aşçı|cook|||fo,pe
+çiftçi|farmer|||na,pe
+öğretmen|teacher|||sc,pe
+avukat|lawyer|||wo,pe
+mühendis|engineer|||wo,pe
+yazar|writer|||ar,pe
+şair|poet|||ar,pe
+ressam|painter|||ar,pe
+müzisyen|musician|||ar,pe
+şarkıcı|singer|||ar,pe
+oyuncu|actor|||ar,pe
+gazeteci|journalist|||wo,pe
+asker|soldier|||pe
+kral|king|||pe
+kraliçe|queen|||pe
+prens|prince|||pe
+prenses|princess|princesses||pe
+çoban|shepherd|||na,pe
+satıcı|seller|||sh,pe
+müşteri|customer|||sh,pe
+sahip|owner|||pe
+lider|leader|||pe
+kahraman|hero|heroes||pe
+melek|angel||s|id
+rüya|dream|||id
+hayal|dream, imagination|||id
+düşünce|thought|||id
+akıl|mind, sense|||id|d
+bilgi|knowledge||m|id
+gerçek|truth||s|id
+yalan|lie|||id
+şans|luck||m|id
+kader|fate||m|id
+umut|hope||s m|fe
+korku|fear|||fe
+sevgi|love||m|fe
+aşk|love (romantic)||m|fe
+mutluluk|happiness||s m|fe
+üzüntü|sadness||m|fe
+öfke|anger||m|fe
+merak|curiosity||m|fe
+özlem|longing||m|fe
+hasret|longing||m|fe
+keyif|joy|||fe|d
+neşe|cheer||m|fe
+gurur|pride||m|fe
+utanç|shame||s m|fe
+endişe|worry|||fe
+huzur|peace of mind||m|fe
+sabır|patience||m|fe|d
+güven|trust||m|fe
+saygı|respect||m|fe
+duygu|feeling|||fe
+kalp|heart||s|fe
+gönül|heart, soul|||fe|d
+ruh|soul|||fe
+can|soul, life|||fe
+gülümseme|smile|||fe
+kahkaha|laugh|||fe
+şaka|joke|||fe
+eğlence|fun||m|fe
+sürpriz|surprise|||fe
+hatıra|memory, keepsake|||fe
+anı|memory|||fe
+özür|apology|||pe
+teşekkür|thanks||m|pe
+selam|greeting||m|pe
+dua|prayer|||id
+dilek|wish||s|id
+söz|promise|||id
+yemin|oath|||id
+kural|rule|||id
+adalet|justice||m|id
+barış|peace||m|id
+özgürlük|freedom||s m|id
+dostluk|friendship||s m|fe
+yalnızlık|loneliness||s m|fe
+sessizlik|silence||s m|fe
+gürültü|noise||m|to
+koku|smell|||na
+lezzet|flavor|||fo
+açlık|hunger||s m|fo
+uyku|sleep||m|ho
+yorgunluk|tiredness||s m|he
+hız|speed||m|tr
+güç|strength||s m|id
+enerji|energy||m|id
+ateş|fire|||na
+duman|smoke||m|na
+kül|ash||m|na
+toz|dust||m|ho
+çamur|mud||m|na
+altın|gold||m|th
+gümüş|silver||m|th
+demir|iron||m|th
+tahta|wood, board||m|th
+cam|glass||m|th
+plastik|plastic||s m|th
+kumaş|fabric|||cl
+pamuk|cotton||s m|cl
+yün|wool||m|cl
+elmas|diamond|||th
+inci|pearl|||se,th
+hazine|treasure|||th
+para|coin, money||m|sh
+kuruş|kuruş (cent)|||sh
+lira|lira|||sh
+borç|debt||s|sh
+kira|rent||m|ho
+meslek|profession||s|wo
+görev|duty, task|||wo
+emek|labor||s m|wo
+maaş|salary|||wo
+tecrübe|experience||m|wo
+başarı|success|||wo
+hata|mistake|||id
+fark|difference|||id
+sebep|reason||s|id
+amaç|aim||s|id
+anlam|meaning|||id
+örnek|example||s|sc
+cümle|sentence|||sc
+harf|letter (A, B…)|||sc
+alfabe|alphabet|||sc
+hikâye|story|stories||ar
+kültür|culture||m|ar
+gelenek|tradition||s|id
+din|religion|||id
+bilim|science||m|sc
+doğa|nature||m|na
+çevre|environment, surroundings||m|na
+iklim|climate|||we
+dünya|earth|||na
+yakamoz|sea sparkle||m|se
+gökyüzü|sky|skies||na
+uzay|space||m|na
+gezegen|planet|||na
+köpük|foam||s m|se
+ses|noise, sound|||ar
+nota|note (music)|||ar
+bayrak|flag||s|to
+zil|bell|||ho
+çan|church bell|||to
+kule|tower|||to
+duvar|wall|||ho
+çit|fence|||na
+kapak|lid||s|ho
+düğme|switch, button|||th
+fiş|plug, receipt|||th
+pil|battery|batteries||th
+kova|bucket|||ho
+süpürge|broom|||ho
+çamaşır|laundry||m|ho
+bulaşık|dishes||s m|ho
+temizlik|cleaning||s m|ho
+çöp|trash||m|ho
+çekmece|drawer|||ho
+kanepe|couch|||ho
+salon|living room|||ho
+koridor|hallway|||ho
+bodrum|basement|||ho
+garaj|garage|||ho
+çeyiz|dowry chest||m|fa
+beşik|cradle||s|fa
+balon|balloon|||th
+uçurtma|kite|||th
+pasta|cake|||fo
+mum|candle|||ho
+mektup|letter||s|th
+zarf|envelope|||th
+pul|stamp|||th
+posta|mail||m|th
+adres|address|addresses||to
+internet|internet||m|th
+şifre|password|||th
+video|video|||th
+dosya|file|||wo
+belge|document|||wo
+imza|signature|||wo
+kimlik|ID card||s|tr
+vize|visa|||tr
+sınır|border|||tr
+gümrük|customs||s m|tr
+otogar|bus station|||tr
+iskele|jetty|||se
+valiz|suitcase|||tr
+yolcu|passenger|||tr,pe
+sürücü|driver|||tr,pe
+trafik|traffic||s m|tr
+benzin|petrol||m|tr
+tekerlek|wheel||s|tr
+lastik|tire||s|tr
+fren|brake|||tr
+direksiyon|steering wheel|||tr
+kaza|accident|||tr
+otopark|car park|||tr
+yokuş|slope||m|tr
+patika|footpath|||na
+köprü|bridge|||tr
+tünel|tunnel|||tr
+geçit|pass, crossing|||tr
+kavşak|junction||s|tr
+tabela|signboard|||tr
+işaret|sign|||tr
+ışıklar|traffic lights|||tr
+dert|trouble, worry||s|fe
+acı|pain|||fe
+merhamet|compassion||m|fe
+iyilik|kindness||s|fe
+kötülük|evil||s m|id
+cesaret|courage||m|fe
+heyecan|excitement||m|fe
+sevinç|joy||s m|fe
+tutku|passion|||fe
+kıskançlık|jealousy||s m|fe
+nezaket|courtesy||m|pe
+misafirlik|a visit||s|pe
+sohbet|chat|||pe
+muhabbet|friendly talk||m|pe
+dedikodu|gossip||m|pe
+haber|news||m|to
+soru|question|||sc
+fikir|opinion|||id|d
+tavsiye|advice||m|id
+yardımcı|helper|||pe
+arkadaşlık|friendship||s m|fe
+ilişki|relationship|||fe
+evlilik|marriage||s|fa
+nişanlı|fiancé|||fa
+damat|groom|||fa
+kayınvalide|mother-in-law|||fa
+doğum|birth|||fa
+yaş|age|||ti
+yaşam|life|||id
+dünya|world|||na
+evren|universe|||na
+ışık|glow||s|na
+gölge|shadow|||na
+karanlık|darkness||s m|na
+alev|flame|||na
+kıvılcım|spark|||na
+kum|sand||m|se
+çakıl|pebble|||se
+kabuk|shell, peel||s|se
+midye|mussel|||se,fo
+karides|shrimp|||se,fo
+ahtapot|octopus|||se
+oltası|fishing rod|||se
+olta|fishing line|||se
+kürek|oar, shovel||s|se
+halat|rope|||se
+dümen|rudder|||se
+güverte|deck|||se
+mavna|barge|||se
+şamandıra|buoy|||se
+rıhtım|quay|||se
+mendirek|breakwater||s|se
+dalgıç|diver||s|se
+tuz|salt||m|fo
+baharat|spice|||fo
+nane|mint||m|fo
+maydanoz|parsley||m|fo
+sarımsak|garlic||s m|fo
+havuç|carrot||s|fo
+salatalık|cucumber||s|fo
+fasulye|bean|||fo
+mercimek|lentil||s|fo
+nohut|chickpea|||fo
+mısır|corn||m|fo
+kabak|zucchini||s|fo
+patlıcan|eggplant|||fo
+lahana|cabbage|||fo
+ıspanak|spinach||s m|fo
+mantar|mushroom|||fo
+şeftali|peach|peaches||fo
+erik|plum||s|fo
+kayısı|apricot|||fo
+nar|pomegranate|||fo
+kavun|melon|||fo
+dut|mulberry|mulberries||fo
+badem|almond|||fo
+fıstık|pistachio||s|fo
+lokum|Turkish delight||m|fo
+baklava|baklava||m|fo
+helva|halva||m|fo
+kebap|kebab||s|fo
+köfte|meatball|||fo
+dolma|stuffed vegetable|||fo
+mantı|dumpling|||fo
+pide|flatbread|||fo
+lahmacun|lahmacun|||fo
+gözleme|filled flatbread|||fo
+kaymak|clotted cream||s m|fo
+tereyağı|butter||m|fo
+krema|cream||m|fo
+sirke|vinegar||m|fo
+sos|sauce|||fo
+limonata|lemonade||m|fo
+gazoz|soda|||fo
+şerbet|sherbet||m|fo
+kahvehane|coffeehouse|||to,fo
+çayhane|tea house|||to,fo
+kafe|café|||to,fo
+pastane|patisserie|||to,fo
+büfe|kiosk|||to,fo
+fırın|bakery|||to,fo
+menü|menu|||fo
+tepsi|tray|||fo
+sofra|dining table, spread|||fo,ho
+peçete|napkin|||fo
+termos|thermos|||fo
+demlik|teapot||s|fo
+semaver|samovar|||fo
+cezve|coffee pot|||fo
+kase|bowl|||fo
+sürahi|jug|||fo
+kepçe|ladle|||fo
+rende|grater|||fo
+odun|firewood||m|ho
+soba|stove|||ho
+şömine|fireplace|||ho
+kilim|kilim rug|||ho
+minder|floor cushion|||ho
+dikiş|sewing||m|ho
+iğne|needle|||ho
+iplik|thread||s|ho
+düğüm|knot|||th
+anahtarlık|keyring||s|th
+şemsiye|umbrella|||th
+bayrak|flag||s|to
+fener|lantern|||th
+pusula|compass|||tr
+dürbün|binoculars|binoculars||tr
+çadır|tent|||tr
+kamp|camp|||tr
+yürüyüş|walk, hike||m|tr
+manzara|view|||tr
+hatıra|souvenir|||tr
+kartpostal|postcard|||tr
+rehber|guidebook|||tr
+otel|hotel|||tr
+pansiyon|guesthouse|||tr
+resepsiyon|reception||m|tr
+rezervasyon|reservation|||tr
+asansör|elevator|||to
+merdiven|staircase|||ho
+apartman|block of flats|||to
+site|housing estate|||to
+mahalle|quarter|||to
+semt|district|||to
+ilçe|district (admin)|||to
+il|province|||to
+başkent|capital|||to
+çarşı|market street|||sh
+tezgâh|stall|||sh
+kasa|till, cashier|||sh
+indirim|discount|||sh
+fiş|receipt|||sh
+poşet|plastic bag|||sh
+paket|package|||sh
+kilo|kilo|||sh
+gram|gram|||sh
+litre|liter|||sh
+metre|meter|||sh
+kilometre|kilometer|||tr
+sıra|queue|||sh
+
+kafa|head|||bo
+erkek|man|men|s|pe
+kişi|person|people||pe
+olay|event|||id
+durum|situation|||id
+hareket|movement|||id
+zarar|harm||m|id
+evlat|child (one's own)|children||fa
+vakit|time|||ti|d
+değer|value|||id
+ortak|partner||s|wo
+destek|support||s m|id
+grup|group|||pe
+ekip|team|||wo
+üye|member|||pe
+hizmet|service|||wo
+kaynak|source, spring||s|na
+nokta|point, dot|||id
+sonuç|result||s|id
+fırsat|chance|||id
+zevk|pleasure|||fe
+risk|risk|||id
+dikkat|attention||m|id
+kontrol|control||m|id
+ihtiyaç|need||s|id
+izin|permission, leave|||wo|d
+tane|piece (count word)|||id
+kez|time (occurrence)|||ti
+kere|time (occurrence)|||ti
+sefer|trip, time|||tr
+adım|step|||tr
+bölge|region|||to
+merkez|center|||to
+sistem|system|||id
+program|program|||wo
+güvenlik|safety||s m|to
+teklif|offer|||wo
+davet|invitation|||pe
+ziyaret|visit|||pe
+tedavi|treatment||m|he
+hikaye|story|stories||ar
+yiyecek|food (to eat)||s|fo
+içecek|drink||s|fo
+kağıt|paper||s m|th
+memur|civil servant|||wo,pe
+öğrencilik|student days||s m|sc
+lise|high school|||sc
+kurs|course|||sc
+hoca|teacher, imam|||sc,pe
+alıştırma|exercise|||sc
+deney|experiment|||sc
+konferans|conference|||wo
+röportaj|interview||m|wo
+haberci|messenger|||pe
+seçenek|option||s|id
+tarz|style|||ar
+moda|fashion||m|cl
+güzellik|beauty||s m|fe
+çirkinlik|ugliness||s m|fe
+mucize|miracle|||id
+sihir|magic||m|id|d
+büyü|spell|||id
+peri|fairy|fairies||id
+dev|giant|||id
+ejderha|dragon|||an
+canavar|monster|||id
+hayalet|ghost|||id
+kader|destiny||m|id
+cennet|paradise||m|id
+gök|sky|||na
+deprem|earthquake|||na
+sel|flood|||we
+yangın|fire (blaze)|||to
+itfaiyeci|firefighter|||pe
+postacı|postman|postmen||pe
+bekçi|night watchman|night watchmen||pe
+temizlikçi|cleaner|||pe
+bahçıvan|gardener|||pe
+balıkçılık|fishing||s m|se
+dalgıçlık|diving||s m|se
+kaptanlık|captaincy||s m|se
+park|park|||to
+sinema|cinema|||ar
+galeri|gallery|galleries||ar
+festival|festival|||ar
+gösteri|show|||ar
+şov|show|||ar
+albüm|album|||ar
+kitapçı|bookshop|||sh
+kırtasiye|stationery shop|||sh
+terzi|tailor|||sh,pe
+kuyumcu|jeweler|||sh,pe
+eczacı|pharmacist|||he,pe
+veteriner|vet|||an,pe
+dişçi|dentist|||he,pe
+psikolog|psychologist|||he,pe
+sağlıkçı|health worker|||he,pe
+ambulans|ambulance|||he
+sedye|stretcher|||he
+vitamin|vitamin|||he
+alerji|allergy|allergies||he
+hastalık|illness||s|he
+yorgunluk|fatigue||s m|he
+rüzgârlık|windbreaker||s|cl
+mont|parka|||cl
+bot|boot|||cl
+terlik|slipper||s|cl
+pijama|pajamas|pajamas||cl
+şal|shawl|||cl
+atkı|scarf|scarves||cl
+bere|beanie|||cl
+çanta|handbag|||cl
+saat|wristwatch|||cl
+küpe|earring|||cl
+bilezik|bracelet||s|cl
+gelinlik|wedding dress||s|cl
+kravat|tie|||cl
+üniforma|uniform|||cl
+cebi|pocket|||cl
+yaka|collar|||cl
+sakal|beard|||bo
+bıyık|mustache||s|bo
+yanak|cheek||s|bo
+çene|chin, jaw|||bo
+kaş|eyebrow|||bo
+kirpik|eyelash||s|bo
+avuç|palm (hand)||s|bo
+tırnak|nail||s|bo
+topuk|heel||s|bo
+bilek|wrist||s|bo
+dirsek|elbow||s|bo
+kalça|hip|||bo
+böbrek|kidney||s|bo
+ciğer|lung, liver|||bo
+damar|vein|||bo
+kas|muscle|||bo
+kalabalık|crowd||s|pe
+toplum|society|||pe
+halk|public||m|pe
+nüfus|population||m|to
+vatandaş|citizen|||pe
+başkan|president, chair|||pe
+bakan|minister|||pe
+hükümet|government|||to
+seçim|election|||to
+yasa|law|||id
+kanun|law|||id
+polis|police||m|to
+asker|soldier|||pe
+ordu|army|armies||to
+korsan|pirate|||se
+hazine|treasure|||se
+ada|island|||se
+ufuk|horizon||s|se
+gelgit|tide|||se
+akıntı|current|||se
+derinlik|depth||s|se
+mercan|coral|||se
+denizanası|jellyfish|jellyfish||se
+istiridye|oyster|||se
+ağ|fishing net|||se
+iskele|landing stage|||se
+kayalık|rocky shore||s|se
+burun|cape (land)|||se|d
+yokuş|hill (road)||m|tr
+düzlük|flat ground||s|na
+çayır|meadow|||na
+fidan|sapling|||na
+çalı|bush|||na
+diken|thorn|||na
+sarmaşık|ivy||s|na
+yosun|moss||m|na
+mantar|fungus|||na
+çam|pine|||na
+meşe|oak|||na
+söğüt|willow|||na
+çınar|plane tree|||na
+lale|tulip|||na
+papatya|daisy|daisies||na
+menekşe|violet|||na
+gelincik|poppy|poppies|s|na
+kır|countryside|||na
+manzara|scenery|||na
+şafak|dawn||s|ti
+gündüz|daytime|||ti
+yılbaşı|New Year's|||ti
+anlaşma|agreement|||wo
+anlayış|understanding|||fe
+kavga|quarrel|||pe
+tartışma|argument|||pe
+şikâyet|complaint|||pe
+istek|wish, request||s|id
+emir|order|||id|d
+cesaret|nerve||m|fe
+hediye|present|||sh
+sürpriz|surprise party|||fe
+kutlama|celebration|||fe
+tebrik|congratulations||m|fe
+mutluluk|joy||s m|fe
+acele|hurry||m|id
+yavaşlık|slowness||s m|id
+dinlenme|rest||m|he
+uyku|nap||m|ho
+rüya|dream|||id
+kabus|nightmare|||id
+hafıza|memory||m|id
+zihin|mind|||id|d
+düşünce|idea|||id
+bilgi|information||m|id
+cevher|ore, gem|||th
+taraf|party, side|||id
+havuz|pool|||sp
+stadyum|stadium|||sp
+saha|field, pitch|||sp
+salon|hall|||to
+koridor|corridor|||to
+kapıcı|doorman|doormen||pe
+bekleme|waiting||m|id
+sıra|line, order|||id
+gelecek|future||s m|ti
+geçmiş|history||m|ti
+dönem|era|||ti
+çağ|age, era|||ti
+akşamüstü|late afternoon|||ti
+saniye|second|||ti
+takvim|calendar|||ti
+randevu|appointment|||ti
+süre|duration|||ti
+mola|break|||wo
+vardiya|shift|||wo
+emekli|retiree|||pe
+çırak|apprentice||s|wo
+usta|master craftsman|||wo,pe
+satış|sale|||sh
+alışveriş|shopping||m|sh
+müşteri|client|||sh
+kâr|profit||m|sh
+zarar|loss||m|sh
+cüzdan|purse|||sh
+banka|bank|||sh
+vergi|tax|||wo
+maaş|wage|||wo
+ödeme|payment|||sh
+fiyat|cost|||sh
+eşya|belongings||m|th
+mal|goods||m|sh
+ürün|product|||sh
+marka|brand|||sh
+kalite|quality||m|sh
+model|model|||th
+araç|vehicle||s|tr
+yakıt|fuel||m|tr
+harita|chart|||tr
+rota|route|||tr
+yolcu|traveler|||tr
+varış|arrival|||tr
+kalkış|departure|||tr
+gidiş|going, one-way|||tr
+dönüş|return|||tr
+mesafe|distance|||tr
+hız|pace||m|tr
+uzaklık|distance||s|tr
+yakınlık|closeness||s m|fe
+komşuluk|neighborliness||s m|pe
+akrabalık|kinship||s m|fa
+kardeşlik|brotherhood||s m|fa
+babalık|fatherhood||s m|fa
+annelik|motherhood||s m|fa
+sevgi|affection||m|fe
+şefkat|tenderness||m|fe
+özen|care||m|fe
+emek|effort||s m|wo
+çaba|effort|||wo
+gayret|zeal||m|wo
+başarısızlık|failure||s|wo
+deneme|attempt|||id
+tecrübe|know-how||m|wo
+yetenek|talent||s|id
+beceri|skill|||id
+bilgelik|wisdom||s m|id
+akıl|reason|||id|d
+mantık|logic||s m|id
+saçmalık|nonsense||s m|id
+şaka|prank|||fe
+oyun|play|||sp
+eğlence|entertainment||m|fe
+bağlama|bağlama (lute)|||ar
+ud|oud|||ar
+zurna|shawm|||ar
+kemençe|kemençe fiddle|||ar
+türkü|folk song|||ar
+halay|halay (folk dance)|||ar
+dansçı|dancer|||ar,pe
+şarkıcılık|singing||s m|ar
+heykel|statue|||ar
+fotoğrafçı|photographer|||ar,pe
+yazı|writing|||sc
+okuma|reading||m|sc
+dilbilgisi|grammar||m|sc
+anlam|sense|||sc
+çeviri|translation|||sc
+sözlük|dictionary||s|sc
+tahta|blackboard|||sc
+silgi|eraser|||sc
+cetvel|ruler|||sc
+karne|report card|||sc
+teneffüs|recess|||sc
+müdür|principal|||sc
+ödül|reward|||id
+şahit|witness|witnesses||pe
+## v
+ol|be, become
+et|do, make
+yap|do, make
+de|say
+gel|come
+git|go
+al|take, buy
+ver|give
+gör|see
+bil|know
+iste|want
+bak|look
+söyle|tell, say
+konuş|talk
+dur|stop, stand
+kal|stay
+çık|go out
+gir|enter
+otur|sit
+kalk|get up
+yat|lie down
+uyu|sleep
+uyan|wake up
+ye|eat
+iç|drink
+pişir|cook
+çalış|work, study
+oku|read
+yaz|write
+dinle|listen
+duy|hear
+anla|understand
+düşün|think
+hatırla|remember
+unut|forget
+öğren|learn
+öğret|teach
+sor|ask
+bekle|wait
+ara|call, look for
+bul|find
+kaybet|lose
+kazan|win, earn
+başla|start
+bitir|finish
+bit|end
+aç|open
+kapa|close
+kapat|shut, turn off
+koy|put
+getir|bring
+götür|take (somewhere)
+gönder|send
+yolla|send
+taşı|carry
+tut|hold
+bırak|leave, let go
+at|throw
+çek|pull
+it|push
+koş|run
+yürü|walk
+uç|fly
+yüz|swim
+atla|jump
+düş|fall
+dön|turn, return
+geç|pass
+gez|wander
+dolaş|stroll
+otur|sit
+bin|get on
+in|get off
+sev|love, like
+beğen|like
+kork|be afraid
+güven|trust
+inan|believe
+üzül|be sad
+sevin|be glad
+gül|laugh
+ağla|cry
+gülümse|smile
+bağır|shout
+çal|play (music), steal
+oyna|play
+çiz|draw
+boya|paint
+temizle|clean
+yıka|wash
+giy|wear
+çıkar|take off
+sat|sell
+öde|pay
+harca|spend
+say|count
+seç|choose
+dene|try
+kurtar|save, rescue
+koru|protect
+saklan|hide
+sakla|keep, hide
+göster|show
+anlat|tell (a story)
+açıkla|explain
+izle|watch
+seyret|watch
+tanı|recognize, know
+tanış|meet
+buluş|meet up
+uğra|drop by
+taşın|move (house)
+yaşa|live
+doğ|be born
+büyü|grow
+değiş|change
+değiştir|change (something)
+kır|break
+kırıl|get broken
+yap|build
+kur|set up
+hazırla|prepare
+topla|collect
+ek|sow, add
+sula|water (plants)
+kes|cut
+doğra|chop
+karıştır|mix
+dök|pour
+doldur|fill
+boşalt|empty
+ısıt|warm up
+soğu|cool down
+yan|burn
+yak|light, burn
+söndür|put out
+sür|drive, spread
+bekle|wait
+yetiş|catch, reach
+kaçır|miss
+kaç|run away
+yakala|catch
+ısır|bite
+dokun|touch
+öp|kiss
+sarıl|hug
+affet|forgive
+yasakla|forbid
+planla|plan
+endişelen|worry
+sinirlen|get angry
+utan|be embarrassed
+şaşır|be surprised
+yorul|get tired
+dinlen|rest
+acık|get hungry
+susa|get thirsty
+hastalan|get sick
+iyileş|get better
+kazan|earn
+biriktir|save (money)
+kirala|rent
+ısmarla|treat, order
+paylaş|share
+gezin|walk around
+tırman|climb
+kay|slide, ski
+bat|sink
+yüzdür|float
+avla|hunt
+dik|plant, sew
+bağla|tie
+çöz|untie, solve
+sar|wrap
+kat|fold, add
+as|hang
+ört|cover
+sil|wipe, delete
+süpür|sweep
+ütüle|iron
+diz|line up
+ayır|separate
+birleş|unite
+katıl|join
+ayrıl|leave, part
+kavuş|reunite
+özle|miss (someone)
+bekle|expect
+dile|wish
+tartış|argue
+barış|make peace
+anlaş|agree
+reddet|refuse
+onayla|approve
+ertele|postpone
+yavaşla|slow down
+hızlan|speed up
+dene|test
+ölç|measure
+tart|weigh
+hesapla|calculate
+dinle|listen
+cevapla|answer
+yazış|write to each other
+ara|phone
+karşıla|welcome, meet
+uğurla|see off
+ağırla|host
+doy|be full
+tat|taste
+kokla|smell
+gör|see
+benze|resemble
+uy|fit, obey
+yakış|suit
+yarış|race
+kaybol|get lost
+bulun|be found
+saklan|hide
+kalkış|depart
+var|arrive
+ulaş|reach
+çık|climb
+in|descend
+yıkan|wash oneself
+giyin|get dressed
+soyun|undress
+tara|comb
+hazırlan|get ready
+evlen|marry
+boşan|divorce
+doğur|give birth
+büyüt|raise
+besle|feed
+otla|graze
+kır|break
+diz|kneel
+
+san|suppose, think
+gerek|be needed
+hisset|feel
+bahset|mention
+yaklaş|approach
+ilgilen|be interested
+kullan|use
+çağır|call over
+sevin|rejoice
+benzet|liken
+anımsa|recall
+tekrarla|repeat
+hazırla|prepare
+dene|try
+deneyimle|experience
+geliştir|develop
+kurul|be founded
+çalıştır|run (a machine)
+düzelt|correct
+yarat|create
+bekle|wait
+inandır|convince
+şaşırt|surprise
+eğlen|have fun
+güldür|make laugh
+ağlat|make cry
+sustur|silence
+sus|be quiet
+otur|sit
+dinlendir|rest (something)
+uzat|extend, pass
+kısalt|shorten
+art|increase
+azal|decrease
+uza|get longer
+kısal|get shorter
+çoğal|multiply
+eksil|lessen
+ısın|warm up
+üşü|feel cold
+terle|sweat
+kızar|turn red, fry
+pişir|cook
+haşla|boil
+kızart|fry
+demle|brew (tea)
+süz|strain
+soy|peel
+ez|crush
+sık|squeeze
+dök|spill
+doldur|fill
+taşı|carry
+kaldır|lift
+indir|lower, download
+yükle|load
+bindir|board (someone)
+indir|drop off
+yürüt|run, manage
+yönet|manage
+anlaş|agree
+çalış|try, work
+başar|succeed
+kaybet|lose
+sakla|hide
+göm|bury
+kaz|dig
+ek|plant
+topla|gather
+seç|pick
+selamla|greet
+kutla|celebrate
+eğlendir|entertain
+mırılda|hum
+fısılda|whisper
+anlat|tell
+konuştur|make talk
+sorgula|question
+öner|suggest
+iste|ask for
+emret|order
+izle|follow, watch
+kovala|chase
+yetiş|keep up
+geciktir|delay
+gecik|be late
+uyandır|wake (someone)
+yatır|put to bed
+dans|dance
+kork|fear
+bekle|wait
+yaşat|keep alive
+sev|love
+sevdir|endear
+özlet|make miss
+heyecanlan|get excited
+rahatla|relax
+sakinleş|calm down
+toparla|tidy up
+yerleş|settle
+yerleştir|place
+düzenle|arrange
+süsle|decorate
+boya|dye
+onar|mend
+dik|sew
+ör|knit
+ek|attach
+sulandır|water down
+kaynat|boil
+ısıt|heat
+soğut|cool
+dondur|freeze
+eri|melt
+akıt|let flow
+ak|flow
+damla|drip
+parla|shine
+sön|go out (light)
+yansı|reflect
+esne|yawn
+öksür|cough
+hapşır|sneeze
+gülüş|laugh together
+ağlaş|cry together
+selamlaş|greet each other
+vedalaş|say goodbye
+tokalaş|shake hands
+sarılaş|hug each other
+konuştur|interview
+söylen|grumble
+fısıldaş|whisper together
+şakalaş|joke around
+oynaş|play around
+koşuş|bustle
+yorul|tire
+dayan|endure
+katlan|put up with
+alış|get used to
+vazgeç|give up
+sürdür|keep up
+tamamla|complete
+## a
+iyi|good
+kötü|bad
+güzel|beautiful, nice
+çirkin|ugly
+büyük|big
+küçük|small
+uzun|long, tall
+kısa|short
+yeni|new
+eski|old
+genç|young
+yaşlı|old (person)
+sıcak|hot
+soğuk|cold
+ılık|warm
+serin|cool
+sıcacık|nice and warm
+yüksek|high
+alçak|low
+geniş|wide
+dar|narrow
+kalın|thick
+ince|thin
+ağır|heavy
+hafif|light
+hızlı|fast
+yavaş|slow
+kolay|easy
+zor|hard
+doğru|right, true
+yanlış|wrong
+açık|open
+kapalı|closed
+dolu|full
+boş|empty
+temiz|clean
+kirli|dirty
+pahalı|expensive
+ucuz|cheap
+zengin|rich
+fakir|poor
+mutlu|happy
+üzgün|sad
+yorgun|tired
+aç|hungry
+tok|full (after food)
+susuz|thirsty
+hasta|sick
+sağlıklı|healthy
+güçlü|strong
+zayıf|weak, thin
+şişman|fat
+akıllı|clever
+aptal|silly
+tatlı|sweet
+acı|bitter, spicy
+tuzlu|salty
+ekşi|sour
+lezzetli|delicious
+taze|fresh
+bayat|stale
+olgun|ripe
+çiğ|raw
+pişmiş|cooked
+kırmızı|red
+mavi|blue
+yeşil|green
+sarı|yellow
+beyaz|white
+siyah|black
+kara|black, dark
+gri|gray
+mor|purple
+pembe|pink
+turuncu|orange
+kahverengi|brown
+lacivert|navy
+renkli|colorful
+parlak|bright
+karanlık|dark
+aydınlık|bright, lit
+sessiz|quiet
+gürültülü|noisy
+sakin|calm
+yalnız|alone
+kalabalık|crowded
+uzak|far
+yakın|near
+önemli|important
+özel|special
+basit|simple
+zor|difficult
+mümkün|possible
+imkânsız|impossible
+gerçek|real
+sahte|fake
+ilginç|interesting
+sıkıcı|boring
+komik|funny
+garip|strange
+tuhaf|odd
+normal|normal
+harika|wonderful
+mükemmel|perfect
+muhteşem|magnificent
+berbat|terrible
+korkunç|awful
+tehlikeli|dangerous
+güvenli|safe
+hazır|ready
+meşgul|busy
+serbest|free
+özgür|free
+emin|sure
+haklı|right (person)
+haksız|unfair
+dürüst|honest
+nazik|polite
+kibar|courteous
+kaba|rude
+cömert|generous
+cimri|stingy
+tembel|lazy
+çalışkan|hardworking
+cesur|brave
+korkak|cowardly
+utangaç|shy
+sabırlı|patient
+sabırsız|impatient
+meraklı|curious
+neşeli|cheerful
+sinirli|angry
+kızgın|cross
+mutsuz|unhappy
+şanslı|lucky
+şanssız|unlucky
+ünlü|famous
+yabancı|foreign
+yerli|local
+evli|married
+bekâr|single
+sevimli|cute
+şirin|sweet, cute
+tatlış|cute
+yakışıklı|handsome
+hoş|pleasant
+rahat|comfortable
+huzurlu|peaceful
+ıslak|wet
+kuru|dry
+sert|hard, harsh
+yumuşak|soft
+keskin|sharp
+derin|deep
+sığ|shallow
+düz|flat, straight
+yuvarlak|round
+kare|square
+tam|whole, exact
+yarım|half
+eksik|missing
+fazla|extra
+bütün|whole
+tüm|all
+her|every
+başka|other
+aynı|same
+farklı|different
+benzer|similar
+ilk|first
+son|last
+sonraki|next
+önceki|previous
+diğer|other
+bazı|some
+birkaç|a few
+çok|many, very
+az|few, little
+sağ|right, alive
+sol|left
+ön|front
+arka|back
+üst|upper
+alt|lower
+iç|inner
+dış|outer
+orta|middle
+kuzey|northern
+güney|southern
+doğu|eastern
+batı|western
+gizli|secret
+açık|clear
+belli|obvious
+kesin|certain
+ciddi|serious
+kötü|evil
+saf|pure, naive
+temiz|pure
+değerli|valuable
+kıymetli|precious
+pahalı|costly
+bedava|free (no cost)
+canlı|alive, lively
+ölü|dead
+uyanık|awake
+uykulu|sleepy
+sarhoş|drunk
+bol|plenty
+nadir|rare
+sık|frequent, dense
+eşsiz|unique
+sıradan|ordinary
+modern|modern
+klasik|classic
+
+yorucu|tiring
+eğlenceli|fun
+heyecanlı|excited, exciting
+endişeli|worried
+korkulu|frightening
+şaşkın|astonished
+memnun|pleased
+rahatsız|uncomfortable
+uygun|suitable
+gerekli|necessary
+gereksiz|unnecessary
+doğal|natural
+sağlam|sturdy
+hamile|pregnant
+zeki|smart
+deli|crazy
+çılgın|wild, crazy
+saçma|nonsense
+mantıklı|sensible
+tatmin|satisfied
+sevgili|dear
+değerli|valued
+önemsiz|unimportant
+popüler|popular
+gizemli|mysterious
+sihirli|magic
+kutsal|holy
+resmi|official
+kişisel|personal
+genel|general
+yerel|local
+ulusal|national
+özgün|original
+boşuna|in vain
+kötücül|malicious
+kusursuz|flawless
+müthiş|terrific
+inanılmaz|incredible
+olağanüstü|extraordinary
+şahane|splendid
+nefis|delicious
+enfes|exquisite
+leziz|tasty
+sıcakkanlı|warm-hearted
+misafirperver|hospitable
+yardımsever|helpful
+anlayışlı|understanding
+akıllıca|wise
+tecrübeli|experienced
+usta|skilled
+acemi|novice
+hazırlıklı|prepared
+dikkatsiz|careless
+sorumlu|responsible
+sorumsuz|irresponsible
+özlü|pithy
+sarışın|blond
+esmer|dark-haired
+kıvırcık|curly
+kel|bald
+güneşli|sunny
+bulutlu|cloudy
+yağmurlu|rainy
+karlı|snowy
+rüzgârlı|windy
+sisli|foggy
+fırtınalı|stormy
+ılıman|mild
+nemli|humid
+kuru|dry
+sakin|still
+dalgalı|wavy, choppy
+tuzlu|salty
+derin|deep
+mavi|blue
+küçücük|tiny
+kocaman|huge
+uzaktaki|distant
+yakındaki|nearby
+eğri|crooked
+dümdüz|completely flat
+tertemiz|spotless
+yepyeni|brand new
+masmavi|deep blue
+bembeyaz|snow-white
+kapkara|pitch black
+kıpkırmızı|bright red
+sapsarı|bright yellow
+yemyeşil|lush green
+ılıkça|lukewarm
+sıcakça|warmish
+temizlikçi|cleanly
+korkusuz|fearless
+umutlu|hopeful
+umutsuz|hopeless
+huysuz|grumpy
+kibirli|arrogant
+alçakgönüllü|humble
+saygılı|respectful
+saygısız|disrespectful
+sadık|loyal
+vefalı|faithful
+vefasız|unfaithful
+güvenilir|reliable
+sevecen|affectionate
+şefkatli|tender
+gururlu|proud
+mahcup|abashed
+tatsız|tasteless, unpleasant
+tuzsuz|unsalted
+şekerli|sugary
+şekersiz|unsweetened
+sütlü|with milk
+acılı|spicy
+baharatlı|spiced
+ekşimsi|sourish
+sulu|juicy
+kıtır|crunchy
+yumuşacık|very soft
+sıkı|tight
+gevşek|loose
+dolgun|plump
+sıska|skinny
+hantal|clumsy
+çevik|nimble
+uyanık|alert
+## r
+bir|one, a
+iki|two
+üç|three
+dört|four
+beş|five
+altı|six
+yedi|seven
+sekiz|eight
+dokuz|nine
+on|ten
+yirmi|twenty
+otuz|thirty
+kırk|forty
+elli|fifty
+altmış|sixty
+yetmiş|seventy
+seksen|eighty
+doksan|ninety
+yüz|hundred
+bin|thousand
+milyon|million
+ben|I
+sen|you
+o|he, she, it
+biz|we
+siz|you (plural, polite)
+onlar|they
+bu|this
+şu|that
+şura|there (that spot)
+bura|here
+ora|there
+ne|what
+kim|who
+nere|where
+nasıl|how
+neden|why
+niye|why
+hangi|which
+kaç|how many
+evet|yes
+hayır|no
+yok|there isn't
+var|there is
+değil|not
+tamam|okay
+peki|alright
+lütfen|please
+teşekkürler|thanks
+merhaba|hello
+selam|hi
+günaydın|good morning
+maşallah|wonderful (bless it)
+inşallah|hopefully
+şimdi|now
+sonra|later, after
+önce|before
+hemen|right away
+şimdilik|for now
+artık|anymore, now
+hâlâ|still
+henüz|yet
+yine|again
+tekrar|again
+hep|always
+asla|never
+hiç|ever, never
+bazen|sometimes
+genellikle|usually
+erken|early
+geç|late
+bugün|today
+yarın|tomorrow
+dün|yesterday
+burada|here
+orada|there
+şurada|over there
+yukarı|up
+aşağı|down
+ileri|forward
+geri|back
+içeri|inside
+dışarı|outside
+uzakta|far away
+yakında|soon, nearby
+birlikte|together
+beraber|together
+yalnızca|only
+sadece|just, only
+bile|even
+de|too, also
+da|too, also
+ve|and
+veya|or
+ama|but
+fakat|but
+ancak|however
+çünkü|because
+eğer|if
+ki|that
+gibi|like
+kadar|as much as, until
+için|for
+ile|with
+hakkında|about
+göre|according to
+rağmen|despite
+beri|since
+doğru|toward
+karşı|against
+sanki|as if
+belki|maybe
+mutlaka|definitely
+kesinlikle|absolutely
+gerçekten|really
+tabii|of course
+elbette|certainly
+galiba|I guess
+herhalde|probably
+aslında|actually
+zaten|already, anyway
+neredeyse|nearly
+biraz|a little
+çok|very
+pek|very, quite
+daha|more
+en|most
+fazla|too much
+az|less
+oldukça|quite
+gayet|quite
+tam|exactly
+çabuk|quickly
+hızla|fast
+sessizce|quietly
+dikkatli|careful
+iyice|thoroughly
+böyle|like this
+şöyle|like that
+öyle|so, like that
+hadi|come on
+haydi|come on
+aman|oh dear
+eyvah|oh no
+vay|wow
+yazık|what a pity
+kendi|own, self
+herkes|everyone
+hiçbir|no (none)
+biri|someone
+birisi|somebody
+hiçbiri|none of them
+bazıları|some of them
+sürekli|constantly
+özellikle|especially
+muhtemelen|probably
+ayrıca|also
+tabi|of course
+keşke|if only
+acaba|I wonder
+cidden|seriously
+nihayet|finally
+maalesef|unfortunately
+bari|at least
+hele|especially, just
+sanırım|I think
+yani|I mean
+işte|here, you see
+şey|um, well
+madem|since
+üstelik|moreover
+hatta|even
+yoksa|otherwise, or
+öyleyse|then
+demek|so
+kısaca|in short
+mesela|for example
+örneğin|for example
+genelde|usually
+nadiren|rarely
+birden|suddenly
+aniden|suddenly
+yavaşça|slowly
+sonunda|in the end
+başta|at first
+önceden|beforehand
+sonradan|afterwards
+bazen|sometimes
+yeniden|anew
+gene|again
+epey|quite a lot
+bayağı|pretty much
+fazlasıyla|plenty
+tamamen|completely
+kısmen|partly
+aynen|exactly
+doğrusu|truth is
+herhangi|any
+nerede|where
+nereye|where to
+nereden|where from
+niçin|why
+kaçta|at what time
+bana|to me
+sana|to you
+ona|to him, her
+bize|to us
+size|to you (pl.)
+onlara|to them
+benim|my
+senin|your
+onun|his, her
+bizim|our
+sizin|your (pl.)
+onların|their
+kendim|myself
+kendin|yourself
+şunlar|those
+bunlar|these
+hepsi|all of them
+hepimiz|all of us
+kimse|anyone, no one
+birlikte|together
+karşısında|opposite
+yanında|next to
+önünde|in front of
+arkasında|behind
+üstünde|on top of
+altında|under
+içinde|inside
+dışında|outside, except
+arasında|between
+yüzünden|because of
+sayesinde|thanks to
+dolayı|due to
+itibaren|from (time)
+boyunca|throughout
+üzere|about to
+yerine|instead of
+hariç|except
+dahil|including
+başka|else
+bugünlerde|these days
+eskiden|in the old days
+hâlihazırda|currently
+derhal|immediately
+çoktan|long ago
+yakında|shortly
+birazdan|in a moment
+demin|just now
+gerçekte|in reality
+aslen|originally
+asla|by no means
+katiyen|absolutely not
+hayhay|sure, gladly
+buyurun|here you are
+estağfurullah|not at all
+pardon|excuse me
+efendim|pardon? / sir
+vallahi|I swear
+haydi|let's go

@@ -12,7 +12,8 @@ const LNPCS = [
 ];
 
 defineArea({
-  id: 'liman', name: 'Limanlı', desc: 'Limanlı, a busy little harbor town on the Aegean', spawn: [17, 7], song: 'liman',
+  id: 'liman', topics: ['sea', 'work', 'shop', 'town', 'travel', 'food', 'people'], /* what its everyday words are about (engine/activities/freq.js) */
+  name: 'Limanlı', desc: 'Limanlı, a busy little harbor town on the Aegean', spawn: [17, 7], song: 'liman',
   resources: {
     spots: [{ k: 'basket', x: 12, y: 9, w: 'simit' }, { k: 'barrel', x: 20, y: 20, w: 'halat' }, { k: 'barrel', x: 1, y: 20, w: 'gemi' },
       { k: 'basket', x: 19, y: 15, w: 'çarşı' }, { k: 'rock', x: 21, y: 19, w: 'fener' }],

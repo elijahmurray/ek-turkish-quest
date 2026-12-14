@@ -13,7 +13,13 @@
     "themeColor": "#0b1222",
     "public": "public/",
     "copy": "branding/copy.js",
-    "logo": "branding/logo.js"
+    "logo": "branding/logo.js",
+    "credits": [
+      [
+        "Kelime sıklığı: Hermit Dave, FrequencyWords (OpenSubtitles 2018), CC-BY-SA 4.0",
+        "Word frequencies: Hermit Dave's FrequencyWords, the Turkish OpenSubtitles 2018 list (opensubtitles.org via opus.nlpl.eu), CC-BY-SA 4.0 · github.com/hermitdave/FrequencyWords"
+      ]
+    ]
   },
   "lang": {
     "target": "tr",
@@ -68,6 +74,9 @@
     "pack.quests": [
       "activities/careers.js",
       "chapters/village/quests.js"
+    ],
+    "pack.freq": [
+      "words/freq.js"
     ],
     "pack.words": [
       "activities/cat.js",
