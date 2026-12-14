@@ -449,7 +449,7 @@ Every setup in the game, where it pays off, and its status. Add a row whenever y
 
 | Setup | Where it's planted | Payoff | Status |
 |---|---|---|---|
-| Nermin's letter: "find my words" | Intro (`game6.js` `LETTER`) | One readable page per main quest (`PAGES`), handed over by the person who kept it since the storm; the second letter (`LETTER2`) | **Paid** |
+| Nermin's letter: "find my words", "I have so much to tell you" | Intro (`game6.js` `LETTER`, text in `story_village.js`) | One readable page per main quest (`PAGES`), handed over by the person who kept it since the storm; the second letter (`LETTER2`: "you're reading, I'm telling; at last, we're talking") | **Paid** |
 | The scattered book | Letter, pouch cut, Hasan | Village pages tell her childhood and her departure at 19; Limanlı pages her night and ferry; Kadıköy pages her life there; `k9` is the Sofra page | **Paid** |
 | "The wind took them where they were needed" | Village saying (bible §1) | `LETTER2` page 2: it was Nermin's own line. Each page's `found` line says why that person had it | **Paid** |
 | The muhtar's letter | `selim` cut (q7): an introduction, nothing else | Necati reads it (`necati` cut, l6); Selim quotes it (`selim1` cut, k1). Kemal and Erol no longer treat it as a ticket requirement | **Paid** (introduction only) |
@@ -457,11 +457,13 @@ Every setup in the game, where it pays off, and its status. Add a row whenever y
 | Tarçın's "secret" | Old `CAT_LINES` "Bir taş daha bulursan…" | New cat line: "I slept on a page in Kemal's boat." Kemal hands over the q6 page, where Nermin names Tarçın | **Paid** |
 | Hasan as trainer | Old tame cut, q7 gate, `STONEGATE` | Training is at Nermin's desk / Nuri / Selim. Hasan's job is to vouch for you to the muhtar (`GATE_VOUCH.q7`) | **Cut** in story data. Still in engine text: `game2.js:251` (Ek stones sheet says "Hasan Amca in Çamlıköy") and the dead `|| 'Hasan Amca’s tea garden'` in `game3.js:46`: engineering to remove |
 | Career "endings" | Old career pick ("how your journey ends in Istanbul") | Careers are dreams people ask about (`CAREERS.*.goal`). Payoffs that exist: Cem's offer (l5), your promise to Necati (l6), the shared "Hayaller" page (qc_*), Ali and Cem in the epilogue | **Cut as endings**, kept as dreams |
-| "Hoş geldin" → "Hoş bulduk" | q1, Nermin's first page | Kadıköy pier page (k1): she says it herself on arrival; `LETTER2` page 4 | **Paid** |
+| "Hoş geldin" → "Hoş bulduk" | q1, Nermin's first page | Kadıköy pier page (k1): she says it herself on arrival; `LETTER2` page 1 (“Hoş geldin. Cevabını biliyorsun.”) | **Paid** |
 | Bread for Ayşe | q2 | Reframed: it's for your welcome dinner (q2 `give`, `QUEST_WHY.q2`); q2b is the thanks | **Paid** |
 | The charger | q5 | Reframed: a photo of Nermin's house for your father, her son; the q5 page is her son's Sunday calls | **Paid** |
 | The bus | q6 | Kemal rides it on Tuesdays (q6 `open`), Erol sells the ticket (q8) | **Paid** |
-| "Başın sağ olsun" (once, about Nermin) | Bible §7 | `MOMENTS.village`: Hasan, after q3; the player says "Dostlar sağ olsun. O benim babaannem." | **Paid** |
+| "Başın sağ olsun" (once, about Nermin) | Bible §7 | `MOMENTS.village`: Hasan, after q3; the player says "Dostlar sağ olsun. O benim babaannem." Until `book.js` plays the moment, the same beat lives as Hasan's one-off `ENCPOOL` reaction; drop that one when the moment goes live, so it's said once | **Paid** |
+| Nermin's chair at the tea garden | `MOMENTS.village` open ("Şu sandalyeye kimse oturmuyor. Nermin’in yeri.") | Hasan's epilogue line: "Nermin’in sandalyesi artık senin" | **Paid** |
+| "Fiş lazım değil, şiir lazım" | k6 page | Mert's epilogue line: "Şiir lazım mı?" | **Paid** |
 | Necati saw young Nermin | Necati's role | `MOMENTS.limanli` (the player's own reason), then the l6 page: the boy on the page is Necati | **Paid** |
 | Necati sends word to Selim | `necati` cut | `selim1` cut "Necati haber verdi" | **Paid** |
 | Selim "waiting years for the book" | `selim` cut | The k9 page fell on his balcony after the storm; that's how he knew the book was scattered | **Paid** |
@@ -469,7 +471,7 @@ Every setup in the game, where it pays off, and its status. Add a row whenever y
 | Hatice "faintly remembers" | `NPCX.hatice` | k7 page and `found`: fifty years of cheese and arguments | **Paid** |
 | Nur and Nermin | — | k5 page plants "the owner's little girl"; k8 `found` reveals Nur was her pupil | **Paid** |
 | Mert, the bored cashier | Mert's script | k6 page: Nermin made "the young cashier" laugh; he finds it was him | **Paid** |
-| Selim's onions | k4 page | Emre's epilogue line ("Selim Hoca’s has onions; don’t tell him!") | **Paid** |
+| Selim's onions | k4 page | Selim at the sofra (`MOMENTS.kadikoy` reply: "Ağlamıyorum, soğandan!"); Emre's epilogue line ("Selim Hoca’s has onions. Don’t tell him!") | **Paid** |
 | Selim reads the Sofra page | Old `k_sofra` cut | Now the player reads it (`MOMENTS.kadikoy`); Selim gives the page, then `LETTER2` | **Paid** |
 | "More districts coming soon" | `k_sofra`, `K3CARD.end` | Reframed: "the blank pages are yours" (`EPILOGUE.close`, `LETTER2` last page, `K3CARD`). `DISTRICTS` still lists the others as `soon` | **Paid** (season-two hook) |
 | Fatma's son moving to Istanbul | Limanlı daily | None yet | **Open**: ok as texture; don't promise a meeting |
