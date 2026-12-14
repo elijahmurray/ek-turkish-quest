@@ -12,7 +12,7 @@ Ek is a cozy pixel-art game first and a Turkish course second. Every screen shou
 
 ## Never
 
-- **No emoji, anywhere** (no 👍 🔥 📖 ⚡). Draw icons as pixel art with `pxIcon` / `pxIcon2` (see `game14.js`). Typographic marks are fine: `▶ × ☰ · — …`.
+- **No emoji, anywhere** (no 👍 🔥 📖 ⚡). Draw icons as pixel art with `pxIcon` / `pxIcon2` (see `engine/core/icons.js`). Typographic marks are fine: `▶ × ☰ · — …`.
 - No new fonts. No text over a busy background without a panel behind it.
 - No yellow or gold text on the paper background (low contrast). Gold is for borders and bars only.
 - No grades as letters (S/A/B). Use thumbs.
@@ -94,7 +94,7 @@ One framed panel (`bag.js`, see `docs/BAG_DESIGN.md`): a leather flap, a strip o
 
 ## Sound
 
-`sfx(kind)` → chiptune jingles in `game12.js` / `game13.js`. Every state change gets one: open, close, select, nav, catch, flee, quest, level, heart, heal, door, send, reply, pop. Keep them short and quiet. Music pauses while the mic is listening.
+`sfx(kind)` → chiptune jingles in `engine/core/audio.js` / `engine/core/train.js`. Every state change gets one: open, close, select, nav, catch, flee, quest, level, heart, heal, door, send, reply, pop. Keep them short and quiet. Music pauses while the mic is listening.
 
 ## Checking
 
