@@ -887,13 +887,14 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
 .boot .bootc .btn small{font-weight:500;color:#8a6e55;margin-left:4px}
 </style>
 <script>
-/* @@file shim.js */
+window.EK_STORAGE = "ek";
+/* @@file engine/runtime/shim.js */
 /* Standalone runtime: stands in for the Claude artifact runtime outside claude.ai.
    AI calls go straight from the browser to the Anthropic API with the player's own key,
    or to a proxy URL if one is configured. Saves stay in this browser. */
 (function () {
   if (window.claude && typeof window.claude.use === 'function') return;
-  const KEY = 'ek.ai';
+  const KEY = (window.EK_STORAGE || 'ek') + '.ai'; // the pack's storage prefix (build_standalone sets it)
   const cfg = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
   /* one request with a 20s timeout; the body read counts too. A network failure or a 5xx gets one retry, a 429 never */
   const TIMEOUT = window.EK_TIMEOUT || 20000;
@@ -956,7 +957,7 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
   });
 })();
 
-/* @@file tts-shim.js */
+/* @@file engine/runtime/tts-shim.js */
 /* Standalone neural voice: when the server offers /api/tts (it sets window.EK_TTS), give the game the same
    `tts` capability the Claude app provides — speak(text, {language, rate, voice}) and stop(). Any failure (offline,
    credits used up, autoplay blocked) rejects, and the game falls back to the browser's own voice. */
@@ -997,7 +998,7 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
   window.claude.use = async name => name === 'tts' ? tts : use(name);
 })();
 
-/* @@file account-shim.js */
+/* @@file engine/runtime/account-shim.js */
 /* Standalone accounts: when the server has a database (it sets window.EK_ACCOUNTS), give the game the same
    `user` and `db` capabilities the Claude app provides, backed by /api/save, so app.js's cloud sync (initCloud,
    push/drain) saves to and loads from our server with no changes. The player is anonymous: an httpOnly cookie
@@ -1076,7 +1077,7 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
       let r; try { r = await api('POST', '/api/restore', { code: String(code || '') }); } catch (e) { return { ok: false, error: 'offline' }; }
       if (!r.ok) return { ok: false, error: r.status === 429 ? 'slow down' : 'invalid' };
       switched = true;
-      try { localStorage.removeItem('ek.v1'); localStorage.removeItem('ek.gloss'); } catch (e) {}
+      try { const P = window.EK_STORAGE || 'ek'; localStorage.removeItem(P + '.v1'); localStorage.removeItem(P + '.gloss'); } catch (e) {}
       sess = null;
       return { ok: true };
     },
@@ -1085,7 +1086,7 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
 
 </script>
 <script>
-/* @@file core.js */
+/* @@file games/nazar-tr/lang/core.js */
 /* Ek core: Turkish morphology engine, curriculum and drill bank */
 const EK = (() => {
 const VOW = 'aeıioöuü', FRONT = 'eiöü', ROUND = 'oöuü', HARD = 'fstkçşhp';
@@ -1768,8 +1769,9 @@ if (typeof module !== 'undefined') module.exports = EK;
 
 </script>
 <script>
-const EK_BUILD = '2026-12-14 09:09 · 5b73d04';
-/* @@file app.js */
+const PACK = {"id": "nazar-tr", "version": "0.6.0", "storage": "ek", "start": {"area": "village", "pos": [17, 7]}, "branding": {"name": "Nazar", "title": "Nazar · Türkçe konuşarak öğren", "description": "A cozy pixel-art village where you learn Turkish by talking to the people who live there. Free to play.", "shortDescription": "A cozy pixel-art village where you learn Turkish by talking. Free to play.", "shareTitle": "Nazar · Learn Turkish by talking", "ogAlt": "Nazar: a pixel-art Turkish village with the evil-eye bead logo", "search": "A Turkish speaking and conversation trainer. You explore a pixel-art Turkish village, level up a character and finish quests by talking to villagers in Turkish, role-play conversations with an AI partner, drill by listening, tapping and speaking instead of typing, follow a daily three-step path with XP and streaks, run a hands-free Pimsleur-style audio lesson, and look up plain-English grammar rules and a suffix-building lab. Mobile-first app in Iznik-tile blue, coral and turquoise. Like Duolingo, Pimsleur or Anki, but conversation-focused.", "themeColor": "#0b1222", "public": "public/", "copy": "branding/copy.js", "logo": "branding/logo.js"}, "lang": {"target": "tr", "bcp47": "tr-TR", "nameEn": "Turkish", "nameSelf": "Türkçe", "support": "en", "core": "lang/core.js", "tts": {"voices": {"tr": "tr-TR-Chirp3-HD-Aoede", "en": "en-US-Chirp3-HD-Aoede"}}}, "chapters": ["village", "liman", "istanbul"], "areas": ["village", "nhouse", "road", "liman", "kadikoy"]};
+const EK_BUILD = '2026-12-14 09:39 · 38b2a72*';
+/* @@file engine/ui/app.js */
 {
 const E = EK;
 const $ = s => document.querySelector(s);
@@ -1804,7 +1806,7 @@ const SCRIPT0 = [
 ].map(([tr, en]) => ({ tr, en }));
 let S = { cards: {}, settings: { newPerDay: 10, focus: [...FOCUS0], interests: '', auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', script: SCRIPT0, v: 2, t: 0 }, log: {} };
 try {
-  const o = JSON.parse(localStorage.getItem('ek.v1') || 'null');
+  const o = JSON.parse(localStorage.getItem(PACK.storage + '.v1') || 'null');
   if (o && o.cards) {
     S.cards = o.cards; S.log = o.log || {};
     S.settings = { ...S.settings, ...o.settings };
@@ -1813,7 +1815,7 @@ try {
 } catch (e) {}
 /* old settings (v1) get the glue and script focus; runs on the local save and again on a save that came from the cloud */
 function migrateSettings(raw) { if (!raw || raw.v !== 2) { S.settings.focus = [...new Set(['glue', 'script', ...(S.settings.focus || [])])]; S.settings.v = 2; S.settings.script = S.settings.script || SCRIPT0; } }
-const saveLocal = () => { try { localStorage.setItem('ek.v1', JSON.stringify(S)); } catch (e) {} };
+const saveLocal = () => { try { localStorage.setItem(PACK.storage + '.v1', JSON.stringify(S)); } catch (e) {} };
 
 let DB = null, UID = null, SYNC = 'local', SAMPLE = null, SAMPLE_ST = 'wait', TTS = null, DICT = null;
 const Q = new Map(); let qBusy = false;
@@ -2666,7 +2668,7 @@ function newGame(opt) {
   ARM = null; if (!(opt && opt.fresh)) ids.forEach(i => push(cardDoc(i), { id: i, del: 1, t: Date.now() }));
   persistSettings(); persistLog();
   if (W && W.ro) W.ro.disconnect();
-  W = null; DLG = null; TIPQ = []; try { localStorage.removeItem('ek.gloss'); } catch (e) {}
+  W = null; DLG = null; TIPQ = []; try { localStorage.removeItem(PACK.storage + '.gloss'); } catch (e) {}
 }
 function backupCopy() { navigator.clipboard?.writeText(JSON.stringify(S)).then(() => toast('Yedek kopyalandı · Backup copied.'), () => toast('Kopyalanamadı · Your browser blocked copying.')); }
 function backupRestore(text) {
@@ -2674,7 +2676,7 @@ function backupRestore(text) {
   catch (err) { toast('Bu bir yedek gibi görünmüyor · That doesn’t look like a backup.'); return false; }
 }
 
-/* @@file hooks.js */
+/* @@file engine/core/hooks.js */
 /* ================= extension points: hooks, dialog kinds, actions (first file of the game block) =================
    Never reassign a top-level function to extend it (the build fails on that). Use one of these instead:
    - hooks.on(name, fn, { order, id }): handlers run by ascending `order` (ties: registration order).
@@ -2718,12 +2720,25 @@ function actRun(a, t) {
 }
 const DECOR_PAINT = {};
 
-/* @@file game.js */
-/* ================= World: Çamlıköy (chapter 1) ================= */
-let MW = 22, MH = 28;
-let TER = [], BLD = [], SOLID = []; /* the current map (useMap, world.js); the areas are in world/areas/*.js */
-const hrand = (i, j, k = 0) => { let h = (i * 73856093) ^ (j * 19349663) ^ (k * 83492791); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+/* @@file games/nazar-tr/branding/copy.js */
+/* ================= Nazar's branding copy, read by the engine: BRAND (the name and tagline on the title screen, the book's title),
+   and LETTER, Nermin's letter that opens the game (onboarding.js). Loaded first, right after engine/core/hooks.js ================= */
+const BRAND = { name: PACK.branding.name, tagline: ['Türkçe konuşarak öğren', 'Learn Turkish by talking'], book: ['Nermin’in Kitabı', 'Nermin’s book'] };
+const LETTER = [
+  ['Sevgili torunum,', 'My dear grandchild,'],
+  ['Ben Çamlıköy’de doğdum. Orada bir kitap yazdım: Kelimeler Kitabı.', 'I was born in Çamlıköy. There I wrote a book: the Book of Words.'],
+  ['Bir gün büyük bir fırtına çıktı. Kitabın sayfaları uçtu, kelimeler her yere dağıldı.', 'One day a great storm came. The pages flew away, and the words scattered everywhere.'],
+  ['Sana nazar boncuğumu bırakıyorum. Kelimeleri bulmana yardım edecek.', 'I’m leaving you my nazar bead. It will help you find the words.'],
+  ['Çamlıköy’e git. Kelimelerimi bul.', 'Go to Çamlıköy. Find my words.'],
+  ['Seni seven babaannen, Nermin', 'With love, your grandmother, Nermin'],
+];
 
+/* @@file games/nazar-tr/branding/logo.js */
+/* ================= the logo: the pixel nazar bead (title screen, letter, hint button). Loaded right after branding/copy.js ================= */
+const NAZAR = `<svg class="nazar" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1f4fa8"/><circle cx="20" cy="20" r="13.5" fill="#fff"/><circle cx="20" cy="20" r="9" fill="#7cc4ff"/><circle cx="20" cy="20" r="4.6" fill="#111"/><circle cx="16" cy="15" r="2.4" fill="#fff" opacity=".85"/></svg>`;
+
+/* @@file games/nazar-tr/chapters/village/people.js */
+/* ================= Çamlıköy's people (NPCS, NPC), the village quests (QUESTS), their small moments (ENC) and idle lines (AMB). Loaded before engine/core/game.js ================= */
 let NPCS = [
   { id: 'ayse', x: 4, y: 6, name: 'Ayşe Teyze', sub: 'your host', where: 'outside the red-roofed house, west along the lane', look: { scarf: '#e0533a', shirt: '#9b59b6', pants: '#3f7a4f', skin: '#f2c49c' }, role: 'a warm, talkative village grandmother (teyze) hosting the learner in her home' },
   { id: 'muhtar', x: 11, y: 6, name: 'Muhtar Rıza Bey', sub: 'village head', where: 'outside the blue-roofed muhtarlık with the flag', look: { hair: '#d9d9de', shirt: '#56627a', pants: '#2f3546', skin: '#e8b48a', stache: '#c9c9cf', tie: '#d0453a' }, role: 'the dignified, slightly formal village headman (muhtar)' },
@@ -2807,12 +2822,19 @@ const AMB = {
   ali: ['Abi, top oynayalım mı?', 'Hey, shall we play ball?'], kemal: ['Deniz bugün çok sakin.', 'The sea is very calm today.'],
 };
 
+/* @@file engine/core/game.js */
+/* ================= the world engine: state, objective, pixel art, the loop, walking, dialogs, talking, quest wins, gameAct.
+   The pack's people and quests (NPCS, NPC, QUESTS, ENC, AMB) load just before this file (games/<id>/chapters/<start>/people.js) ================= */
+let MW = 22, MH = 28;
+let TER = [], BLD = [], SOLID = []; /* the current map (useMap, world.js); the areas are in world/areas/*.js */
+const hrand = (i, j, k = 0) => { let h = (i * 73856093) ^ (j * 19349663) ^ (k * 83492791); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+
 /* ---------- game state ---------- */
 function game() {
   const g = S.settings.game || (S.settings.game = {});
   g.q = g.q || {}; g.given = g.given || {}; g.enc = g.enc || {}; g.stats = g.stats || { say: 0, listen: 0, talk: 0 }; g.phr = g.phr || [];
   if (g.xp == null) g.xp = Object.values(S.log).reduce((a, v) => a + (v.xp || 0), 0);
-  if (!g.pos) g.pos = { x: 17, y: 7 };
+  if (!g.pos) g.pos = { x: PACK.start.pos[0], y: PACK.start.pos[1] };
   return g;
 }
 let gpT = null;
@@ -3101,7 +3123,7 @@ function worldMount() {
 }
 function worldInit() {
   const g = game();
-  if (!W) useMap(g.map || 'village');
+  if (!W) useMap(g.map || PACK.start.area);
   if (!W) W = { st: paintStatic(), pl: { x: g.pos.x, y: g.pos.y, px: g.pos.x * 16, py: g.pos.y * 16, path: [], pend: null, anim: 0, moving: false, face: 'down' }, cam: { x: 0, y: 0 }, last: performance.now(), t: 0 };
   W.cv = $('#gcv'); W.ctx = W.cv.getContext('2d'); W.fb = W.fb || document.createElement('canvas'); W.fx = W.fb.getContext('2d');
   W.ro?.disconnect(); W.ro = new ResizeObserver(sizeWorld); W.ro.observe($('#gwrap')); sizeWorld();
@@ -3122,11 +3144,11 @@ function sizeWorld() {
 function loop(now) {
   if (!W || !W.cv || !W.cv.isConnected) { if (W) W.raf = null; return; }
   const dt = Math.min(.05, (now - W.last) / 1000); W.last = now; W.t += dt;
-  step(dt); npcWander(dt); pillTick(dt); draw();
+  step(dt); npcWander(dt); pillTick(dt); hooks.emit('frame', dt); draw();
   W.raf = requestAnimationFrame(loop);
 }
-const CATNPC = { id: 'tarcin', x: 6, y: 14, cat: 1, name: 'Tarçın' };
-const npcAt = (x, y) => NPCS.find(n => n.x === x && n.y === y) || (CURMAP === 'village' && !game().cat && x === CATHOME.x && y === CATHOME.y ? CATNPC : null);
+/* someone at a tile: the map's people, else whoever a pack adds there (`npcAt` hook, e.g. the cat) */
+const npcAt = (x, y) => NPCS.find(n => n.x === x && n.y === y) || hooks.first('npcAt', x, y) || null;
 const blocked = (x, y) => x < 0 || y < 0 || x >= MW || y >= MH || SOLID[y][x] || !!npcAt(x, y);
 function pathTo(sx, sy, goal) {
   const key = (x, y) => y * MW + x, prev = new Map([[key(sx, sy), -1]]), q = [[sx, sy]];
@@ -3159,7 +3181,7 @@ function tapWorld(e) {
   const r = W.cv.getBoundingClientRect();
   const ax = (e.clientX - r.left) * W.dpr / W.U + W.cam.x, ay = (e.clientY - r.top) * W.dpr / W.U + W.cam.y;
   const tx = Math.floor(ax / 16), ty = Math.floor((ay + 4) / 16);
-  if (game().cat && W.cat && Math.abs(W.cat.x - tx) + Math.abs(W.cat.y - ty) <= 0) { DLG = { kind: 'cat' }; dlgRender(); say('Miyav?'); return; }
+  if (hooks.first('poke', tx, ty, 'tap')) return;
   hideLook(); W.spotGo = null;
   const n = npcAt(tx, ty) || npcAt(tx, ty + 1) || npcAt(tx, ty + 2);
   if (n) return walkToNpc(n);
@@ -3181,7 +3203,7 @@ function step(dt) {
   if (p.path.length) {
     const [tx, ty] = p.path[0], gx = tx * 16, gy = ty * 16, dx = gx - p.px, dy = gy - p.py, d = Math.hypot(dx, dy), sp = 94 * dt;
     if (d <= sp) {
-      catTrail(p.x, p.y); p.px = gx; p.py = gy; p.x = tx; p.y = ty; p.path.shift(); stepSound(tx, ty);
+      hooks.emit('walked', p.x, p.y); p.px = gx; p.py = gy; p.x = tx; p.y = ty; p.path.shift(); stepSound(tx, ty);
       if (!DLG && mapExit(p.x, p.y)) { p.path = []; p.pend = null; return; }
       if (!DLG && atDoorstep(p.x, p.y)) { p.path = []; p.pend = null; }
       else if (!DLG && onTile(p.x, p.y)) { p.path = []; p.pend = null; }
@@ -3191,7 +3213,6 @@ function step(dt) {
     } else { p.px += dx / d * sp; p.py += dy / d * sp; p.face = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); }
     p.anim += dt; p.moving = true;
   } else p.moving = false;
-  catStep(dt);
   const mx = MW * 16 - W.vw, my = MH * 16 - W.vh, cl = (v, m) => m < 0 ? m / 2 : Math.min(m, Math.max(0, v));
   let tx = cl(p.px + 8 - W.vw / 2, mx), ty = cl(p.py + 8 - W.vh / 2, my);
   // Dialogs: keep the camera still. Only nudge it once, and only if the dialog actually covers
@@ -3232,7 +3253,7 @@ function draw() {
   const p = W.pl;
   const people = [...NPCS.map((n, k) => ({ y: npcPx(n)[1], draw: () => { const [nx0, ny0] = npcPx(n), ox = Math.round(nx0) - cx, oy = Math.round(ny0) - cy; let face = npcWalking(n) ? n.wface : n.wface && n.x !== n.hx ? n.wface : 'down'; if (DLG && DLG.n === n) { const dx = p.x - n.x, dy = p.y - n.y; face = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); } const bob = npcWalking(n) ? 0 : Math.sin(W.t * 2.2 + k * 1.7) > .55 ? -1 : 0; drawPerson(x, ox, oy, n.id, n.look, face, npcWalking(n) ? ((n.anim || 0) * 6 | 0) % 4 : 0, bob); drawMarker(x, ox, oy, npcMarker(n.id), W.t + n.x); } })),
     { y: p.py, draw: () => { const fr = p.moving ? (p.anim * 8 | 0) % 4 : 0; drawPerson(x, Math.round(p.px) - cx, Math.round(p.py) - cy - (p.moving && fr % 2 ? 1 : 0), myId(), myLook(), p.face || 'down', fr); } },
-    { y: game().cat && W.cat ? W.cat.py - 1 : CATHOME.y * 16 - 1, draw: () => drawCat(x, cx, cy) }, ...drawSpots(x, cx, cy), { y: p.py + .5, draw: () => drawTallGrass(x, cx, cy) }];
+    ...drawSpots(x, cx, cy), { y: p.py + .5, draw: () => drawTallGrass(x, cx, cy) }];
   // Tree canopies reach up into the row above the trunk; redraw that strip in depth order so people standing there go behind the leaves.
   if (W.trSrc !== W.st) { W.tr = paintStatic('trees'); W.trSrc = W.st; }
   for (let j = Math.max(0, cy / 16 | 0); j < Math.min(MH, (cy + W.vh) / 16 + 2); j++) for (let i = Math.max(0, (cx / 16 | 0) - 1); i < Math.min(MW, (cx + W.vw) / 16 + 1); i++) {
@@ -3281,7 +3302,7 @@ function openNpc(n) {
   else if (q && q.stones && runeCount() < q.stones) DLG = { kind: 'gate', n, q, stones: 1 };
   else if (q && q.boss) DLG = { kind: 'bossintro', n, q };
   else if (q && q.react) DLG = { kind: 'react', n, q, order: shuffle([0, 1, 2]) };
-  else if (q) { if (q.copt) q.opts[0] = [...q.copt[g.career || 'ent'], 1]; if (q.id === 'q4') { const c = CAREER_Q4[g.career || 'ent']; q.opts[0] = [c[0], c[1], 1]; q.win = [c[2], c[3]]; } DLG = { kind: 'quest', n, q, msgs: [{ who: 'npc', tr: q.open[0], en: q.open[1] }], opts: q.opts.map(o => ({ tr: o[0], en: o[1] })), draft: '' }; if (q.id === 'q1') helloInit(DLG); else if (q.id === 'q2') breadInit(DLG); } // q1 is the onboarding talk (game18.js)
+  else if (q) { if (q.copt) q.opts[0] = [...q.copt[g.career || 'ent'], 1]; hooks.emit('questPrep', q, g); DLG = { kind: 'quest', n, q, msgs: [{ who: 'npc', tr: q.open[0], en: q.open[1] }], opts: q.opts.map(o => ({ tr: o[0], en: o[1] })), draft: '' }; if (q.id === 'q1') helloInit(DLG); else if (q.id === 'q2') breadInit(DLG); } // q1 is the onboarding talk (game18.js)
   else if (dailyFor(n.id)) { const d = dailyFor(n.id); DLG = { kind: 'quest', n, q: d, msgs: [{ who: 'npc', tr: d.open[0], en: d.open[1] }], opts: d.opts.map(o => ({ tr: o[0], en: o[1] })), draft: '' }; }
   else if (ENC[n.id] && g.enc[n.id] !== dkey()) DLG = { kind: 'enc', n, order: shuffle([0, 1, 2]) };
   else { const t = teachNext(n); DLG = t ? { kind: 'teach', n, t, then: 'menu' } : { kind: 'menu', n }; }
@@ -3302,7 +3323,7 @@ function dlgDraw() {
   if ($('#battle') && !$('#battle').hidden) battleOff();
   const D = DLG, R = DIALOGS[D.kind];
   const body = (R && R.render(D)) || '';
-  d.innerHTML = `<div class="dbox ${D.kind}">${body}</div>`; d.hidden = false; paintCats(); typeIn(d, D);
+  d.innerHTML = `<div class="dbox ${D.kind}">${body}</div>`; d.hidden = false; hooks.emit('dlg:shown', d, D); typeIn(d, D);
   if (D.enT) d.querySelectorAll('details.en').forEach(x => { x.open = true; });
   if (D.kind === 'quest' && SAMPLE) tip('talk');
   layoutTip();
@@ -3600,13 +3621,11 @@ function gameAct(a, t) {
     case 'g-sub': DLG.sub = t.dataset.v || ''; dlgRender(); break;
     case 'g-music': musicToggle(); dlgRender(); break;
     case 'g-rnext': DLG.rshown = 1; dlgRender(); break;
-    case 'g-catsay': catSay(t.dataset.v || ($('#gRe')?.value || '').trim()); break;
     case 'g-retyped': typedReact(($('#gRe')?.value || '').trim()); break;
     case 'g-look': say(t.dataset.w); break;
     case 'g-start': setStart(t.dataset.v); DLG = t.dataset.v === 'lots' ? { kind: 'place' } : null; if (DLG) dlgRender(); else closeDlg(); break;
     case 'g-place-test': startPlacement(); break;
     case 'g-career': { const g2 = game(); g2.career = t.dataset.v; persistGame(); SPR.clear(); closeDlg(); toast(`You’re ${/^[aeiou]/i.test(CAREERS[g2.career].en) ? 'an' : 'a'} ${CAREERS[g2.career].en.toLowerCase()} now. Bol şans!`); break; }
-    case 'g-catjoin': { const g2 = game(); g2.cat = 1; persistGame(); W.cat = null; const w = catchWord('kedi', 'cat'); DLG = w ? { kind: 'catch', w } : null; if (DLG) dlgRender(); else closeDlg(); break; }
     case 'g-fb': openFeedback(); break;
     case 'g-fbmood': fbDraft(); DLG.mood = DLG.mood === t.dataset.v ? '' : t.dataset.v; dlgRender(); sfx('select'); break;
     case 'g-fbsend': fbSend(); break;
@@ -3671,7 +3690,7 @@ function worldKey(e) {
   return worldKeys(e);
 }
 
-/* @@file world.js */
+/* @@file engine/core/world.js */
 /* ================= the world registry: areas, links between them, routes, fast travel (refactor S2) =================
    Loaded right after game.js (it needs the `let` map globals TER/BLD/SOLID/NPCS/DECOR/MW/MH declared there);
    the area files (world/areas/*.js) and the link graph (world/links.js) come right after this one.
@@ -3695,8 +3714,8 @@ function worldKey(e) {
    routeTo(from, to) (app.js already has a `route`, the hash router) is a fewest-hops search over open links (then cost, then pri); objective() uses routeHint().
    Arriving anywhere (goArea: travel / enterMap / walking off an edge) marks g.visited and emits travel:arrive. */
 const MAPS = {};
-let CURMAP = 'village';
-const WORLD_START = 'village';
+let CURMAP = PACK.start.area;
+const WORLD_START = PACK.start.area;
 const LINKS = [];
 const SOLID_TILES = 'TowtFKXW', WALK_DECOR = ['boat', 'ferry', 'bunting', 'hen', 'fence2'];
 
@@ -4015,7 +4034,7 @@ function worldCheck() {
     if (m.parent) ok(MAPS[m.parent], `${id}: parent ${m.parent} is not an area`);
     const R = reach(id), near = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => R.has((x + dx) + ',' + (y + dy)));
     (m.NPCS || []).forEach(n => ok(near(n.x, n.y), `${id}: ${n.id} at ${n.x},${n.y} can't be reached from the spawn`));
-    SPOTS.filter(s => (s.m || 'village') === id).forEach(s => ok(s.k === 'glow' ? R.has(s.x + ',' + s.y) : near(s.x, s.y), `${id}: spot ${s.w} at ${s.x},${s.y} can't be reached`));
+    SPOTS.filter(s => (s.m || PACK.start.area) === id).forEach(s => ok(s.k === 'glow' ? R.has(s.x + ',' + s.y) : near(s.x, s.y), `${id}: spot ${s.w} at ${s.x},${s.y} can't be reached`));
     const R0 = reach(id, false); /* someone may stand on a doorstep: you talk to them there */
     (m.BLD || []).forEach(b => ok(R0.has(b.door + ',' + (b.y + b.h)), `${id}: the door of the building at ${b.x},${b.y} can't be reached`));
     /* no invisible walls: every edge tile you can walk to is an exit */
@@ -4051,7 +4070,7 @@ function worldCheck() {
   function ok2(c, m) { ok(c, m); return !!c; }
 }
 
-/* @@file world/areas/village.js */
+/* @@file games/nazar-tr/world/areas/village.js */
 /* Çamlıköy (chapter 1): the village, its lane, the square, the football field, the east side (Nermin's old house,
    the olive grove, the farm) and the beach. The terrain is the final grid (tools/map_dump.py); the people are game.js's
    village table (NPCS), plus Fadime and Yusuf (game7.js) and anyone a later file adds. */
@@ -4130,7 +4149,7 @@ defineArea({
 });
 useMap('village');
 
-/* @@file world/areas/liman.js */
+/* @@file games/nazar-tr/world/areas/liman.js */
 /* Limanlı (chapter 2): a harbor town. The lane comes in from the coast road at the west edge (0,7). */
 const LNPCS = [
   { id: 'erol2', x: 16, y: 5, name: 'Erol', sub: 'dolmuş driver', where: 'by the dolmuş at the top of the road', look: NPC.erol.look, role: NPC.erol.role },
@@ -4204,7 +4223,7 @@ defineArea({
   solid: { extra: [[1, 6]] }, /* the signpost by the west lane */
 });
 
-/* @@file world/areas/kadikoy.js */
+/* @@file games/nazar-tr/world/areas/kadikoy.js */
 /* Kadıköy (chapter 3, Istanbul): the market district, reached by ferry. Its decor with a `tier` appears at Level II. */
 const KNPCS = [
   { id: 'selim', x: 13, y: 18, name: 'Selim Bey', sub: 'Nermin’s brother · your trainer', where: 'on the quay by the benches', trainer: 1, look: { hair: '#d9d9de', shirt: '#7a4a6a', pants: '#3a3a44', skin: '#e9b896', stache: '#d9d9de', tie: '#e9a920' }, role: 'Selim, the learner’s great-uncle (Nermin’s younger brother), a warm retired literature teacher in Kadıköy who loves food, markets and long dinners' },
@@ -4278,7 +4297,7 @@ defineArea({
   stops: [{ kind: 'ferry', decor: 'ferry' }],
 });
 
-/* @@file world/areas/nhouse.js */
+/* @@file games/nazar-tr/world/areas/nhouse.js */
 /* inside Nermin's old house: a small room with her desk (painted by paintNermin, game15.js) */
 defineArea({
   id: 'nhouse', name: 'Nermin’in evi', desc: 'Nermin’s old house in Çamlıköy', spawn: [5, 7], parent: 'village', bg: '#2a1c12', paint: paintNermin, song: 'village', resources: {},
@@ -4301,7 +4320,7 @@ defineArea({
   ],
 });
 
-/* @@file world/areas/road.js */
+/* @@file games/nazar-tr/world/areas/road.js */
 /* the coast road (Sahil yolu) between Çamlıköy and Limanlı: pines on the hills, olive groves, a winding dirt road,
    the beach and the sea; tile K is a cliff rock. Landmarks, goats, look tags and painting are in road.js (ROAD). */
 const RNPCS = [
@@ -4366,7 +4385,7 @@ defineArea({
     [24, 10], [28, 10], [29, 10], [15, 11], [18, 11], [19, 11], [27, 11], [29, 11], [10, 12], [12, 12], [22, 12]] },
 });
 
-/* @@file world/links.js */
+/* @@file games/nazar-tr/world/links.js */
 /* the world's link graph: every way from one area to another (see world.js for the fields).
    post / lock: the waypost at each end (a painted signpost when it has a `dir`) and what it says while closed.
    Everything a link reads from other files (RIDE, BLOCK, ROAD_TXT, dolmusOk, qDone) is read when it's used, not now.
@@ -4418,7 +4437,7 @@ link({ id: 'road-e', kind: 'walk', from: 'road', to: 'liman', at: { road: [[47, 
   lock: { road: ['Henüz değil', 'Not yet — Çamlıköy needs you first'] },
   fast: true, cost: 2 });
 
-/* @@file chapters.js */
+/* @@file engine/core/chapters.js */
 /* ================= the chapter registry (stage S3): chapters, their cards, greeters, trainers, the book's sections =================
    A chapter is a stretch of the story: some areas (world.js), the quests that happen there, who greets you in the morning,
    who trains you, a card when you first arrive and a card when it ends. One defineChapter() per chapter, in chapters/<id>.js
@@ -4590,8 +4609,9 @@ function chapterCheck() {
   return P;
 }
 
-/* @@file game2.js */
-/* ================= v4: careers, words, Ek stones, Tarçın, boss ================= */
+/* @@file games/nazar-tr/activities/careers.js */
+/* ================= careers: who you are in Nazar (entrepreneur, musician, chef): the look, the career quests, Ali's q4 reply.
+   Loaded right before chapters/village/quests.js (QUESTS exists; the career quests go in before q6) ================= */
 const CAREERS = {
   ent: { t: 'Girişimci', en: 'Entrepreneur', blurb: 'Start a company and pitch investors in Istanbul.', goal: 'Pitch investors in Istanbul', look: { shirt: '#3b78d8', pack: '#e8833f' } },
   mus: { t: 'Müzisyen', en: 'Musician', blurb: 'Play your way from village weddings to a stage in Kadıköy.', goal: 'Play a concert in Kadıköy', look: { shirt: '#8e44ad', pack: '#9a6b42', hair: '#3a2418' } },
@@ -4617,12 +4637,20 @@ QUESTS.splice(QUESTS.findIndex(q => q.id === 'q6'), 0,
     open: ['Bu börek köyün en iyisi, biliyor musun?', 'This börek is the best in the village, you know?'], opts: [['Tarifinizi öğrenebilir miyim?', 'May I learn your recipe?', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Ne kadar?', 'How much?', 0]],
     win: ['Hmm… Sana söyleyeyim ama kimseye söyleme!', 'Hmm… I’ll tell you, but don’t tell anyone!'], nudge: ['Bir şey mi istiyorsun, evladım?', 'Do you want something, son?'],
     learn: [['Tarifinizi öğrenebilir miyim?', 'May I learn your recipe?'], ['Kimseye söyleme!', 'Don’t tell anyone!']], words: ['tarif'] });
+/* q4 (Ali asks what you do): your career's line and his answer, set when you open the quest (the `questPrep` hook, game.js openNpc) */
+hooks.on('questPrep', (q, g) => { if (q.id === 'q4') { const c = CAREER_Q4[g.career || 'ent']; q.opts[0] = [c[0], c[1], 1]; q.win = [c[2], c[3]]; } }, { id: 'careers:q4' });
+
+/* @@file games/nazar-tr/chapters/village/quests.js */
+/* ================= Çamlıköy's quests: the words each one gives, the boss and the stone, the word each encounter gives (ENCW). Loaded before engine/core/words.js ================= */
 const QW = { q1: ['ev'], q2: ['ekmek'], q3: ['çay'], q4: ['iş'], q5: ['telefon'], q6: ['otobüs', 'saat'], q7: ['mektup'], q8: ['bilet'] };
 QUESTS.forEach(q => { if (QW[q.id]) q.words = QW[q.id]; });
 const Q8 = QUESTS.find(q => q.id === 'q8');
 const Q7 = QUESTS.find(q => q.id === 'q7'); Q7.boss = 1;
 const Q5 = QUESTS.find(q => q.id === 'q5'); Q5.rune = 'lazim';
 const ENCW = { mehmet: 'fırın', ayse: 'börek', hasan: 'sağlık', ali: 'top', huseyin: 'hafta', kemal: 'balık', muhtar: 'misafir', erol: 'kutu' };
+
+/* @@file engine/core/words.js */
+/* ================= v4: words, Ek stones, boss (Tarçın: games/nazar-tr/activities/cat.js) (careers: games/nazar-tr/activities/careers.js) ================= */
 
 /* words */
 const Wd = (tr, en, pl, r, ch, o = {}) => ({ tr, en, pl, r, ch, ...o });
@@ -4693,7 +4721,7 @@ const ORBS = [
   { w: 'keyif', x: 10, y: 12, c: () => qDone('q3'), hint: 'after you’ve shared a tea' }, { w: 'yakamoz', x: 15, y: 26, c: () => level() >= 3, hint: 'when your nazar is stronger (Lv 3)' },
   { w: 'hüzün', x: 1, y: 23, c: () => qDone('q6'), hint: 'once you know the bus is leaving' }, { w: 'gönül', x: 13, y: 2, c: () => Object.keys(game().words || {}).length >= 20, hint: 'when you’ve caught 20 words' },
 ];
-const orbOpen = o => (o.m || 'village') === CURMAP && !caught(o.w) && (!o.c || o.c());
+const orbOpen = o => (o.m || PACK.start.area) === CURMAP && !caught(o.w) && (!o.c || o.c());
 function drawOrbs(x, cx, cy) {
   for (const o of ORBS) {
     if (!orbOpen(o)) continue;
@@ -4712,47 +4740,12 @@ function checkOrb(px, py) {
   DLG = { kind: 'catch', w }; dlgRender(); say(w.tr); return true;
 }
 
-/* Tarçın the cat */
-const CATROWS = ['...........o..o.', '...........oooo.', '.o.........oeoeo', '.o.........ooWoo', '..o.....ooooooo.', '..oooooooooWWo..', '..oDoooDoooWWo..', '..oooooooooooo..'];
-const CATLEG = ['...o.o....o.o...', '....o.o..o.o....'];
-const CATC = new Map();
-function catSprite(dir, f, sleep) {
-  const key = dir + f + (sleep ? 'z' : ''); if (CATC.has(key)) return CATC.get(key);
-  const pal = { o: '#e8913a', D: '#c06a22', W: '#fff3e3', e: sleep ? '#c06a22' : '#2b2230' };
-  let rows = [...CATROWS, CATLEG[f % 2]]; if (dir === 'left') rows = rows.map(r => [...r].reverse().join(''));
-  const G = [...Array(12)].map(() => Array(18).fill(null));
-  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') G[j + 2][i + 1] = pal[ch]; }));
-  const cv = document.createElement('canvas'); cv.width = 18; cv.height = 12; const x = cv.getContext('2d');
-  for (let y = 0; y < 12; y++) for (let i = 0; i < 18; i++) { let c = G[y][i]; if (!c) { const n = (G[y + 1] || [])[i] || G[y][i - 1] || G[y][i + 1] || (G[y - 1] || [])[i]; if (n) c = shade(n, .45); } if (c) { x.fillStyle = c; x.fillRect(i, y, 1, 1); } }
-  CATC.set(key, cv); return cv;
-}
-const CATHOME = { x: 6, y: 14 };
-function catStep(dt) {
-  const g = game(); if (!g.cat || !W) return;
-  const c = W.cat || (W.cat = { px: W.pl.px, py: W.pl.py, x: W.pl.x, y: W.pl.y, dir: 'right', anim: 0, trail: [] });
-  const tgt = c.trail.length > 1 ? c.trail[0] : null;
-  if (tgt) {
-    const gx = tgt[0] * 16, gy = tgt[1] * 16, dx = gx - c.px, dy = gy - c.py, d = Math.hypot(dx, dy), sp = 80 * dt;
-    if (d <= sp) { c.px = gx; c.py = gy; c.x = tgt[0]; c.y = tgt[1]; c.trail.shift(); } else { c.px += dx / d * sp; c.py += dy / d * sp; if (Math.abs(dx) > .5) c.dir = dx < 0 ? 'left' : 'right'; }
-    c.anim += dt; c.moving = true;
-  } else c.moving = false;
-}
-function catTrail(x, y) { if (!W || !W.cat) return; const t = W.cat.trail, l = t[t.length - 1]; if (!l || l[0] !== x || l[1] !== y) t.push([x, y]); if (t.length > 4) t.shift(); }
-function drawCat(x, cx, cy) {
-  const g = game();
-  if (!g.cat) { if (CURMAP !== 'village') return; const X = CATHOME.x * 16 - cx, Y = CATHOME.y * 16 - cy; x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(X + 3, Y + 13, 11, 2); x.drawImage(catSprite('right', 0, true), X - 1, Y + 3); if ((W.t * 1.5 | 0) % 3 === 0) { x.fillStyle = '#ffffff'; x.fillRect(X + 13, Y - 2, 2, 1); x.fillRect(X + 15, Y - 5, 3, 1); } return; }
-  const c = W.cat; if (!c) return;
-  const X = Math.round(c.px) - cx, Y = Math.round(c.py) - cy;
-  x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(X + 3, Y + 13, 11, 2);
-  x.drawImage(catSprite(c.dir, c.moving ? (c.anim * 8 | 0) % CATLEG.length : 0), X - 1, Y + 3);
-}
 function nearestOrbHint() {
   const p = W.pl, open = SPOTS.filter(s => s.m === CURMAP && spotLive(s)); if (!open.length) return null;
   const o = open.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0], dx = o.x - p.x, dy = o.y - p.y;
   const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? ['doğuda', 'to the east'] : ['batıda', 'to the west']) : (dy > 0 ? ['güneyde', 'to the south'] : ['kuzeyde', 'to the north']);
   return [`Nazarın titriyor… ${dir[0]} bir kelime var!`, `Your nazar is trembling… there’s a word ${dir[1]}!`];
 }
-const CAT_LINES = [['Miyav. Sıkıldım. Hadi bir şey yapalım.', 'Meow. I’m bored. Let’s do something.'], ['Hasan Amca’nın çayı güzel ama ben süt isterim.', 'Hasan Amca’s tea is nice, but I’d prefer milk.'], ['Köpekler mi? Onlardan korkmam. Pek.', 'Dogs? I’m not afraid of them. Much.'], ['Bir taş daha bulursan sana bir sır söylerim.', 'Find one more stone and I’ll tell you a secret.']];
 
 /* boss: the muhtar's interview */
 const BOSS = [
@@ -4800,17 +4793,6 @@ dialog('career', D => {
   return `<p class="lead">Choose your path</p><h2 style="font-size:26px;margin:2px 0 8px">Who are you in Turkey?</h2><p class="note" style="margin:0 0 10px">Hikâyeni biraz değiştirir · It changes some quests and the words you find.</p>
     <div class="careers">${Object.entries(CAREERS).map(([k, c]) => `<button data-act="g-career" data-v="${k}"><canvas class="pt" width="16" height="20" data-npc="me-${k}"></canvas><b>${esc(c.t)}</b><small>${esc(c.en)}</small><span>${esc(c.blurb)}</span></button>`).join('')}</div>`;
 });
-function dlgCatJoin(D) {
-  const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
-  return `<div class="dh"><canvas class="pt cat" width="18" height="12" data-cat="1"></canvas><div><b>Tarçın</b><small>a ginger street cat</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
-    <p class="story">The cat opens one eye. Your nazar glows — and somehow you understand her.</p>${line('Miyav! Nazarın parlıyor… Seninle geliyorum. Ben Tarçın.', 'Meow! Your nazar is glowing… I’m coming with you. I’m Tarçın.', showEn)}
-    <div class="opts"><button data-act="g-catjoin"><b>Hoş geldin, Tarçın!</b><small>Welcome, Tarçın!</small></button></div>`;
-}
-dialog('cat', D => {
-  const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
-  const h = nearestOrbHint(), l = rnd(CAT_LINES); return `<div class="dh"><canvas class="pt cat" width="18" height="12" data-cat="1"></canvas><div><b>Tarçın</b><small>your guide</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
-    ${line(...(h || l), showEn)}<p class="note">Next: ${esc(objective().text)}</p><div class="opts"><button data-act="g-sozdex"><b>Kelimelerim · My words</b><small>${Object.keys(game().words || {}).length}/${myWords().length} caught</small></button><button data-act="g-stones"><b>Ek stones</b><small>${runeCount()} grammar stones</small></button><button data-act="g-close"><b>Hadi gidelim</b><small>Let’s go</small></button></div>`;
-});
 dialog('catch', D => {
   const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
   const w = D.w; return `<div class="catch r${w.r}"><p class="lead">${['', 'Your nazar glows', 'A rare word!', 'A legendary word!'][w.r]}</p><div class="cw">${esc(w.tr)}</div>${spk(w.tr)}<p style="margin:6px 0">${esc(w.en)}</p>
@@ -4832,7 +4814,6 @@ dialog('rune', D => {
   const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
   const id = D.id; return `<div class="catch r3">${gem(id, 64)}<p class="lead">Ek stone earned</p><div class="cw" style="font-size:26px">${esc(RUNES[id])}</div><p style="margin:6px 0">${esc(ruleName(id))}</p><p class="note">${esc(E.RULE[id].a)}</p><button class="btn co wide" data-act="g-close">Harika!</button></div>`;
 });
-function paintCats() { document.querySelectorAll('canvas[data-cat]').forEach(c => { const x = c.getContext('2d'); x.clearRect(0, 0, 18, 12); x.drawImage(catSprite('right', 0), 0, 0); }); }
 
 /* sheets: word index and stones */
 function sheet(html) { let s = $('#sheet'); if (!s) { s = document.createElement('div'); s.id = 'sheet'; document.body.append(s); } s.innerHTML = `<div class="sh-bg" data-act="peek-close"></div><div class="sh" role="dialog" aria-modal="true">${html}<button class="btn line wide" style="margin-top:16px" data-act="peek-close">Close</button></div>`; s.hidden = false; paintPortraits(); if (VIEW === 'world') sfx('menu'); }
@@ -4919,8 +4900,126 @@ dialog('place', () => `<p class="lead">Skip what you know</p><h2 style="font-siz
 
 function seenList() { const g = game(), s = Object.keys(g.seenW || {}).filter(tr => !caught(tr) && WDX[tr]); return s.length ? `<p class="lead" style="margin:8px 0 4px">Seen — catch these next time</p><div class="wildl">${s.map(tr => `<span>${esc(tr)} <i>${esc(WDX[tr].en)}</i></span>`).join('')}</div>` : ''; }
 
-/* @@file game3.js */
-/* ================= Chapter 2: Limanlı ================= */
+/* @@file games/nazar-tr/activities/cat.js */
+/* ================= Tarçın, the village cat: she sits somewhere new each day, takes three days to trust you, then follows you and
+   points at words. Nazar-only: the engine reaches her through hooks (npcAt, frame, walked, drawSpots, poke, dlg:shown) and actions.
+   Loaded right after engine/core/words.js, before the chapters' story files (story.js fills CAT_LINES / CATSAY) ================= */
+/* Tarçın the cat */
+const CATROWS = ['...........o..o.', '...........oooo.', '.o.........oeoeo', '.o.........ooWoo', '..o.....ooooooo.', '..oooooooooWWo..', '..oDoooDoooWWo..', '..oooooooooooo..'];
+const CATLEG = ['...o.o....o.o...', '....o.o..o.o....'];
+const CATC = new Map();
+function catSprite(dir, f, sleep) {
+  const key = dir + f + (sleep ? 'z' : ''); if (CATC.has(key)) return CATC.get(key);
+  const pal = { o: '#e8913a', D: '#c06a22', W: '#fff3e3', e: sleep ? '#c06a22' : '#2b2230' };
+  let rows = [...CATROWS, CATLEG[f % 2]]; if (dir === 'left') rows = rows.map(r => [...r].reverse().join(''));
+  const G = [...Array(12)].map(() => Array(18).fill(null));
+  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') G[j + 2][i + 1] = pal[ch]; }));
+  const cv = document.createElement('canvas'); cv.width = 18; cv.height = 12; const x = cv.getContext('2d');
+  for (let y = 0; y < 12; y++) for (let i = 0; i < 18; i++) { let c = G[y][i]; if (!c) { const n = (G[y + 1] || [])[i] || G[y][i - 1] || G[y][i + 1] || (G[y - 1] || [])[i]; if (n) c = shade(n, .45); } if (c) { x.fillStyle = c; x.fillRect(i, y, 1, 1); } }
+  CATC.set(key, cv); return cv;
+}
+const CATHOME = { x: 6, y: 14 };
+function catStep(dt) {
+  const g = game(); if (!g.cat || !W) return;
+  const c = W.cat || (W.cat = { px: W.pl.px, py: W.pl.py, x: W.pl.x, y: W.pl.y, dir: 'right', anim: 0, trail: [] });
+  const tgt = c.trail.length > 1 ? c.trail[0] : null;
+  if (tgt) {
+    const gx = tgt[0] * 16, gy = tgt[1] * 16, dx = gx - c.px, dy = gy - c.py, d = Math.hypot(dx, dy), sp = 80 * dt;
+    if (d <= sp) { c.px = gx; c.py = gy; c.x = tgt[0]; c.y = tgt[1]; c.trail.shift(); } else { c.px += dx / d * sp; c.py += dy / d * sp; if (Math.abs(dx) > .5) c.dir = dx < 0 ? 'left' : 'right'; }
+    c.anim += dt; c.moving = true;
+  } else c.moving = false;
+}
+function catTrail(x, y) { if (!W || !W.cat) return; const t = W.cat.trail, l = t[t.length - 1]; if (!l || l[0] !== x || l[1] !== y) t.push([x, y]); if (t.length > 4) t.shift(); }
+function drawCat(x, cx, cy) {
+  const g = game();
+  if (!g.cat) { if (CURMAP !== 'village') return; const X = CATHOME.x * 16 - cx, Y = CATHOME.y * 16 - cy; x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(X + 3, Y + 13, 11, 2); x.drawImage(catSprite('right', 0, true), X - 1, Y + 3); if ((W.t * 1.5 | 0) % 3 === 0) { x.fillStyle = '#ffffff'; x.fillRect(X + 13, Y - 2, 2, 1); x.fillRect(X + 15, Y - 5, 3, 1); } return; }
+  const c = W.cat; if (!c) return;
+  const X = Math.round(c.px) - cx, Y = Math.round(c.py) - cy;
+  x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(X + 3, Y + 13, 11, 2);
+  x.drawImage(catSprite(c.dir, c.moving ? (c.anim * 8 | 0) % CATLEG.length : 0), X - 1, Y + 3);
+}
+const CAT_LINES = [['Miyav. Sıkıldım. Hadi bir şey yapalım.', 'Meow. I’m bored. Let’s do something.'], ['Hasan Amca’nın çayı güzel ama ben süt isterim.', 'Hasan Amca’s tea is nice, but I’d prefer milk.'], ['Köpekler mi? Onlardan korkmam. Pek.', 'Dogs? I’m not afraid of them. Much.'], ['Bir taş daha bulursan sana bir sır söylerim.', 'Find one more stone and I’ll tell you a secret.']];
+function dlgCatJoin(D) {
+  const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
+  return `<div class="dh"><canvas class="pt cat" width="18" height="12" data-cat="1"></canvas><div><b>Tarçın</b><small>a ginger street cat</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
+    <p class="story">The cat opens one eye. Your nazar glows — and somehow you understand her.</p>${line('Miyav! Nazarın parlıyor… Seninle geliyorum. Ben Tarçın.', 'Meow! Your nazar is glowing… I’m coming with you. I’m Tarçın.', showEn)}
+    <div class="opts"><button data-act="g-catjoin"><b>Hoş geldin, Tarçın!</b><small>Welcome, Tarçın!</small></button></div>`;
+}
+dialog('cat', D => {
+  const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
+  const h = nearestOrbHint(), l = rnd(CAT_LINES); return `<div class="dh"><canvas class="pt cat" width="18" height="12" data-cat="1"></canvas><div><b>Tarçın</b><small>your guide</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
+    ${line(...(h || l), showEn)}<p class="note">Next: ${esc(objective().text)}</p><div class="opts"><button data-act="g-sozdex"><b>Kelimelerim · My words</b><small>${Object.keys(game().words || {}).length}/${myWords().length} caught</small></button><button data-act="g-stones"><b>Ek stones</b><small>${runeCount()} grammar stones</small></button><button data-act="g-close"><b>Hadi gidelim</b><small>Let’s go</small></button></div>`;
+});
+function paintCats() { document.querySelectorAll('canvas[data-cat]').forEach(c => { const x = c.getContext('2d'); x.clearRect(0, 0, 18, 12); x.drawImage(catSprite('right', 0), 0, 0); }); }
+let CATD = '';
+/* Tarçın: a different spot each day, and she takes three days to trust you */
+const CATSPOTS = [[6, 14], [12, 20], [9, 9], [20, 16], [24, 8], [32, 16], [3, 19]];
+function catPlace() {
+  CATD = dkey(); if (game().cat) return;
+  const V = MAPS.village, ok = CATSPOTS.filter(([x, y]) => x < (V.w || 22) && !V.SOLID[y][x] && 'gfp'.includes(V.TER[y][x]) && !V.NPCS.some(n => n.x === x && n.y === y));
+  const [x, y] = ok[hash(CATD) % ok.length] || [6, 14]; CATHOME.x = x; CATHOME.y = y; CATNPC.x = x; CATNPC.y = y;
+}
+const CATSAY = [['Pisi pisi, gel!', 'Here kitty, come!'], ['Merhaba, güzel kedi!', 'Hello, pretty cat!'], ['Korkma, gel buraya.', 'Don’t be scared — come here.']];
+const CATBAD = [['Git buradan!', 'Go away!'], ['Bir çay, lütfen.', 'A tea, please.'], ['Ne kadar?', 'How much?']];
+/* winning the cat over; once she trusts you, her welcome card (game2.js) */
+dialog('catjoin', D => dlgCatTrust(D) || dlgCatJoin(D));
+function dlgCatTrust(D) {
+  if (D.kind !== 'catjoin') return '';
+  const g = game(), t = g.catT || 0; if (t >= 3 && !D.res) return '';
+  const head = `<div class="dh"><canvas class="pt cat" width="18" height="12" data-cat="1"></canvas><div><b>Kedi</b><small>a ginger street cat · trust ${[0, 1, 2].map(i => heartIcon(i < t)).join('')}</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>`;
+  if (D.res) return `${head}${D.res}<div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+  if (g.catDay === dkey()) return `${head}${line('Uyuyor. Yarın gel.', 'She’s curled up asleep in the sun. Come back tomorrow.', true)}${catTomorrow()}<div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+  const situ = ['A ginger cat watches you from a safe distance. Her tail twitches.', 'The ginger cat is back. She remembers you — and doesn’t run.', 'The cat trots over and sniffs your shoes.'][t];
+  const good = CATSAY[t], opts = D.order || (D.order = shuffle([good, CATBAD[t]]));
+  const typed = S.settings.typeReact && SAMPLE;
+  return `${head}<p class="story">${situ}</p><p class="lead">What do you say?</p>${typed ? typedBox(D, 'g-catsay') : `<div class="opts">${opts.map(o => `<button data-act="g-catsay" data-v="${esc(o[0])}"><b>${esc(o[0])}</b></button>`).join('')}</div>`}`;
+}
+async function catSay(text) {
+  const D = DLG, g = game(), t = g.catT || 0, good = CATSAY[t];
+  let ok = E.loose(text) === E.loose(good[0]);
+  if (!ok && S.settings.typeReact && SAMPLE) { D.busy = 1; dlgRender(); ok = (await judgeReply(`You meet a shy street cat and want her to come closer.`, '', good[0], text)).ok; D.busy = 0; }
+  else if (!ok && !CATBAD.some(b => E.loose(b[0]) === E.loose(text))) ok = E.sim ? E.sim(text, good[0]) > .7 : false;
+  g.catDay = dkey(); sfx(ok ? 'ok' : 'no');
+  if (ok) { g.catT = t + 1; say(good[0]); }
+  persistGame();
+  if (ok && g.catT >= 3) { DLG = { kind: 'catjoin' }; dlgRender(); say('Miyav!'); return; }
+  D.res = ok ? `${line('Sana yavaşça göz kırpıyor. Yarın gel!', `She blinks at you slowly — cat for “I like you” — then pads away. Trust ${g.catT}/3. Come back tomorrow.`, true)}${catTomorrow()}`
+    : `${line('Kaçtı! Yarın tekrar dene.', `She flattens her ears and bolts. “${good[0]}” would have worked better. Try again tomorrow.`, true)}${catTomorrow()}`;
+  dlgRender();
+}
+/* ---- the cat: where she'll be tomorrow (her spot is picked from the day, so we know it) ---- */
+function catSpot(dk) {
+  const V = MAPS.village, ok = CATSPOTS.filter(([x, y]) => x < (V.w || 22) && !V.SOLID[y][x] && 'gfp'.includes(V.TER[y][x]) && !V.NPCS.some(n => n.x === x && n.y === y));
+  return ok[hash(dk) % ok.length] || [6, 14];
+}
+function catTomorrow() {
+  if (game().cat) return '';
+  const d = new Date(); d.setDate(d.getDate() + 1);
+  const [x, y] = catSpot(dkey(d)), near = (MAPS.village.NPCS || []).filter(n => NPC[n.id]).sort((a, b) => (Math.abs(a.x - x) + Math.abs(a.y - y)) - (Math.abs(b.x - x) + Math.abs(b.y - y)))[0];
+  return near ? `<p class="note">Yarın ${esc(trGen(near.name))} yanında olur · Tomorrow she’ll be near ${esc(near.name)}.</p>` : '';
+}
+const CATNPC = { id: 'tarcin', x: 6, y: 14, cat: 1, name: 'Tarçın' };
+
+/* ---- the engine's hooks ---- */
+const catOpen = () => { DLG = { kind: 'cat' }; dlgRender(); say('Miyav?'); return true; };
+hooks.on('npcAt', (x, y) => CURMAP === 'village' && !game().cat && x === CATHOME.x && y === CATHOME.y ? CATNPC : undefined, { id: 'cat:home' });
+hooks.on('frame', dt => { if (CATD !== dkey()) catPlace(); catStep(dt); }, { id: 'cat:step' });
+hooks.on('walked', (x, y) => catTrail(x, y), { id: 'cat:trail' });
+/* her draw item goes first in the spots' list, where game.js's draw() had it */
+hooks.on('drawSpots', (list, x, cx, cy) => [{ y: game().cat && W.cat ? W.cat.py - 1 : CATHOME.y * 16 - 1, draw: () => drawCat(x, cx, cy) }, ...list], { order: 100, id: 'cat:draw' });
+hooks.on('poke', (tx, ty, how) => {
+  const c = game().cat && W.cat; if (!c) return;
+  if (how === 'tap' && Math.abs(c.x - tx) + Math.abs(c.y - ty) <= 0) return catOpen();
+  if (how === 'face' && Math.round(c.x) === tx && Math.round(c.y) === ty) return catOpen();
+  if (how === 'near' && Math.abs(Math.round(c.x) - tx) + Math.abs(Math.round(c.y) - ty) === 1) return catOpen();
+}, { id: 'cat:poke' });
+hooks.on('dlg:shown', () => paintCats(), { id: 'cat:portrait' });
+action('g-catsay', (a, t) => { catSay(t.dataset.v || ($('#gRe')?.value || '').trim()); });
+action('g-catjoin', () => { const g2 = game(); g2.cat = 1; persistGame(); W.cat = null; const w = catchWord('kedi', 'cat'); DLG = w ? { kind: 'catch', w } : null; if (DLG) dlgRender(); else closeDlg(); });
+
+/* @@file games/nazar-tr/chapters/liman/quests.js */
+/* ================= Chapter 2: Limanlı: its people's registration, the ride lines, quests (LQ), encounters, words, orbs, the daily
+   requests and the harbour's decor painter. Loaded right before engine/core/talk.js (which builds QMAP from QUESTS) ================= */
 /* MAPS, useMap and travel are in world.js; Limanlı's map and people (LNPCS) are in world/areas/liman.js */
 LNPCS.forEach(n => { NPC[n.id] = n; });
 /* trainerId / trainerPlace (who trains you where) are the chapter's trainer: chapters.js */
@@ -4986,7 +5085,6 @@ const LQ = [
     learn: [['Beni alırsanız…', 'If you take me…'], ['Bir çay borcum olur.', 'I’ll owe you a tea.'], ['Yarın sabah yedide burada ol!', 'Be here at seven tomorrow morning!']], words: ['vapur'], rune: 'conditional' },
 ];
 QUESTS.push(...LQ);
-const QMAP = Object.fromEntries(QUESTS.map(q => [q.id, q]));
 Object.assign(ENC, {
   zeynep: ['Zeynep shows you the view from your balcony.', 'Nasıl, beğendiniz mi?', ['Bayıldım!', 'Boş ver.', 'Geçmiş olsun.'], '“Bayıldım” — literally “I fainted” — means “I loved it.”'],
   fatma: ['Fatma Hanım slips a free lemon into your bag.', 'Al, bu da benden!', ['Çok naziksiniz, sağ olun!', 'Rica ederim.', 'Afiyet olsun!'], '“Çok naziksiniz” — you’re very kind — thanks a small gift.'],
@@ -5102,6 +5200,9 @@ function decor2(x, R, d, X, Y) {
   }
 }
 
+/* @@file engine/core/talk.js */
+/* ================= talking: QMAP, relationships and hearts, adaptive difficulty, look tags, the conversation's pieces ================= */
+const QMAP = Object.fromEntries(QUESTS.map(q => [q.id, q]));
 /* relationships: people remember you */
 const IDIOMS = {
   ayse: ['Damlaya damlaya göl olur.', 'Drop by drop, a lake forms.', 'Little by little, it adds up — like learning a language.'],
@@ -5278,7 +5379,7 @@ function openLog() {
   sheet(`<h2 style="font-size:24px">Conversation</h2><div class="logl">${D.msgs.map(m => m.who === 'npc' ? `<div class="lgn"><b>${esc(D.n.name)}</b><div class="row" style="flex-wrap:nowrap"><span class="trl" style="flex:1">${esc(m.tr)}</span>${spk(m.tr)}</div><small class="mute">${esc(m.en || '')}</small></div>` : `<div class="lgm"><b>Sen</b><span>${esc(m.tr)}</span>${m.fix ? `<small>✎ ${esc(m.fix.better)}</small>` : ''}</div>`).join('')}</div>`);
 }
 
-/* @@file game4.js */
+/* @@file engine/core/beats.js */
 /* ================= v6: a real game — story, pouch, energy, wild words, no tabs ================= */
 /* ---- story ---- */
 const STORY = [
@@ -5481,7 +5582,7 @@ function dlgPMenu() {
   const g = game(), tiles = [
     ['g-sozdex', 'Kese', `${pouchWords().length}/${pouchCap()} wild${restlessWords().length ? ` · ${restlessWords().length} missed you` : ''} · ${Object.keys(g.words || {}).length} found`],
     ['g-phr', 'Sözlerim', `${(g.phr || []).length} phrases you’ve learned`],
-    ['g-book', 'Nermin’in Kitabı', bookTileSub()],
+    ['g-book', BRAND.book[0], bookTileSub()],
     ['g-stones', 'Ek Taşları', `${runeCount()} stones`],
     ['g-bag', 'Günlük', 'Quests, people, level'],
     ['g-nazar', 'Nazar', 'Review what’s due'],
@@ -5526,7 +5627,7 @@ function chatTopic(id) {
 }
 const chatDone = id => { const g = game(); return !!(g.daily && g.daily.k === dkey() && g.daily.done.includes('chat:' + id)); };
 
-/* @@file game5.js */
+/* @@file games/nazar-tr/chapters/istanbul/istanbul.js */
 /* ================= Chapter 3: Istanbul — districts you choose, each with levels ================= */
 /* Themes follow what a learner needs most, in this order. */
 const DISTRICTS = [
@@ -5705,17 +5806,58 @@ function decor3(x, R, d, X, Y) {
   if (d.k === 'bunting') { const cols = ['#e0533a', '#f1c40f', '#2f9fd0', '#2fa05a', '#ffffff']; for (let k = 0; k < 20 * 16; k += 2) R(X + k, Y - 10 + Math.round(Math.sin(k / 26) * 3), 2, 1, '#5b3a24'); for (let k = 4, c = 0; k < 20 * 16; k += 10, c++) { const yy = Y - 9 + Math.round(Math.sin(k / 26) * 3); R(X + k, yy, 5, 2, cols[c % 5]); R(X + k + 1, yy + 2, 3, 2, cols[c % 5]); R(X + k + 2, yy + 4, 1, 1, cols[c % 5]); } }
 }
 
-/* @@file game6.js */
-/* ================= onboarding: a real opening, and tips the first time things happen ================= */
-const LETTER = [
-  ['Sevgili torunum,', 'My dear grandchild,'],
-  ['Ben Çamlıköy’de doğdum. Orada bir kitap yazdım: Kelimeler Kitabı.', 'I was born in Çamlıköy. There I wrote a book: the Book of Words.'],
-  ['Bir gün büyük bir fırtına çıktı. Kitabın sayfaları uçtu, kelimeler her yere dağıldı.', 'One day a great storm came. The pages flew away, and the words scattered everywhere.'],
-  ['Sana nazar boncuğumu bırakıyorum. Kelimeleri bulmana yardım edecek.', 'I’m leaving you my nazar bead. It will help you find the words.'],
-  ['Çamlıköy’e git. Kelimelerimi bul.', 'Go to Çamlıköy. Find my words.'],
-  ['Seni seven babaannen, Nermin', 'With love, your grandmother, Nermin'],
+/* @@file games/nazar-tr/chapters/village/east.js */
+/* ================= a bigger Çamlıköy: the east side — Nermin’s old house, the olive grove, the farm ================= */
+/* the east side's terrain, houses and decor are in world/areas/village.js; Nermin's door is a link (world/links.js) */
+const VNPCS = [
+  { id: 'fadime', x: 31, y: 20, name: 'Fadime Nine', sub: 'farmer · knew Nermin', where: 'at the farm in the southeast', look: { scarf: '#c0392b', shirt: '#6b8e23', apron: '#f4f1ea', pants: '#4a4a55', skin: '#e2a87f' }, role: 'an elderly farmer (Fadime Nine) who grew up with Nermin; generous, always feeding people, fond of proverbs' },
+  { id: 'yusuf', x: 31, y: 5, name: 'Yusuf', sub: 'arıcı · beekeeper', where: 'by the beehives on the hill, east of the lane', look: { hat: '#f1e6c8', hair: '#3a2a1e', shirt: '#e9d8a6', pants: '#6b5a3a', skin: '#d99c74' }, role: 'a shy young beekeeper (arıcı) who sells thyme honey and knows every flower on the hill' },
 ];
-const NAZAR = `<svg class="nazar" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1f4fa8"/><circle cx="20" cy="20" r="13.5" fill="#fff"/><circle cx="20" cy="20" r="9" fill="#7cc4ff"/><circle cx="20" cy="20" r="4.6" fill="#111"/><circle cx="16" cy="15" r="2.4" fill="#fff" opacity=".85"/></svg>`;
+MAPS.village.NPCS.push(...VNPCS); VNPCS.forEach(n => { NPC[n.id] = n; });
+WORDS.push(Wd('kuş', 'bird', 'birds', 1, 'C'), Wd('kelebek', 'butterfly', 'butterflies', 1, 'C', { soft: 1 }), Wd('arı', 'bee', 'bees', 1, 'C'), Wd('bal', 'honey', '', 1, 'M'),
+  Wd('yumurta', 'egg', 'eggs', 1, 'C'), Wd('tavuk', 'chicken', 'chickens', 1, 'C', { soft: 1 }), Wd('bahçe', 'garden', 'gardens', 1, 'C'), Wd('göl', 'pond, lake', 'ponds', 1, 'C'),
+  Wd('inek', 'cow', 'cows', 1, 'C', { soft: 1 }), Wd('kavanoz', 'jar', 'jars', 1, 'C'), Wd('hasret', 'longing for someone or somewhere you love', '', 3, 'L'));
+['kuş', 'kelebek', 'arı', 'bal', 'yumurta', 'tavuk', 'bahçe', 'göl', 'inek', 'kavanoz', 'hasret'].forEach(w => { WDX[w] = WORDS.find(x => x.tr === w); });
+const VSPOTS = [{ m: 'village', k: 'basket', x: 24, y: 21, w: 'tavuk' }, { m: 'village', k: 'pot', x: 34, y: 6, w: 'bal' }, { m: 'village', k: 'rock', x: 30, y: 14, w: 'göl' }, { m: 'village', k: 'basket', x: 27, y: 16, w: 'bahçe' }];
+SPOTS.push(...VSPOTS); VSPOTS.forEach(s => { MAPS.village.SOLID[s.y][s.x] = true; });
+GPOOL.village.push('kuş', 'kelebek');
+QUESTS.push(
+  { id: 'qf1', side: 1, npc: 'fadime', after: ['q1'], lv: 1, xp: 90, title: 'Nermin', goal: 'Fadime Nine grew up with Nermin. Ask her what Nermin was like as a girl.', success: 'the learner asked what Nermin was like (e.g. Nermin nasıl biriydi? / çocukken) and reacted to the answer',
+    open: ['Sen Nermin’in torunu musun? Gözlerin aynı!', 'Are you Nermin’s grandchild? You have the same eyes!'],
+    opts: [['Evet! Nermin çocukken nasıl biriydi?', 'Yes! What was Nermin like as a child?', 1], ['Gözlerim kahverengi.', 'My eyes are brown.', 0], ['Çiftlik güzel.', 'The farm is nice.', 0]],
+    win: ['Çok meraklıydı! Her duyduğu kelimeyi bir deftere yazardı. Sen de ona benziyorsun.', 'She was so curious! She wrote every word she heard in a notebook. You take after her.'],
+    nudge: ['Ne öğrenmek istersin, evladım?', 'What would you like to know, child?'],
+    learn: [['Nasıl biriydi?', 'What was she like?'], ['Çocukken', 'As a child'], ['Ona benziyorsun.', 'You take after her.']], words: ['yumurta'] },
+  { id: 'qf2', side: 1, npc: 'yusuf', after: ['q3'], lv: 2, xp: 100, title: 'Bal', goal: 'Buy a jar of honey from Yusuf: ask which honey is best and how much a jar costs.', success: 'the learner asked which honey is best (or what kinds there are) and the price of a jar (kavanoz)',
+    open: ['Merhaba… Bal ister misiniz?', 'Hi… Would you like some honey?'],
+    opts: [['Evet, hangi bal en iyisi? Bir kavanoz kaç lira?', 'Yes, which honey is best? How much is a jar?', 1], ['Arılardan korkuyorum.', 'I’m afraid of bees.', 0], ['Bal tatlı.', 'Honey is sweet.', 0]],
+    win: ['Kekik balı en iyisi. Bir kavanoz iki yüz lira… ama size yüz seksen olsun.', 'Thyme honey is the best. A jar is two hundred lira… but for you, one-eighty.'],
+    nudge: ['Hangi bal? Kaç kavanoz?', 'Which honey? How many jars?'],
+    learn: [['Hangisi en iyisi?', 'Which one is best?'], ['Bir kavanoz kaç lira?', 'How much is a jar?'], ['Size … olsun.', 'For you, let’s say …']], words: ['kavanoz'] });
+['qf1', 'qf2'].forEach(id => { QMAP[id] = QUESTS.find(q => q.id === id); });
+Object.assign(ENC, {
+  fadime: ['Fadime Nine hands you an egg, still warm from the coop.', 'Al, daha sıcacık!', ['Eline sağlık, Fadime Nine!', 'Geçmiş olsun!', 'Hoş bulduk!'], '“Eline sağlık” thanks anyone for something they made or gave with their hands.'],
+  yusuf: ['A bee lands on Yusuf’s nose. He doesn’t even blink.', 'Korkma, sokmaz.', ['Vay, çok cesursun!', 'Afiyet olsun!', 'Kolay gelsin!'], '“Cesur” — brave.'],
+});
+Object.assign(ENCW, { fadime: 'inek', yusuf: 'arı' });
+Object.assign(AMB, { fadime: ['Gel evladım, bir ayran iç.', 'Come, child, have an ayran.'], yusuf: ['Bu bal kekik balı. Tadına bakın.', 'This is thyme honey. Have a taste.'] });
+Object.assign(REST, { fadime: ['Ayran iç', 'Drink an ayran', 2], yusuf: ['Biraz bal ye', 'Have a spoonful of honey', 2] });
+Object.assign(IDIOMS, { fadime: ['Ne ekersen onu biçersin.', 'You reap what you sow.', 'What you put in is what you get out.'], yusuf: ['Bal tutan parmağını yalar.', 'Whoever handles honey licks their fingers.', 'Those close to good things get a taste.'] });
+Object.assign(LOOK, { hive: ['arı kovanı', 'beehive', '', ''], hen: ['tavuk', 'chicken', '', ''] });
+STORY.push({ id: 'nhouse', n: 'ayse', when: () => !!game().nhouse && CURMAP === 'village', pages: [
+  ['nar', 'Nermin’s old house. The shutters are nailed shut and the paint is peeling. Under the doormat: a folded page, in her handwriting.'],
+  ['nar', '<span class="trl" style="font-size:20px">“Kelimeler insanı insana bağlar.”</span><br><span class="mute">Words bind people to one another.</span>'],
+  ['nar', 'One word on the page glows: <b>hasret</b> — longing for someone or somewhere you love. It slips into your pouch.'] ],
+  after: () => { catchWord('hasret', 'story'); hud(); } });
+DECOR_PAINT.hive = DECOR_PAINT.hen = DECOR_PAINT.fence2 = decor4;
+function decor4(x, R, d, X, Y) {
+  if (d.k === 'hive') { x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(X + 2, Y + 13, 12, 3); R(X + 3, Y + 3, 10, 10, '#e9c46a'); R(X + 3, Y + 6, 10, 1, '#b8862f'); R(X + 3, Y + 9, 10, 1, '#b8862f'); R(X + 2, Y + 1, 12, 3, '#8a5a36'); R(X + 7, Y + 10, 2, 2, '#3b2a20'); R(X + 3, Y + 12, 10, 1, '#8a5a36'); }
+  if (d.k === 'hen') { R(X + 5, Y + 7, 7, 5, '#ffffff'); R(X + 10, Y + 5, 3, 3, '#ffffff'); R(X + 11, Y + 4, 2, 1, '#e0533a'); R(X + 13, Y + 6, 1, 1, '#f1c40f'); R(X + 11, Y + 6, 1, 1, '#2b2230'); R(X + 4, Y + 8, 2, 3, '#e8e2d6'); R(X + 7, Y + 12, 1, 2, '#f1c40f'); R(X + 10, Y + 12, 1, 2, '#f1c40f'); }
+  if (d.k === 'fence2') { for (let k = 0; k < 6 * 16; k += 6) R(X + k, Y + 4, 2, 10, '#c9a36a'); R(X, Y + 6, 5 * 16, 2, '#a07850'); R(X, Y + 11, 5 * 16, 2, '#a07850'); }
+}
+
+/* @@file engine/core/onboarding.js */
+/* ================= onboarding: a real opening, and tips the first time things happen (the letter and the logo: games/<id>/branding/) ================= */
 function dlgIntro(D) {
   const p = D.page || 0;
   if (p === 0) return `<div class="plate solo">Bir mektup · A letter</div><div class="letter"><div class="ll lh"><span>Türkçe</span><small>English</small></div>${LETTER.map(([tr, en], i) => `<div class="ll ${i === LETTER.length - 1 ? 'sig' : ''}"><span class="trl">${esc(tr)}</span><small>${esc(en)}</small></div>`).join('')}</div><div class="row end">${spk(LETTER.map(l => l[0]).join(' '))}<button class="btn co" data-act="g-ipage">Devam ▶</button></div>`;
@@ -5778,57 +5920,7 @@ function layoutTip() {
   wrap.classList.toggle('tipping', on);
 }
 
-/* @@file game7.js */
-/* ================= a bigger Çamlıköy: the east side — Nermin’s old house, the olive grove, the farm ================= */
-/* the east side's terrain, houses and decor are in world/areas/village.js; Nermin's door is a link (world/links.js) */
-const VNPCS = [
-  { id: 'fadime', x: 31, y: 20, name: 'Fadime Nine', sub: 'farmer · knew Nermin', where: 'at the farm in the southeast', look: { scarf: '#c0392b', shirt: '#6b8e23', apron: '#f4f1ea', pants: '#4a4a55', skin: '#e2a87f' }, role: 'an elderly farmer (Fadime Nine) who grew up with Nermin; generous, always feeding people, fond of proverbs' },
-  { id: 'yusuf', x: 31, y: 5, name: 'Yusuf', sub: 'arıcı · beekeeper', where: 'by the beehives on the hill, east of the lane', look: { hat: '#f1e6c8', hair: '#3a2a1e', shirt: '#e9d8a6', pants: '#6b5a3a', skin: '#d99c74' }, role: 'a shy young beekeeper (arıcı) who sells thyme honey and knows every flower on the hill' },
-];
-MAPS.village.NPCS.push(...VNPCS); VNPCS.forEach(n => { NPC[n.id] = n; });
-WORDS.push(Wd('kuş', 'bird', 'birds', 1, 'C'), Wd('kelebek', 'butterfly', 'butterflies', 1, 'C', { soft: 1 }), Wd('arı', 'bee', 'bees', 1, 'C'), Wd('bal', 'honey', '', 1, 'M'),
-  Wd('yumurta', 'egg', 'eggs', 1, 'C'), Wd('tavuk', 'chicken', 'chickens', 1, 'C', { soft: 1 }), Wd('bahçe', 'garden', 'gardens', 1, 'C'), Wd('göl', 'pond, lake', 'ponds', 1, 'C'),
-  Wd('inek', 'cow', 'cows', 1, 'C', { soft: 1 }), Wd('kavanoz', 'jar', 'jars', 1, 'C'), Wd('hasret', 'longing for someone or somewhere you love', '', 3, 'L'));
-['kuş', 'kelebek', 'arı', 'bal', 'yumurta', 'tavuk', 'bahçe', 'göl', 'inek', 'kavanoz', 'hasret'].forEach(w => { WDX[w] = WORDS.find(x => x.tr === w); });
-const VSPOTS = [{ m: 'village', k: 'basket', x: 24, y: 21, w: 'tavuk' }, { m: 'village', k: 'pot', x: 34, y: 6, w: 'bal' }, { m: 'village', k: 'rock', x: 30, y: 14, w: 'göl' }, { m: 'village', k: 'basket', x: 27, y: 16, w: 'bahçe' }];
-SPOTS.push(...VSPOTS); VSPOTS.forEach(s => { MAPS.village.SOLID[s.y][s.x] = true; });
-GPOOL.village.push('kuş', 'kelebek');
-QUESTS.push(
-  { id: 'qf1', side: 1, npc: 'fadime', after: ['q1'], lv: 1, xp: 90, title: 'Nermin', goal: 'Fadime Nine grew up with Nermin. Ask her what Nermin was like as a girl.', success: 'the learner asked what Nermin was like (e.g. Nermin nasıl biriydi? / çocukken) and reacted to the answer',
-    open: ['Sen Nermin’in torunu musun? Gözlerin aynı!', 'Are you Nermin’s grandchild? You have the same eyes!'],
-    opts: [['Evet! Nermin çocukken nasıl biriydi?', 'Yes! What was Nermin like as a child?', 1], ['Gözlerim kahverengi.', 'My eyes are brown.', 0], ['Çiftlik güzel.', 'The farm is nice.', 0]],
-    win: ['Çok meraklıydı! Her duyduğu kelimeyi bir deftere yazardı. Sen de ona benziyorsun.', 'She was so curious! She wrote every word she heard in a notebook. You take after her.'],
-    nudge: ['Ne öğrenmek istersin, evladım?', 'What would you like to know, child?'],
-    learn: [['Nasıl biriydi?', 'What was she like?'], ['Çocukken', 'As a child'], ['Ona benziyorsun.', 'You take after her.']], words: ['yumurta'] },
-  { id: 'qf2', side: 1, npc: 'yusuf', after: ['q3'], lv: 2, xp: 100, title: 'Bal', goal: 'Buy a jar of honey from Yusuf: ask which honey is best and how much a jar costs.', success: 'the learner asked which honey is best (or what kinds there are) and the price of a jar (kavanoz)',
-    open: ['Merhaba… Bal ister misiniz?', 'Hi… Would you like some honey?'],
-    opts: [['Evet, hangi bal en iyisi? Bir kavanoz kaç lira?', 'Yes, which honey is best? How much is a jar?', 1], ['Arılardan korkuyorum.', 'I’m afraid of bees.', 0], ['Bal tatlı.', 'Honey is sweet.', 0]],
-    win: ['Kekik balı en iyisi. Bir kavanoz iki yüz lira… ama size yüz seksen olsun.', 'Thyme honey is the best. A jar is two hundred lira… but for you, one-eighty.'],
-    nudge: ['Hangi bal? Kaç kavanoz?', 'Which honey? How many jars?'],
-    learn: [['Hangisi en iyisi?', 'Which one is best?'], ['Bir kavanoz kaç lira?', 'How much is a jar?'], ['Size … olsun.', 'For you, let’s say …']], words: ['kavanoz'] });
-['qf1', 'qf2'].forEach(id => { QMAP[id] = QUESTS.find(q => q.id === id); });
-Object.assign(ENC, {
-  fadime: ['Fadime Nine hands you an egg, still warm from the coop.', 'Al, daha sıcacık!', ['Eline sağlık, Fadime Nine!', 'Geçmiş olsun!', 'Hoş bulduk!'], '“Eline sağlık” thanks anyone for something they made or gave with their hands.'],
-  yusuf: ['A bee lands on Yusuf’s nose. He doesn’t even blink.', 'Korkma, sokmaz.', ['Vay, çok cesursun!', 'Afiyet olsun!', 'Kolay gelsin!'], '“Cesur” — brave.'],
-});
-Object.assign(ENCW, { fadime: 'inek', yusuf: 'arı' });
-Object.assign(AMB, { fadime: ['Gel evladım, bir ayran iç.', 'Come, child, have an ayran.'], yusuf: ['Bu bal kekik balı. Tadına bakın.', 'This is thyme honey. Have a taste.'] });
-Object.assign(REST, { fadime: ['Ayran iç', 'Drink an ayran', 2], yusuf: ['Biraz bal ye', 'Have a spoonful of honey', 2] });
-Object.assign(IDIOMS, { fadime: ['Ne ekersen onu biçersin.', 'You reap what you sow.', 'What you put in is what you get out.'], yusuf: ['Bal tutan parmağını yalar.', 'Whoever handles honey licks their fingers.', 'Those close to good things get a taste.'] });
-Object.assign(LOOK, { hive: ['arı kovanı', 'beehive', '', ''], hen: ['tavuk', 'chicken', '', ''] });
-STORY.push({ id: 'nhouse', n: 'ayse', when: () => !!game().nhouse && CURMAP === 'village', pages: [
-  ['nar', 'Nermin’s old house. The shutters are nailed shut and the paint is peeling. Under the doormat: a folded page, in her handwriting.'],
-  ['nar', '<span class="trl" style="font-size:20px">“Kelimeler insanı insana bağlar.”</span><br><span class="mute">Words bind people to one another.</span>'],
-  ['nar', 'One word on the page glows: <b>hasret</b> — longing for someone or somewhere you love. It slips into your pouch.'] ],
-  after: () => { catchWord('hasret', 'story'); hud(); } });
-DECOR_PAINT.hive = DECOR_PAINT.hen = DECOR_PAINT.fence2 = decor4;
-function decor4(x, R, d, X, Y) {
-  if (d.k === 'hive') { x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(X + 2, Y + 13, 12, 3); R(X + 3, Y + 3, 10, 10, '#e9c46a'); R(X + 3, Y + 6, 10, 1, '#b8862f'); R(X + 3, Y + 9, 10, 1, '#b8862f'); R(X + 2, Y + 1, 12, 3, '#8a5a36'); R(X + 7, Y + 10, 2, 2, '#3b2a20'); R(X + 3, Y + 12, 10, 1, '#8a5a36'); }
-  if (d.k === 'hen') { R(X + 5, Y + 7, 7, 5, '#ffffff'); R(X + 10, Y + 5, 3, 3, '#ffffff'); R(X + 11, Y + 4, 2, 1, '#e0533a'); R(X + 13, Y + 6, 1, 1, '#f1c40f'); R(X + 11, Y + 6, 1, 1, '#2b2230'); R(X + 4, Y + 8, 2, 3, '#e8e2d6'); R(X + 7, Y + 12, 1, 2, '#f1c40f'); R(X + 10, Y + 12, 1, 2, '#f1c40f'); }
-  if (d.k === 'fence2') { for (let k = 0; k < 6 * 16; k += 6) R(X + k, Y + 4, 2, 10, '#c9a36a'); R(X, Y + 6, 5 * 16, 2, '#a07850'); R(X, Y + 11, 5 * 16, 2, '#a07850'); }
-}
-
-/* @@file game8.js */
+/* @@file engine/core/keys.js */
 /* ================= keyboard: hold arrows/WASD to walk, Space/Enter to act, arrows + Enter in every dialog ================= */
 const KB = (() => { try { return matchMedia('(hover: hover) and (pointer: fine)').matches; } catch (e) { return false; } })();
 if (KB) Object.assign(TIPS, {
@@ -5887,8 +5979,7 @@ function interact() {
   const p = W.pl; if (p.path.length) return;
   const [fx, fy] = FACEV[p.face] || [0, 1], tx = p.x + fx, ty = p.y + fy;
   const ro = roomObjAt(tx, ty); if (ro) { if (ro.k === 'desk') { openNpc(NPC.desk); return afterAct(); } showLook(ro.k, tx, ty); return; }
-  const c = game().cat && W.cat;
-  if (c && Math.round(c.x) === tx && Math.round(c.y) === ty) { DLG = { kind: 'cat' }; dlgRender(); say('Miyav?'); return afterAct(); }
+  if (hooks.first('poke', tx, ty, 'face')) return afterAct();
   const n = npcAt(tx, ty); if (n) { openNpc(n); return afterAct(); }
   if (glowHere(p)) return afterAct();
   const s = spotAt(tx, ty); if (s) { searchSpot(s); return afterAct(); }
@@ -5898,7 +5989,7 @@ function interact() {
   if (th) { showLook(th, tx, ty); return; }
   const near = NPCS.find(m => adj(m, p.x, p.y));
   if (near) { p.face = faceOf([near.x - p.x, near.y - p.y]); openNpc(near); return afterAct(); }
-  if (c && Math.abs(Math.round(c.x) - p.x) + Math.abs(Math.round(c.y) - p.y) === 1) { DLG = { kind: 'cat' }; dlgRender(); say('Miyav?'); return afterAct(); }
+  if (hooks.first('poke', p.x, p.y, 'near')) return afterAct();
 }
 
 /* dialogs, menus and pages: arrows move a highlight, Space/Enter picks, 1–9 picks an answer, Esc backs out */
@@ -5991,7 +6082,7 @@ function navKey(e) {
 /* a dialog that pops up on its own (tall grass, a story beat) gets a highlighted default too */
 if (KB) { let qd = 0; new MutationObserver(() => { if (qd) return; qd = requestAnimationFrame(() => { qd = 0; if (DLG || sheetOpen()) autoFocus(); }); }).observe(document.body, { childList: true, subtree: true }); }
 
-/* @@file game9.js */
+/* @@file engine/core/bye.js */
 /* ================= conversation rank: every reply you write earns 1–3 stars; the whole chat gets a letter ================= */
 const myScores = D => (D.msgs || []).filter(m => m.who === 'me' && m.score).map(m => m.score);
 /* lines you said from the reply ideas don't count against you: the rank is only about lines in your own words */
@@ -6025,8 +6116,8 @@ function dlgBye(D) {
   return `${dhead(D.n)}${D.wrapped ? line('Görüşürüz!', 'See you!', true) : (b => line(storyTok(b[0]), storyTok(b[1]), true))(vline(D.n, 'bye', ['Güle güle! Yine bekleriz.', 'Bye! Come again.']))}<div class="qdone"><p class="qd-t">Conversation</p>${rankCard(D)}<div class="qd-r">${D.rbonus ? `<span>+${D.rbonus} XP</span>` : ''}${open ? '<span>Quest still open — come back anytime</span>' : ''}</div></div><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`;
 }
 
-/* @@file game10.js */
-/* ================= less hand-holding: learn from the town, hidden goals, a shy cat, typed reactions ================= */
+/* @@file engine/core/teach.js */
+/* ================= less hand-holding: learn from the town, hidden goals, typed reactions ================= */
 /* what each villager can teach you for a quest — short pieces you can build your answer from */
 const TEACH = {
   q1: [['Merhaba!', 'Hello!'], ['Benim adım ___.', 'My name is ___.'], ['___’dan geliyorum.', 'I’m from ___. (lit. “I come from”)']],
@@ -6062,7 +6153,7 @@ const taughtOf = q => ((game().taught || {})[q.id] || []);
    The older TEACH lists; teachNext (story_engine.js) asks this when a quest has no PIECES. */
 function teachLegacy(n) {
   const o = objective(), here = (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP;
-  if (!n || !o.q || o.done || o.gated || o.travel || !o.npc || o.npc === n.id || !NPC[o.npc] || (o.q.map || 'village') !== here) return null;
+  if (!n || !o.q || o.done || o.gated || o.travel || !o.npc || o.npc === n.id || !NPC[o.npc] || (o.q.map || PACK.start.area) !== here) return null;
   const who = NPC[o.npc], q = o.q, list = teachFor(q) || [], have = taughtOf(q);
   if (q.side || !['open', 'give'].includes(questState(q)) || !list.length) return null;
   const i = list.findIndex((_, k) => !have.includes(k)); if (i < 0) return null;
@@ -6093,52 +6184,16 @@ function notesFor(q, have = taughtOf(q)) {
 const showGoal = D => D.kind === 'quest' && (qStuck(D.q) || D.hint || (D.msgs || []).filter(m => m.who === 'me').length >= 2 || D.q.chat || D.q.daily);
 
 /* the quest pill only shows up when you’ve been wandering a while */
-let OBJK = '', IDLE = 0, PT = 0, CATD = '';
+let OBJK = '', IDLE = 0, PT = 0;
 function pillTick(dt) {
   if (!DLG) IDLE += dt;
   PT += dt; if (PT < 1) return; PT = 0;
   const o = objective(), k = (o.q && o.q.id) || o.text;
   if (k !== OBJK) { OBJK = k; IDLE = 0; hud(); }
   if (IDLE >= 75 && IDLE < 76.2) hud();
-  if (CATD !== dkey()) catPlace();
 }
 const pillOn = () => IDLE >= 75;
 
-/* Tarçın: a different spot each day, and she takes three days to trust you */
-const CATSPOTS = [[6, 14], [12, 20], [9, 9], [20, 16], [24, 8], [32, 16], [3, 19]];
-function catPlace() {
-  CATD = dkey(); if (game().cat) return;
-  const V = MAPS.village, ok = CATSPOTS.filter(([x, y]) => x < (V.w || 22) && !V.SOLID[y][x] && 'gfp'.includes(V.TER[y][x]) && !V.NPCS.some(n => n.x === x && n.y === y));
-  const [x, y] = ok[hash(CATD) % ok.length] || [6, 14]; CATHOME.x = x; CATHOME.y = y; CATNPC.x = x; CATNPC.y = y;
-}
-const CATSAY = [['Pisi pisi, gel!', 'Here kitty, come!'], ['Merhaba, güzel kedi!', 'Hello, pretty cat!'], ['Korkma, gel buraya.', 'Don’t be scared — come here.']];
-const CATBAD = [['Git buradan!', 'Go away!'], ['Bir çay, lütfen.', 'A tea, please.'], ['Ne kadar?', 'How much?']];
-/* winning the cat over; once she trusts you, her welcome card (game2.js) */
-dialog('catjoin', D => dlgCatTrust(D) || dlgCatJoin(D));
-function dlgCatTrust(D) {
-  if (D.kind !== 'catjoin') return '';
-  const g = game(), t = g.catT || 0; if (t >= 3 && !D.res) return '';
-  const head = `<div class="dh"><canvas class="pt cat" width="18" height="12" data-cat="1"></canvas><div><b>Kedi</b><small>a ginger street cat · trust ${[0, 1, 2].map(i => heartIcon(i < t)).join('')}</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>`;
-  if (D.res) return `${head}${D.res}<div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
-  if (g.catDay === dkey()) return `${head}${line('Uyuyor. Yarın gel.', 'She’s curled up asleep in the sun. Come back tomorrow.', true)}${catTomorrow()}<div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
-  const situ = ['A ginger cat watches you from a safe distance. Her tail twitches.', 'The ginger cat is back. She remembers you — and doesn’t run.', 'The cat trots over and sniffs your shoes.'][t];
-  const good = CATSAY[t], opts = D.order || (D.order = shuffle([good, CATBAD[t]]));
-  const typed = S.settings.typeReact && SAMPLE;
-  return `${head}<p class="story">${situ}</p><p class="lead">What do you say?</p>${typed ? typedBox(D, 'g-catsay') : `<div class="opts">${opts.map(o => `<button data-act="g-catsay" data-v="${esc(o[0])}"><b>${esc(o[0])}</b></button>`).join('')}</div>`}`;
-}
-async function catSay(text) {
-  const D = DLG, g = game(), t = g.catT || 0, good = CATSAY[t];
-  let ok = E.loose(text) === E.loose(good[0]);
-  if (!ok && S.settings.typeReact && SAMPLE) { D.busy = 1; dlgRender(); ok = (await judgeReply(`You meet a shy street cat and want her to come closer.`, '', good[0], text)).ok; D.busy = 0; }
-  else if (!ok && !CATBAD.some(b => E.loose(b[0]) === E.loose(text))) ok = E.sim ? E.sim(text, good[0]) > .7 : false;
-  g.catDay = dkey(); sfx(ok ? 'ok' : 'no');
-  if (ok) { g.catT = t + 1; say(good[0]); }
-  persistGame();
-  if (ok && g.catT >= 3) { DLG = { kind: 'catjoin' }; dlgRender(); say('Miyav!'); return; }
-  D.res = ok ? `${line('Sana yavaşça göz kırpıyor. Yarın gel!', `She blinks at you slowly — cat for “I like you” — then pads away. Trust ${g.catT}/3. Come back tomorrow.`, true)}${catTomorrow()}`
-    : `${line('Kaçtı! Yarın tekrar dene.', `She flattens her ears and bolts. “${good[0]}” would have worked better. Try again tomorrow.`, true)}${catTomorrow()}`;
-  dlgRender();
-}
 
 /* typed quick reactions (setting): say it your way, Claude judges whether it fits */
 function typedBox(D, act) {
@@ -6177,10 +6232,10 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target && e.target.id === 'gWi') { e.preventDefault(); wildType(e.target.value); return; }
   if (e.key !== 'Enter' || !e.target || e.target.id !== 'gRe') return;
   e.preventDefault(); const v = e.target.value.trim(); if (!v) return;
-  const act = e.target.dataset.go; if (act === 'g-catsay') catSay(v); else typedReact(v);
+  gameAct(e.target.dataset.go, e.target); /* g-retyped (typedReact) or an action, e.g. g-catsay (activities/cat.js) */
 }, true);
 
-/* @@file game12.js */
+/* @@file engine/core/audio.js */
 /* ================= chiptune: little sound effects and quiet 8-bit music, all made live with Web Audio ================= */
 const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
 let MUS = null;
@@ -6266,9 +6321,8 @@ function musicToggle() {
 ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { audio(); musicStart(); }, { once: false, passive: true }));
 document.addEventListener('keydown', e => { if (e.key === 'n' && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|TEXTAREA/.test(e.target.tagName) && VIEW === 'world') musicToggle(); });
 
-/* @@file game13.js */
-/* ================= training in the world: one card at a time, at Nermin's desk (or your town's teacher) ================= */
-NPC.desk = { id: 'desk', desk: 1, x: 27, y: 5, name: 'Nermin’s desk', sub: 'her old house', where: 'in Nermin’s old house — east along the lane, past the beehives' };
+/* @@file engine/core/train.js */
+/* ================= training in the world: one card at a time, at the chapter's trainer (Nazar: Nermin's desk, activities/desk.js) ================= */
 function trainIds(max = 8) {
   const out = [], add = id => { if (out.length < max && !out.includes(id) && unitOf(id)) out.push(id); };
   (game().trCarry || []).forEach(add); /* last round's misses come first */
@@ -6337,7 +6391,7 @@ function trainSaid(text) {
   if (sim < .45 && a.length < 2) { toast('Didn’t catch that — try again.'); return; }
   D.phase = 'res'; D.res = { ok: sim >= .7, v: text, close: sim >= .55 }; trainGrade(sim >= .7);
 }
-dialog('train', dlgTrain); dialog('desk', dlgDesk); dialog('door', dlgDoor); dialog('who', dlgWho); dialog('name', dlgWho); dialog('nhint', dlgHint);
+dialog('train', dlgTrain); dialog('door', dlgDoor); dialog('who', dlgWho); dialog('name', dlgWho); dialog('nhint', dlgHint);
 function dlgTrain(D) {
   if (D.kind !== 'train') return '';
   const u = D.u, n = D.ids.length, pct = Math.round(100 * Math.min(D.i + (D.phase === 'ask' ? 0 : 1), n) / n);
@@ -6371,15 +6425,6 @@ function trainAct(a, t) {
   return false;
 }
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'gTr') { e.preventDefault(); trainAnswer(e.target.value); } }, true);
-
-/* Nermin's desk: the village's place to practice */
-function dlgDesk(D) {
-  if (D.kind !== 'desk') return '';
-  const have = Object.keys(game().words || {}).length, all = myWords().length, w = wildWords().length;
-  return `<div class="dh"><span class="deskic">${bookIcon()}</span><div class="plate">Nermin’in masası<small>her old house</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
-    <p class="story">Dust everywhere, but her desk is just as she left it. Her Book of Words lies open — <b>${have} of ${all}</b> words written back in.</p>
-    <div class="opts"><button data-act="g-trstart"><b>Çalış</b><small>${pouchWords().length ? `${pouchWords().length} new word${pouchWords().length > 1 ? 's' : ''} to calm · ` : restlessWords().length ? `Kelimelerin seni özledi · +XP · ` : ''}8 cards</small></button>${qDone('q3') ? `<button data-act="g-trials"><b>Ek taşları</b><small>Stone trials · ${runeCount()} so far</small></button>` : ''}<button data-act="g-hands"><b>Dinle ve tekrarla</b><small>Hands-free: listen and repeat</small></button></div>`;
-}
 
 /* buildings: every door does something — even if it’s just “locked” */
 /* what each door says is the area's `doors` (world/areas/*.js); a door that leads somewhere is a link (world/links.js) */
@@ -6465,7 +6510,7 @@ function npcWander(dt) {
     n.wt -= dt; if (n.wt > 0) continue; n.wt = 2 + Math.random() * 6;
     if (Math.random() < .4) continue;
     const far = Math.abs(n.x - n.hx) + Math.abs(n.y - n.hy);
-    const dirs = shuffle([[1, 0], [-1, 0], [0, 1], [0, -1]]).filter(([dx, dy]) => { const nx = n.x + dx, ny = n.y + dy, f2 = Math.abs(nx - n.hx) + Math.abs(ny - n.hy); return f2 <= 2 && (far < 2 || f2 < far) && !blocked(nx, ny) && !spotAt(nx, ny) && !(nx === p.x && ny === p.y) && !(nextP && nx === nextP[0] && ny === nextP[1]) && TER[ny][nx] !== 'h' && !(CURMAP === 'village' && nx === CATHOME.x && ny === CATHOME.y); });
+    const dirs = shuffle([[1, 0], [-1, 0], [0, 1], [0, -1]]).filter(([dx, dy]) => { const nx = n.x + dx, ny = n.y + dy, f2 = Math.abs(nx - n.hx) + Math.abs(ny - n.hy); return f2 <= 2 && (far < 2 || f2 < far) && !blocked(nx, ny) && !spotAt(nx, ny) && !(nx === p.x && ny === p.y) && !(nextP && nx === nextP[0] && ny === nextP[1]) && TER[ny][nx] !== 'h'; });
     const pick = far && Math.random() < .5 ? dirs.find(([dx, dy]) => Math.abs(n.x + dx - n.hx) + Math.abs(n.y + dy - n.hy) < far) || dirs[0] : dirs[0];
     if (pick) { n.x += pick[0]; n.y += pick[1]; n.tx = n.x; n.ty = n.y; n.wface = faceOf(pick); }
   }
@@ -6502,7 +6547,59 @@ function nextCheck(id, calmed) {
   return `${calmed ? 'Calmed — it no longer takes a new-word slot in your bag. ' : ''}You’ll see it again in ${days} day${days > 1 ? 's' : ''}.`;
 }
 
-/* @@file game14.js */
+/* @@file games/nazar-tr/activities/desk.js */
+/* ================= Nermin's desk: the village's place to practice (an NPC with desk: 1, in her old house). Loaded right after
+   engine/core/train.js; the room it stands in is world/areas/nhouse.js, painted by world/nhouse_paint.js ================= */
+/* Nermin's desk: the village's place to practice */
+function dlgDesk(D) {
+  if (D.kind !== 'desk') return '';
+  const have = Object.keys(game().words || {}).length, all = myWords().length, w = wildWords().length;
+  return `<div class="dh"><span class="deskic">${bookIcon()}</span><div class="plate">Nermin’in masası<small>her old house</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
+    <p class="story">Dust everywhere, but her desk is just as she left it. Her Book of Words lies open — <b>${have} of ${all}</b> words written back in.</p>
+    <div class="opts"><button data-act="g-trstart"><b>Çalış</b><small>${pouchWords().length ? `${pouchWords().length} new word${pouchWords().length > 1 ? 's' : ''} to calm · ` : restlessWords().length ? `Kelimelerin seni özledi · +XP · ` : ''}8 cards</small></button>${qDone('q3') ? `<button data-act="g-trials"><b>Ek taşları</b><small>Stone trials · ${runeCount()} so far</small></button>` : ''}<button data-act="g-hands"><b>Dinle ve tekrarla</b><small>Hands-free: listen and repeat</small></button></div>`;
+}
+
+NPC.desk = { id: 'desk', desk: 1, x: 27, y: 5, name: 'Nermin’s desk', sub: 'her old house', where: 'in Nermin’s old house — east along the lane, past the beehives' };
+dialog('desk', dlgDesk);
+
+/* @@file games/nazar-tr/world/nhouse_paint.js */
+/* ================= inside Nermin's house: a small room you walk into, with her desk ================= */
+/* the room's grid and objects are in world/areas/nhouse.js; this is its painter and its look tags */
+Object.assign(LOOK, { desk: ['masa', 'desk', '', ''], bed: ['yatak', 'bed', '', ''], plant: ['saksı', 'flower pot', '', ''], teatable: ['sehpa', 'side table', '', ''], rug: ['kilim', 'woven rug', '', ''], window: ['pencere', 'window', '', ''], shelf: ['kitaplık', 'bookshelf', '', ''], photo: ['fotoğraf', 'photo', '', ''] });
+NPC.desk.x = 3; NPC.desk.y = 3; NPC.desk.map = 'nhouse';
+const roomObjAt = (x, y) => (MAPS[CURMAP].OBJ || []).find(o => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
+function paintNermin(x, R) {
+  const hr = (a, b, s) => hrand(a, b, s);
+  for (let j = 0; j < 9; j++) for (let i = 0; i < 12; i++) {
+    const X = i * 16, Y = j * 16, t = MAPS.nhouse.TER[j][i];
+    if (t === 'k' || t === 'D') {
+      R(X, Y, 16, 16, '#a8774a');
+      for (let r = 0; r < 16; r += 4) { R(X, Y + r + 3, 16, 1, '#8f6239'); if (hr(i, j + r, 4) < .5) R(X + (hr(i, r, 5) * 12 | 0), Y + r, 1, 3, '#8f6239'); }
+      if (hr(i, j, 9) < .2) R(X + 5, Y + 6, 2, 1, '#7a5232');
+      if (t === 'D') { R(X + 2, Y + 3, 12, 10, '#b5482d'); R(X + 3, Y + 4, 10, 8, '#c95a38'); for (let k = 4; k < 13; k += 3) R(X + k, Y + 7, 1, 2, '#f0c27a'); R(X, Y + 14, 16, 2, '#2a1c12'); }
+    } else if (t === 'W') {
+      R(X, Y, 16, 16, '#e9dcc0'); for (let k = 2; k < 16; k += 6) R(X + k, Y, 1, 16, '#ddcda9');
+      if (j === 2) { R(X, Y + 12, 16, 4, '#7a5232'); R(X, Y + 12, 16, 1, '#946540'); }
+    } else { R(X, Y, 16, 16, '#5b3a24'); R(X, Y, 16, 2, '#6f4a2f'); if (j === 8) R(X, Y, 16, 3, '#3f2818'); }
+  }
+  for (const o of MAPS.nhouse.OBJ) {
+    const X = o.x * 16, Y = o.y * 16, W2 = o.w * 16;
+    if (o.k === 'window') { R(X + 3, Y + 2, W2 - 6, 13, '#7a5232'); R(X + 5, Y + 4, W2 - 10, 9, '#9fd3f0'); R(X + 5, Y + 4, W2 - 10, 3, '#c6e8f8'); R(X + W2 / 2 - 1, Y + 4, 2, 9, '#7a5232'); R(X + 5, Y + 8, W2 - 10, 1, '#7a5232'); R(X + 2, Y + 15, W2 - 4, 2, '#946540'); }
+    if (o.k === 'photo') { R(X + 4, Y + 4, 9, 8, '#7a5232'); R(X + 5, Y + 5, 7, 6, '#efe3c8'); R(X + 7, Y + 6, 3, 3, '#8a6e55'); R(X + 6, Y + 9, 5, 2, '#8a6e55'); }
+    if (o.k === 'shelf') { R(X + 1, Y + 1, W2 - 2, 30, '#6b4429'); R(X + 3, Y + 3, W2 - 6, 26, '#4a2f1c'); [9, 17, 25].forEach(r => R(X + 3, Y + r, W2 - 6, 2, '#6b4429')); const cols = ['#c8442c', '#3a68b0', '#2a8f7a', '#e9a920', '#8a5a9a', '#efe3c8']; for (let r = 0; r < 3; r++) for (let k = 0; k < 6; k++) { const h = 5 + (hr(k, r, 3) * 2 | 0); R(X + 4 + k * 4, Y + 3 + r * 8 + (8 - h) - 1, 3, h, cols[(k + r * 2) % 6]); } }
+    if (o.k === 'desk') { R(X + 1, Y + 6, W2 - 2, 4, '#7a4a2a'); R(X + 1, Y + 6, W2 - 2, 1, '#94603a'); R(X + 3, Y + 10, 2, 6, '#5b3a24'); R(X + W2 - 5, Y + 10, 2, 6, '#5b3a24'); R(X + 8, Y + 2, 8, 5, '#fffaf0'); R(X + 16, Y + 2, 8, 5, '#f6ecd6'); R(X + 15, Y + 2, 1, 5, '#c9ad7a'); for (let k = 0; k < 3; k++) { R(X + 9, Y + 3 + k, 5, 1, '#c9b48e'); R(X + 17, Y + 3 + k, 5, 1, '#c9b48e'); } R(X + 26, Y + 1, 3, 5, '#fffaf0'); R(X + 27, Y, 1, 1, '#f2b33a'); }
+    if (o.k === 'bed') { R(X + 1, Y + 1, W2 - 2, 30, '#6b4429'); R(X + 3, Y + 3, W2 - 6, 8, '#fffaf0'); R(X + 3, Y + 11, W2 - 6, 18, '#3a8f8a'); for (let k = 0; k < 18; k += 4) R(X + 3, Y + 11 + k, W2 - 6, 1, '#2f7470'); for (let k = 5; k < W2 - 6; k += 6) R(X + k, Y + 14, 2, 2, '#e9a920'); }
+    if (o.k === 'plant') { R(X + 4, Y + 9, 8, 6, '#b5482d'); R(X + 5, Y + 8, 6, 1, '#94603a'); R(X + 7, Y + 2, 2, 7, '#3f7a3a'); R(X + 3, Y + 3, 4, 3, '#4f9a3a'); R(X + 9, Y + 1, 4, 4, '#4f9a3a'); R(X + 5, Y + 6, 3, 2, '#5cb85c'); }
+    if (o.k === 'teatable') { R(X + 3, Y + 8, 10, 3, '#7a4a2a'); R(X + 5, Y + 11, 2, 4, '#5b3a24'); R(X + 9, Y + 11, 2, 4, '#5b3a24'); R(X + 6, Y + 4, 3, 4, '#c8551c'); R(X + 6, Y + 3, 3, 1, '#fffaf0'); R(X + 5, Y + 8, 5, 1, '#c9ad7a'); }
+    if (o.k === 'rug') { R(X + 2, Y + 2, W2 - 4, 28, '#b5482d'); R(X + 4, Y + 4, W2 - 8, 24, '#c95a38'); for (let k = 8; k < W2 - 8; k += 8) { R(X + k, Y + 9, 4, 4, '#3a68b0'); R(X + k + 1, Y + 10, 2, 2, '#f0c27a'); R(X + k, Y + 19, 4, 4, '#2a8f7a'); } R(X + 4, Y + 15, W2 - 8, 2, '#f0c27a'); }
+  }
+}
+/* walking in and out of the room is the nhouse-door link (world/links.js); enterMap and goArea are in world.js */
+function mapExit(x, y) {
+  return !!hooks.first('tile:exit', x, y); /* a link's edge or door tile (world.js), or another handler's */
+}
+
+/* @@file engine/core/icons.js */
 /* ================= pixel icons, a calmer chat line, the "how it's going" meter, a mute button ================= */
 function pxIcon(rows, color, size = 14, flip = false) {
   const h = rows.length, w = rows[0].length; let r = '';
@@ -6571,44 +6668,7 @@ const bangIcon = (s = 12) => pxIcon2(BANG_PX, { '#': '#c8352a', o: '#fffaf0' }, 
 const lockIcon = (s = 12, c = '#8a6e55') => pxIcon2(LOCK_PX, { '#': c, o: '#fdf3dc' }, s);
 const starIcon = (s = 12, c = '#5b3a24') => pxIcon(STAR_PX, c, s);
 
-/* @@file game15.js */
-/* ================= inside Nermin's house: a small room you walk into, with her desk ================= */
-/* the room's grid and objects are in world/areas/nhouse.js; this is its painter and its look tags */
-Object.assign(LOOK, { desk: ['masa', 'desk', '', ''], bed: ['yatak', 'bed', '', ''], plant: ['saksı', 'flower pot', '', ''], teatable: ['sehpa', 'side table', '', ''], rug: ['kilim', 'woven rug', '', ''], window: ['pencere', 'window', '', ''], shelf: ['kitaplık', 'bookshelf', '', ''], photo: ['fotoğraf', 'photo', '', ''] });
-NPC.desk.x = 3; NPC.desk.y = 3; NPC.desk.map = 'nhouse';
-const roomObjAt = (x, y) => (MAPS[CURMAP].OBJ || []).find(o => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
-function paintNermin(x, R) {
-  const hr = (a, b, s) => hrand(a, b, s);
-  for (let j = 0; j < 9; j++) for (let i = 0; i < 12; i++) {
-    const X = i * 16, Y = j * 16, t = MAPS.nhouse.TER[j][i];
-    if (t === 'k' || t === 'D') {
-      R(X, Y, 16, 16, '#a8774a');
-      for (let r = 0; r < 16; r += 4) { R(X, Y + r + 3, 16, 1, '#8f6239'); if (hr(i, j + r, 4) < .5) R(X + (hr(i, r, 5) * 12 | 0), Y + r, 1, 3, '#8f6239'); }
-      if (hr(i, j, 9) < .2) R(X + 5, Y + 6, 2, 1, '#7a5232');
-      if (t === 'D') { R(X + 2, Y + 3, 12, 10, '#b5482d'); R(X + 3, Y + 4, 10, 8, '#c95a38'); for (let k = 4; k < 13; k += 3) R(X + k, Y + 7, 1, 2, '#f0c27a'); R(X, Y + 14, 16, 2, '#2a1c12'); }
-    } else if (t === 'W') {
-      R(X, Y, 16, 16, '#e9dcc0'); for (let k = 2; k < 16; k += 6) R(X + k, Y, 1, 16, '#ddcda9');
-      if (j === 2) { R(X, Y + 12, 16, 4, '#7a5232'); R(X, Y + 12, 16, 1, '#946540'); }
-    } else { R(X, Y, 16, 16, '#5b3a24'); R(X, Y, 16, 2, '#6f4a2f'); if (j === 8) R(X, Y, 16, 3, '#3f2818'); }
-  }
-  for (const o of MAPS.nhouse.OBJ) {
-    const X = o.x * 16, Y = o.y * 16, W2 = o.w * 16;
-    if (o.k === 'window') { R(X + 3, Y + 2, W2 - 6, 13, '#7a5232'); R(X + 5, Y + 4, W2 - 10, 9, '#9fd3f0'); R(X + 5, Y + 4, W2 - 10, 3, '#c6e8f8'); R(X + W2 / 2 - 1, Y + 4, 2, 9, '#7a5232'); R(X + 5, Y + 8, W2 - 10, 1, '#7a5232'); R(X + 2, Y + 15, W2 - 4, 2, '#946540'); }
-    if (o.k === 'photo') { R(X + 4, Y + 4, 9, 8, '#7a5232'); R(X + 5, Y + 5, 7, 6, '#efe3c8'); R(X + 7, Y + 6, 3, 3, '#8a6e55'); R(X + 6, Y + 9, 5, 2, '#8a6e55'); }
-    if (o.k === 'shelf') { R(X + 1, Y + 1, W2 - 2, 30, '#6b4429'); R(X + 3, Y + 3, W2 - 6, 26, '#4a2f1c'); [9, 17, 25].forEach(r => R(X + 3, Y + r, W2 - 6, 2, '#6b4429')); const cols = ['#c8442c', '#3a68b0', '#2a8f7a', '#e9a920', '#8a5a9a', '#efe3c8']; for (let r = 0; r < 3; r++) for (let k = 0; k < 6; k++) { const h = 5 + (hr(k, r, 3) * 2 | 0); R(X + 4 + k * 4, Y + 3 + r * 8 + (8 - h) - 1, 3, h, cols[(k + r * 2) % 6]); } }
-    if (o.k === 'desk') { R(X + 1, Y + 6, W2 - 2, 4, '#7a4a2a'); R(X + 1, Y + 6, W2 - 2, 1, '#94603a'); R(X + 3, Y + 10, 2, 6, '#5b3a24'); R(X + W2 - 5, Y + 10, 2, 6, '#5b3a24'); R(X + 8, Y + 2, 8, 5, '#fffaf0'); R(X + 16, Y + 2, 8, 5, '#f6ecd6'); R(X + 15, Y + 2, 1, 5, '#c9ad7a'); for (let k = 0; k < 3; k++) { R(X + 9, Y + 3 + k, 5, 1, '#c9b48e'); R(X + 17, Y + 3 + k, 5, 1, '#c9b48e'); } R(X + 26, Y + 1, 3, 5, '#fffaf0'); R(X + 27, Y, 1, 1, '#f2b33a'); }
-    if (o.k === 'bed') { R(X + 1, Y + 1, W2 - 2, 30, '#6b4429'); R(X + 3, Y + 3, W2 - 6, 8, '#fffaf0'); R(X + 3, Y + 11, W2 - 6, 18, '#3a8f8a'); for (let k = 0; k < 18; k += 4) R(X + 3, Y + 11 + k, W2 - 6, 1, '#2f7470'); for (let k = 5; k < W2 - 6; k += 6) R(X + k, Y + 14, 2, 2, '#e9a920'); }
-    if (o.k === 'plant') { R(X + 4, Y + 9, 8, 6, '#b5482d'); R(X + 5, Y + 8, 6, 1, '#94603a'); R(X + 7, Y + 2, 2, 7, '#3f7a3a'); R(X + 3, Y + 3, 4, 3, '#4f9a3a'); R(X + 9, Y + 1, 4, 4, '#4f9a3a'); R(X + 5, Y + 6, 3, 2, '#5cb85c'); }
-    if (o.k === 'teatable') { R(X + 3, Y + 8, 10, 3, '#7a4a2a'); R(X + 5, Y + 11, 2, 4, '#5b3a24'); R(X + 9, Y + 11, 2, 4, '#5b3a24'); R(X + 6, Y + 4, 3, 4, '#c8551c'); R(X + 6, Y + 3, 3, 1, '#fffaf0'); R(X + 5, Y + 8, 5, 1, '#c9ad7a'); }
-    if (o.k === 'rug') { R(X + 2, Y + 2, W2 - 4, 28, '#b5482d'); R(X + 4, Y + 4, W2 - 8, 24, '#c95a38'); for (let k = 8; k < W2 - 8; k += 8) { R(X + k, Y + 9, 4, 4, '#3a68b0'); R(X + k + 1, Y + 10, 2, 2, '#f0c27a'); R(X + k, Y + 19, 4, 4, '#2a8f7a'); } R(X + 4, Y + 15, W2 - 8, 2, '#f0c27a'); }
-  }
-}
-/* walking in and out of the room is the nhouse-door link (world/links.js); enterMap and goArea are in world.js */
-function mapExit(x, y) {
-  return !!hooks.first('tile:exit', x, y); /* a link's edge or door tile (world.js), or another handler's */
-}
-
-/* @@file game16.js */
+/* @@file engine/core/storybook.js */
 /* ================= storybook: flip through every dialog and card type for QA (Ayarlar → UI storybook, or the ` key) ================= */
 const SBK_W = () => WDX.deniz || WORDS[0];
 function sbkTeach(n, who, tr, en, k, total) {
@@ -6715,7 +6775,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeStorybook(); }
 }, true);
 
-/* @@file game17.js */
+/* @@file engine/core/battle.js */
 /* ================= battle mode: boss interviews get their own Pokémon-style screen and music ================= */
 /* the muhtar only asks what the village taught you: name and home (Ayşe), Nermin (Hasan), work (Ali), tea, the village and Istanbul (asking around) */
 const BOSS2 = [
@@ -6866,7 +6926,7 @@ function applyIdentity() {
 }
 applyIdentity();
 
-/* @@file game18.js */
+/* @@file engine/core/opening.js */
 /* ================= onboarding v2: a title screen, Nermin's letter, then straight into the village.
    No setup screens and no forms: Ayşe's first conversation learns who you are (below),
    and your path (career) comes up after that first quest. ================= */
@@ -6888,12 +6948,12 @@ function showTitle(next, opt) {
   const wrap = $('#gwrap'); if (!wrap) { next(); return; }
   const old = $('#title'); if (old) old.remove();
   const g = game(), back = opt.demo ? opt.demo === 'back' : !!g.intro, acct = opt.demo ? true : !!ACCT(), el = document.createElement('div');
-  el.id = 'title'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Nazar'); if (opt.demo) el.classList.add('demo');
+  el.id = 'title'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', BRAND.name); if (opt.demo) el.classList.add('demo');
   const T = { card: opt.card || '', err: opt.err ? codeErrText(opt.err) : '', input: opt.input || '', busy: 0, ok: 0, code: '', saved: opt.demo ? false : null };
   const home = () => {
     const p = back ? (opt.demo ? { name: 'Elif', lv: 4, words: 37, area: 'Limanlı', pct: 42 } : titleProgress()) : null;
-    return `<div class="tt-nz">${NAZAR}</div><h1 class="tt-logo">Nazar</h1>
-    <p class="tt-sub">Türkçe konuşarak öğren<small>Learn Turkish by talking</small></p>
+    return `<div class="tt-nz">${NAZAR}</div><h1 class="tt-logo">${esc(BRAND.name)}</h1>
+    <p class="tt-sub">${esc(BRAND.tagline[0])}<small>${esc(BRAND.tagline[1])}</small></p>
     ${back ? `<button class="btn co tt-go" data-tt="go">Continue ▶<small>Devam</small></button>
     <div class="tt-prog"><b>${p.name ? esc(p.name) + ' · ' : ''}Lv ${p.lv}</b><span>${p.words} word${p.words === 1 ? '' : 's'} · ${esc(p.area)} · ${p.pct}% of the story</span><i class="tt-bar"><i style="width:${Math.max(2, p.pct)}%"></i></i></div>`
       : `<button class="btn co tt-go" data-tt="go">Başla ▶<small>Start</small></button><p class="tt-hint">Hazır mısın? · Ready?</p>`}
@@ -7327,7 +7387,7 @@ function dlgPhr(D) {
     ${pages > 1 ? `<div class="row end"><button class="btn" data-act="g-phrpg" data-v="-1" ${p ? '' : 'disabled'}>‹</button><span class="note">${p + 1} / ${pages}</span><button class="btn" data-act="g-phrpg" data-v="1" ${p < pages - 1 ? '' : 'disabled'}>›</button></div>` : ''}`;
 }
 
-/* @@file loop.js */
+/* @@file engine/core/loop.js */
 /* ================= the return loop: morning greeting, pouch and review pacing, credits copy (see docs/AUDIT and journey audits) ================= */
 /* What lives here:
    - the morning card (kind 'morning'): the first world load of a new local day, for someone who has played before
@@ -7415,22 +7475,11 @@ function fgateHtml(D) {
     <div class="row"><button class="btn co" data-act="g-offtrain">Çalış · Train</button><button class="btn alt" data-act="g-close">Sonra · Later</button></div>`;
 }
 
-/* ---- the cat: where she'll be tomorrow (her spot is picked from the day, so we know it) ---- */
-function catSpot(dk) {
-  const V = MAPS.village, ok = CATSPOTS.filter(([x, y]) => x < (V.w || 22) && !V.SOLID[y][x] && 'gfp'.includes(V.TER[y][x]) && !V.NPCS.some(n => n.x === x && n.y === y));
-  return ok[hash(dk) % ok.length] || [6, 14];
-}
 /* genitive for a name: Mehmet Usta’nın, Ali’nin, Kemal’in, Yusuf’un */
 function trGen(name) {
   const w = name.split(' ').pop(), v = ((w.match(/[aeıioöuü]/gi) || ['e']).pop()).toLowerCase(), end = /[aeıioöuü]$/i.test(w);
   const s = { a: 'ın', ı: 'ın', e: 'in', i: 'in', o: 'un', u: 'un', ö: 'ün', ü: 'ün' }[v];
   return `${name}’${end ? 'n' : ''}${s}`;
-}
-function catTomorrow() {
-  if (game().cat) return '';
-  const d = new Date(); d.setDate(d.getDate() + 1);
-  const [x, y] = catSpot(dkey(d)), near = (MAPS.village.NPCS || []).filter(n => NPC[n.id]).sort((a, b) => (Math.abs(a.x - x) + Math.abs(a.y - y)) - (Math.abs(b.x - x) + Math.abs(b.y - y)))[0];
-  return near ? `<p class="note">Yarın ${esc(trGen(near.name))} yanında olur · Tomorrow she’ll be near ${esc(near.name)}.</p>` : '';
 }
 
 /* ---- the import: Duolingo meanings come in junky ("doll's, folks', houses", "(the/a) candidate") ---- */
@@ -7516,7 +7565,7 @@ action('g-offideas', () => { const D = DLG; if (!D) return; AIREST = aiResetAt()
   document.head.append(st);
 })();
 
-/* @@file feedback.js */
+/* @@file engine/core/feedback.js */
 /* ================= feedback: players tell the maker what's working and what isn't. One card, from the bag.
    Sends the text, an optional email, and a little context (build, map, quest, level, device) to POST /api/feedback.
    Only on the standalone server (window.EK_PROXY); the claude.ai artifact has nowhere to send it. ================= */
@@ -7561,7 +7610,7 @@ async function fbSend() {
 document.addEventListener('input', e => { if (e.target && (e.target.id === 'fbText' || e.target.id === 'fbMail')) { fbDraft(); const x = $('.fb-e'); if (x && DLG && DLG.err) { DLG.err = ''; x.remove(); } } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && DLG && DLG.kind === 'fb') { e.preventDefault(); fbSend(); } }, true);
 
-/* @@file story.js */
+/* @@file engine/core/story_shapes.js */
 /* ================= story layer: the data shapes the chapter files (story_village.js, story_limanli.js,
    story_istanbul.js) fill in, and the checker they run. Canon: docs/STORY_BIBLE.md. Engine reads these in game18/story code.
 
@@ -7635,7 +7684,31 @@ function storyCheck() {
   return out;
 }
 
-/* @@file story_village.js */
+/* ================= the book's data (filled by the pack: chapters/<id>/pages.js and story/book.js): the pages, the say-it-yourself
+   moments, quest reasons, the second letter, the epilogue. Nazar's canon: games/nazar-tr/docs/STORY_BIBLE.md · craft:
+   games/nazar-tr/docs/STORY_DESIGN_RESEARCH.md. Engine that reads this: book.js. Tokens as above.
+
+   PAGES[qid] = { by: npcId, title: [tr, en], lines: [[tr, en], …] }
+     One of Nermin's own pages, handed to you when you win main quest qid, by the person who kept it since the storm.
+     2–4 short lines in Nermin's voice (warm, wry, a teacher), A1–A2 Turkish that contains the quest's key phrase.
+   MOMENTS[id] = { npc, after: qid, open: [tr, en], say: [tr, en], accept: ['variant', …], reply: [tr, en], gift?: qid-of-page }
+     One emotional beat per chapter that the PLAYER says in Turkish (typed, or built from word tiles for beginners).
+   QUEST_WHY[qid] = { need: [tr, en], why: [tr, en], change: [tr, en] }
+     The three-line spine of a quest: who needs it, why you, what changes. Shown when the quest is offered.
+   GATE_VOUCH[qid] = { by: npcId, line: [tr, en], hint: [tr, en] }   a person vouches for you instead of a counter.
+   LETTER2 = { by: 'selim', pages: [[tr, en], …] }   Nermin's second letter, after the sofra (k9 / k_sofra).
+   EPILOGUE = { title: [tr, en], lines: { npcId: [tr, en], … }, close: [tr, en] }   everyone you met says your name.
+   CANON = ['fact', …]   short shared facts every AI villager may rely on (and nothing else about Nermin). */
+const PAGES = {}, MOMENTS = {}, QUEST_WHY = {}, GATE_VOUCH = {}, CANON = [];
+let LETTER2 = null, EPILOGUE = null;
+
+/* Extra field on a page (optional for the engine): found: [tr, en] — the keeper's one hand-off line, ≤ 90 characters,
+   saying where they found it after the storm. Where a page is a MOMENTS gift (q3, l6, k9), hand it over after the moment.
+   The pages tell Nermin's life in order: village = childhood, summers and the day she left at nineteen; Limanlı = the
+   night and the ferry; Kadıköy = arriving, teaching, Selim, fifty years of the market, the sofra. LETTER2 comes after. */
+
+
+/* @@file games/nazar-tr/chapters/village/story.js */
 /* chapter story layer — see story.js for shapes and docs/STORY_BIBLE.md for canon */
 /* ================= Chapter 1 · Çamlıköy (Writer 1) =================
    Everything here patches data in place (same shapes as the originals) or fills the new story.js shapes.
@@ -8451,7 +8524,7 @@ function storyCheck() {
   });
 })();
 
-/* @@file story_limanli.js */
+/* @@file games/nazar-tr/chapters/liman/story.js */
 /* chapter story layer — see story.js for shapes and docs/STORY_BIBLE.md for canon */
 /* ================= Chapter 2 · Limanlı (Writer 2) =================
    Cast: erol2, zeynep, selin, nuri, cem, fatma, burak, necati. Quests l1–l6 (l5e/l5m/l5c), DAILY dly0–dly7.
@@ -9062,7 +9135,7 @@ const LIM_CARDS = {
   arrive: ['Gulls, ferry horns, fishmongers shouting prices. Things move faster here. From this harbor the ferry sails to Istanbul… if you can talk your way on.', 'First: a room at Zeynep’s pansiyon. Later, look for daily requests around town.'],
 };
 
-/* @@file story_istanbul.js */
+/* @@file games/nazar-tr/chapters/istanbul/story.js */
 /* chapter story layer — see story.js for shapes and docs/STORY_BIBLE.md for canon */
 /* ================= Chapter 3 · İstanbul / Kadıköy (Writer 3) =================
    Cast: selim, gul, can, mert, nur, hatice, emre, kenan. Quests k1–k9. Chapter 3 is about SPEED, not new grammar:
@@ -9538,29 +9611,7 @@ Object.assign(RIDE, {
 });
 Object.assign(linkById('ferry').hint, { liman: 'Take the ferry to Istanbul. Kaptan Necati is at the pier.', kadikoy: 'Take the ferry back. Kenan is at the pier.' });
 
-/* @@file story_pages.js */
-/* ================= Nermin's book: the pages, the say-it-yourself moments, quest reasons, the second letter, the epilogue.
-   Canon: docs/STORY_BIBLE.md · craft: docs/STORY_DESIGN_RESEARCH.md. Engine that reads this: book.js. Tokens as in story.js.
-
-   PAGES[qid] = { by: npcId, title: [tr, en], lines: [[tr, en], …] }
-     One of Nermin's own pages, handed to you when you win main quest qid, by the person who kept it since the storm.
-     2–4 short lines in Nermin's voice (warm, wry, a teacher), A1–A2 Turkish that contains the quest's key phrase.
-   MOMENTS[id] = { npc, after: qid, open: [tr, en], say: [tr, en], accept: ['variant', …], reply: [tr, en], gift?: qid-of-page }
-     One emotional beat per chapter that the PLAYER says in Turkish (typed, or built from word tiles for beginners).
-   QUEST_WHY[qid] = { need: [tr, en], why: [tr, en], change: [tr, en] }
-     The three-line spine of a quest: who needs it, why you, what changes. Shown when the quest is offered.
-   GATE_VOUCH[qid] = { by: npcId, line: [tr, en], hint: [tr, en] }   a person vouches for you instead of a counter.
-   LETTER2 = { by: 'selim', pages: [[tr, en], …] }   Nermin's second letter, after the sofra (k9 / k_sofra).
-   EPILOGUE = { title: [tr, en], lines: { npcId: [tr, en], … }, close: [tr, en] }   everyone you met says your name.
-   CANON = ['fact', …]   short shared facts every AI villager may rely on (and nothing else about Nermin). */
-const PAGES = {}, MOMENTS = {}, QUEST_WHY = {}, GATE_VOUCH = {}, CANON = [];
-let LETTER2 = null, EPILOGUE = null;
-
-/* Extra field on a page (optional for the engine): found: [tr, en] — the keeper's one hand-off line, ≤ 90 characters,
-   saying where they found it after the storm. Where a page is a MOMENTS gift (q3, l6, k9), hand it over after the moment.
-   The pages tell Nermin's life in order: village = childhood, summers and the day she left at nineteen; Limanlı = the
-   night and the ferry; Kadıköy = arriving, teaching, Selim, fifty years of the market, the sofra. LETTER2 comes after. */
-
+/* @@file games/nazar-tr/chapters/village/pages.js */
 /* ================= PAGES · Chapter 1 · Çamlıköy (A1: present tense, short lines) ================= */
 const CAREER_PAGE = {
   title: ['Hayaller', 'Dreams'],
@@ -9669,6 +9720,8 @@ Object.assign(PAGES, {
   },
 });
 
+
+/* @@file games/nazar-tr/chapters/liman/pages.js */
 /* ================= PAGES · Chapter 2 · Limanlı (A2: future, past, -DAn beri, -sA, promises) =================
    Nobody here knew Nermin except Necati. They found a page after the storm and kept it without knowing whose it was. */
 const CEM_PAGE = {
@@ -9730,6 +9783,8 @@ Object.assign(PAGES, {
   },
 });
 
+
+/* @@file games/nazar-tr/chapters/istanbul/pages.js */
 /* ================= PAGES · Chapter 3 · Kadıköy (A2 at speed → B1) =================
    Ki (k2–k4) Selim sends you round her market · shō (k5–k6) you order for yourself · ten (k6–k8) the twist: Mert,
    Hatice and Nur knew her · ketsu (k9) the sofra, and the page you read aloud. */
@@ -9818,6 +9873,10 @@ Object.assign(PAGES, {
   },
 });
 
+
+/* @@file games/nazar-tr/story/book.js */
+/* ================= Nermin's book across the chapters: the moments, quest reasons, vouches, the second letter, the epilogue and
+   the shared canon. The pages are per chapter (chapters/<id>/pages.js); the shapes are in engine/core/story_shapes.js ================= */
 /* ================= MOMENTS · one beat per chapter that the PLAYER says ================= */
 Object.assign(MOMENTS, {
   /* grief acknowledged: after q3, at the tea garden (follows the 'tame' cut) */
@@ -10073,7 +10132,7 @@ CANON.push(
   'Never invent anything else about Nermin: no other relatives, no husband’s name, no new dates, places or memories.',
 );
 
-/* @@file story_road.js */
+/* @@file games/nazar-tr/chapters/village/road_story.js */
 /* chapter story layer — see story.js for shapes and docs/STORY_BIBLE.md for canon */
 /* ================= The coast road · Sahil yolu (between Çamlıköy and Limanlı) =================
    The walk from the village to the harbor town: A1–A2, warm, slow. Everything that is CONTENT lives here; the map,
@@ -10388,7 +10447,7 @@ STORY.push(
   const x = NPCX.erol2; if (x && typeof x.knows === 'string') swap(x, 'knows', x.knows.replace('He drove you to Limanlı.', 'You walked the coast road to Limanlı; he took your bag in his dolmuş.'));
 }
 
-/* @@file chapters/village.js */
+/* @@file games/nazar-tr/chapters/village/chapter.js */
 /* Chapter 1 · Çamlıköy: the village, Nermin's house and the coast road (a transit area with its own morning greeter
    and its own section of Nermin's book). The registry is chapters.js. */
 defineChapter({
@@ -10414,7 +10473,7 @@ defineChapter({
   },
 });
 
-/* @@file chapters/liman.js */
+/* @@file games/nazar-tr/chapters/liman/chapter.js */
 /* Chapter 2 · Limanlı: the harbor town. Its cards are the writers' data: LIM_CARDS.arrive (story_limanli.js) and the
    hand-off card K3CARD (story_istanbul.js). The chapter ends in Kaptan Necati's beat (STORY 'necati', game4.js), which
    opens the end card (finaleBy: 'story'). The registry is chapters.js. */
@@ -10435,7 +10494,7 @@ defineChapter({
   map: { en: 'a harbor town · after the village' }, book: { name: 'Limanlı' },
 });
 
-/* @@file chapters/istanbul.js */
+/* @@file games/nazar-tr/chapters/istanbul/chapter.js */
 /* Chapter 3 · İstanbul: the districts (Kadıköy so far). Its end card is the writers' K3CARD.end (story_istanbul.js);
    nothing opens it in play yet (the sofra beat leads to the book's ending), so for now it is a storybook state.
    The registry is chapters.js. */
@@ -10450,7 +10509,7 @@ defineChapter({
   map: { en: 'the city · after Limanlı', act: 'g-imap' }, book: { name: 'Kadıköy' },
 });
 
-/* @@file story_engine.js */
+/* @@file engine/core/story_engine.js */
 /* ================= story engine: makes the chapter files (story_*.js) live. Loaded after them.
    - tokens ({ad} {abi} {oğlum} {nereden} …) filled into the data itself, refilled when name/gender/home/career change
    - teaching: only the people listed for a piece teach it, with their own hook line; nothing before a quest is offered;
@@ -10676,7 +10735,7 @@ hooks.on('openNpc', n => {
 hooks.on('npcOpened', () => { const D = DLG; if (D && D.kind === 'quest' && D.q && D.q.steps && !D.beg && begInit(D)) dlgRender(); }, { order: -10, id: 'story:beg' });
 
 
-/* @@file book.js */
+/* @@file engine/core/book.js */
 /* ================= Nermin's book engine: readable pages, page rewards, say-it-yourself moments, the ending, vouching gates, shared canon in prompts =================
    Reads the data in story_pages.js (PAGES, MOMENTS, QUEST_WHY, GATE_VOUCH, LETTER2, EPILOGUE, CANON). Every entry is optional:
    a missing or half-written entry is skipped, never an error.
@@ -10759,7 +10818,7 @@ function openBook(opt) {
 const bookTileSub = () => { const all = pageIds().length; return all ? `${myPages().filter(id => pageData(id)).length}/${all} sayfa · Nermin’s pages` : 'Nermin’s pages'; };
 function dlgBook(D) {
   const own = id => !!D.all || hasPage(id), chs = bkChapters(), have = pageIds().filter(own), total = pageIds().length;
-  const top = (sub, act) => `<div class="dh"><span class="bk-pt">${bookIcon(32)}</span><div class="plate">Nermin’in Kitabı<small>${sub}</small></div><button class="x" data-act="${act}" aria-label="Back">×</button></div>`;
+  const top = (sub, act) => `<div class="dh"><span class="bk-pt">${bookIcon(32)}</span><div class="plate">${esc(BRAND.book[0])}<small>${sub}</small></div><button class="x" data-act="${act}" aria-label="Back">×</button></div>`;
   if (D.qid && pageData(D.qid)) {
     const p = pageData(D.qid), k = have.indexOf(D.qid), keep = keeperOf(D.qid), last = D.back ? 'Devam ▶' : 'Sayfalar';
     return `${top(`Sayfa ${k + 1} / ${have.length} · Page`, 'g-bkback')}
@@ -10797,7 +10856,7 @@ function bookReward(D) {
 /* the journal sheet: the book instead of a word counter */
 function bookHtml() {
   const all = pageIds().length, n = pageIds().filter(hasPage).length;
-  return `<h3 class="bh">Nermin’in Kitabı</h3><div class="pcard" style="padding:12px 14px"><b>${n} / ${all} sayfa · pages</b><span class="xpb lvlb"><i style="width:${all ? Math.round(100 * n / all) : 0}%"></i></span><button class="btn alt sm" style="margin-top:8px" data-act="g-book">Kitabı aç · Open the book</button></div>`;
+  return `<h3 class="bh">${esc(BRAND.book[0])}</h3><div class="pcard" style="padding:12px 14px"><b>${n} / ${all} sayfa · pages</b><span class="xpb lvlb"><i style="width:${all ? Math.round(100 * n / all) : 0}%"></i></span><button class="btn alt sm" style="margin-top:8px" data-act="g-book">Kitabı aç · Open the book</button></div>`;
 }
 
 /* ---- why this quest: need / why you / what changes ---- */
@@ -10927,8 +10986,8 @@ function dlgEpi(D) {
     return `${dhead(n)}${i === 0 && bkPair(EPILOGUE.title) ? `<p class="bk-lead">${esc(bkPair(EPILOGUE.title)[0])} · ${esc(bkPair(EPILOGUE.title)[1])}</p>` : ''}${line(l[0], l[1], true)}<p class="bk-count">${i + 1} / ${L.length}</p><div class="row end"><button class="btn co" data-act="g-epi">Devam ▶</button></div>`;
   }
   const cl = EPILOGUE && bkPair(EPILOGUE.close);
-  if (i === L.length && cl) return `<div class="plate solo">${sparkIcon()} ${esc(bkPair(EPILOGUE.title) ? bkPair(EPILOGUE.title)[0] : 'Nermin’in Kitabı')}</div><div class="bk-paper bk-close"><b>${esc(cl[0])}</b>${spk(cl[0])}<small>${esc(cl[1])}</small></div><div class="row end"><button class="btn co" data-act="g-epi">Devam ▶</button></div>`;
-  return `<div class="plate solo">${sparkIcon()} Nermin’in Kitabı</div><div class="bk-paper bk-blank"><b>Kitabın boş sayfaları senin.</b><small>The blank pages are yours.</small><p>Herkesle konuşmaya devam et. Her sohbet yeni bir satır. <span>Keep talking to everyone. Every conversation is a new line.</span></p></div>
+  if (i === L.length && cl) return `<div class="plate solo">${sparkIcon()} ${esc(bkPair(EPILOGUE.title) ? bkPair(EPILOGUE.title)[0] : BRAND.book[0])}</div><div class="bk-paper bk-close"><b>${esc(cl[0])}</b>${spk(cl[0])}<small>${esc(cl[1])}</small></div><div class="row end"><button class="btn co" data-act="g-epi">Devam ▶</button></div>`;
+  return `<div class="plate solo">${sparkIcon()} ${esc(BRAND.book[0])}</div><div class="bk-paper bk-blank"><b>Kitabın boş sayfaları senin.</b><small>The blank pages are yours.</small><p>Herkesle konuşmaya devam et. Her sohbet yeni bir satır. <span>Keep talking to everyone. Every conversation is a new line.</span></p></div>
     <div class="row end"><button class="btn co" data-act="g-epiend">Tamam ▶</button></div>`;
 }
 function epiNext() {
@@ -11116,7 +11175,7 @@ new MutationObserver(() => { if (!KB || !DLG || DLG.kind !== 'moment' || DLG.til
   document.head.append(st);
 })();
 
-/* @@file road.js */
+/* @@file games/nazar-tr/chapters/village/road.js */
 /* ================= the coast road (Sahil yolu): a walkable route between Çamlıköy and Limanlı =================
    Content (quests, pages, lines) is in story_road.js; the map and its cast are world/areas/road.js; its two edges are the
    road-w / road-e walk links (world/links.js). This is the engine side, through hooks.js: travel:arrive (g.walked),
@@ -11340,7 +11399,7 @@ SBK.push(
   ['Road · nazar: walk to Limanlı', () => ({ kind: 'nhint', o: { text: 'Limanlı’ya yürü · Walk the coast road to Limanlı (east, past the beehives)', exit: [35, 7], walk: 1 } })],
 );
 
-/* @@file bag.js */
+/* @@file engine/core/bag.js */
 /* ================= the bag (Çanta · Bag): one framed panel with pockets — docs/BAG_DESIGN.md, stage B1 ================= */
 /* What lives here:
    - the pocket registry (definePocket) and the frame that draws every pocket: flap, pocket strip, chips, body, pager, one primary
@@ -11406,16 +11465,16 @@ function wordXp(tr) {
 let WAREA = null;
 function wordArea(tr) {
   if (!WAREA) {
-    WAREA = new Map(); const top = m => (MAPS[m] && MAPS[m].parent) || m || 'village', put = (w, m) => { if (w && !WAREA.has(w)) WAREA.set(w, top(m)); };
+    WAREA = new Map(); const top = m => (MAPS[m] && MAPS[m].parent) || m || PACK.start.area, put = (w, m) => { if (w && !WAREA.has(w)) WAREA.set(w, top(m)); };
     const npcAt = {}; Object.entries(MAPS).forEach(([m, M]) => (M.NPCS || []).forEach(n => { if (!npcAt[n.id]) npcAt[n.id] = top(m); }));
-    SPOTS.forEach(s => put(s.w, s.m)); ORBS.forEach(o => put(o.w, o.m || 'village'));
+    SPOTS.forEach(s => put(s.w, s.m)); ORBS.forEach(o => put(o.w, o.m || PACK.start.area));
     Object.entries(GPOOL).forEach(([m, ws]) => ws.forEach(w => put(w, m)));
-    Object.entries(ENCW).forEach(([id, w]) => put(w, npcAt[id] || 'village'));
-    QUESTS.forEach(q => (q.words || []).forEach(w => put(w, q.map || npcAt[q.npc] || 'village')));
+    Object.entries(ENCW).forEach(([id, w]) => put(w, npcAt[id] || PACK.start.area));
+    QUESTS.forEach(q => (q.words || []).forEach(w => put(w, q.map || npcAt[q.npc] || PACK.start.area)));
   }
-  return WAREA.get(tr) || 'village';
+  return WAREA.get(tr) || PACK.start.area;
 }
-const hereArea = () => (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP || 'village';
+const hereArea = () => (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP || PACK.start.area;
 /* areas you've been to (or own words from), in world order; unvisited areas don't appear */
 function bagAreas() {
   const have = new Set(Object.keys(game().words || {}).filter(tr => WDX[tr]).map(wordArea)); have.add(hereArea());
@@ -11562,7 +11621,7 @@ definePocket({
   },
 });
 definePocket({
-  id: 'book', name: ['Nermin’in Kitabı', 'Nermin’s book'], icon: () => bookIcon(18), order: 30,
+  id: 'book', name: BRAND.book, icon: () => bookIcon(18), order: 30,
   render: () => ({ html: bagRows([['g-book', bookIcon(18), 'Kitabı aç', bookTileSub()]]), pages: 1 }),
 });
 definePocket({
@@ -11868,7 +11927,7 @@ document.addEventListener('keydown', e => {
   document.head.append(st);
 })();
 
-/* @@file settings.js */
+/* @@file engine/core/settings.js */
 /* ================= Ayarlar · Settings (bag pocket 6) and saving — docs/BAG_DESIGN.md, stage B2 ================= */
 /* What lives here:
    - the save-code helpers (window.ekAccount from account-shim.js; absent on claude.ai and file://): format check, restore with
@@ -11901,7 +11960,7 @@ async function codeRestore(v) {
   return r && r.ok ? { ok: true } : { ok: false, msg: codeErrText(r && r.error) };
 }
 /* after a restore: this page still holds the old game, so drop it and load the restored one */
-function codeReload() { setTimeout(() => { try { localStorage.removeItem('ek.v1'); localStorage.removeItem('ek.gloss'); } catch (e) {} location.reload(); }, 900); }
+function codeReload() { setTimeout(() => { try { localStorage.removeItem(PACK.storage + '.v1'); localStorage.removeItem(PACK.storage + '.gloss'); } catch (e) {} location.reload(); }, 900); }
 function codeCopy(code) {
   const ok = () => { toast('Kopyalandı · Copied'); sfx('select'); }, no = () => { toast('Kopyalanamadı — kodu bir yere yaz · Couldn’t copy, write it down'); sfx('no'); };
   try { navigator.clipboard.writeText(code).then(ok, no); } catch (e) { no(); }
@@ -12282,7 +12341,7 @@ body.ek-big #dlg .bag .st-main small,body.ek-big #dlg .bag .bg-row small,body.ek
   document.head.append(st);
 })();
 
-/* @@file gloss.js */
+/* @@file engine/core/gloss.js */
 /* ================= tap any Turkish word for English ================= */
 const FW = { ve: 'and', ama: 'but', fakat: 'but', veya: 'or', ya: 'or / well', bir: 'a, one', çok: 'very, a lot', bu: 'this', şu: 'that', o: 'he, she, it, that', ben: 'I', sen: 'you', biz: 'we', siz: 'you (plural/polite)', onlar: 'they',
   de: 'too, also', da: 'too, also', mi: '(question)', mı: '(question)', mu: '(question)', mü: '(question)', ne: 'what', nasıl: 'how', neden: 'why', niye: 'why', nerede: 'where', nereye: 'where to', kim: 'who', kaç: 'how many', hangi: 'which',
@@ -12290,8 +12349,8 @@ const FW = { ve: 'and', ama: 'but', fakat: 'but', veya: 'or', ya: 'or / well', b
   sonra: 'after, later', önce: 'before, first', şimdi: 'now', bugün: 'today', yarın: 'tomorrow', dün: 'yesterday', burada: 'here', orada: 'there', hep: 'always', her: 'every', hiç: 'never, at all', sadece: 'only', değil: 'not', bence: 'in my opinion', sence: 'in your opinion',
   çünkü: 'because', belki: 'maybe', biraz: 'a little', hemen: 'right away', tabii: 'of course', aynen: 'exactly', peki: 'okay, so', hadi: 'come on', abi: 'bro (older brother)', canım: 'my dear', evladım: 'my child (warm)', kardeşim: 'brother, mate', merhaba: 'hello', selam: 'hi',
   günaydın: 'good morning', iyi: 'good', güzel: 'nice, beautiful', büyük: 'big', küçük: 'small', yeni: 'new', eski: 'old', sabah: 'morning', akşam: 'evening', gece: 'night', saat: 'hour, o’clock, clock', gün: 'day', yıl: 'year', şey: 'thing', zaman: 'time', çay: 'tea', buyurun: 'here you go, go ahead', vay: 'wow' };
-let GL = {}; try { GL = JSON.parse(localStorage.getItem('ek.gloss') || '{}') || {}; } catch (e) { GL = {}; }
-const glSave = () => { try { const k = Object.keys(GL); if (k.length > 3000) k.slice(0, k.length - 3000).forEach(x => delete GL[x]); localStorage.setItem('ek.gloss', JSON.stringify(GL)); } catch (e) {} };
+let GL = {}; try { GL = JSON.parse(localStorage.getItem(PACK.storage + '.gloss') || '{}') || {}; } catch (e) { GL = {}; }
+const glSave = () => { try { const k = Object.keys(GL); if (k.length > 3000) k.slice(0, k.length - 3000).forEach(x => delete GL[x]); localStorage.setItem(PACK.storage + '.gloss', JSON.stringify(GL)); } catch (e) {} };
 let DICT0 = null;
 function dict0() {
   if (DICT0) return DICT0; DICT0 = {};
@@ -12416,7 +12475,7 @@ document.addEventListener('click', e => {
 }, true);
 window.addEventListener('scroll', closeGloss, true);
 
-/* @@file app.js:906 */
+/* @@file engine/ui/app.js:906 */
 /* ---------------- events ---------------- */
 document.addEventListener('click', e => {
   const sp = e.target.closest('[data-say]'); if (sp) { say(sp.dataset.say, { lang: sp.dataset.lang, who: sp.closest('.opts') ? 'me' : undefined }); return; }

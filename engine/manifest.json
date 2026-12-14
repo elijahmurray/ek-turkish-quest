@@ -1,59 +1,59 @@
 {
   "template": "engine/ui/template.html",
-  "core": "games/nazar-tr/lang/core.js",
   "app": "engine/ui/app.js",
+  "core": {
+    "slot": "lang.core"
+  },
   "game": [
     "engine/core/hooks.js",
-    "games/nazar-tr/branding/copy.js",
-    "games/nazar-tr/branding/logo.js",
-    "games/nazar-tr/chapters/village/people.js",
+    {
+      "slot": "pack.branding"
+    },
+    {
+      "slot": "pack.people"
+    },
     "engine/core/game.js",
     "engine/core/world.js",
-    "games/nazar-tr/world/areas/village.js",
-    "games/nazar-tr/world/areas/liman.js",
-    "games/nazar-tr/world/areas/kadikoy.js",
-    "games/nazar-tr/world/areas/nhouse.js",
-    "games/nazar-tr/world/areas/road.js",
-    "games/nazar-tr/world/links.js",
+    {
+      "slot": "pack.areas"
+    },
     "engine/core/chapters.js",
-    "games/nazar-tr/activities/careers.js",
-    "games/nazar-tr/chapters/village/quests.js",
+    {
+      "slot": "pack.quests"
+    },
     "engine/core/words.js",
-    "games/nazar-tr/activities/cat.js",
-    "games/nazar-tr/chapters/liman/quests.js",
+    {
+      "slot": "pack.words"
+    },
     "engine/core/talk.js",
     "engine/core/beats.js",
-    "games/nazar-tr/chapters/istanbul/istanbul.js",
+    {
+      "slot": "pack.content"
+    },
     "engine/core/onboarding.js",
-    "games/nazar-tr/chapters/village/east.js",
     "engine/core/keys.js",
     "engine/core/bye.js",
     "engine/core/teach.js",
     "engine/core/audio.js",
     "engine/core/train.js",
-    "games/nazar-tr/activities/desk.js",
+    {
+      "slot": "pack.activities"
+    },
     "engine/core/icons.js",
-    "games/nazar-tr/world/nhouse_paint.js",
     "engine/core/storybook.js",
     "engine/core/battle.js",
     "engine/core/opening.js",
     "engine/core/loop.js",
     "engine/core/feedback.js",
     "engine/core/story_shapes.js",
-    "games/nazar-tr/chapters/village/story.js",
-    "games/nazar-tr/chapters/liman/story.js",
-    "games/nazar-tr/chapters/istanbul/story.js",
-    "games/nazar-tr/chapters/village/pages.js",
-    "games/nazar-tr/chapters/liman/pages.js",
-    "games/nazar-tr/chapters/istanbul/pages.js",
-    "games/nazar-tr/story/book.js",
-    "games/nazar-tr/chapters/village/road_story.js",
-    "games/nazar-tr/chapters/village/chapter.js",
-    "games/nazar-tr/chapters/liman/chapter.js",
-    "games/nazar-tr/chapters/istanbul/chapter.js",
+    {
+      "slot": "pack.story"
+    },
     "engine/core/story_engine.js",
     "engine/core/book.js",
-    "games/nazar-tr/chapters/village/road.js",
+    {
+      "slot": "pack.late"
+    },
     "engine/core/bag.js",
     "engine/core/settings.js",
     "engine/core/gloss.js"

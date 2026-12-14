@@ -3,7 +3,7 @@
    or to a proxy URL if one is configured. Saves stay in this browser. */
 (function () {
   if (window.claude && typeof window.claude.use === 'function') return;
-  const KEY = 'ek.ai';
+  const KEY = (window.EK_STORAGE || 'ek') + '.ai'; // the pack's storage prefix (build_standalone sets it)
   const cfg = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
   /* one request with a 20s timeout; the body read counts too. A network failure or a 5xx gets one retry, a 429 never */
   const TIMEOUT = window.EK_TIMEOUT || 20000;

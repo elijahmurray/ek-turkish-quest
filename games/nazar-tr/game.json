@@ -1,0 +1,109 @@
+{
+  "id": "nazar-tr",
+  "version": "0.6.0",
+  "engine": ">=1",
+  "branding": {
+    "name": "Nazar",
+    "title": "Nazar · Türkçe konuşarak öğren",
+    "description": "A cozy pixel-art village where you learn Turkish by talking to the people who live there. Free to play.",
+    "shortDescription": "A cozy pixel-art village where you learn Turkish by talking. Free to play.",
+    "shareTitle": "Nazar · Learn Turkish by talking",
+    "ogAlt": "Nazar: a pixel-art Turkish village with the evil-eye bead logo",
+    "search": "A Turkish speaking and conversation trainer. You explore a pixel-art Turkish village, level up a character and finish quests by talking to villagers in Turkish, role-play conversations with an AI partner, drill by listening, tapping and speaking instead of typing, follow a daily three-step path with XP and streaks, run a hands-free Pimsleur-style audio lesson, and look up plain-English grammar rules and a suffix-building lab. Mobile-first app in Iznik-tile blue, coral and turquoise. Like Duolingo, Pimsleur or Anki, but conversation-focused.",
+    "themeColor": "#0b1222",
+    "public": "public/",
+    "copy": "branding/copy.js",
+    "logo": "branding/logo.js"
+  },
+  "lang": {
+    "target": "tr",
+    "bcp47": "tr-TR",
+    "nameEn": "Turkish",
+    "nameSelf": "Türkçe",
+    "support": "en",
+    "core": "lang/core.js",
+    "tts": {
+      "voices": {
+        "tr": "tr-TR-Chirp3-HD-Aoede",
+        "en": "en-US-Chirp3-HD-Aoede"
+      }
+    }
+  },
+  "storage": "ek",
+  "start": {
+    "area": "village",
+    "pos": [
+      17,
+      7
+    ]
+  },
+  "chapters": [
+    "village",
+    "liman",
+    "istanbul"
+  ],
+  "areas": [
+    "village",
+    "nhouse",
+    "road",
+    "liman",
+    "kadikoy"
+  ],
+  "slots": {
+    "pack.branding": [
+      "branding/copy.js",
+      "branding/logo.js"
+    ],
+    "pack.people": [
+      "chapters/village/people.js"
+    ],
+    "pack.areas": [
+      "world/areas/village.js",
+      "world/areas/liman.js",
+      "world/areas/kadikoy.js",
+      "world/areas/nhouse.js",
+      "world/areas/road.js",
+      "world/links.js"
+    ],
+    "pack.quests": [
+      "activities/careers.js",
+      "chapters/village/quests.js"
+    ],
+    "pack.words": [
+      "activities/cat.js",
+      "chapters/liman/quests.js"
+    ],
+    "pack.content": [
+      "chapters/istanbul/istanbul.js",
+      "chapters/village/east.js"
+    ],
+    "pack.activities": [
+      "activities/desk.js",
+      "world/nhouse_paint.js"
+    ],
+    "pack.story": [
+      "chapters/village/story.js",
+      "chapters/liman/story.js",
+      "chapters/istanbul/story.js",
+      "chapters/village/pages.js",
+      "chapters/liman/pages.js",
+      "chapters/istanbul/pages.js",
+      "story/book.js",
+      "chapters/village/road_story.js",
+      "chapters/village/chapter.js",
+      "chapters/liman/chapter.js",
+      "chapters/istanbul/chapter.js"
+    ],
+    "pack.late": [
+      "chapters/village/road.js"
+    ]
+  },
+  "server": {
+    "model": "claude-haiku-5-5"
+  },
+  "tests": {
+    "lang": "tests/lang_test.js",
+    "regression": "tests/regression.json",
+    "golden": "tests/golden/world.json"
+  }
+}

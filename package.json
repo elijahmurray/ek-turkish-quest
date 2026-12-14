@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.6.0",
   "scripts": {
-    "build": "python3 build_standalone.py",
+    "build": "python3 build_standalone.py --game ${EK_GAME:-nazar-tr}",
     "start": "node dist/server/server.js",
     "test": "python3 tests/run_all.py"
   },

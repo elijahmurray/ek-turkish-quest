@@ -32,7 +32,7 @@ const SCRIPT0 = [
 ].map(([tr, en]) => ({ tr, en }));
 let S = { cards: {}, settings: { newPerDay: 10, focus: [...FOCUS0], interests: '', auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', script: SCRIPT0, v: 2, t: 0 }, log: {} };
 try {
-  const o = JSON.parse(localStorage.getItem('ek.v1') || 'null');
+  const o = JSON.parse(localStorage.getItem(PACK.storage + '.v1') || 'null');
   if (o && o.cards) {
     S.cards = o.cards; S.log = o.log || {};
     S.settings = { ...S.settings, ...o.settings };
@@ -41,7 +41,7 @@ try {
 } catch (e) {}
 /* old settings (v1) get the glue and script focus; runs on the local save and again on a save that came from the cloud */
 function migrateSettings(raw) { if (!raw || raw.v !== 2) { S.settings.focus = [...new Set(['glue', 'script', ...(S.settings.focus || [])])]; S.settings.v = 2; S.settings.script = S.settings.script || SCRIPT0; } }
-const saveLocal = () => { try { localStorage.setItem('ek.v1', JSON.stringify(S)); } catch (e) {} };
+const saveLocal = () => { try { localStorage.setItem(PACK.storage + '.v1', JSON.stringify(S)); } catch (e) {} };
 
 let DB = null, UID = null, SYNC = 'local', SAMPLE = null, SAMPLE_ST = 'wait', TTS = null, DICT = null;
 const Q = new Map(); let qBusy = false;
@@ -894,7 +894,7 @@ function newGame(opt) {
   ARM = null; if (!(opt && opt.fresh)) ids.forEach(i => push(cardDoc(i), { id: i, del: 1, t: Date.now() }));
   persistSettings(); persistLog();
   if (W && W.ro) W.ro.disconnect();
-  W = null; DLG = null; TIPQ = []; try { localStorage.removeItem('ek.gloss'); } catch (e) {}
+  W = null; DLG = null; TIPQ = []; try { localStorage.removeItem(PACK.storage + '.gloss'); } catch (e) {}
 }
 function backupCopy() { navigator.clipboard?.writeText(JSON.stringify(S)).then(() => toast('Yedek kopyalandı · Backup copied.'), () => toast('Kopyalanamadı · Your browser blocked copying.')); }
 function backupRestore(text) {

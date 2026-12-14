@@ -5,7 +5,8 @@
 // With DATABASE_URL (Postgres), accounts.js adds anonymous players, save codes, cloud saves and per-player daily
 // credits, and the daily budget is kept in the database. Without it, everything below runs in memory as before.
 const http = require('http'), fs = require('fs'), path = require('path');
-const KEY = process.env.ANTHROPIC_API_KEY, MODEL = process.env.EK_MODEL || 'claude-haiku-5-5';
+const PACK = require('./pack'); // the game this server hosts (dist/game.json): its default model, its name in the logs
+const KEY = process.env.ANTHROPIC_API_KEY, MODEL = process.env.EK_MODEL || (PACK.server || {}).model || 'claude-haiku-5-5';
 const UPSTREAM = process.env.EK_UPSTREAM_URL || 'https://api.anthropic.com/v1/messages';
 const LIMIT = +(process.env.EK_CALLS_PER_HOUR || 120), hits = new Map();
 // Spend cap. Default prices are Claude Haiku 5.5 list prices (prompts up to 100k tokens; prompts here
@@ -104,6 +105,6 @@ const server = http.createServer(async (req, res) => {
   }
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(page().split("__ORIGIN__").join(originOf(req)));
 });
-const listen = () => server.listen(process.env.PORT || 3000);
+const listen = () => server.listen(process.env.PORT || 3000, () => console.log(`${PACK.id || 'game'}: listening on port ${process.env.PORT || 3000}, model ${MODEL}`));
 if (acc) acc.init().then(listen, e => { console.error('database setup failed:', e.message); process.exit(1); });
 else listen();

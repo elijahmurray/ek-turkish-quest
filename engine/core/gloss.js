@@ -5,8 +5,8 @@ const FW = { ve: 'and', ama: 'but', fakat: 'but', veya: 'or', ya: 'or / well', b
   sonra: 'after, later', önce: 'before, first', şimdi: 'now', bugün: 'today', yarın: 'tomorrow', dün: 'yesterday', burada: 'here', orada: 'there', hep: 'always', her: 'every', hiç: 'never, at all', sadece: 'only', değil: 'not', bence: 'in my opinion', sence: 'in your opinion',
   çünkü: 'because', belki: 'maybe', biraz: 'a little', hemen: 'right away', tabii: 'of course', aynen: 'exactly', peki: 'okay, so', hadi: 'come on', abi: 'bro (older brother)', canım: 'my dear', evladım: 'my child (warm)', kardeşim: 'brother, mate', merhaba: 'hello', selam: 'hi',
   günaydın: 'good morning', iyi: 'good', güzel: 'nice, beautiful', büyük: 'big', küçük: 'small', yeni: 'new', eski: 'old', sabah: 'morning', akşam: 'evening', gece: 'night', saat: 'hour, o’clock, clock', gün: 'day', yıl: 'year', şey: 'thing', zaman: 'time', çay: 'tea', buyurun: 'here you go, go ahead', vay: 'wow' };
-let GL = {}; try { GL = JSON.parse(localStorage.getItem('ek.gloss') || '{}') || {}; } catch (e) { GL = {}; }
-const glSave = () => { try { const k = Object.keys(GL); if (k.length > 3000) k.slice(0, k.length - 3000).forEach(x => delete GL[x]); localStorage.setItem('ek.gloss', JSON.stringify(GL)); } catch (e) {} };
+let GL = {}; try { GL = JSON.parse(localStorage.getItem(PACK.storage + '.gloss') || '{}') || {}; } catch (e) { GL = {}; }
+const glSave = () => { try { const k = Object.keys(GL); if (k.length > 3000) k.slice(0, k.length - 3000).forEach(x => delete GL[x]); localStorage.setItem(PACK.storage + '.gloss', JSON.stringify(GL)); } catch (e) {} };
 let DICT0 = null;
 function dict0() {
   if (DICT0) return DICT0; DICT0 = {};

@@ -9,7 +9,7 @@ function game() {
   const g = S.settings.game || (S.settings.game = {});
   g.q = g.q || {}; g.given = g.given || {}; g.enc = g.enc || {}; g.stats = g.stats || { say: 0, listen: 0, talk: 0 }; g.phr = g.phr || [];
   if (g.xp == null) g.xp = Object.values(S.log).reduce((a, v) => a + (v.xp || 0), 0);
-  if (!g.pos) g.pos = { x: 17, y: 7 };
+  if (!g.pos) g.pos = { x: PACK.start.pos[0], y: PACK.start.pos[1] };
   return g;
 }
 let gpT = null;
@@ -298,7 +298,7 @@ function worldMount() {
 }
 function worldInit() {
   const g = game();
-  if (!W) useMap(g.map || 'village');
+  if (!W) useMap(g.map || PACK.start.area);
   if (!W) W = { st: paintStatic(), pl: { x: g.pos.x, y: g.pos.y, px: g.pos.x * 16, py: g.pos.y * 16, path: [], pend: null, anim: 0, moving: false, face: 'down' }, cam: { x: 0, y: 0 }, last: performance.now(), t: 0 };
   W.cv = $('#gcv'); W.ctx = W.cv.getContext('2d'); W.fb = W.fb || document.createElement('canvas'); W.fx = W.fb.getContext('2d');
   W.ro?.disconnect(); W.ro = new ResizeObserver(sizeWorld); W.ro.observe($('#gwrap')); sizeWorld();

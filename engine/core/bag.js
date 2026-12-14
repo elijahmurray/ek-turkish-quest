@@ -63,16 +63,16 @@ function wordXp(tr) {
 let WAREA = null;
 function wordArea(tr) {
   if (!WAREA) {
-    WAREA = new Map(); const top = m => (MAPS[m] && MAPS[m].parent) || m || 'village', put = (w, m) => { if (w && !WAREA.has(w)) WAREA.set(w, top(m)); };
+    WAREA = new Map(); const top = m => (MAPS[m] && MAPS[m].parent) || m || PACK.start.area, put = (w, m) => { if (w && !WAREA.has(w)) WAREA.set(w, top(m)); };
     const npcAt = {}; Object.entries(MAPS).forEach(([m, M]) => (M.NPCS || []).forEach(n => { if (!npcAt[n.id]) npcAt[n.id] = top(m); }));
-    SPOTS.forEach(s => put(s.w, s.m)); ORBS.forEach(o => put(o.w, o.m || 'village'));
+    SPOTS.forEach(s => put(s.w, s.m)); ORBS.forEach(o => put(o.w, o.m || PACK.start.area));
     Object.entries(GPOOL).forEach(([m, ws]) => ws.forEach(w => put(w, m)));
-    Object.entries(ENCW).forEach(([id, w]) => put(w, npcAt[id] || 'village'));
-    QUESTS.forEach(q => (q.words || []).forEach(w => put(w, q.map || npcAt[q.npc] || 'village')));
+    Object.entries(ENCW).forEach(([id, w]) => put(w, npcAt[id] || PACK.start.area));
+    QUESTS.forEach(q => (q.words || []).forEach(w => put(w, q.map || npcAt[q.npc] || PACK.start.area)));
   }
-  return WAREA.get(tr) || 'village';
+  return WAREA.get(tr) || PACK.start.area;
 }
-const hereArea = () => (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP || 'village';
+const hereArea = () => (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP || PACK.start.area;
 /* areas you've been to (or own words from), in world order; unvisited areas don't appear */
 function bagAreas() {
   const have = new Set(Object.keys(game().words || {}).filter(tr => WDX[tr]).map(wordArea)); have.add(hereArea());

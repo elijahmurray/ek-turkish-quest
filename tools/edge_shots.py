@@ -10,7 +10,7 @@ Writes to shots/edges/:
 State: q1..q7 done (q8 not: the Limanlı end of the road is closed) unless --open (everything open) or --new (before Ayşe)."""
 import os, sys, json, asyncio, base64
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, 'tests'))
+sys.path.insert(0, os.path.join(ROOT, 'engine', 'tests', 'lib'))
 from harness import E, MOCK, make_page, PAGE
 
 OUT = os.path.join(ROOT, 'shots', 'edges')

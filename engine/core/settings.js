@@ -30,7 +30,7 @@ async function codeRestore(v) {
   return r && r.ok ? { ok: true } : { ok: false, msg: codeErrText(r && r.error) };
 }
 /* after a restore: this page still holds the old game, so drop it and load the restored one */
-function codeReload() { setTimeout(() => { try { localStorage.removeItem('ek.v1'); localStorage.removeItem('ek.gloss'); } catch (e) {} location.reload(); }, 900); }
+function codeReload() { setTimeout(() => { try { localStorage.removeItem(PACK.storage + '.v1'); localStorage.removeItem(PACK.storage + '.gloss'); } catch (e) {} location.reload(); }, 900); }
 function codeCopy(code) {
   const ok = () => { toast('Kopyalandı · Copied'); sfx('select'); }, no = () => { toast('Kopyalanamadı — kodu bir yere yaz · Couldn’t copy, write it down'); sfx('no'); };
   try { navigator.clipboard.writeText(code).then(ok, no); } catch (e) { no(); }

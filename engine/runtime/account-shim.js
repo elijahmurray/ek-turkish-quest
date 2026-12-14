@@ -76,7 +76,7 @@
       let r; try { r = await api('POST', '/api/restore', { code: String(code || '') }); } catch (e) { return { ok: false, error: 'offline' }; }
       if (!r.ok) return { ok: false, error: r.status === 429 ? 'slow down' : 'invalid' };
       switched = true;
-      try { localStorage.removeItem('ek.v1'); localStorage.removeItem('ek.gloss'); } catch (e) {}
+      try { const P = window.EK_STORAGE || 'ek'; localStorage.removeItem(P + '.v1'); localStorage.removeItem(P + '.gloss'); } catch (e) {}
       sess = null;
       return { ok: true };
     },

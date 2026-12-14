@@ -34,7 +34,7 @@ const taughtOf = q => ((game().taught || {})[q.id] || []);
    The older TEACH lists; teachNext (story_engine.js) asks this when a quest has no PIECES. */
 function teachLegacy(n) {
   const o = objective(), here = (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP;
-  if (!n || !o.q || o.done || o.gated || o.travel || !o.npc || o.npc === n.id || !NPC[o.npc] || (o.q.map || 'village') !== here) return null;
+  if (!n || !o.q || o.done || o.gated || o.travel || !o.npc || o.npc === n.id || !NPC[o.npc] || (o.q.map || PACK.start.area) !== here) return null;
   const who = NPC[o.npc], q = o.q, list = teachFor(q) || [], have = taughtOf(q);
   if (q.side || !['open', 'give'].includes(questState(q)) || !list.length) return null;
   const i = list.findIndex((_, k) => !have.includes(k)); if (i < 0) return null;

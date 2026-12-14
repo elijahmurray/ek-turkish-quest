@@ -12,7 +12,7 @@ Cells under a wild-word spot are left out: the code that places the spots marks 
 Use it after a terrain change made in code, or to check an area file: an area that matches prints no overrides."""
 import os, sys, json, asyncio
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, 'tests'))
+sys.path.insert(0, os.path.join(ROOT, 'engine', 'tests', 'lib'))
 from harness import E, make_page, open_page
 
 DUMP = r"""(() => {

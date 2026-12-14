@@ -21,8 +21,8 @@
    routeTo(from, to) (app.js already has a `route`, the hash router) is a fewest-hops search over open links (then cost, then pri); objective() uses routeHint().
    Arriving anywhere (goArea: travel / enterMap / walking off an edge) marks g.visited and emits travel:arrive. */
 const MAPS = {};
-let CURMAP = 'village';
-const WORLD_START = 'village';
+let CURMAP = PACK.start.area;
+const WORLD_START = PACK.start.area;
 const LINKS = [];
 const SOLID_TILES = 'TowtFKXW', WALK_DECOR = ['boat', 'ferry', 'bunting', 'hen', 'fence2'];
 
@@ -341,7 +341,7 @@ function worldCheck() {
     if (m.parent) ok(MAPS[m.parent], `${id}: parent ${m.parent} is not an area`);
     const R = reach(id), near = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => R.has((x + dx) + ',' + (y + dy)));
     (m.NPCS || []).forEach(n => ok(near(n.x, n.y), `${id}: ${n.id} at ${n.x},${n.y} can't be reached from the spawn`));
-    SPOTS.filter(s => (s.m || 'village') === id).forEach(s => ok(s.k === 'glow' ? R.has(s.x + ',' + s.y) : near(s.x, s.y), `${id}: spot ${s.w} at ${s.x},${s.y} can't be reached`));
+    SPOTS.filter(s => (s.m || PACK.start.area) === id).forEach(s => ok(s.k === 'glow' ? R.has(s.x + ',' + s.y) : near(s.x, s.y), `${id}: spot ${s.w} at ${s.x},${s.y} can't be reached`));
     const R0 = reach(id, false); /* someone may stand on a doorstep: you talk to them there */
     (m.BLD || []).forEach(b => ok(R0.has(b.door + ',' + (b.y + b.h)), `${id}: the door of the building at ${b.x},${b.y} can't be reached`));
     /* no invisible walls: every edge tile you can walk to is an exit */

@@ -69,7 +69,7 @@ const ORBS = [
   { w: 'keyif', x: 10, y: 12, c: () => qDone('q3'), hint: 'after you’ve shared a tea' }, { w: 'yakamoz', x: 15, y: 26, c: () => level() >= 3, hint: 'when your nazar is stronger (Lv 3)' },
   { w: 'hüzün', x: 1, y: 23, c: () => qDone('q6'), hint: 'once you know the bus is leaving' }, { w: 'gönül', x: 13, y: 2, c: () => Object.keys(game().words || {}).length >= 20, hint: 'when you’ve caught 20 words' },
 ];
-const orbOpen = o => (o.m || 'village') === CURMAP && !caught(o.w) && (!o.c || o.c());
+const orbOpen = o => (o.m || PACK.start.area) === CURMAP && !caught(o.w) && (!o.c || o.c());
 function drawOrbs(x, cx, cy) {
   for (const o of ORBS) {
     if (!orbOpen(o)) continue;
