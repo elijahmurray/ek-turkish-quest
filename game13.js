@@ -226,7 +226,7 @@ function noise(d, vol, freq) {
 }
 function stepSound(x, y) {
   const t = (TER[y] || [])[x];
-  if (t === 'h') noise(.12, .22, 2400);
+  if (t === 'h') { if ((stepSound.n = (stepSound.n || 0) + 1) % 2) noise(.07, .045, 1100); } /* tall grass: a soft low rustle every other step, not a hiss on each one */
   else if ('pqrd'.includes(t)) noise(.035, .07, 900);
 }
 
