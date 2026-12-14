@@ -664,9 +664,6 @@ body.inworld #sheet .sh .xpb,body.inworld #sheet .sh [class*=bar]{background:#ef
 .fix1{border-left-color:#2a7a4f;margin-left:0}.fix1>span{color:#2a7a4f}.fix1 .trl{font-size:16px;color:var(--ink2)}.fix1 small{font-size:12.5px;color:var(--mute2)}
 .fix1 mark.wn{background:#dcefe0;color:#1c6e40}
 svg.px{display:inline-block;vertical-align:middle;image-rendering:pixelated}
-.cmeter{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2)}
-.cmeter b{flex:0 1 140px;height:8px;border-radius:2px;background:#ecdcb8;border:1px solid var(--gold);overflow:hidden}
-.cmeter b i{display:block;height:100%}.cmeter .tg i{background:#3f9a5c}.cmeter .tm i{background:#d9a441}.cmeter .tb i{background:#c8552c}
 .dfoot{justify-content:space-between}
 .rank>b{display:inline-flex;gap:2px;align-items:center;justify-content:center;font-size:0}
 /* ---- HUD: level + thin XP bar, energy with a bolt, a mute button ---- */
@@ -811,7 +808,7 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
 #dlg .wcard .cw{font-size:28px!important}
 #dlg .letter .ll .trl{font-size:15px!important;font-weight:700}#dlg .letter .ll small{font-size:13px!important}
 #dlg .me1,#dlg .me1 em,#dlg .fix1 .trl,#dlg .ok1+*{font-size:15px}
-#dlg .lead,#dlg .tl,#dlg .qd-t,#dlg .cmeter span,#dlg .me1>span,#dlg .pos,#dlg .qnotes span,#battle .bt-hp span,#dlg .ll.lh span,#dlg .ll.lh small{font-size:11px!important;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+#dlg .lead,#dlg .tl,#dlg .qd-t,#dlg .me1>span,#dlg .pos,#dlg .qnotes span,#battle .bt-hp span,#dlg .ll.lh span,#dlg .ll.lh small{font-size:11px!important;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 #dlg .plate.solo,#dlg .qd-r span,#dlg .wgain span,#dlg .qnotes b,#dlg .bt-loot span,#battle .bt-loot span,#dlg .trc,#dlg .trs{font-size:13px!important}
 #dlg .rank span{font-size:15px!important}#dlg .rank small{font-size:13px!important}
 #sheet .sh .lvl b,#sheet .sh .lv b,#sheet .sh [class*=lvl] b{font-size:20px!important}
@@ -832,8 +829,6 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
 #dlg .dbox.teach .tl{margin:8px 0 6px}#dlg .dbox.teach .tcard{margin:0 0 6px}#dlg .dbox.teach .tn{font-size:13px;color:var(--mute2);margin:0 0 8px}
 /* conversation card, progressive disclosure: reply English only with the English setting, T, or the English chip */
 #dlg .chs.talk:not(.en-on) .ch small{display:none}
-#dlg .cmeter .pat{display:inline-flex;gap:3px;align-items:center}
-#dlg .patnote{margin:-4px 0 8px;font-size:13px;font-weight:800;color:var(--ink2)}#dlg .patnote span{font-weight:500;color:var(--mute2)}
 #dlg .hnote{text-align:center;margin:8px 0 0;font-size:13px!important;line-height:1.35;color:var(--mute2)}#dlg .hnote b{font-size:13px!important;color:var(--ink2);font-weight:800}
 #gIn::placeholder{font-size:14px;text-overflow:ellipsis}
 #dlg .qd-r .hu svg{width:12px;height:auto}
@@ -1007,6 +1002,8 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
      restore(code) -> { ok:true } | { ok:false, error:'invalid'|'slow down'|'offline' }
                       On success the local copy (localStorage ek.v1) is cleared so the restored save wins;
                       call location.reload() afterwards.
+     newPlayer()   -> { ok }                     "New game": this browser stops being that player (the old save
+                      stays on the server, reachable with its save code); the next save makes a new player.
    When an AI call is refused with 429 {"error":"credits"}, shim.js throws { code:'rate_limited', credits:true }
    (claudeErr shows "Bugünlük kredin bitti…"); this file also fires a window event 'ek:credits' for any extra UI. */
 (function () {
@@ -1065,6 +1062,10 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
     async me() { const r = await api('GET', '/api/me'); if (!r.ok) throw { code: 'error' }; return r.j; },
     async saveCode() { await ensure(); const r = await api('POST', '/api/save-code'); if (!r.ok) throw { code: 'error' }; return r.j; },
     async rotate() { await ensure(); const r = await api('POST', '/api/save-code?rotate=1'); if (!r.ok) throw { code: 'error' }; return r.j; },
+    async newPlayer() {
+      let r; try { r = await api('POST', '/api/signout', {}); } catch (e) { return { ok: false }; }
+      sess = null; return { ok: r.ok };
+    },
     async restore(code) {
       let r; try { r = await api('POST', '/api/restore', { code: String(code || '') }); } catch (e) { return { ok: false, error: 'offline' }; }
       if (!r.ok) return { ok: false, error: r.status === 429 ? 'slow down' : 'invalid' };
@@ -1761,7 +1762,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 
 </script>
 <script>
-const EK_BUILD = '2026-12-14 05:49 · 2b625c5';
+const EK_BUILD = '2026-12-14 06:23 · a4698d1';
 /* @@file app.js */
 {
 const E = EK;
@@ -2649,6 +2650,24 @@ function vMe() {
     <p class="note" style="margin:14px 0 0">Sürüm · Build ${esc(typeof EK_BUILD === 'string' ? EK_BUILD : 'dev')}${window.EK_DEPLOY ? ` · live ${esc(window.EK_DEPLOY)}` : ''}</p></div>`;
 }
 
+/* ---------------- new game and backups (the study-app Me view and Ayarlar › Kayıt both call these) ---------------- */
+/* erase this game on this device (and in the cloud save it syncs to). Sound and reading preferences stay.
+   opt.fresh: the cloud save was left with the old player (a new anonymous account), so there is nothing to delete there. */
+function newGame(opt) {
+  const ids = Object.keys(S.cards), o = S.settings, keep = { interests: o.interests, script: o.script };
+  for (const k of ['sfx', 'music', 'musicVol', 'auto', 'slow', 'big', 'showEn']) if (o[k] != null) keep[k] = o[k];
+  S.cards = {}; S.log = {}; S.settings = { newPerDay: 10, focus: [...FOCUS0], auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', v: 2, t: 0, reset: Date.now(), ...keep };
+  ARM = null; if (!(opt && opt.fresh)) ids.forEach(i => push(cardDoc(i), { id: i, del: 1, t: Date.now() }));
+  persistSettings(); persistLog();
+  if (W && W.ro) W.ro.disconnect();
+  W = null; DLG = null; TIPQ = []; try { localStorage.removeItem('ek.gloss'); } catch (e) {}
+}
+function backupCopy() { navigator.clipboard?.writeText(JSON.stringify(S)).then(() => toast('Yedek kopyalandı · Backup copied.'), () => toast('Kopyalanamadı · Your browser blocked copying.')); }
+function backupRestore(text) {
+  try { const o = JSON.parse(text); if (!o.cards) throw 0; const now = Date.now(); for (const c of Object.values(o.cards)) { c.t = now; S.cards[c.id] = c; persistCard(c); } if (o.settings) { S.settings = { ...S.settings, ...o.settings }; persistSettings(); } toast(`Restored ${Object.keys(o.cards).length} cards.`); return true; }
+  catch (err) { toast('Bu bir yedek gibi görünmüyor · That doesn’t look like a backup.'); return false; }
+}
+
 /* @@file game.js */
 /* ================= World: Çamlıköy (chapter 1) ================= */
 let MW = 22, MH = 28;
@@ -3274,7 +3293,7 @@ function dlgRender() {
       </div>`;
   } else if (D.kind === 'quest' || D.kind === 'chat') {
     const ideas = !!(D.ideas || !produce() || D.hint || !SAMPLE || aiOff(D)), canHint = !D.busy && D.opts.length && !ideas && !D.showLog && !D.errOut; /* ideas = the numbered reply ideas are on show */
-    body = `${head}${D.kind === 'quest' ? questWhyHead(D.q) : ''}${showGoal(D) && !D.hello ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q, D.have) : ''}${talkMeter(D)}<div class="dlog">${exchange(D, showEn)}${D.err ? errBox(D) : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
+    body = `${head}${D.kind === 'quest' ? questWhyHead(D.q) : ''}${showGoal(D) && !D.hello ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q, D.have) : ''}<div class="dlog">${exchange(D, showEn)}${D.err ? errBox(D) : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
       ${D.hello ? (!D.busy && !D.showLog && !D.errOut ? helloBody(D, showEn) : '') : !D.busy && !D.showLog && D.opts.length && ideas && !D.errOut ? `<div class="chs talk ${showEn || D.enT ? 'en-on' : ''}">${D.opts.map((o, i) => `<button class="ch ${D.pickI === i ? 'sel' : ''}" data-act="g-sugg" data-i="${i}"><b>${esc(o.tr)}</b><small>${esc(o.en)}</small></button>`).join('')}</div>` : ''}
       ${D.ended ? `<div class="row end"><button class="btn co" data-act="g-bye">Görüşürüz ▶</button></div>` : D.errOut || (D.hello && !(helloTyping(D) && SAMPLE && !aiOff(D))) ? '' : SAMPLE && !aiOff(D) ? `<div class="inrow">${DICT ? `<button class="mic ${DSTATE === 'listening' ? 'on' : ''}" data-act="g-mic" aria-label="Speak">${MIC}</button>` : ''}<input type="text" id="gIn" value="${esc(D.draft || '')}" placeholder="${!D.busy && D.opts.length && ideas ? '…ya da kendin söyle / or your way' : 'Kendin söyle / say it your way'}" autocomplete="off" enterkeyhint="send"><button class="send" data-act="g-send" aria-label="Send" ${D.busy ? 'disabled' : ''}>${SEND}</button></div>`
         : `<p class="note">Tap a reply to hear it, say it out loud, then tap it again to say it.</p>`}
@@ -3306,10 +3325,26 @@ function journey() {
   const L = level(), done = qDone('q8');
   return [['Çamlıköy', 'village', 1, true], ['Limanlı', 'harbor town', 'after the village', done], ['İstanbul', 'districts', 'after Limanlı', qDone('l6')]].map(([t, s, lv, open], i) => `<div class="jn ${open ? 'open' : ''}"><span>${i + 1}</span><b>${t}</b><small>${open ? s : typeof lv === 'number' ? `Lv ${lv}+ · locked` : `${lv} · locked`}</small></div>`).join('<i></i>');
 }
+/* English, nonsense or a stuck line never costs anything: the person helps in character (VLINES help) with one line to
+   say, and the reply ideas open for the rest of the talk. TALK_CAP keeps the AI cost bounded: after that many of your
+   lines without the goal, they wrap up kindly and the quest stays open. */
+const TALK_CAP = 12;
+function helpTarget(D, v) {
+  const q = D.q;
+  if (D.beg && q && q.steps) { const st = q.steps[D.beg.i], c = st && (st.chips || []).find(c => begHit(st.ok, begNorm(c[0]))); if (c) return [storyTok(c[0]), storyTok(c[1])]; }
+  if (v && v.fix && str(v.fix.better)) return [str(v.fix.better), ''];
+  const o = q && ((q.opts || []).find(o => o[2]) || (q.opts || [])[0]); if (o) return [storyTok(o[0]), storyTok(o[1] || '')];
+  const a = v && Array.isArray(v.options) && v.options[0]; return a && str(a.tr) ? [str(a.tr), str(a.en)] : null;
+}
+function helpLine(n, t) {
+  if (!t) return ['Anlamadım… Türkçe söyler misin?', 'I didn’t catch that… can you say it in Turkish?'];
+  const h = vline(n, 'help', ['Türkçe söyle bakalım… şöyle de:', 'Say it in Turkish… try this:']);
+  return [`${storyTok(h[0])} «${t[0]}»`, `${storyTok(h[1])} “${t[0]}”${t[1] ? ` (${t[1]})` : ''}`];
+}
 async function npcTurn(text) {
   const D = DLG; if (!D || D.busy || !text) return;
   const seen = !produce() || D.hint || D.ideas || aiOff(D) || !SAMPLE, copied = seen && (D.opts.some(o => E.loose(o.tr) === E.loose(text)) || !!(D.q && D.q.opts && D.q.opts.some(o => E.loose(o[0]) === E.loose(text))));
-  D.showLog = 0; D.patNote = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; D.errOut = 0; dlgRender(); sfx('send');
+  D.showLog = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; D.errOut = 0; dlgRender(); sfx('send');
   const tok = D.tok = (D.tok || 0) + 1; /* leaving bumps D.tok, so a reply that arrives after that is dropped */
   const g = game(); g.stats.talk++; const hinted = !!D.hintNow; D.hintNow = 0;
   const payTurn = m => { m.hinted = hinted; m.xp = (hinted ? { 3: 3, 2: 2, 1: 1 } : { 3: 8, 2: 5, 1: 2 })[m.score] || 1; addXP(m.xp); };
@@ -3321,13 +3356,13 @@ async function npcTurn(text) {
     D.hint = 0; D.msgs.push({ who: 'npc', tr: D.q.nudge[0], en: D.q.nudge[1] }); D.opts = D.q.opts.filter(o => o !== local).map(o => ({ tr: o[0], en: o[1] }));
     D.busy = false; dlgRender(); if (S.settings.auto) say(D.q.nudge[0]); return;
   }
-  const n = D.n, q = D.q, turns = D.msgs.filter(m => m.who === 'me').length, wrap = q && q.chat && turns >= 4, stuck = q && !q.chat && turns >= 4;
+  const n = D.n, q = D.q, turns = D.msgs.filter(m => m.who === 'me').length, wrap = q && q.chat && turns >= 4, stuck = q && !q.chat && turns >= 4, capped = !wrap && turns >= TALK_CAP;
   const tr = D.msgs.slice(-14).map(m => m.who === 'npc' ? `${n.name}: ${m.tr}` : `Learner: ${m.tr}`).join('\n');
   const prompt = `${persona()}
 This is a role-playing game set in ${MAPS[CURMAP].desc}. You are ${n.name}, ${n.role}. Stay in character.${npcxPrompt(n)} ${npcLevel()}
 ${relPrompt(n)}${bookPrompt(n)}
 ${q && q.tier === 2 ? 'This is a Level II scene: speak naturally at B1+, a little faster, with everyday expressions.\n' : ''}React like a real person: warmth and effort make you warmer; rudeness, nonsense or zero effort make you cooler. In a negotiation or a request, a weak attempt gets a worse result. The goal can be met with a mediocre result: grade it honestly.
-${q ? `The learner's goal in this scene (they see it in English): ${q.goal}\nThe goal is met when: ${q.success}.\nHelp them get there naturally, but don't do it for them; if they're stuck, nudge with a simpler question.${stuck ? ' They have been trying for a while: make your nudge very direct, almost telling them what to say.' : ''}${wrap ? ' This is the last turn of this chat: if the goal is not met yet, wrap up warmly in one sentence (you have to get back to work) and set goal_met false.' : ''}` : ''}
+${q ? `The learner's goal in this scene (they see it in English): ${q.goal}\nThe goal is met when: ${q.success}.\nHelp them get there naturally, but don't do it for them; if they're stuck, nudge with a simpler question.${stuck ? ' They have been trying for a while: make your nudge very direct, almost telling them what to say.' : ''}${wrap ? ' This is the last turn of this chat: if the goal is not met yet, wrap up warmly in one sentence (you have to get back to work) and set goal_met false.' : ''}` : ''}${capped ? ' This is the last turn of this talk: if the goal is not met yet, end on a warm, friendly note (you will talk again another time) and set goal_met false.' : ''}
 They speak through speech-to-text or quick typing: ignore spelling, missing Turkish letters, capitals and punctuation. Only correct grammar, word choice or meaning, and only the single most useful fix.
 Conversation:
 ${tr}
@@ -3345,17 +3380,24 @@ Reply with JSON only: {"goal_met": ${q ? 'true or false' : 'false'}, "english": 
       addCustom('f:' + hash(last.fix.better), 'talk', { kind: 'sent', tr: last.fix.better, en: text, why: last.fix.note }); adapt(-1.5);
     }
     const rp = v.reply || {};
-    if (!last.fix) last.ok = str(v.praise) || 'Understood — that works.';
+    if (!last.fix && v.english !== true) last.ok = str(v.praise) || 'Understood — that works.';
     last.score = Math.max(1, Math.min(3, Math.round(+v.score || (last.fix ? 2 : 3)))); if (last.fix && last.score > 2) last.score = 2; if (last.copied) last.score = 1; payTurn(last);
-    if (v.english === true || (last.score <= 1 && !last.copied && tier() > 0)) { /* a brand-new player trying in Turkish never loses patience for a clumsy line */ D.pat = (D.pat == null ? 3 : D.pat) - 1; last.lost = 1; sfx('flee'); g.tips = g.tips || {}; if (!g.tips.sabir) { g.tips.sabir = 1; D.patNote = 1; persistGame(); setTimeout(() => sfx('pop'), 450); } }
+    const help = !capped && (v.english === true || (last.score <= 1 && !last.copied)); /* never a cost: they help you say it */
     const id1 = bumpRel(n.id, Math.max(-1, Math.min(2, Math.round(+v.mood || 0)))); if (id1) D.idiom = id1;
     if (str(v.remember)) relNote(n.id, str(v.remember));
     if (q && v.goal_met === true && v.english !== true) { D.grade = ['great', 'good', 'ok'].includes(v.grade) ? v.grade : 'good'; D.outcome = str(v.outcome); if (D.outcome) relNote(n.id, D.outcome); return questWin([str(rp.tr), str(rp.en)]); }
-    D.msgs.push({ who: 'npc', tr: str(rp.tr), en: str(rp.en) }); D.hint = stuck ? 1 : 0; if (q && turns >= 2) markStuck(q);
-    if (D.pat != null && D.pat <= 0) { { const b = vline(n, 'busy', ['Kusura bakma, şimdi işim var. Sonra konuşalım!', 'Sorry, I’ve got work now. Let’s talk later!']); D.msgs.push({ who: 'npc', tr: storyTok(b[0]), en: storyTok(b[1]) }); } D.ended = 1; D.out = 1; if (q) markStuck(q); }
+    const target = help ? helpTarget(D, v) : null;
+    /* English: the help line replaces their "I didn't get that"; a clumsy Turkish line keeps their reply */
+    const said = help && v.english === true ? helpLine(n, target) : [str(rp.tr), str(rp.en)];
+    D.msgs.push({ who: 'npc', tr: said[0], en: said[1] }); D.hint = stuck ? 1 : 0; if (q && turns >= 2) markStuck(q);
+    if (capped) { /* a kind goodbye, not a failure: the quest stays open */
+      const b = vline(n, 'bye', ['Hadi, sonra yine konuşuruz!', 'Right, we’ll talk again later!']), m = D.msgs[D.msgs.length - 1];
+      m.tr = `${m.tr} ${storyTok(b[0])}`.trim(); m.en = `${m.en} ${storyTok(b[1])}`.trim(); D.ended = 1; D.wrapped = 1; if (q) markStuck(q);
+    }
     if (wrap) { D.ended = 1; markDaily(q); }
     D.opts = (Array.isArray(v.options) ? v.options : []).slice(0, 3).map(o => ({ tr: str(o && o.tr), en: str(o && o.en) })).filter(o => o.tr);
-    sfx('reply'); if (S.settings.auto) say(rp.tr);
+    if (help) { D.ideas = 1; if (target && !D.opts.some(o => E.loose(o.tr) === E.loose(target[0]))) D.opts = [{ tr: target[0], en: target[1] || (v.english === true ? text : '') }, ...D.opts].slice(0, 3); }
+    sfx(help ? 'pop' : 'reply'); if (S.settings.auto) say(said[0]);
   } catch (e) {
     if (D.tok !== tok) return;
     D.err = claudeErr(e); D.errOut = aiOut(e); D.opts = q ? q.opts.map(o => ({ tr: o[0], en: o[1] })) : [];
@@ -5133,8 +5175,7 @@ function byeChat() {
 function dlgBye(D) {
   if (D.kind !== 'bye') return '';
   const open = D.q && !D.q.chat && !D.q.daily && !qDone(D.q.id);
-  if (D.out) return `${dhead(D.n)}${line('Sonra konuşalım!', 'Let’s talk later!', true)}<div class="qdone"><p class="qd-t">Out of patience</p><p class="story" style="margin:4px 0">Practice your notes at Nermin’s desk, ask the villagers for what you’re missing, then come back.</p>${rankCard(D)}</div><div class="row end"><button class="btn alt" data-act="g-close">Tamam</button><button class="btn co" data-act="g-trstart">Practice now ▶</button></div>`;
-  return `${dhead(D.n)}${(b => line(storyTok(b[0]), storyTok(b[1]), true))(vline(D.n, 'bye', ['Güle güle! Yine bekleriz.', 'Bye! Come again.']))}<div class="qdone"><p class="qd-t">Conversation</p>${rankCard(D)}<div class="qd-r">${D.rbonus ? `<span>+${D.rbonus} XP</span>` : ''}${open ? '<span>Quest still open — come back anytime</span>' : ''}</div></div><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`;
+  return `${dhead(D.n)}${D.wrapped ? line('Görüşürüz!', 'See you!', true) : (b => line(storyTok(b[0]), storyTok(b[1]), true))(vline(D.n, 'bye', ['Güle güle! Yine bekleriz.', 'Bye! Come again.']))}<div class="qdone"><p class="qd-t">Conversation</p>${rankCard(D)}<div class="qd-r">${D.rbonus ? `<span>+${D.rbonus} XP</span>` : ''}${open ? '<span>Quest still open — come back anytime</span>' : ''}</div></div><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`;
 }
 
 /* @@file game10.js */
@@ -5471,7 +5512,7 @@ function dlgTrain(D) {
 }
 function trainAct(a, t) {
   switch (a) {
-    case 'g-trstart': trainStart(DLG && DLG.out && DLG.q ? { focus: (teachFor(DLG.q) || []).map(x => x[0]) } : {}); return true;
+    case 'g-trstart': trainStart({}); return true;
     case 'g-trgo': trainAnswer($('#gTr')?.value); return true;
     case 'g-trpick': trainAnswer(t.dataset.v); return true;
     case 'g-tridk': trainAnswer(null, true); return true;
@@ -5661,15 +5702,6 @@ function myBadge(me) {
   const tip = me.copied ? 'Said from the ideas — try your own words next' : SCORE_TIP[me.score];
   return `<span class="mbadge" title="${tip}">${me.copied ? '' : THUMBS(me.score)}${me.xp != null ? `<small>+${me.xp} XP${me.hinted ? ' · hint' : ''}</small>` : ''}</span>`;
 }
-/* patience (sabır): little hourglasses, not hearts, so they never get mixed up with friendship.
-   It runs in the background and only shows once it has dropped; the very first drop gets a one-line note. */
-const HOURGLASS_PX = ['#######', '.#ttt#.', '.#ttt#.', '..#t#..', '...#...', '..#b#..', '.#bbb#.', '.#bbb#.', '#######'];
-const hourglass = (full, s = 12) => pxIcon2(HOURGLASS_PX, full ? { '#': '#5b3a24', t: '#d9a441', b: '#fffaf0' } : { '#': '#c9b28a', t: '#fffaf0', b: '#e3cfa6' }, s);
-function talkMeter(D) {
-  if (D.showLog || D.pat == null || D.pat >= 3) return '';
-  const pat = Math.max(0, D.pat), who = D.n ? D.n.name : '';
-  return `<div class="cmeter" title="Patience: English, nonsense or a reply that doesn’t make sense costs one"><span class="pat">${[0, 1, 2].map(i => hourglass(i < pat)).join('')}</span><span>Sabır · patience</span></div>${D.patNote ? `<p class="patnote">${esc(who)} biraz şaşırdı. <span>${esc(who)} is a bit lost — try answering in Turkish.</span></p>` : ''}`;
-}
 /* audio on/off right next to the bag (satchel) button */
 function muteToggle() {
   const on = S.settings.sfx || S.settings.music !== 0;
@@ -5797,7 +5829,8 @@ const SBK = [
   ['Quick reaction · ask', () => ({ kind: 'enc', n: NPC.mehmet, order: [0, 1, 2] })],
   ['Quick reaction · result', () => ({ kind: 'enc', n: NPC.mehmet, order: [0, 1, 2], pick: ENC.mehmet[2][1], helpH: '' })],
   ['Conversation · first chat (Ayşe)', () => ({ kind: 'quest', n: NPC.ayse, q: QMAP.q1, msgs: [{ who: 'npc', tr: QMAP.q1.open[0], en: QMAP.q1.open[1] }], opts: QMAP.q1.opts.map(o => ({ tr: o[0], en: o[1] })), ideas: 1, draft: '' })],
-  ['Conversation · patience, first drop', () => ({ kind: 'quest', n: NPC.ayse, q: QMAP.q1, msgs: [{ who: 'npc', tr: QMAP.q1.open[0], en: QMAP.q1.open[1] }, { who: 'me', tr: 'hello, I am from America', score: 1, xp: 2, lost: 1, fix: { better: 'Merhaba! Amerika’dan geliyorum.', note: 'Try it in Turkish — she’s listening.' } }, { who: 'npc', tr: 'Anlamadım… Türkçe söyler misin?', en: 'I didn’t get that… can you say it in Turkish?' }], opts: QMAP.q1.opts.map(o => ({ tr: o[0], en: o[1] })), ideas: 1, pat: 2, patNote: 1, draft: '' })],
+  ['Conversation · help (an English answer)', () => ({ kind: 'quest', n: NPC.mehmet, q: QMAP.q2, msgs: [SBK_SAID[0], { who: 'me', tr: 'two breads please', score: 1, xp: 2, fix: { better: 'İki ekmek, lütfen.', note: 'Try it in Turkish — he’s listening.' } }, (h => ({ who: 'npc', tr: h[0], en: h[1] }))(helpLine(NPC.mehmet, ['İki ekmek, lütfen.', 'Two loaves, please.']))], opts: [{ tr: 'İki ekmek, lütfen.', en: 'Two loaves, please.' }, { tr: 'Bir ekmek ne kadar?', en: 'How much is one loaf?' }, { tr: 'Teşekkürler!', en: 'Thanks!' }], ideas: 1, draft: '' })],
+  ['Conversation · kind wrap-up (turn cap)', () => ({ kind: 'quest', n: NPC.mehmet, q: QMAP.q2, msgs: [SBK_SAID[0], { who: 'me', tr: 'ekmek… şey…', score: 2, xp: 5, ok: 'Understood — that works.' }, { who: 'npc', tr: `Tamam, düşün biraz. ${vline(NPC.mehmet, 'bye', ['', ''])[0]}`, en: `All right, have a think. ${vline(NPC.mehmet, 'bye', ['', ''])[1]}` }], opts: [], ended: 1, wrapped: 1, draft: '' })],
   ['Conversation · notes unlocked', () => ({ kind: 'quest', n: NPC.mehmet, q: QMAP.q2, have: [0, 1], msgs: SBK_SAID.slice(0, 1), opts: [{ tr: 'İki ekmek, lütfen.', en: 'Two loaves, please.' }], draft: '' })],
   ['Conversation · start', () => ({ kind: 'quest', n: NPC.mehmet, q: QMAP.q2, msgs: SBK_SAID.slice(0, 1), opts: [{ tr: 'İki ekmek, lütfen.', en: 'Two loaves, please.' }], draft: '' })],
   ['Conversation · with a correction', () => ({ kind: 'quest', n: NPC.mehmet, q: QMAP.q2, msgs: SBK_SAID, opts: [{ tr: 'İki tane alayım.', en: 'I’ll take two.' }], draft: '' })],
@@ -5808,6 +5841,7 @@ const SBK = [
   ['Quest done · reward card', () => ({ kind: 'reward', n: NPC.mehmet, q: QMAP.q2, win: ['Afiyet olsun!', 'Enjoy!'], rshown: 1, msgs: SBK_SAID, grade: 'good', outcome: 'He bought two loaves and asked the price.', learned: 2, caught: ['ekmek'], rbonus: 10 })],
   ['Quest done · first friendship heart', () => ({ kind: 'reward', n: NPC.ayse, q: QMAP.q1, win: QMAP.q1.win, rshown: 1, msgs: [{ who: 'me', tr: 'Merhaba!', score: 3 }, { who: 'me', tr: 'Amerika’dan geliyorum.', score: 2 }], grade: 'good', outcome: 'A new neighbor, from so far away!', learned: 3, hup: 1, heartNote: 1 })],
   ['Leaving · chat summary', () => ({ kind: 'bye', n: NPC.mehmet, q: QMAP.q2, msgs: SBK_SAID, rbonus: 0 })],
+  ['Leaving · after the wrap-up', () => ({ kind: 'bye', n: NPC.mehmet, q: QMAP.q2, msgs: SBK_SAID, rbonus: 0, wrapped: 1 })],
   ['Wild word · ask', () => ({ kind: 'wild', w: SBK_W(), src: 'spot', phase: 'ask' })],
   ['Wild word · caught', () => ({ kind: 'wild', w: SBK_W(), src: 'spot', phase: 'caught' })],
   ['Wild word · escaped', () => ({ kind: 'wild', w: SBK_W(), src: 'spot', phase: 'fled', tried: 'denis', close: 1 })],
@@ -5834,6 +5868,7 @@ function sbkShow(i) {
   SBI = (i + SBK.length) % SBK.length;
   const [name, make, run] = SBK[SBI];
   const sh = $('#sheet'); if (sh) sh.hidden = true; const tp = $('#tip'); if (tp) tp.hidden = true; TIPQ = [];
+  const tt = $('#title.demo'); if (tt) tt.remove(); /* the title-screen states (settings.js) */
   if (DLG && DLG.timer) clearTimeout(DLG.timer);
   DLG = null; const d = $('#dlg'); if (d) { d.hidden = true; d.innerHTML = ''; }
   try { if (make) { DLG = make(); dlgRender(); } if (run) run(); } catch (e) { toast('Storybook: ' + e.message); }
@@ -5846,7 +5881,7 @@ function openStorybook() {
   let bar = $('#sbk'); if (!bar) { bar = document.createElement('div'); bar.id = 'sbk'; bar.innerHTML = '<b>Storybook</b><span></span><button data-sbk="-1" aria-label="Previous">◀</button><button data-sbk="1" aria-label="Next">▶</button><button data-sbk="x" aria-label="Close">×</button>'; $('#gwrap').append(bar); }
   bar.hidden = false; sbkShow(SBI);
 }
-function closeStorybook() { const bar = $('#sbk'); if (bar) bar.hidden = true; if (W) { W.sbk = 0; W.noWander = 0; } const sh = $('#sheet'); if (sh) sh.hidden = true; DLG = null; closeDlg(); }
+function closeStorybook() { const bar = $('#sbk'); if (bar) bar.hidden = true; const tt = $('#title.demo'); if (tt) tt.remove(); if (W) { W.sbk = 0; W.noWander = 0; } const sh = $('#sheet'); if (sh) sh.hidden = true; DLG = null; closeDlg(); }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sbk]'); if (!b) return; e.stopPropagation(); const v = b.dataset.sbk; if (v === 'x') closeStorybook(); else sbkShow(SBI + +v); }, true);
 document.addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA/.test(e.target.tagName) && !(W && W.sbk)) return;
@@ -6009,29 +6044,106 @@ applyIdentity();
    No setup screens and no forms: Ayşe's first conversation learns who you are (below),
    and your path (career) comes up after that first quest. ================= */
 
-/* ---- title screen: "Hazır mısın?" — one button, also unlocks audio on the first tap ---- */
+/* ---- title screen: Continue (with where your save is at) or Başla, restore with a save code, or a new game.
+   The first key or tap also unlocks audio. The restore / new-game cards and the save-code helpers live in settings.js. ---- */
 let TITLE_DONE = false;
 // Automated test runs (navigator.webdriver) skip it unless the URL asks for it with ?title, so the regression suite keeps its flow.
 const titleWanted = () => !TITLE_DONE && (!navigator.webdriver || /[?&]title\b/.test(location.search));
-function showTitle(next) {
+/* where a save is: name · Lv · words · area · how much of the story is done */
+function titleProgress() {
+  const g = game(), words = Object.keys(g.words || {}).filter(tr => WDX[tr]).length;
+  const main = QUESTS.filter(q => !q.side && !q.daily && !q.career), done = main.filter(q => qDone(q.id)).length;
+  const m = g.map || 'village', top = (MAPS[m] && MAPS[m].parent) || m;
+  return { name: g.name || '', lv: level(), words, area: chName(top), pct: main.length ? Math.round(100 * done / main.length) : 0 };
+}
+/* opt.demo ('new' | 'back') and opt.card are for the storybook: nothing real happens there */
+function showTitle(next, opt) {
+  opt = opt || {};
   const wrap = $('#gwrap'); if (!wrap) { next(); return; }
-  const g = game(), back = !!g.intro, el = document.createElement('div');
-  el.id = 'title'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Nazar');
-  el.innerHTML = `<div class="tt-in"><div class="tt-nz">${NAZAR}</div><h1 class="tt-logo">Nazar</h1>
+  const old = $('#title'); if (old) old.remove();
+  const g = game(), back = opt.demo ? opt.demo === 'back' : !!g.intro, acct = opt.demo ? true : !!ACCT(), el = document.createElement('div');
+  el.id = 'title'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Nazar'); if (opt.demo) el.classList.add('demo');
+  const T = { card: opt.card || '', err: opt.err ? codeErrText(opt.err) : '', input: opt.input || '', busy: 0, ok: 0, code: '', saved: opt.demo ? false : null };
+  const home = () => {
+    const p = back ? (opt.demo ? { name: 'Elif', lv: 4, words: 37, area: 'Limanlı', pct: 42 } : titleProgress()) : null;
+    return `<div class="tt-nz">${NAZAR}</div><h1 class="tt-logo">Nazar</h1>
     <p class="tt-sub">Türkçe konuşarak öğren<small>Learn Turkish by talking</small></p>
-    <button class="btn co tt-go" data-tt="go">${back ? 'Devam ▶' : 'Başla ▶'}</button>
-    <p class="tt-hint">${back ? `${g.name ? esc(g.name) + ' · ' : ''}Lv ${level()}` : 'Hazır mısın? · Ready?'}<small>Enter</small></p></div>`;
-  wrap.append(el);
+    ${back ? `<button class="btn co tt-go" data-tt="go">Continue ▶<small>Devam</small></button>
+    <div class="tt-prog"><b>${p.name ? esc(p.name) + ' · ' : ''}Lv ${p.lv}</b><span>${p.words} word${p.words === 1 ? '' : 's'} · ${esc(p.area)} · ${p.pct}% of the story</span><i class="tt-bar"><i style="width:${Math.max(2, p.pct)}%"></i></i></div>`
+      : `<button class="btn co tt-go" data-tt="go">Başla ▶<small>Start</small></button><p class="tt-hint">Hazır mısın? · Ready?</p>`}
+    <div class="tt-links">${acct ? `<button data-tt="restore"><u>${back ? 'Restore with a code' : 'I have a save code'}</u><small>Kodum var</small></button>` : ''}${back ? '<button data-tt="new"><u>New game</u><small>Yeni oyun</small></button>' : ''}</div>`;
+  };
+  const card = () => {
+    if (T.card === 'restore') return `<div class="tt-card sv">${restoreCardHtml(T, 'tt')}</div>`;
+    if (T.card === 'code') return `<div class="tt-card sv">${codeShowHtml(T.code)}<div class="sv-btns"><button class="btn alt" data-tt="copy">Kopyala<small>Copy</small></button><button class="btn co" data-tt="new">Tamam ▶</button></div></div>`;
+    return `<div class="tt-card sv">${newGameCardHtml(acct, T, 'tt')}</div>`;
+  };
+  const paint = () => {
+    el.innerHTML = `<div class="tt-in ${T.card ? 'tt-c' : ''}">${T.card ? card() : home()}</div>`;
+    setTimeout(() => {
+      if (!el.isConnected) return;
+      const f = el.querySelector('#ttCode') || el.querySelector(T.card ? '.tt-card .btn.co' : '.tt-go');
+      if (f && (KB || f.id === 'ttCode') && !opt.demo) focusEl(f);
+    }, 60);
+  };
+  const done = () => { TITLE_DONE = true; document.removeEventListener('keydown', key, true); };
   const go = () => {
-    if (TITLE_DONE) return; TITLE_DONE = true;
-    document.removeEventListener('keydown', key, true);
+    if (TITLE_DONE || opt.demo) return; done();
     try { sfx('ok'); } catch (e) {}
     el.classList.add('out'); setTimeout(() => el.remove(), 320); next();
   };
-  const key = e => { if (['Enter', ' '].includes(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); go(); } };
+  const open = c => {
+    T.card = c; T.err = ''; T.busy = 0; try { sfx(c ? 'menu' : 'close'); } catch (e) {} paint();
+    if (c === 'new' && acct && !opt.demo && T.saved == null) ACCT().me().then(m => { T.saved = !!(m && m.saved); if (T.card === 'new') paint(); }, () => {});
+  };
+  const act = async a => {
+    if (a === 'go') return go();
+    if (a === 'restore') return open('restore');
+    if (a === 'new') return open('new');
+    if (a === 'back') return open('');
+    if (a === 'copy') return codeCopy(T.code);
+    if (a === 'getcode') {
+      if (opt.demo || T.busy) return; T.busy = 1; paint();
+      try { const r = await ACCT().saveCode(); T.busy = 0; T.saved = true; if (r && r.code) { T.code = r.code; T.card = 'code'; sfx('quest'); } else { T.card = 'new'; sfx('select'); } }
+      catch (e) { T.busy = 0; toast('Bağlantı yok · No connection'); sfx('no'); }
+      return paint();
+    }
+    if (a === 'restore-go') {
+      if (T.busy || T.ok) return; const v = (el.querySelector('#ttCode') || {}).value || ''; T.input = v;
+      if (opt.demo) { T.err = codeErrText('invalid'); sfx('no'); return paint(); }
+      T.busy = 1; T.err = ''; paint();
+      const r = await codeRestore(v); T.busy = 0;
+      if (!r.ok) { T.err = r.msg; sfx('no'); paint(); return; }
+      T.ok = 1; sfx('quest'); paint(); codeReload(); return;
+    }
+    if (a === 'erase') {
+      if (opt.demo || T.busy) return; T.busy = 1; paint(); done();
+      await freshStart(false); /* rebuilds the world (this screen goes with it) and opens Nermin's letter */
+    }
+  };
+  /* Enter starts; arrows move between the buttons; Esc leaves a card; nothing reaches the world underneath */
+  const key = e => {
+    if (!el.isConnected) { document.removeEventListener('keydown', key, true); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey || (W && W.sbk && /^Arrow|^Escape$|^`$/.test(e.key))) return;
+    const inp = e.target && e.target.id === 'ttCode', k = e.key;
+    e.stopPropagation();
+    if (inp) {
+      if (k === 'Enter') { e.preventDefault(); act('restore-go'); }
+      else if (k === 'Escape') { e.preventDefault(); open(''); }
+      else if (k === 'ArrowDown') { e.preventDefault(); const b = el.querySelector('.tt-card .btn.co'); if (b) focusEl(b); }
+      return;
+    }
+    if (k === 'Escape') { e.preventDefault(); if (T.card) open(''); return; }
+    const bs = [...el.querySelectorAll('button, input')].filter(b => !b.disabled), i = bs.indexOf(document.activeElement);
+    if (/^Arrow/.test(k)) { e.preventDefault(); const d = k === 'ArrowDown' || k === 'ArrowRight' ? 1 : -1, n = bs[i < 0 ? 0 : (i + d + bs.length) % bs.length]; if (n) { focusEl(n); try { sfx('nav'); } catch (x) {} } return; }
+    if (k === 'Enter' || k === ' ') { e.preventDefault(); if (i >= 0) bs[i].click(); else if (!T.card) go(); }
+  };
   document.addEventListener('keydown', key, true);
-  el.addEventListener('click', e => { if (e.target.closest('[data-tt]') || e.target === el || e.target.closest('.tt-in')) go(); });
-  setTimeout(() => { const b = el.querySelector('.tt-go'); if (b && KB) b.focus(); }, 60);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-tt]'); if (b) { e.stopPropagation(); act(b.dataset.tt); return; }
+    if (e.target === el && !T.card) go(); /* a tap on the sky starts, as before */
+  });
+  wrap.append(el); paint();
 }
 
 /* ================= the first conversation IS the onboarding: no form, no setup screen.
@@ -6651,9 +6763,12 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey 
      Never the NPC's own lines. Use tokens instead of ___ (see TOKENS).
    TRADE[npcId] = [ { tr, en, hook: [tr, en] }, … ]
      Words of the day from that NPC's own life/trade (Mehmet: taze, Tanesi on lira). Given when no piece fits them.
-   VLINES[npcId] = { busy: [tr, en], bye: [tr, en], gate: [tr, en], meet: [tr, en], point: [tr, en] }
-     Per-character versions of the shared lines: out of patience, goodbye, level gate, the first-talk greeting, and
-     "point": what they say to send you to whoever can help (may use {kim} = that person's name, {nerede} = where).
+   VLINES[npcId] = { help?: [tr, en], bye: [tr, en], gate: [tr, en], meet: [tr, en], point: [tr, en], busy?: [tr, en] }
+     Per-character versions of the shared lines: goodbye (also the kind wrap-up when a talk hits its turn cap), level gate,
+     the first-talk greeting, and "point": what they say to send you to whoever can help (may use {kim} = that person's
+     name, {nerede} = where). "help": the warm lead-in when you answer in English or get stuck, followed by the line to
+     say, e.g. ['Türkçe söyle bakalım… şöyle de:', 'Say it in Turkish… try this:'] → … «Bir çay, lütfen.» (game.js
+     helpLine; falls back to VLINES._default.help). "busy" is legacy (the old out-of-patience line) and no longer shown.
    ENCPOOL[npcId] = [ { sit: 'English situation', line: [tr, en], opts: [right, wrong1, wrong2], gloss: 'English of right',
                          tip: 'one-line tip', once: 1?, after: 'q3'? }, … ]   ≥4 moments; picked one per day, no repeats.
      Distractors must be real formulas that are WRONG here (bible §7 formula canon).
@@ -6693,7 +6808,7 @@ function storyCheck() {
     });
   }
   for (const [id, list] of Object.entries(TRADE)) { if (!npc(id)) out.push(`TRADE.${id}: unknown NPC`); (list || []).forEach((t, i) => { if (!t || !t.tr || !t.en) out.push(`TRADE.${id}[${i}]: needs tr, en`); if (t && t.hook && !isPair(t.hook)) out.push(`TRADE.${id}[${i}]: hook must be [tr, en]`); }); }
-  for (const [id, v] of Object.entries(VLINES)) { if (!npc(id)) out.push(`VLINES.${id}: unknown NPC`); for (const [k, p] of Object.entries(v || {})) { if (!['busy', 'bye', 'gate', 'meet', 'point'].includes(k)) out.push(`VLINES.${id}.${k}: unknown key`); else if (!isPair(p)) out.push(`VLINES.${id}.${k}: must be [tr, en]`); else tokOk(p[0], `VLINES.${id}.${k}`); } }
+  for (const [id, v] of Object.entries(VLINES)) { if (!npc(id)) out.push(`VLINES.${id}: unknown NPC`); for (const [k, p] of Object.entries(v || {})) { if (!['busy', 'bye', 'gate', 'meet', 'point', 'help'].includes(k)) out.push(`VLINES.${id}.${k}: unknown key`); else if (!isPair(p)) out.push(`VLINES.${id}.${k}: must be [tr, en]`); else tokOk(p[0], `VLINES.${id}.${k}`); } }
   for (const [id, list] of Object.entries(ENCPOOL)) {
     if (!npc(id)) out.push(`ENCPOOL.${id}: unknown NPC`);
     if ((list || []).length < 4) out.push(`ENCPOOL.${id}: needs ≥4 moments (has ${(list || []).length})`);
@@ -6725,8 +6840,8 @@ function storyCheck() {
    4. AMB pools: every village AMB[id] is still a [tr, en] pair (what the engine reads today), with an extra
       `.pool` array of { tr, en, after?, time?: 'morning'|'evening' } lines. Rotate by day; prefer a matching `after`
       (the latest done quest wins) or time of day.
-   5. VLINES. Per-NPC busy / bye / gate / meet / point. The shared fallback is VLINES._default (non-enumerable, so
-      storyCheck doesn't flag it as an unknown NPC). Wire them into: busy → game.js:699 out-of-patience line;
+   5. VLINES. Per-NPC help / bye / gate / meet / point (busy is legacy, unused). The shared fallback is VLINES._default (non-enumerable, so
+      storyCheck doesn't flag it as an unknown NPC). Wire them into: help → game.js helpLine (English or stuck);
       bye → game9.js:31 ("Güle güle! Yine bekleriz." is shop talk, wrong for Ali, Kemal, the muhtar);
       meet → game18.js:36,42 (the muhtar must not say "seni tanıyayım"); gate → q.gate || VLINES[n].gate || GATE;
       point → townHelp() when NUDGE has nothing.
@@ -6746,7 +6861,7 @@ function storyCheck() {
    9. Career picker (game2.js:207): "…and how your journey ends in Istanbul" promises endings that don't exist →
       "It changes some quests and the words you find." Bag screen (game.js:745) prints "goal:" before CAREERS.goal —
       the goals below are now modest dreams, so "dream:" reads better.
-  10. Out-of-patience card (game9.js:30) says "ask the villagers" in every town → "ask around" + trainerPlace().
+  10. (Done: the out-of-patience card is gone; talks never fail out.)
   11. NPCX.reg / NPCX.knows into the NPC prompt (game.js:671): "Address the learner with {reg}. About Nermin you know
       only: {knows}." The role strings below already say the register too.
   12. Tarçın has no NPC entry, so she gets no VLINES/ENCPOOL; her lines are CAT_LINES / CATSAY only.
@@ -7234,10 +7349,11 @@ function storyCheck() {
   });
 
   /* =====================================================================
-     6. VLINES — per-character busy / bye / gate / meet / point, and the shared fallback
+     6. VLINES — per-character help / bye / gate / meet / point (busy is legacy), and the shared fallback
      ===================================================================== */
   Object.defineProperty(VLINES, '_default', { enumerable: false, configurable: true, writable: true, value: {
     busy: ['Kusura bakma, şimdi işim var. Sonra konuşalım!', 'Sorry, I’m busy right now. Let’s talk later!'],
+    help: ['Türkçe söyle bakalım… şöyle de:', 'Say it in Turkish… try this:'],
     bye: ['Güle güle! Yine gel.', 'Bye! Come again.'],
     gate: ['Şimdi olmaz. Biraz sonra gel, olur mu?', 'Not right now. Come back a bit later, okay?'],
     meet: ['Hoş geldin! Sen Ayşe Teyze’nin misafiri olmalısın. Evi şurada, kırmızı çatılı.', 'Welcome! You must be Ayşe Teyze’s guest. Her house is just over there, with the red roof.'],
@@ -7245,26 +7361,31 @@ function storyCheck() {
   } });
   Object.assign(VLINES, {
     ayse: { busy: ['Ay, ocakta yemek var! Sonra konuşalım, kuzum.', 'Oh, I’ve got food on the stove! Let’s talk later, dear.'],
+      help: ['Türkçe söyle, kuzum. Şöyle de:', 'Say it in Turkish, dear. Like this:'],
       bye: ['Güle güle, evladım! Akşam yemeğe gel!', 'Bye, dear! Come for dinner tonight!'],
       gate: ['Daha erken, kuzum. Biraz gez, sonra gel.', 'It’s still early, dear. Look around a bit, then come back.'],
       meet: ['Aa, misafirim geldi! Gel evladım, gel.', 'Oh, my guest is here! Come in, dear, come in.'],
       point: ['Bunu {kim} bilir, kuzum. Ona sor!', '{kim} knows that one, dear. Ask!'] },
     muhtar: { busy: ['Kusura bakmayın, şimdi işim var. Sonra konuşalım.', 'I’m sorry, I’m busy just now. Let’s talk later.'],
+      help: ['Türkçe deneyelim mi? Şöyle diyebilirsiniz:', 'Shall we try it in Turkish? You can say:'],
       bye: ['Güle güle. Yine buyurun.', 'Goodbye. Do come again.'],
       gate: ['Henüz erken. Biraz sonra buyurun.', 'It’s a little early. Please come back later.'],
       meet: ['Hoş geldiniz! Ben Muhtar Rıza. Siz Ayşe Hanım’ın misafiri olmalısınız. Evi şurada, kırmızı çatılı.', 'Welcome! I’m Muhtar Rıza. You must be Ayşe Hanım’s guest. Her house is just there, with the red roof.'],
       point: ['Bunu {kim} bilir. Ona sorun.', 'Ask {kim}, please. They’ll know.'] },
     erol: { busy: ['Kardeşim, geç kaldım! Sonra konuşuruz!', 'Mate, I’m late! We’ll talk later!'],
+      help: ['Türkçe, kardeşim, Türkçe! Şöyle de:', 'Turkish, mate, Turkish! Say:'],
       bye: ['Hadi, görüşürüz kardeşim!', 'Right, see you, mate!'],
       gate: ['Sabır, sabır, kardeşim! Daha erken.', 'Patience, patience, mate! It’s still early.'],
       meet: ['Hoş geldin, kardeşim! Ben Erol. Ayşe Teyze’nin misafiri sen misin? Hadi, seni bekliyor. Kırmızı çatılı ev!', 'Welcome, mate! I’m Erol. Are you Ayşe Teyze’s guest? Go on, she’s waiting for you. The red-roofed house!'],
       point: ['Bunu {kim} bilir, kardeşim!', '{kim} knows that one, mate!'] },
     mehmet: { busy: ['Kusura bakmayın, fırın dolu! Sonra gelin.', 'Sorry, the oven’s full! Come back later.'],
+      help: ['Türkçe söyleyin bakalım… şöyle deyin:', 'Say it in Turkish… try this:'],
       bye: ['Güle güle! Yarın ekmek yine taze!', 'Bye! The bread’s fresh again tomorrow!'],
       gate: ['Daha erken. Ekmek bile hazır değil!', 'It’s too early. Even the bread isn’t ready!'],
       meet: ['Buyurun! Yeni bir yüz… Ayşe Teyze’nin misafiri siz misiniz? Sizi bekliyor. Kırmızı çatılı ev.', 'Come in! A new face… Are you Ayşe Teyze’s guest? She’s expecting you. The red-roofed house.'],
       point: ['Ben ekmekten anlarım. Bunu {kim} bilir.', 'I know bread. {kim} knows that one.'] },
     hasan: { busy: ['Biraz yoruldum, evlat. Sonra yine otur.', 'I’m a bit tired, kid. Come and sit again later.'],
+      help: ['Yavaş yavaş, evlat. Türkçe şöyle de:', 'Slowly, kid. In Turkish, say:'],
       bye: ['Güle güle, evlat. Çay hep burada.', 'Bye, kid. The tea is always here.'],
       gate: ['Acele etme, evlat. Önce bir çay iç.', 'Don’t rush, kid. Have a tea first.'],
       meet: ['Hoş geldin, evlat! Sen Ayşe’nin misafirisin, değil mi? Önce ona git, sonra çaya gel.', 'Welcome, kid! You’re Ayşe’s guest, aren’t you? Go to her first, then come for tea.'],
@@ -7275,6 +7396,7 @@ function storyCheck() {
       meet: ['Buyurun, hoş geldiniz! Ayşe Teyze’nin misafiri siz misiniz? Evi şurada, kırmızı çatılı.', 'Come in, welcome! Are you Ayşe Teyze’s guest? Her house is just there, with the red roof.'],
       point: ['O bende yok. {kim} bilir.', 'I don’t have that one. {kim} will know.'] },
     ali: { busy: ['Maç var, {abi}! Sonra konuşuruz!', 'There’s a match on! Talk later!'],
+      help: ['Türkçe söyle, {abi}! Şöyle:', 'Say it in Turkish! Like this:'],
       bye: ['Hadi bay bay, {abi}!', 'Bye-bye!'],
       gate: ['Şimdi maç var, {abi}! Sonra gel, oynarız!', 'There’s a match on now! Come back later and we’ll play!'],
       meet: ['Sen Ayşe Teyze’nin misafiri misin? Seni bekliyor! Kırmızı çatılı ev, hadi!', 'Are you Ayşe Teyze’s guest? She’s waiting for you! The red-roofed house, go on!'],
@@ -9655,7 +9777,7 @@ function begLocal(D, text) {
 }
 async function begTurn(text) {
   const D = DLG, q = D.q, steps = q.steps, t = begNorm(text), seen = D.ideas || D.hint || !produce() || !SAMPLE || aiOff(D), copied = !!seen && D.opts.some(o => E.loose(o.tr) === E.loose(text));
-  D.showLog = 0; D.patNote = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; D.errOut = 0; dlgRender(); sfx('send');
+  D.showLog = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; D.errOut = 0; dlgRender(); sfx('send');
   const tok = D.tok = (D.tok || 0) + 1, hinted = !!D.hintNow; D.hintNow = 0; game().stats.talk++;
   await wait(450); if (D.tok !== tok || DLG !== D) return;
   const last = D.msgs[D.msgs.length - 1], st = steps[D.beg.i], n = t.trim().split(' ').length;
@@ -10574,7 +10696,7 @@ SBK.push(
    - Kelimelerim · My words: words and phrases in one paged collection, word levels from the SRS cards (wordLv, wordXp)
    - the HUD chips (hudChips): restless words, new-word slots, today's requests — only when they apply
    - keys for the bag (1–6, Tab, arrows past the edge turn the page, Esc goes back one level, T shows English, R from the world)
-   Journal, book, stones, map and settings are temporary lists of the old entries until stages B2–B4 (nothing is lost mid-migration).
+   Journal, book, stones and map are temporary lists of the old entries until stages B2–B4 (nothing is lost mid-migration).
    Saves: nothing new. Levels read S.cards['z:' + tr]; the last-used pocket is a module variable. */
 
 /* ---- the pocket registry ---- */
@@ -10803,14 +10925,7 @@ definePocket({
     return { html: bagRows(rows), pages: 1 };
   },
 });
-definePocket({
-  id: 'settings', name: ['Ayarlar', 'Settings'], icon: () => gearIcon(18), order: 90,
-  render: () => ({ html: bagRows([
-    ['g-music', pxIcon(S.settings.music === 0 ? MUTE_PX : SPK_PX, '#5b3a24', 16), `Müzik · ${S.settings.music === 0 ? 'Kapalı' : 'Açık'}`, `Music ${S.settings.music === 0 ? 'off' : 'on'} · press N`],
-    ['g-settings', gearIcon(16), 'Ayarlar ve yedek', 'Settings & backup'],
-    ...(fbOn() ? [['g-fb', journalIcon(16), 'Bize yaz', 'Tell us what to fix or keep']] : []),
-  ]), pages: 1 }),
-});
+/* pocket 6, Ayarlar · Settings, lives in settings.js (stage B2) */
 
 /* ---- actions ---- */
 function bagTurn(d) {
@@ -10977,7 +11092,6 @@ document.addEventListener('keydown', e => {
     ['Bag · book (for now)', st({ pocket: 'book' })],
     ['Bag · stones (for now)', st({ pocket: 'stones' })],
     ['Bag · map (for now)', st({ pocket: 'map' })],
-    ['Bag · settings (for now)', st({ pocket: 'settings' })],
     ['HUD · chips', null, () => hud()],
   );
 }
@@ -11109,6 +11223,430 @@ document.addEventListener('keydown', e => {
 #hud .hchip.pulse{animation:hpulse .5s ease-out 2}
 @keyframes hpulse{50%{transform:scale(1.08)}}
 #hud .hb button.satchel{display:inline-grid;place-items:center;min-width:46px;padding:0 8px}
+`;
+  document.head.append(st);
+})();
+
+/* @@file settings.js */
+/* ================= Ayarlar · Settings (bag pocket 6) and saving — docs/BAG_DESIGN.md, stage B2 ================= */
+/* What lives here:
+   - the save-code helpers (window.ekAccount from account-shim.js; absent on claude.ai and file://): format check, restore with
+     friendly errors, copy, reload; the restore / new-game / show-code card bodies, shared by the bag and the title screen (game18.js)
+   - freshStart(): "New game" — on the standalone server the browser first leaves its old player, so the save code still restores it
+   - the Ayarlar pocket: three chips (Ses, Oyun, Kayıt) of setting rows (◀ value ▶; ← → or Enter change, the change applies at once)
+     and its cards (save code, new code, restore, new game, studied before, backup, AI key)
+   - "Save your progress?": once, after the first quest is done, a small card offers a save code (only with accounts)
+   Saves: one new optional setting, S.settings.big (text size); g.saveAsk marks the save prompt as seen. */
+
+/* ---- save codes ---- */
+const ACCT = () => window.ekAccount || null;
+/* the server's forgiving form (accounts.js normCode): any case, spaces or dots for hyphens, Turkish keyboard letters */
+const codeNorm = s => String(s || '').toLowerCase().replace(/̇/g, '').replace(/ı/g, 'i').replace(/ç/g, 'c').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ü/g, 'u')
+  .split(/[^a-z]+/).filter(Boolean).join('-');
+const codeValid = s => { const w = codeNorm(s).split('-'); return w.length === 6 && w.every(x => /^[bcdfghklmnprstvyz][aeiou][bcdfghklmnprstvyz][aeiou]$/.test(x)); };
+const CODE_ERR = {
+  empty: ['Kodunu yaz.', 'Type your save code.'],
+  format: ['Kod altı kısa kelimedir: kemo-tusa-bira-…', 'A save code is six short words, like kemo-tusa-bira-…'],
+  invalid: ['Bu kod tanınmadı.', 'That code wasn’t recognised. Check each word.'],
+  'slow down': ['Biraz bekle, sonra yine dene.', 'Too many tries. Wait a little, then try again.'],
+  offline: ['Bağlantı yok.', 'No connection. Check your internet and try again.'],
+};
+const codeErrText = k => { const e = CODE_ERR[k] || CODE_ERR.invalid; return `<b>${esc(e[0])}</b><small>${esc(e[1])}</small>`; };
+async function codeRestore(v) {
+  if (!String(v || '').trim()) return { ok: false, msg: codeErrText('empty') };
+  if (!codeValid(v)) return { ok: false, msg: codeErrText('format') };
+  const a = ACCT(); if (!a) return { ok: false, msg: codeErrText('offline') };
+  let r; try { r = await a.restore(codeNorm(v)); } catch (e) { r = { ok: false, error: 'offline' }; }
+  return r && r.ok ? { ok: true } : { ok: false, msg: codeErrText(r && r.error) };
+}
+/* after a restore: this page still holds the old game, so drop it and load the restored one */
+function codeReload() { setTimeout(() => { try { localStorage.removeItem('ek.v1'); localStorage.removeItem('ek.gloss'); } catch (e) {} location.reload(); }, 900); }
+function codeCopy(code) {
+  const ok = () => { toast('Kopyalandı · Copied'); sfx('select'); }, no = () => { toast('Kopyalanamadı — kodu bir yere yaz · Couldn’t copy, write it down'); sfx('no'); };
+  try { navigator.clipboard.writeText(code).then(ok, no); } catch (e) { no(); }
+}
+const codeLines = c => { const w = String(c || '').split('-'); return w.length === 6 ? `${w.slice(0, 3).join('-')}-<br>${w.slice(3).join('-')}` : esc(c); };
+function codeShowHtml(code) {
+  return `<p class="bg-micro">KAYIT KODUN · YOUR SAVE CODE</p><div class="sv-code" data-code="${esc(code)}">${codeLines(code)}</div>
+    <p class="sv-p"><b>Bu kodu bir yere yaz. Başka bir cihazda oyununa bununla dönersin.</b><small>Write this down. Use this code on another device to keep playing. It’s shown only once.</small></p>`;
+}
+/* pfx 'tt' = the title screen (data-tt), otherwise the bag (data-act="g-sv-…") */
+const svBtn = (pfx, a) => pfx === 'tt' ? `data-tt="${a}"` : `data-act="g-sv-${a}"`;
+function restoreCardHtml(T, pfx) {
+  if (T.ok) return `<div class="sv-ok">${NAZAR}<b>Hoş geldin!</b><small>Welcome back. Loading your game…</small></div>`;
+  return `${pfx === 'tt' ? '<h2 class="sv-h">Restore with a code<small>Kodunla devam et</small></h2>' : ''}
+    <p class="sv-p"><b>Diğer cihazındaki kayıt kodunu yaz.</b><small>Type the six-word save code from your other device. This replaces the game on this device.</small></p>
+    <input id="${pfx === 'tt' ? 'ttCode' : 'svCode'}" class="sv-in" type="text" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="80" placeholder="kemo-tusa-bira-lugo-defi-nopa" value="${esc(T.input || '')}" aria-label="Kayıt kodu · Save code">
+    ${T.err ? `<p class="sv-err" role="alert">${T.err}</p>` : ''}
+    ${pfx === 'tt' ? `<div class="sv-btns"><button class="btn alt" ${svBtn(pfx, 'back')}>‹ Geri<small>Back</small></button><button class="btn co" ${svBtn(pfx, 'restore-go')} ${T.busy ? 'disabled' : ''}>${T.busy ? 'Bakıyorum…' : 'Restore ▶'}</button></div>` : ''}`;
+}
+/* T.saved: the account already has a save code (null = not known yet) */
+function newGameCardHtml(acct, T, pfx) {
+  const nocode = acct && T.saved === false;
+  return `${pfx === 'tt' ? '<h2 class="sv-h">Start a new game?<small>Yeni oyun</small></h2>' : ''}
+    ${!acct ? '<p class="sv-p"><b>Her şey silinir: kelimeler, taşlar, arkadaşlıklar.</b><small>Everything on this device is erased: words, stones, friendships.</small></p>'
+      : pfx === 'tt' ? '<p class="sv-p"><b>This replaces your current save on this device.</b><small>Your save code (if you made one) can still restore it.</small></p>'
+      : '<p class="sv-p"><b>Bu cihazdaki oyunun silinir.</b><small>This replaces your current save on this device. Your save code (if you made one) can still restore it.</small></p>'}
+    ${nocode ? `<p class="sv-note">Henüz kayıt kodun yok. <button class="sv-lnk" ${svBtn(pfx, 'getcode')} ${T.busy ? 'disabled' : ''}>Önce kayıt kodu al · Get a save code first</button></p>` : ''}
+    ${pfx === 'tt' ? `<div class="sv-btns"><button class="btn bad" ${svBtn(pfx, 'erase')} ${T.busy ? 'disabled' : ''}>Sil ve baştan başla<small>Erase and start over</small></button><button class="btn co" ${svBtn(pfx, 'back')}>Vazgeç<small>Keep my game</small></button></div>` : ''}`;
+}
+/* "New game": with accounts, leave the old player first (its save stays on the server for the code), then erase here and start over */
+async function freshStart(toTitle) {
+  let fresh = false; const a = ACCT();
+  if (a && a.newPlayer) { try { fresh = !!(await a.newPlayer()).ok; } catch (e) {} }
+  newGame({ fresh });
+  game().saveAsk = 0;
+  sfx('close'); TITLE_DONE = !toTitle; CRED = null;
+  const gw = $('#gwrap'); if (gw) gw.remove();
+  render();
+}
+
+/* ---- the setting rows ---- */
+const ONOFF = [[1, 'Açık', 'On'], [0, 'Kapalı', 'Off']];
+const TIER_TR = ['Çok kolay', 'Kolay', 'Orta', 'Doğal', 'Zor'];
+const sset = (k, v) => { S.settings[k] = v; persistSettings(); };
+const SETROWS = {
+  sound: [
+    { k: 'sfx', tr: 'Sesler', en: 'Sound effects', vals: ONOFF, get: () => S.settings.sfx ? 1 : 0, set: v => sset('sfx', v) },
+    { k: 'music', tr: 'Müzik', en: 'Music (N)', vals: [[0, 'Kapalı', 'Off'], [1, 'Kısık', 'Quiet'], [2, 'Açık', 'On']],
+      get: () => !musicPref() ? 0 : (S.settings.musicVol ?? 1) < .75 ? 1 : 2,
+      set: v => { S.settings.music = v ? 1 : 0; if (v) S.settings.musicVol = v === 1 ? .5 : 1; persistSettings(); if (v) musicStart(); else if (MUS && AC) MUS.bus.gain.setTargetAtTime(0, AC.currentTime, .1); } },
+    { k: 'auto', tr: 'Türkçeyi sesli oku', en: 'Read Turkish aloud', vals: ONOFF, get: () => S.settings.auto ? 1 : 0, set: v => sset('auto', v) },
+    { k: 'slow', tr: 'Konuşma hızı', en: 'Voice speed', vals: [[0, 'Normal', 'Normal'], [1, 'Yavaş', 'Slow']], get: () => S.settings.slow ? 1 : 0, set: v => { sset('slow', v); say('Merhaba, nasılsın?'); } },
+  ],
+  play: [
+    { k: 'showEn', tr: 'İngilizce', en: 'English help', vals: [[0, 'Dokununca', 'On tap'], [1, 'Hep açık', 'Always']], get: () => S.settings.showEn ? 1 : 0, set: v => sset('showEn', v) },
+    { k: 'big', tr: 'Yazı boyu', en: 'Text size', vals: [[0, 'Normal', 'Normal'], [1, 'Büyük', 'Large']], get: () => S.settings.big ? 1 : 0, set: v => { sset('big', v); bigText(); } },
+    { k: 'produce', tr: 'Cevap fikirleri', en: 'Reply ideas in talks', vals: [[1, 'Göster', 'Show'], [0, 'Gizle', 'Hide']], get: () => produce() ? 0 : 1, set: v => sset('produce', v ? 0 : 1) },
+    { k: 'typeReact', tr: 'Tepkileri yaz', en: 'Type quick reactions', vals: [[0, 'Kapalı', 'Off'], [1, 'Açık', 'On']], get: () => S.settings.typeReact ? 1 : 0, set: v => sset('typeReact', v) },
+    { k: 'tier', tr: 'İnsanlar nasıl konuşsun', en: 'How people talk to you', vals: TIER_TR.map((t, i) => [i, t, TIERS[i][0]]), clamp: 1,
+      get: () => tier(), set: v => { const g = game(); g.sk = v * 20 + 10; persistGame(); } },
+    { act: 'studied', tr: 'Daha önce çalıştın mı?', en: 'Studied before? Bring your words' },
+  ],
+};
+const setRow = k => [...SETROWS.sound, ...SETROWS.play].find(r => r.k === k);
+function setRowHtml(r, i) {
+  if (r.act) return `<div class="st-row"><button class="st-main act" data-act="g-sv-${r.act}" data-i="${i}"><b>${esc(r.tr)}</b><small>${esc(r.en)}</small><em class="st-go">▶</em></button></div>`;
+  const cur = r.get(), j = Math.max(0, r.vals.findIndex(v => v[0] === cur)), v = r.vals[j], end = r.clamp;
+  return `<div class="st-row" data-k="${r.k}"><button class="st-main" data-act="g-set-cyc" data-v="${r.k}" data-i="${i}" aria-label="${esc(r.tr)} · ${esc(r.en)}: ${esc(v[1])}"><b>${esc(r.tr)}</b><small>${esc(r.en)}</small></button>
+    <span class="st-val"><button class="st-ar" data-act="g-set-step" data-v="${r.k}" data-d="-1" tabindex="-1" aria-label="Önceki · Previous" ${end && j === 0 ? 'disabled' : ''}>◀</button><em>${esc(v[1])}${v[2] && v[2] !== v[1] ? `<small>${esc(v[2])}</small>` : ''}</em><button class="st-ar" data-act="g-set-step" data-v="${r.k}" data-d="1" tabindex="-1" aria-label="Sonraki · Next" ${end && j === r.vals.length - 1 ? 'disabled' : ''}>▶</button></span></div>`;
+}
+/* d: +1 / -1 (arrows; wraps unless the row clamps), 0 = Enter (next, wrapping) */
+function setStep(k, d) {
+  const r = setRow(k); if (!r) return;
+  const n = r.vals.length, j = Math.max(0, r.vals.findIndex(v => v[0] === r.get()));
+  let to = j + (d || 1); if (r.clamp && d) { if (to < 0 || to >= n) { sfx('nav'); return; } } else to = (to + n) % n;
+  r.set(r.vals[to][0]); sfx('select');
+  if (DLG && DLG.kind === 'bag') { BAGF = { sel: `.st-row[data-k="${k}"] .st-main` }; dlgRender(); }
+}
+const bigText = () => document.body.classList.toggle('ek-big', !!S.settings.big);
+
+/* ---- the Kayıt page: how the game is saved, the save code, restore, new game, write to us, today's talk allowance ---- */
+let CRED = null; /* { left: 0..1, saved, t } from ekAccount.me(), refreshed when the page opens */
+function credFetch(force) {
+  const a = ACCT(); if (!a || (CRED && CRED.busy) || (!force && CRED && Date.now() - CRED.t < 30e3)) return;
+  CRED = Object.assign(CRED || {}, { busy: 1 });
+  a.me().then(m => { CRED = { left: Math.max(0, Math.min(1, +(m && m.creditsLeft) || 0)), saved: !!(m && m.saved), t: Date.now() }; },
+    () => { CRED = { err: 1, t: Date.now() }; }).then(() => { if (DLG && DLG.kind === 'bag' && DLG.pocket === 'settings' && DLG.chip === 'save' && !DLG.card) dlgRender(); });
+}
+const acctOn = D => D && D.demoAcct != null ? !!D.demoAcct : !!ACCT();
+function syncLine(D) {
+  const st = D && D.demoSync || SYNC, acct = acctOn(D);
+  const [tr, en, c] = st === 'error' ? ['Hesabına ulaşılamadı; bu cihazda duruyor.', 'Couldn’t reach your account. Your game is safe on this device for now.', 'warn']
+    : st === 'cloud' ? ['Kaydedildi · bu cihazda ve hesabında', acct ? 'Saved here and on the server. A save code takes it to another device.' : 'Saved here and in your Claude account.', 'ok']
+    : ['Kaydedildi · bu cihazda', acct ? 'Saved on this device.' : 'Saved on this device only (this browser).', 'ok'];
+  return `<div class="st-sync ${c}"><i></i><span><b>${tr}</b><small>${en}</small></span></div>`;
+}
+function credHtml(D) {
+  if (!acctOn(D)) return '';
+  const c = D.demoCred != null ? { left: D.demoCred } : CRED;
+  if (!c || c.left == null) return `<div class="st-cred"><span><b>Bugünkü sohbet hakkın</b><small>${c && c.err ? 'Couldn’t check right now.' : 'Checking…'}</small></span></div>`;
+  const n = c.left <= 0 ? 0 : Math.max(1, Math.ceil(c.left * 4));
+  return `<div class="st-cred ${n ? '' : 'out'}"><span><b>Bugünkü sohbet hakkın</b><small>${n ? 'Today’s free talks with villagers. It refills every day.' : 'Bugünlük bitti. Yarın dolar; köylüler hazır cümlelerle konuşur. · Used up for today; villagers use ready lines until tomorrow.'}</small></span><span class="st-tea" aria-label="${n} / 4">${[0, 1, 2, 3].map(i => teaGlass(i < n)).join('')}</span></div>`;
+}
+function saveRows(D) {
+  const acct = acctOn(D), rows = [];
+  if (acct) {
+    rows.push(['g-sv-code', pxIcon2(LOCK_PX, { '#': '#5b3a24', o: '#fdf3dc' }, 16), 'Kayıt kodu', 'Save code · play on another device']);
+    rows.push(['g-sv-restore', NAZAR.replace('class="nazar"', 'class="nazar sv-nz"'), 'Kodla devam et', 'Continue with a code']);
+  } else rows.push(['g-sv-backup', journalIcon(16), 'Yedek', 'Backup · copy or paste your game']);
+  rows.push(['g-sv-new', pageIcon(16), 'Yeni oyun', 'New game · start over']);
+  if (fbOn() || D.demo) rows.push(['g-sv-fb', journalIcon(16), 'Bize yaz', 'Write to us · what to fix or keep']);
+  if (window.ekStandaloneBox && !window.EK_PROXY && !acct) rows.push(['g-sv-aikey', gearIcon(16), 'Yapay zekâ anahtarı', 'AI key · villagers talk freely']);
+  return rows;
+}
+const buildLine = () => `<button class="st-build" data-act="g-sv-build" title="Sürüm · Build">Sürüm · Build ${esc(typeof EK_BUILD === 'string' ? EK_BUILD : 'dev')}${window.EK_DEPLOY ? ` · live ${esc(window.EK_DEPLOY)}` : ''}</button>`;
+
+/* ---- the cards ---- */
+const SV_TITLE = { code: 'Kayıt kodu', have: 'Kayıt kodu', rotate: 'Yeni kod', restore: 'Kodla devam et', new: 'Yeni oyun', studied: 'Daha önce çalıştın mı?', backup: 'Yedek', aikey: 'Yapay zekâ anahtarı' };
+function setCard(D) {
+  const c = D.card, back = `<button class="btn alt" data-act="g-bag-back">‹ Geri<span class="bg-dk"> · Back</span></button>`;
+  switch (c.t) {
+    case 'code': return { html: codeShowHtml(c.code), foot: `<button class="btn alt" data-act="g-sv-copy" data-v="${esc(c.code)}">Kopyala<span class="bg-dk"> · Copy</span></button><button class="btn co" data-act="g-bag-back">Tamam ▶</button>` };
+    case 'have': return { html: `<p class="sv-p"><b>Kodun var.</b><small>You already have a save code. For safety it’s shown only once. If you lost it, get a new one.</small></p>`,
+      foot: `<button class="btn alt" data-act="g-sv-rotate">Yeni kod al<span class="bg-dk"> · Get a new code</span></button><button class="btn co" data-act="g-bag-back">Tamam ▶</button>` };
+    case 'rotate': return { html: `<p class="sv-p"><b>Yeni kod alınsın mı?</b><small>Get a new code? The old code stops working and other devices sign out.</small><small class="tr2">Eski kod çalışmaz olur, diğer cihazlar çıkar.</small></p>`,
+      foot: `<button class="btn bad" data-act="g-sv-rotate-go" ${c.busy ? 'disabled' : ''}>${c.busy ? 'Bekle…' : 'Yeni kod al'}</button><button class="btn co" data-act="g-bag-back">Vazgeç<span class="bg-dk"> · Keep it</span></button>` };
+    case 'restore': return { html: restoreCardHtml(c, 'bag'), foot: c.ok ? '' : `${back}<button class="btn co" data-act="g-sv-restore-go" ${c.busy ? 'disabled' : ''}>${c.busy ? 'Bakıyorum…' : 'Devam ▶'}</button>` };
+    case 'new': return { html: newGameCardHtml(acctOn(D), c, 'bag'), foot: `<button class="btn bad" data-act="g-sv-erase" ${c.busy ? 'disabled' : ''}>Sil ve baştan başla<span class="bg-dk"> · Erase</span></button><button class="btn co" data-act="g-bag-back">Vazgeç<span class="bg-dk"> · Keep my game</span></button>` };
+    case 'studied': return { html: `<p class="sv-p"><b>Türkçe çalıştıysan, buradan başla.</b><small>If you’ve studied Turkish before, start from where you are.</small></p>${bagRows([
+        ['g-import', cardIcon(16), 'Kelimelerimi getir', 'Bring my words · paste a Duolingo or Anki list'],
+        ['g-place-test', gem('cases', 16, true), 'Bildiklerimi atla', 'Skip what I know · a short test']])}`, foot: back };
+    case 'backup': return { html: `<p class="sv-p"><b>Oyununu kopyala ya da geri yükle.</b><small>Copy your game as text, or paste a copy back here.</small></p><textarea id="svBak" class="sv-ta" placeholder="Yedeği buraya yapıştır · Paste a backup here"></textarea>`,
+      foot: `<button class="btn alt" data-act="g-sv-bakcopy">Kopyala<span class="bg-dk"> · Copy</span></button><button class="btn co" data-act="g-sv-bakload">Geri yükle<span class="bg-dk"> · Restore</span></button>` };
+    case 'aikey': return { html: `<div class="sv-ai">${window.ekStandaloneBox ? window.ekStandaloneBox() : ''}</div>`, foot: back };
+  }
+  D.card = null; return null;
+}
+
+/* ---- pocket 6 ---- */
+definePocket({
+  id: 'settings', name: ['Ayarlar', 'Settings'], icon: () => gearIcon(18), order: 90,
+  title: D => [D.card && SV_TITLE[D.card.t] || 'Ayarlar', 'Settings'],
+  chips: () => [{ id: 'sound', tr: 'Ses', en: 'Sound' }, { id: 'play', tr: 'Oyun', en: 'Play' }, { id: 'save', tr: 'Kayıt', en: 'Save' }],
+  render: D => {
+    if (D.card) { const r = setCard(D); if (r) return Object.assign({ pages: 1 }, r); }
+    if (D.chip === 'save') {
+      if (!D.demo) credFetch();
+      return { html: `${syncLine(D)}${bagRows(saveRows(D))}${credHtml(D)}`, pages: 1, foot: buildLine() };
+    }
+    const rows = SETROWS[D.chip] || SETROWS.sound, per = Math.max(3, rowsPer('st', 56, 214)), pages = Math.ceil(rows.length / per), p = Math.min(D.page || 0, pages - 1);
+    return { html: `<div class="st-rows">${rows.slice(p * per, p * per + per).map(setRowHtml).join('')}</div>`, pages };
+  },
+});
+
+/* ---- actions ---- */
+async function svAct(a, t) {
+  const D = DLG && DLG.kind === 'bag' ? DLG : null, v = t && t.dataset ? t.dataset.v : undefined;
+  const card = (c, extra) => { if (!D) return bagOpen('settings', 'save', { card: Object.assign({ t: c }, extra || {}) }); D.card = Object.assign({ t: c }, extra || {}); sfx('select'); dlgRender(); };
+  switch (a) {
+    case 'g-set-cyc': setStep(v, 0); return;
+    case 'g-set-step': setStep(v, +t.dataset.d); return;
+    case 'g-sv-code': {
+      if (!D || D.demo || !ACCT()) return card('have');
+      if (t) t.disabled = true;
+      try { const r = await ACCT().saveCode(); if (DLG !== D) return; if (CRED) CRED.saved = true; if (r && r.code) { card('code', { code: r.code }); sfx('quest'); } else card('have'); }
+      catch (e) { if (t) t.disabled = false; toast('Bağlantı yok · No connection'); sfx('no'); }
+      return;
+    }
+    case 'g-sv-rotate': card('rotate'); return;
+    case 'g-sv-rotate-go': {
+      if (!D || !D.card || D.card.busy) return; if (D.demo || !ACCT()) return;
+      D.card.busy = 1; dlgRender();
+      try { const r = await ACCT().rotate(); if (DLG !== D) return; D.card = { t: 'code', code: r.code }; sfx('quest'); dlgRender(); }
+      catch (e) { if (DLG !== D) return; D.card.busy = 0; dlgRender(); toast('Bağlantı yok · No connection'); sfx('no'); }
+      return;
+    }
+    case 'g-sv-copy': codeCopy(v); return;
+    case 'g-sv-restore': card('restore'); setTimeout(() => { const i = $('#svCode'); if (i) focusEl(i); }, 60); return;
+    case 'g-sv-restore-go': {
+      if (!D || !D.card || D.card.busy || D.card.ok) return;
+      const inp = $('#svCode'), val = inp ? inp.value : ''; D.card.input = val;
+      if (D.demo) { D.card.err = codeErrText('invalid'); sfx('no'); dlgRender(); return; }
+      D.card.busy = 1; D.card.err = ''; dlgRender();
+      const r = await codeRestore(val); if (DLG !== D || !D.card) return; D.card.busy = 0;
+      if (!r.ok) { D.card.err = r.msg; sfx('no'); dlgRender(); const i = $('#svCode'); if (i) focusEl(i); return; }
+      D.card.ok = 1; sfx('quest'); dlgRender(); codeReload(); return;
+    }
+    case 'g-sv-new': {
+      card('new', { saved: CRED && CRED.saved != null ? CRED.saved : null });
+      if (D && !D.demo && ACCT() && (!CRED || CRED.saved == null)) ACCT().me().then(m => { if (DLG === D && D.card && D.card.t === 'new') { D.card.saved = !!(m && m.saved); dlgRender(); } }, () => {});
+      return;
+    }
+    case 'g-sv-getcode': {
+      if (!D || D.demo || !ACCT() || !D.card) return; D.card.busy = 1; dlgRender();
+      try { const r = await ACCT().saveCode(); if (DLG !== D) return; if (CRED) CRED.saved = true; if (r && r.code) { D.card = { t: 'code', code: r.code }; sfx('quest'); } else { D.card.busy = 0; D.card.saved = true; } dlgRender(); }
+      catch (e) { if (DLG === D && D.card) { D.card.busy = 0; dlgRender(); } toast('Bağlantı yok · No connection'); sfx('no'); }
+      return;
+    }
+    case 'g-sv-erase': if (!D || D.demo || !D.card || D.card.busy) return; D.card.busy = 1; dlgRender(); await freshStart(true); return;
+    case 'g-sv-studied': card('studied'); return;
+    case 'g-sv-backup': card('backup'); return;
+    case 'g-sv-bakcopy': backupCopy(); sfx('select'); return;
+    case 'g-sv-bakload': { const ta = $('#svBak'); if (!ta || !ta.value.trim()) { toast('Önce bir yedek yapıştır · Paste a backup first'); sfx('no'); return; } if (backupRestore(ta.value)) { sfx('quest'); bagOpen('settings', 'save'); } else sfx('no'); return; }
+    case 'g-sv-aikey': card('aikey'); return;
+    case 'g-sv-fb': openFeedback(); if (DLG && DLG.kind === 'fb') DLG.back = 'settings'; return;
+    case 'g-sv-build': { SVTAP = Date.now() - SVTAPT < 1500 ? SVTAP + 1 : 1; SVTAPT = Date.now(); if (SVTAP >= 5) { SVTAP = 0; closeDlg(); openStorybook(); } return; }
+  }
+}
+let SVTAP = 0, SVTAPT = 0;
+
+/* ---- "Save your progress?": once, a while after the first quest is done, when nothing else is on screen. Never blocks. ---- */
+let SVQUIET = 0, SVASKING = false;
+function saveAskDue() {
+  const g = game();
+  return !!ACCT() && !g.saveAsk && !!g.intro && (Object.values(g.q || {}).includes('done') || (Array.isArray(g.pages) && g.pages.length > 0));
+}
+setInterval(() => {
+  if (typeof W === 'undefined' || !W || W.sbk || VIEW !== 'world' || DLG || $('#title') || sheetOpen() || document.hidden || SVASKING) { SVQUIET = 0; return; }
+  if (!saveAskDue()) return;
+  if ((SVQUIET += 1) < 4) return; /* four quiet seconds after the reward card and whatever came with it */
+  SVASKING = true;
+  ACCT().me().then(m => {
+    SVASKING = false; const g = game(); if (!saveAskDue()) return;
+    if (m && m.saved) { g.saveAsk = 1; persistGame(); return; }
+    if (DLG || $('#title') || VIEW !== 'world') return; /* busy again: next quiet moment */
+    g.saveAsk = 1; persistGame();
+    DLG = { kind: 'savenudge' }; dlgRender(); sfx('menu');
+  }, () => { SVASKING = false; SVQUIET = -30; });
+}, 1000);
+function dlgSaveNudge(D) {
+  const head = `<div class="dh"><span class="sv-pt">${NAZAR}</span><div class="plate">${D.code ? 'Kayıt kodun' : 'Kaydet?'}<small>${D.code ? 'Your save code' : 'Save your progress?'}</small></div><button class="x" data-act="g-close" aria-label="Kapat · Close">×</button></div>`;
+  if (D.code) return `${head}<div class="sv">${codeShowHtml(D.code)}</div><div class="row end"><button class="btn alt" data-act="g-sv-copy" data-v="${esc(D.code)}">Kopyala · Copy</button><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+  if (D.had) return `${head}<p class="sv-p"><b>Kodun zaten var.</b><small>You already have a save code. Find it in the bag › Ayarlar › Kayıt.</small></p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+  return `${head}<p class="sv-p"><b>İlerlemeni bir kayıt koduyla sakla.</b><small>Use this code on another device to keep playing.</small></p>
+    <div class="row end"><button class="btn alt" data-act="g-close">Sonra<span class="bg-dk"> · Later</span></button><button class="btn co" data-act="g-svn-code" ${D.busy ? 'disabled' : ''}>${D.busy ? 'Bekle…' : 'Kod al ▶'}</button></div>`;
+}
+
+/* ---- hooks: later files wrap earlier ones ---- */
+{
+  const d20 = dlg2;
+  dlg2 = function (D) { if (D.kind === 'savenudge') return dlgSaveNudge(D); return d20(D); };
+  const ga0 = gameAct;
+  gameAct = function (a, t) {
+    if (a.startsWith('g-set-') || a.startsWith('g-sv-')) { svAct(a, t); return; }
+    switch (a) {
+      case 'g-settings': bagOpen('settings'); return;
+      case 'g-svn-code': {
+        const D = DLG; if (!D || D.kind !== 'savenudge' || D.busy || !ACCT()) return; D.busy = 1; dlgRender();
+        ACCT().saveCode().then(r => { if (DLG !== D) return; D.busy = 0; if (r && r.code) { D.code = r.code; sfx('quest'); } else D.had = 1; dlgRender(); },
+          () => { if (DLG !== D) return; D.busy = 0; dlgRender(); toast('Bağlantı yok · No connection'); sfx('no'); });
+        return;
+      }
+      case 'g-close': if (DLG && DLG.kind === 'fb' && DLG.back) { bagOpen('settings', 'save', { focus: '[data-act="g-sv-fb"]' }); return; } break;
+    }
+    return ga0(a, t);
+  };
+  const dr0 = dlgRender;
+  dlgRender = function () { bigText(); return dr0.apply(this, arguments); };
+}
+bigText();
+
+/* ---- keys: ← → change the highlighted setting; Esc from "Bize yaz" goes back to the bag ---- */
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || !DLG) return;
+  const inText = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+  if (DLG.kind === 'fb' && DLG.back && e.key === 'Escape' && !inText) { e.preventDefault(); e.stopImmediatePropagation(); bagOpen('settings', 'save', { focus: '[data-act="g-sv-fb"]' }); return; }
+  if (DLG.kind !== 'bag' || DLG.pocket !== 'settings' || (W && W.sbk)) return;
+  if (e.target.id === 'svCode' && e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); svAct('g-sv-restore-go'); return; }
+  if (inText) return;
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const row = e.target.closest && e.target.closest('.st-row[data-k]'); if (!row) return;
+  e.preventDefault(); e.stopImmediatePropagation(); setStep(row.dataset.k, e.key === 'ArrowRight' ? 1 : -1);
+}, true);
+
+/* ---- storybook states ---- */
+{
+  const at = SBK.findIndex(s => s[0] === 'HUD · chips');
+  const st = (o, card) => () => Object.assign(bagState('settings', o.chip), { demo: 1 }, o, card ? { card } : {});
+  const title = (demo, card, err) => [null, () => { const w = $('#gwrap'); if (w) showTitle(() => {}, { demo, card, err, input: err ? 'kemo-tusa-bira-lugo-defi-nopx' : '' }); }];
+  SBK.splice(at < 0 ? SBK.length : at, 0,
+    ['Settings · sound', st({ chip: 'sound' })],
+    ['Settings · play', st({ chip: 'play' })],
+    ['Settings · save (account)', st({ chip: 'save', demoAcct: 1, demoSync: 'cloud', demoCred: .6 })],
+    ['Settings · save (talks used up)', st({ chip: 'save', demoAcct: 1, demoSync: 'cloud', demoCred: 0 })],
+    ['Settings · save (no account)', st({ chip: 'save', demoAcct: 0, demoSync: 'local' })],
+    ['Save code · first time', st({ chip: 'save', demoAcct: 1 }, { t: 'code', code: 'kemo-tusa-bira-lugo-defi-nopa' })],
+    ['Save code · already have one', st({ chip: 'save', demoAcct: 1 }, { t: 'have' })],
+    ['Save code · new code confirm', st({ chip: 'save', demoAcct: 1 }, { t: 'rotate' })],
+    ['Restore · input', st({ chip: 'save', demoAcct: 1 }, { t: 'restore' })],
+    ['Restore · wrong code', st({ chip: 'save', demoAcct: 1 }, { t: 'restore', input: 'kemo-tusa-bira', err: codeErrText('format') })],
+    ['Restore · welcome back', st({ chip: 'save', demoAcct: 1 }, { t: 'restore', ok: 1 })],
+    ['New game · confirm', st({ chip: 'save', demoAcct: 1 }, { t: 'new', saved: false })],
+    ['Settings · studied before', st({ chip: 'play' }, { t: 'studied' })],
+    ['Settings · backup (no account)', st({ chip: 'save', demoAcct: 0 }, { t: 'backup' })],
+    ['Save prompt · ask', () => ({ kind: 'savenudge' })],
+    ['Save prompt · the code', () => ({ kind: 'savenudge', code: 'kemo-tusa-bira-lugo-defi-nopa' })],
+    ['Title · returning player', ...title('back')],
+    ['Title · new player with code link', ...title('new')],
+    ['Title · restore with a code', ...title('back', 'restore')],
+    ['Title · restore, wrong code', ...title('back', 'restore', 'invalid')],
+    ['Title · new game confirm', ...title('back', 'new')],
+  );
+}
+
+/* ---- styles ---- */
+(() => {
+  const st = document.createElement('style');
+  st.textContent = `
+#dlg .bag .st-rows{display:flex;flex-direction:column;gap:6px}
+#dlg .bag .st-row{display:flex;align-items:center;gap:8px;min-height:50px;padding:0 4px 0 0;background:#f3e2bd;border:2px solid #e0c896;border-radius:8px}
+#dlg .bag .st-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:46px;padding:4px 10px;border:0;background:none;text-align:left;color:#3b2a20;border-radius:6px}
+#dlg .bag .st-main.act{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:8px}
+#dlg .bag .st-main.act>b{flex:1 0 60%}#dlg .bag .st-main.act>small{order:3;flex:1 0 100%}
+#dlg .bag .st-main b{font-size:16px;font-weight:800;line-height:1.2}
+#dlg .bag .st-main small{font-size:14px;font-weight:500;color:#735a44;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#dlg .bag .st-go{font-style:normal;font-size:14px;color:#c8442c}
+#dlg .bag .st-val{flex:none;display:flex;align-items:center;gap:2px}
+#dlg .bag .st-val em{min-width:84px;text-align:center;font-style:normal;font-size:16px;font-weight:800;color:#3b2a20;line-height:1.1}
+@media (max-width:370px){#dlg .bag .st-val em{min-width:66px}#dlg .bag .st-ar{width:28px}}
+#dlg .bag .st-val em small{display:none;font-size:14px;font-weight:500;color:#735a44}
+#dlg .bag .en-on .st-val em small{display:block}
+#dlg .bag .st-ar{width:34px;height:40px;border:0;border-radius:6px;background:none;color:#5b3a24;font-size:14px}
+#dlg .bag .st-ar:hover{background:#fffaf0}
+#dlg .bag .st-ar[disabled]{opacity:.25}
+#dlg .bag .st-row:focus-within{border-color:#5b3a24}
+#dlg .bag .st-row:has(.st-main.kf){outline:3px solid #ffd84a;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,216,74,.28)}
+#dlg .bag .st-main.kf{outline:0!important;box-shadow:none!important}
+#dlg .bag .st-sync{flex:none;display:flex;align-items:flex-start;gap:8px;margin:0 2px 8px}
+#dlg .bag .st-sync i{flex:none;width:10px;height:10px;margin-top:5px;border-radius:2px;background:#2a7a4f}
+#dlg .bag .st-sync.warn i{background:#c8352a}
+#dlg .bag .st-sync b{display:block;font-size:16px;font-weight:800;color:#3b2a20;line-height:1.2}
+#dlg .bag .st-sync small{display:block;font-size:14px;font-weight:500;color:#735a44;line-height:1.25}
+#dlg .bag .st-cred{flex:none;display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px 2px 0}
+#dlg .bag .st-cred>span:first-child{flex:1;min-width:0}
+#dlg .bag .st-cred b{display:block;font-size:16px;font-weight:800;color:#3b2a20;line-height:1.2}
+#dlg .bag .st-cred small{display:block;font-size:14px;font-weight:500;color:#735a44;line-height:1.25}
+#dlg .bag .st-tea{flex:none;display:flex;gap:2px}
+#dlg .bag .bg-rows.list .bg-row{min-height:48px;padding:4px 10px}
+#dlg .bag .bg-ic svg.nazar{width:18px;height:18px}
+#dlg .bag .bg-foot>.btn:first-child{margin-left:auto}
+#dlg .bag .bg-foot .st-build{margin:0 auto 0 0;padding:4px 2px;border:0;background:none;font-size:14px;font-weight:500;color:#8a6e55;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sv-code{margin:4px 0 10px;padding:12px 14px;background:#fffaf0;border:3px dashed #5b3a24;border-radius:8px;font-size:20px;font-weight:800;letter-spacing:.08em;line-height:1.4;color:#3b2a20;text-align:center;user-select:all;-webkit-user-select:all}
+.sv-p{margin:4px 0 10px}.sv-p b{display:block;font-size:16px;font-weight:800;color:#3b2a20;line-height:1.3}
+.sv-p small{display:block;font-size:14px;font-weight:500;color:#735a44;line-height:1.35;margin-top:2px}
+.sv-p small.tr2{color:#8a6e55}
+.sv-in{display:block;width:100%;box-sizing:border-box;min-height:48px;padding:0 12px;border:2px solid #5b3a24;border-radius:8px;background:#fffaf0;color:#3b2a20;font-family:inherit;font-size:16px;font-weight:800;letter-spacing:.04em}
+.sv-err{margin:8px 0 0;padding:6px 10px;border-left:4px solid #c8352a;background:#fbe3dc;border-radius:4px}
+.sv-err b{display:block;font-size:16px;font-weight:800;color:#c8352a}.sv-err small{display:block;font-size:14px;font-weight:500;color:#735a44}
+.sv-note{margin:0 0 8px;font-size:14px;font-weight:500;color:#735a44}
+.sv-lnk{display:inline;padding:0;border:0;background:none;font:inherit;font-weight:800;color:#c8442c;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sv-ok{display:flex;flex-direction:column;align-items:center;gap:6px;margin:auto;padding:20px 0;text-align:center}
+.sv-ok svg{width:44px;height:44px}.sv-ok b{font-size:20px;font-weight:800;color:#3b2a20}.sv-ok small{font-size:14px;font-weight:500;color:#735a44}
+.btn.bad,.dbox .btn.bad{background:#fdf3dc;color:#c8352a;border:2px solid #c8352a}
+.sv-btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.sv-btns .btn{min-height:46px;flex-direction:column;gap:0;line-height:1.1;padding:4px 14px;font-size:16px}
+.sv-btns .btn small{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+#dlg .bag .sv-ta{flex:1;min-height:80px;width:100%;box-sizing:border-box;padding:8px;border:2px solid #e0c896;border-radius:8px;background:#fffaf0;font-size:14px;resize:none}
+#dlg .bag .sv-ai .pcard{margin:0!important;padding:0;background:none;border:0;box-shadow:none}
+#dlg .bag .sv-ai .lead{font-size:16px;font-weight:800;color:#3b2a20;margin:0}
+#dlg .bag .sv-ai .note{font-size:14px;color:#735a44}
+#dlg .bag .sv-ai input{border:2px solid #5b3a24;background:#fffaf0;font-size:16px;box-sizing:border-box}
+#dlg .bag .sv-ai .btn{min-height:40px;font-size:16px}
+#dlg .dbox.savenudge .sv-pt svg{width:32px;height:32px}
+#dlg .dbox.savenudge .sv-p{margin:10px 2px 12px}
+#title.demo{z-index:11}
+#title .tt-go{flex-direction:column;gap:0;line-height:1.05}
+#title .tt-go small{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+#title .tt-prog{margin:14px auto 0;max-width:320px;text-align:center}
+#title .tt-prog b{display:block;font-size:16px;font-weight:800;color:#fdf3dc}
+#title .tt-prog span{display:block;margin-top:2px;font-size:14px;font-weight:500;color:#e0c896}
+#title .tt-bar{display:block;height:6px;margin:8px auto 0;width:200px;background:#0b1222;border:1px solid #e0c896;border-radius:3px;overflow:hidden}
+#title .tt-bar i{display:block;height:100%;background:#4f9a3a}
+#title .tt-links{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:18px}
+#title .tt-links button{min-height:40px;padding:4px 14px;border:0;border-radius:8px;background:none;color:#f3e2bd;font-size:16px;font-weight:800;cursor:pointer}
+#title .tt-links button u{text-decoration:underline;text-decoration-color:rgba(224,200,150,.55);text-underline-offset:4px}
+#title .tt-links button small{margin-left:8px;font-size:14px;font-weight:500;color:#cdb892}
+#title .tt-links button:hover,#title .tt-links button.kf,#title .tt-links button:focus-visible{background:rgba(253,243,220,.1)}
+#title .tt-in.tt-c{width:min(420px,calc(100vw - 32px));max-width:none;padding:0}
+#title .tt-card{background:#fdf3dc;border:4px solid #5b3a24;border-radius:10px;padding:16px;text-align:left;color:#3b2a20;box-shadow:0 6px 0 rgba(0,0,0,.4);cursor:default}
+#title .sv-h{margin:0 0 8px;font-family:var(--px);font-size:20px;font-weight:800;color:#3b2a20;line-height:1.15}
+#title .sv-h small{display:block;font-family:inherit;font-size:14px;font-weight:500;color:#735a44}
+#title .tt-card .btn.co{background:#c8442c;color:#fff}
+#title .tt-card .btn.alt{background:#f3e2bd;color:#3b2a20;border:2px solid #5b3a24}
+body.ek-big #dlg .dbox:not(.bag){zoom:1.12}
+body.ek-big #dlg .bag .st-main b,body.ek-big #dlg .bag .bg-row b,body.ek-big #dlg .bag .bg-t b,body.ek-big #dlg .bag .bg-ph b{font-size:18px}
+body.ek-big #dlg .bag .st-main small,body.ek-big #dlg .bag .bg-row small,body.ek-big #dlg .bag .bg-ph small{font-size:16px!important}
 `;
   document.head.append(st);
 })();
@@ -11247,7 +11785,7 @@ document.addEventListener('click', e => {
 }, true);
 window.addEventListener('scroll', closeGloss, true);
 
-/* @@file app.js:888 */
+/* @@file app.js:906 */
 /* ---------------- events ---------------- */
 document.addEventListener('click', e => {
   const sp = e.target.closest('[data-say]'); if (sp) { say(sp.dataset.say, { lang: sp.dataset.lang, who: sp.closest('.opts') ? 'me' : undefined }); return; }
@@ -11325,14 +11863,9 @@ document.addEventListener('click', e => {
     case 'rewrite': rewriteScript(); break;
     case 'del-line': S.settings.script.splice(+t.dataset.i, 1); persistSettings(); render(); break;
     case 'del': if (ARM !== id) { ARM = id; render(); } else { delete S.cards[id]; ARM = null; saveLocal(); push(cardDoc(id), { id, del: 1, t: Date.now() }); render(); } break;
-    case 'reset': if (ARM !== 'reset') { ARM = 'reset'; render(); } else {
-      const ids = Object.keys(S.cards), keep = { interests: S.settings.interests, script: S.settings.script };
-      S.cards = {}; S.log = {}; S.settings = { newPerDay: 10, focus: [...FOCUS0], auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', v: 2, t: 0, reset: Date.now(), ...keep };
-      ARM = null; ids.forEach(i => push(cardDoc(i), { id: i, del: 1, t: Date.now() })); persistSettings(); persistLog();
-      W = null; DLG = null; TIPQ = []; try { localStorage.removeItem('ek.gloss'); } catch (e) {}
-      toast('New game started.'); go('world'); } break;
-    case 'copy': navigator.clipboard?.writeText(JSON.stringify(S)).then(() => toast('Backup copied.'), () => toast('Couldn’t copy — your browser blocked it.')); break;
-    case 'restore': { try { const o = JSON.parse($('#restore').value); if (!o.cards) throw 0; const now = Date.now(); for (const c of Object.values(o.cards)) { c.t = now; S.cards[c.id] = c; persistCard(c); } if (o.settings) { S.settings = { ...S.settings, ...o.settings }; persistSettings(); } toast(`Restored ${Object.keys(o.cards).length} cards.`); render(); } catch (err) { toast('That doesn’t look like a backup.'); } break; }
+    case 'reset': if (ARM !== 'reset') { ARM = 'reset'; render(); } else { ARM = null; newGame(); toast('New game started.'); go('world'); } break;
+    case 'copy': backupCopy(); break;
+    case 'restore': backupRestore($('#restore').value); render(); break;
   }
 });
 document.addEventListener('change', e => {
