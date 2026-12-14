@@ -1751,7 +1751,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 
 </script>
 <script>
-const EK_BUILD = '2026-12-14 01:43 · 97251e3*';
+const EK_BUILD = '2026-12-14 01:47 · 5fbb581';
 {
 const E = EK;
 const $ = s => document.querySelector(s);
@@ -2493,8 +2493,8 @@ const persona = () => `You are a Turkish tutor and conversation partner for an E
 function claudeErr(e) {
   const c = e && e.code;
   /* the standalone server's limits: the day's AI budget resets at midnight UTC, the per-player limit within the hour */
-  if (c === 'rate_limited' && e.credits) { const at = new Date(); at.setUTCHours(24, 0, 0, 0); return `Bugünlük kredin bitti, yarın yenilenir. · You’ve used today’s credits — they come back at ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. Training still works offline.`; }
-  if (c === 'rate_limited' && e.daily) { const at = new Date(); at.setUTCHours(24, 0, 0, 0); return `Köy bugün dinleniyor, yapay zekâ yarın döner. · The village is resting for today: AI is back at ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. Training still works offline.`; }
+  /* both reset at the next UTC midnight: say it in the player's own clock (loop.js aiBackAt), "this evening" or "tomorrow" */
+  if (c === 'rate_limited' && (e.credits || e.daily)) { const at = aiBackAt(), who = e.credits ? ['Bugünlük kredin bitti.', 'You’ve used today’s credits'] : aiHome() ? ['Köy dinleniyor.', 'The village is resting'] : ['Herkes dinleniyor.', 'Everyone’s resting']; return `${who[0]} ${at.tr} · ${who[1]} — back ${at.en}.`; }
   if (c === 'rate_limited') return e.hourly ? 'Çok fazla istek. · Too many requests from you this hour — try again within the hour.' : 'Çok fazla istek. · Too many requests just now — try again in a little while.';
   return c === 'not_granted' ? 'Claude access was turned off for this page.' : c === 'timeout' ? 'Claude took too long to answer.' : 'Claude couldn’t answer that one.';
 }
@@ -2779,7 +2779,7 @@ function questState(q) {
   if (q.tier && dtier(q.map) < q.tier) return 'locked';
   if ((q.after || []).some(a => !qDone(a) && !(QMAP[a] && QMAP[a].career && QMAP[a].career !== (game().career || 'ent')))) return 'locked';
   if (q.giver && !game().given[q.id]) return 'give';
-  if (level() < qlv(q)) return 'gated';
+  if (level() < qlv(q) || !fgateOk(q)) return 'gated';
   return 'open';
 }
 function objective() {
@@ -2794,6 +2794,7 @@ function objective() {
     if (s === 'give') return { q, text: `Talk to ${NPC[q.giver].name} — ${NPC[q.giver].where}`, npc: q.giver };
     if (s === 'open' && q.stones && runeCount() < q.stones) return { q, text: `Win ${q.stones} Ek stones in trials at ${trainerPlace()} (${runeCount()}/${q.stones})`, npc: trainerId(), gated: 1 };
     if (s === 'open') return { q, text: q.react ? `Bring the bread back to ${NPC[q.npc].name}` : q.goal, npc: q.npc, where: NPC[q.npc].where };
+    if (s === 'gated' && level() >= qlv(q)) return fgateObj(q);
     if (s === 'gated') return { q, text: `Reach Lv ${qlv(q)} to continue — train with ${NPC[trainerId()].name} or chat with people`, npc: trainerId(), gated: 1 };
   }
   return { text: CURMAP === 'kadikoy' ? `Kadıköy Level ${'I'.repeat(dtier('kadikoy'))} — calm more of its words, or try another district` : qDone('l6') ? 'Istanbul awaits — take the ferry' : 'Chapter complete — Limanlı is next', done: 1 };
@@ -3032,7 +3033,7 @@ function worldMount() {
     worldInit();
   }
   hud(); if (DLG) dlgRender();
-  { const g0 = game(); if (g0.pendingTame != null) { const k = g0.pendingTame; g0.pendingTame = null; persistGame(); setTimeout(() => toast(k ? `${k} word${k > 1 ? 's' : ''} calmed down — pouch ${wildWords().length}/${pouchCap()}` : 'They’re still restless. Try again!'), 400); } }
+  { const g0 = game(); if (g0.pendingTame != null) { const k = g0.pendingTame; g0.pendingTame = null; persistGame(); setTimeout(() => toast(k ? `${k} word${k > 1 ? 's' : ''} calmed down — pouch ${pouchWords().length}/${pouchCap()}` : 'They’re still restless. Try again!'), 400); } }
   const g = game(); if (g.pendingRune && !DLG) { DLG = { kind: 'rune', id: g.pendingRune }; g.pendingRune = null; persistGame(); setTimeout(() => { dlgRender(); sfx('ok'); }, 250); }
 }
 function worldInit() {
@@ -3183,8 +3184,8 @@ function hud() {
   const h = $('#hud'); if (!h) return;
   const g = game(), L = level(), a = lvXP(L), b = lvXP(L + 1), pct = Math.round(100 * (g.xp - a) / (b - a)), o = objective(), st = steps().filter(x => x.done).length;
   h.innerHTML = `<div class="lv"><b>Lv ${L}</b><span class="xpw" title="Experience: ${g.xp - a} of ${b - a} XP to Lv ${L + 1}"><span class="xpl">XP</span><span class="xpb"><i style="width:${pct}%"></i></span></span><span class="en" title="Energy (${energy()}/${EMAX}): searching a spot or a wrong guess costs one glass of tea. Drink tea, eat, or nap to refill — it's full again every morning." aria-label="Energy ${energy()} of ${EMAX}">${[...Array(EMAX)].map((_, i) => teaGlass(i < energy())).join('')}</span></div>
-    <div class="hb"><button data-act="g-mute" class="mute" aria-label="${audioOn() ? 'Turn sound off' : 'Turn sound on'}" title="${audioOn() ? 'Sound on — click to mute' : 'Sound off — click to unmute'}">${pxIcon(audioOn() ? SPK_PX : MUTE_PX, '#5b3a24', 18)}</button>${pouchCap() ? `<button data-act="g-sozdex" class="${pouchFull() ? 'full' : ''}">Kese ${wildWords().length}/${pouchCap()}</button>` : ''}<button data-act="g-pmenu" aria-label="Menu">☰${g.newPhr ? `<i class="newb">+${Math.min(99, g.newPhr)}</i>` : ''}</button></div>`;
-  const q = $('#gq'); if (q) { q.textContent = o.text; q.classList.toggle('gated', !!o.gated); q.hidden = true; }
+    <div class="hb"><button data-act="g-mute" class="mute" aria-label="${audioOn() ? 'Turn sound off' : 'Turn sound on'}" title="${audioOn() ? 'Sound on — click to mute' : 'Sound off — click to unmute'}">${pxIcon(audioOn() ? SPK_PX : MUTE_PX, '#5b3a24', 18)}</button>${pouchCap() ? `<button data-act="g-sozdex" class="${pouchFull() ? 'full' : ''}">Kese ${pouchWords().length}/${pouchCap()}</button>` : ''}<button data-act="g-pmenu" aria-label="Menu">☰${g.newPhr ? `<i class="newb">+${Math.min(99, g.newPhr)}</i>` : ''}</button></div>`;
+  const q = $('#gq'); if (q) { q.textContent = o.text; q.classList.toggle('gated', !!o.gated); q.hidden = !loopPill(o); }
   hintBtn();
 }
 
@@ -3235,6 +3236,8 @@ function dlgRender() {
     body = dlgIntro(D);
   } else if (D.kind === 'give') {
     body = `${head}${line(D.q.give[0], D.q.give[1], showEn)}<div class="opts"><button data-act="g-accept"><b>${esc(D.q.accept[0])}</b><small>${esc(D.q.accept[1])}</small></button></div>`;
+  } else if (D.kind === 'gate' && fgateHtml(D)) {
+    body = fgateHtml(D);
   } else if (D.kind === 'gate') {
     const g = D.stones ? D.q.sgate || STONEGATE : D.q.gate || GATE;
     body = `${head}${line(g[0], g[1], showEn)}${D.stones ? `<p class="note">You need <b>${D.q.stones} Ek stones</b> (you have ${runeCount()}). Win them in trials at ${trainerPlace()}.</p><div class="row"><button class="btn co" data-act="g-trials">Stone trials</button><button class="btn alt" data-act="g-close">Later</button></div>` : `<p class="note">You need <b>Lv ${qlv(D.q)}</b> for this (you’re Lv ${level()}). Train rounds, daily chats and the Talk tab all give XP.</p><div class="row"><button class="btn co" data-act="g-train">Train now</button><button class="btn alt" data-act="g-close">Later</button></div>`}`;
@@ -3246,19 +3249,19 @@ function dlgRender() {
       ${D.pick ? `<div class="encres ${D.pick === right ? 'ok' : 'no'}"><b>${D.pick === right ? 'Doğru!' : 'Not quite'}</b>${D.pick === right ? `<span>+${D.kind === 'enc' ? 15 : D.q.xp} XP</span>` : ''}</div><p class="story">${esc(D.kind === 'enc' ? e[3] : D.q.why)}</p><div class="row end"><button class="btn co" data-act="${D.kind === 'enc' ? 'g-encnext' : 'g-close'}">Devam ▶</button></div>` : ''}`;
   } else if (D.kind === 'menu') {
     const a = AMB[n.id];
-    const prac = `${n.trainer ? `<button data-act="g-tame"><b>Train with ${esc(n.name)}</b><small>${wildWords().length ? `Calm your ${wildWords().length} wild or restless word${wildWords().length > 1 ? 's' : ''} · frees pouch space` : 'A round of practice · XP for every right answer'}</small></button>` : ''}${n.trainer && qDone('q3') ? `<button data-act="g-trials"><b>Stone trials</b><small>Win Ek stones · ${runeCount()} so far</small></button>` : ''}${n.trainer ? `<button data-act="g-hands"><b>Listen and repeat</b><small>Hands-free audio lesson</small></button>` : ''}`;
+    const prac = `${n.trainer ? `<button data-act="g-tame"><b>Train with ${esc(n.name)}</b><small>${pouchWords().length ? `Calm your ${pouchWords().length} wild word${pouchWords().length > 1 ? 's' : ''} · frees pouch space` : restlessWords().length ? `${restlessWords().length} word${restlessWords().length > 1 ? 's' : ''} missed you · calm them for +XP` : 'A round of practice · XP for every right answer'}</small></button>` : ''}${n.trainer && qDone('q3') ? `<button data-act="g-trials"><b>Stone trials</b><small>Win Ek stones · ${runeCount()} so far</small></button>` : ''}${n.trainer ? `<button data-act="g-hands"><b>Listen and repeat</b><small>Hands-free audio lesson</small></button>` : ''}`;
     if (D.sub === 'practice') body = `${head}${line('Hadi, çalışalım!', 'Come on, let’s practice!', showEn)}<div class="opts">${prac}<button data-act="g-sub" data-v=""><b>◂ Geri</b><small>Back</small></button></div>`;
     else body = `${head}${line(a[0], a[1], showEn)}${helpOnce(D)}<div class="opts">
-      ${n.trainer ? `<button data-act="g-sub" data-v="practice"><b>Çalışalım</b><small>${wildWords().length ? `${wildWords().length} words need calming · ` : ''}train, stone trials, listen & repeat</small></button>` : ''}
+      ${n.trainer ? `<button data-act="g-sub" data-v="practice"><b>Çalışalım</b><small>${wildWords().length ? `Kelimelerin seni özledi · ` : ''}train, stone trials, listen & repeat</small></button>` : ''}
       ${REST[n.id] && !(game().rest || {})[n.id] && energy() < EMAX ? `<button data-act="g-rest"><b>${esc(REST[n.id][0])}</b><small>${esc(REST[n.id][1])} · +${REST[n.id][2]} energy</small></button>` : ''}
       ${SAMPLE && !chatDone(n.id) ? `<button data-act="g-chat"><b>Sohbet et · Chat</b><small>Optional — ${esc(chatTopic(n.id).goal.replace(/^./, c => c.toLowerCase()))} · +${chatTopic(n.id).xp} XP</small></button>` : ''}
       ${n.id === 'erol' && qDone('q8') ? `<button data-act="g-travel" data-v="liman"><b>Limanlı’ya gidelim!</b><small>Ride the dolmuş to Limanlı</small></button>` : ''}${n.id === 'erol2' ? `<button data-act="g-travel" data-v="village"><b>Köye dönelim.</b><small>Ride back to Çamlıköy</small></button>` : ''}${(n.id === 'necati' && qDone('l6')) || n.id === 'kenan' ? `<button data-act="g-imap"><b>${n.id === 'kenan' ? 'Haritaya bakalım' : 'İstanbul’a gidelim!'}</b><small>Choose a district</small></button>` : ''}
       </div>`;
   } else if (D.kind === 'quest' || D.kind === 'chat') {
-    const ideas = !!(D.ideas || !produce() || D.hint || !SAMPLE), canHint = !D.busy && D.opts.length && !ideas && !D.showLog; /* ideas = the numbered reply ideas are on show */
-    body = `${head}${showGoal(D) ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q, D.have) : ''}${talkMeter(D)}<div class="dlog">${exchange(D, showEn)}${D.err ? `<p class="err">${esc(D.err)}</p>` : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
-      ${!D.busy && !D.showLog && D.opts.length && ideas ? `<div class="chs talk ${showEn || D.enT ? 'en-on' : ''}">${D.opts.map((o, i) => `<button class="ch ${D.pickI === i ? 'sel' : ''}" data-act="g-sugg" data-i="${i}"><b>${esc(o.tr)}</b><small>${esc(o.en)}</small></button>`).join('')}</div>` : ''}
-      ${D.ended ? `<div class="row end"><button class="btn co" data-act="g-bye">Görüşürüz ▶</button></div>` : SAMPLE ? `<div class="inrow">${DICT ? `<button class="mic ${DSTATE === 'listening' ? 'on' : ''}" data-act="g-mic" aria-label="Speak">${MIC}</button>` : ''}<input type="text" id="gIn" value="${esc(D.draft || '')}" placeholder="${!D.busy && D.opts.length && ideas ? '…ya da kendin söyle / or your way' : 'Kendin söyle / say it your way'}" autocomplete="off" enterkeyhint="send"><button class="send" data-act="g-send" aria-label="Send" ${D.busy ? 'disabled' : ''}>${SEND}</button></div>`
+    const ideas = !!(D.ideas || !produce() || D.hint || !SAMPLE || aiOff(D)), canHint = !D.busy && D.opts.length && !ideas && !D.showLog && !D.errOut; /* ideas = the numbered reply ideas are on show */
+    body = `${head}${showGoal(D) ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q, D.have) : ''}${talkMeter(D)}<div class="dlog">${exchange(D, showEn)}${D.err ? errBox(D) : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
+      ${!D.busy && !D.showLog && D.opts.length && ideas && !D.errOut ? `<div class="chs talk ${showEn || D.enT ? 'en-on' : ''}">${D.opts.map((o, i) => `<button class="ch ${D.pickI === i ? 'sel' : ''}" data-act="g-sugg" data-i="${i}"><b>${esc(o.tr)}</b><small>${esc(o.en)}</small></button>`).join('')}</div>` : ''}
+      ${D.ended ? `<div class="row end"><button class="btn co" data-act="g-bye">Görüşürüz ▶</button></div>` : D.errOut ? '' : SAMPLE && !aiOff(D) ? `<div class="inrow">${DICT ? `<button class="mic ${DSTATE === 'listening' ? 'on' : ''}" data-act="g-mic" aria-label="Speak">${MIC}</button>` : ''}<input type="text" id="gIn" value="${esc(D.draft || '')}" placeholder="${!D.busy && D.opts.length && ideas ? '…ya da kendin söyle / or your way' : 'Kendin söyle / say it your way'}" autocomplete="off" enterkeyhint="send"><button class="send" data-act="g-send" aria-label="Send" ${D.busy ? 'disabled' : ''}>${SEND}</button></div>`
         : `<p class="note">Tap a reply to hear it, say it out loud, then tap it again to say it.</p>`}
       ${D.ended ? '' : `<div class="dfoot"><button class="bye" data-act="g-bye" title="Leave the conversation (Esc)">Hoşça kal · Leave</button>${canHint ? `<button class="hint" data-act="g-hint" title="Show reply ideas — your next reply earns less XP">Hint</button>` : ''}</div>`}`;
   } else if (D.kind === 'reward' && !D.rshown && D.win && D.win[0]) {
@@ -3291,12 +3294,12 @@ function journey() {
 async function npcTurn(text) {
   const D = DLG; if (!D || D.busy || !text) return;
   const seen = !produce() || D.hint || !SAMPLE, copied = seen && (D.opts.some(o => E.loose(o.tr) === E.loose(text)) || !!(D.q && D.q.opts && D.q.opts.some(o => E.loose(o[0]) === E.loose(text))));
-  D.showLog = 0; D.patNote = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; dlgRender(); sfx('send');
+  D.showLog = 0; D.patNote = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; D.errOut = 0; dlgRender(); sfx('send');
   const tok = D.tok = (D.tok || 0) + 1; /* leaving bumps D.tok, so a reply that arrives after that is dropped */
   const g = game(); g.stats.talk++; const hinted = !!D.hintNow; D.hintNow = 0;
   const payTurn = m => { m.hinted = hinted; m.xp = (hinted ? { 3: 3, 2: 2, 1: 1 } : { 3: 8, 2: 5, 1: 2 })[m.score] || 1; addXP(m.xp); };
   const local = D.q && D.q.opts.find(o => E.loose(o[0]) === E.loose(text));
-  if (D.kind === 'quest' && (local || !SAMPLE)) {
+  if (D.kind === 'quest' && (local || !SAMPLE || aiOff(D))) {
     await wait(450); if (D.tok !== tok) return;
     D.msgs[D.msgs.length - 1].score = 1; payTurn(D.msgs[D.msgs.length - 1]);
     if (local && local[2]) return questWin(D.q.win);
@@ -3340,9 +3343,9 @@ Reply with JSON only: {"goal_met": ${q ? 'true or false' : 'false'}, "english": 
     sfx('reply'); if (S.settings.auto) say(rp.tr);
   } catch (e) {
     if (D.tok !== tok) return;
-    D.err = claudeErr(e); D.opts = q ? q.opts.map(o => ({ tr: o[0], en: o[1] })) : [];
+    D.err = claudeErr(e); D.errOut = aiOut(e); D.opts = q ? q.opts.map(o => ({ tr: o[0], en: o[1] })) : [];
     /* the unanswered line goes back into the box, so sending it again doesn't show it twice */
-    const m = D.msgs[D.msgs.length - 1]; if (m && m.who === 'me' && m.tr === text && !m.score) { D.msgs.pop(); D.draft = text; if (!(e && e.daily)) D.err += ' Tekrar gönder · Send it again.'; }
+    const m = D.msgs[D.msgs.length - 1]; if (m && m.who === 'me' && m.tr === text && !m.score) { D.msgs.pop(); D.draft = text; if (!D.errOut) D.err += ' Tekrar gönder · Send it again.'; }
   }
   D.busy = false; if (DLG === D) dlgRender();
 }
@@ -3412,7 +3415,7 @@ function parseList(text) {
   for (let raw of text.split(/\r?\n/)) {
     raw = raw.replace(/<[^>]+>/g, ' ').trim(); if (!raw || raw.length > 120) continue;
     const m = raw.split(/\s*(?:\t|\s[—–-]\s|;|,\s|:\s|\|)\s*/);
-    const tr = (m[0] || '').trim(), en = (m.slice(1).join(', ') || '').trim();
+    const tr = (m[0] || '').trim(), en = cleanEn((m.slice(1).join(', ') || '').trim());
     if (!/[a-zçğıöşüâî]/i.test(tr) || seen.has(E.lc(tr))) continue;
     seen.add(E.lc(tr)); out.push({ tr, en });
   }
@@ -3627,7 +3630,9 @@ function catchWord(tr, src) {
   const w = WDX[tr], g = game(); if (!w || caught(tr)) return null;
   g.words = g.words || {}; g.words[tr] = { t: Date.now(), src };
   addCustom('z:' + tr, 'word', { kind: 'sent', tr: w.tr, en: w.en });
-  addXP([0, 10, 25, 60][w.r]); persistGame(); sfx('catch');
+  /* words handed to you (quests, reactions, the cat, story) or that you already know from an import go in calm: no pouch slot */
+  const known = knownImported(tr); if (known || !WILD_SRC.includes(src)) giftCalm(tr, known);
+  addXP(known ? KNOWN_XP : [0, 10, 25, 60][w.r]); persistGame(); sfx('catch');
   return w;
 }
 
@@ -3793,7 +3798,7 @@ function sheet(html) { let s = $('#sheet'); if (!s) { s = document.createElement
 function openSozdex() {
   const ws = myWords(), n = ws.filter(w => caught(w.tr)).length;
   const wl = wildWords();
-  sheet(`<h2 style="font-size:28px">Kese</h2><p class="mute" style="margin:2px 0 8px">${wl.length}/${pouchCap()} wild or restless words in your pouch. Words calm down each time you show you know them — then come back days later to check. Show them often enough and they turn loyal. ${n} of ${ws.length} words of Nermin’s book found.</p>${seenList()}${wl.length ? `<div class="wildl">${wl.map(w => `<span class="${mood(w).s ? 'rs' : ''}">${esc(w)} <i>${mood(w).s ? 'restless' : 'wild'}</i></span>`).join('')}</div>` : ''}
+  sheet(`<h2 style="font-size:28px">Kese</h2><p class="mute" style="margin:2px 0 8px">${pouchWords().length}/${pouchCap()} wild words in your pouch${restlessWords().length ? ` · ${restlessWords().length} missed you (calm them for +XP; they don’t take a slot)` : ''}. Words calm down each time you show you know them — then come back days later to check. Show them often enough and they turn loyal. ${n} of ${ws.length} words of Nermin’s book found.</p>${seenList()}${wl.length ? `<div class="wildl">${wl.map(w => `<span class="${mood(w).s ? 'rs' : ''}">${esc(w)} <i>${mood(w).s ? 'restless' : 'wild'}</i></span>`).join('')}</div>` : ''}
     <div class="dex">${ws.map((w, i) => { const c = caught(w.tr), s = c ? wstage(w) : 0; return `<button class="dx r${w.r} ${c ? '' : 'un'}" data-act="g-word" data-w="${esc(w.tr)}"><small>#${String(i + 1).padStart(2, '0')}</small><b>${c ? esc(wforms(w)[s]) : '? ? ?'}</b><span class="st">${c ? [...Array(4)].map((_, k) => `<i class="${k <= s ? 'on' : ''}"></i>`).join('') : ''}</span>${c ? `<em class="tm t${mood(w.tr).restless ? 'r' : mood(w.tr).s}">${mood(w.tr).restless ? 'Huzursuz' : TAME[mood(w.tr).s][0]}</em>` : ''}</button>`; }).join('')}</div>`);
 }
 function openWord(tr) {
@@ -4351,7 +4356,9 @@ const TAME = [['Yabani', 'Wild'], ['Sakin', 'Calm'], ['Evcil', 'Tame'], ['Sadık
 function mood(tr) { const c = S.cards['z:' + tr], s = strength(c); return { s, restless: s > 0 && s < 3 && c.due <= Date.now() }; }
 const wildWords = () => Object.keys(game().words || {}).filter(tr => { const m = mood(tr); return m.s < 1 || m.restless; });
 const restlessWords = () => Object.keys(game().words || {}).filter(tr => mood(tr).restless);
-const pouchFull = () => wildWords().length >= pouchCap();
+/* only truly wild words take a pouch slot; restless ones are old friends that missed you (calming them is a bonus, never a block) */
+const pouchWords = () => Object.keys(game().words || {}).filter(tr => mood(tr).s < 1);
+const pouchFull = () => pouchWords().length >= pouchCap();
 
 /* ---- spots and grass ---- */
 const SPOTS = [
@@ -4415,7 +4422,7 @@ function onTile(px, py) {
   tip('grass');
   if (energy() <= 0) { if (Math.random() < .15) toast('Çok yorgunsun… Have a tea to get your energy back.'); return false; }
   if (W.grassCD > 0) { W.grassCD--; return false; }
-  const pool = (GPOOL[CURMAP] || []).filter(w => !caught(w) && !fledToday(w));
+  const pool = (GPOOL[CURMAP] || []).filter(w => !caught(w) && !fledToday(w) && !knownImported(w));
   if (pool.length && Math.random() < .1) { W.grassCD = 6; startWild(WDX[rnd(pool)], 'grass'); return true; }
   return false;
 }
@@ -4430,6 +4437,7 @@ Object.assign(LOOK, { rock: ['taş', 'rock', '', ''], pot2: ['küp', 'clay pot',
 function startWild(w, src) {
   if (!w) return;
   if (src !== 'review' && caught(w.tr)) return;
+  if (src !== 'review' && knownImported(w.tr)) { catchWord(w.tr, src); DLG = { kind: 'wild', w, src, phase: 'caught', knew: 1 }; if (W && W.pl) { W.pl.path = []; W.pl.pend = null; } sfx('ok'); dlgRender(); say(w.tr); return; }
   if (src !== 'review' && pouchFull()) { DLG = { kind: 'wild', w, src, phase: 'full' }; dlgRender(); say(w.tr); return; }
   if (src === 'review' && mood(w.tr).restless) tip('restless');
   DLG = { kind: 'wild', w, src, phase: 'ask', seen: !!(game().seenW || {})[w.tr] };
@@ -4469,12 +4477,13 @@ function wildMiss(D, guessed) {
   adapt(-.5); persistGame(); D.phase = guessed ? 'fled' : 'idk'; sfx('flee'); say(tr);
 }
 function dlgWild(D) {
-  const w = D.w, title = D.src === 'review' ? (mood(w.tr).s < 1 ? 'Yabani kelimen kaçmak istiyor!' : 'Huzursuz bir kelime!') : w.r === 3 ? 'Efsanevi bir kelime!' : w.r === 2 ? 'Nadir bir kelime!' : 'Yabani bir kelime!';
+  const w = D.w, title = D.src === 'review' ? (mood(w.tr).s < 1 ? 'Yabani kelimen kaçmak istiyor!' : 'Kelimen seni özledi!') : w.r === 3 ? 'Efsanevi bir kelime!' : w.r === 2 ? 'Nadir bir kelime!' : 'Yabani bir kelime!';
   const card = `<div class="wcard r${w.r}"><div class="cw">${esc(w.tr)}</div>${spk(w.tr)}</div>`;
-  if (D.phase === 'full') return `<div class="plate solo">Kesen dolu!</div>${card}<p class="story">Your pouch is full of wild and restless words (${wildWords().length}/${pouchCap()}). Calm them by practicing at ${esc(trainerPlace())} — or open your bag (☰) → Nazar — to make room. This one will still be here.</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+  if (D.phase === 'full') return `<div class="plate solo">Kesen dolu!</div>${card}<p class="story">Your pouch is full of wild words (${pouchWords().length}/${pouchCap()}). Calm them by practicing at ${esc(trainerPlace())} — or open your bag (☰) → Nazar — to make room. This one will still be here.</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
   const blanks = `<div class="wcard hide r${w.r}"><div class="blk">${[...w.tr].map(c => c === ' ' ? '<i class="sp"></i>' : '<i></i>').join('')}</div></div>`;
   const reveal = `<div class="wcard r${w.r}"><div><div class="cw">${esc(w.tr)}</div><small class="cwe">${esc(w.en)} <span class="pos">noun</span></small></div>${spk(w.tr)}</div>`;
-  if (D.phase === 'ask') return `<div class="plate solo">${title}</div>${D.src === 'review' ? '<p class="note" style="text-align:center;margin:4px 0 0">One of yours, back from your pouch — show you still know it to calm it down.</p>' : ''}${blanks}<p class="wq">How do you say <b>“${esc(w.en)}”</b>? <span class="pos">noun</span></p>${D.seen ? '<p class="note" style="text-align:center;margin:0 0 4px">You’ve seen this one before.</p>' : ''}<div class="inrow"><input type="text" id="gWi" placeholder="Type it in Turkish" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button class="send" data-act="g-wtype" aria-label="Catch">${SEND}</button></div><div class="row wrow"><button class="btn alt" data-act="g-widk">Bilmiyorum</button><button class="btn alt" data-act="g-close">Kaç</button></div>`;
+  if (D.phase === 'ask') return `<div class="plate solo">${title}</div>${D.src === 'review' ? '<p class="note" style="text-align:center;margin:4px 0 0">Seni özledi · One of yours missed you — calm it for +8 XP.</p>' : ''}${blanks}<p class="wq">How do you say <b>“${esc(w.en)}”</b>? <span class="pos">noun</span></p>${D.seen ? '<p class="note" style="text-align:center;margin:0 0 4px">You’ve seen this one before.</p>' : ''}<div class="inrow"><input type="text" id="gWi" placeholder="Type it in Turkish" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button class="send" data-act="g-wtype" aria-label="Catch">${SEND}</button></div><div class="row wrow"><button class="btn alt" data-act="g-widk">Bilmiyorum</button><button class="btn alt" data-act="g-close">Kaç</button></div>`;
+  if (D.phase === 'caught' && D.knew) return `<div class="wtop"><div class="plate solo">Zaten biliyorsun!</div><div class="wgain"><span>+${KNOWN_XP} XP</span></div></div>${reveal}<p class="note" style="text-align:center;margin:4px 0 0">You already know this one — it goes straight in as calm, no pouch slot.</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`;
   if (D.phase === 'caught') return `<div class="wtop"><div class="plate solo">Yakaladın!</div><div class="wgain"><span>+1 kelime</span><span>+${[0, 10, 25, 60][w.r]} XP</span></div></div>${reveal}${D.typo ? `<p class="note" style="text-align:center;margin:4px 0 0">Close enough — it’s spelled <b>${esc(w.tr)}</b>.</p>` : ''}<div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`;
   if (D.phase === 'known') { const c = S.cards['z:' + w.tr], days = c ? Math.max(1, Math.round((c.due - Date.now()) / 864e5)) : 1;
     return `<div class="wtop"><div class="plate solo">Sakinleşti!</div><div class="wgain"><span>+8 XP</span></div></div>${reveal}<div class="qd-r"><span>${esc(TAME[D.after][0])} · ${esc(TAME[D.after][1])}</span><span>next check in ${days} day${days > 1 ? 's' : ''}</span></div><p class="note" style="text-align:center;margin:6px 0 0">${D.up ? 'It trusts you more now.' : 'Keep showing you know it and it’ll settle for longer.'}</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`; }
@@ -4503,7 +4512,7 @@ function trainDone() { const t = SES.opt.train || (SES.ids || []).filter(id => i
 /* ---- pause menu ---- */
 function dlgPMenu() {
   const g = game(), tiles = [
-    ['g-sozdex', 'Kese', `${wildWords().length}/${pouchCap()} wild or restless · ${Object.keys(g.words || {}).length} found`],
+    ['g-sozdex', 'Kese', `${pouchWords().length}/${pouchCap()} wild${restlessWords().length ? ` · ${restlessWords().length} missed you` : ''} · ${Object.keys(g.words || {}).length} found`],
     ['g-phr', 'Sözlerim', `${(g.phr || []).length} phrases you’ve learned`],
     ['g-book', 'Nermin’in Kitabı', 'Grammar, chapter by chapter'],
     ['g-stones', 'Ek Taşları', `${runeCount()} stones`],
@@ -4788,7 +4797,7 @@ const TIPS = {
   sparkle: ['Parıltı', 'Something sparkles! Tap it to search (1 energy).'],
   catch: ['Yabani', 'New words are wild. Answer them again later to calm them.'],
   energy: ['Enerji', 'Low energy. Tea or börek restores it; it refills every morning.'],
-  restless: ['Huzursuz', 'This word is due for review. Calm it to free your pouch.'],
+  restless: ['Seni özledi', 'Your words missed you — calm one for +XP. They don’t take pouch space.'],
   menu: ['Çanta', '☰ is your bag: words, grammar book, stones, journal.'],
 };
 let TIPQ = [], TIPT = null;
@@ -5198,8 +5207,8 @@ function dlgCatTrust(D) {
   if (D.kind !== 'catjoin') return '';
   const g = game(), t = g.catT || 0; if (t >= 3 && !D.res) return '';
   const head = `<div class="dh"><canvas class="pt cat" width="18" height="12" data-cat="1"></canvas><div><b>Kedi</b><small>a ginger street cat · trust ${[0, 1, 2].map(i => heartIcon(i < t)).join('')}</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>`;
-  if (D.res) return `${head}<p class="story">${D.res}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
-  if (g.catDay === dkey()) return `${head}<p class="story">She’s curled up asleep in the sun. Come back tomorrow.</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+  if (D.res) return `${head}${D.res}<div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+  if (g.catDay === dkey()) return `${head}${line('Uyuyor. Yarın gel.', 'She’s curled up asleep in the sun. Come back tomorrow.', true)}${catTomorrow()}<div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
   const situ = ['A ginger cat watches you from a safe distance. Her tail twitches.', 'The ginger cat is back. She remembers you — and doesn’t run.', 'The cat trots over and sniffs your shoes.'][t];
   const good = CATSAY[t], opts = D.order || (D.order = shuffle([good, CATBAD[t]]));
   const typed = S.settings.typeReact && SAMPLE;
@@ -5214,7 +5223,8 @@ async function catSay(text) {
   if (ok) { g.catT = t + 1; say(good[0]); }
   persistGame();
   if (ok && g.catT >= 3) { DLG = { kind: 'catjoin' }; dlgRender(); say('Miyav!'); return; }
-  D.res = ok ? `She blinks at you slowly — cat for “I like you” — then pads away. <b>Trust ${g.catT}/3.</b> Come back tomorrow; she’ll be somewhere else.` : `She flattens her ears and bolts. <i>“${esc(good[0])}”</i> would have worked better. Try again tomorrow.`;
+  D.res = ok ? `${line('Sana yavaşça göz kırpıyor. Yarın gel!', `She blinks at you slowly — cat for “I like you” — then pads away. Trust ${g.catT}/3. Come back tomorrow.`, true)}${catTomorrow()}`
+    : `${line('Kaçtı! Yarın tekrar dene.', `She flattens her ears and bolts. “${good[0]}” would have worked better. Try again tomorrow.`, true)}${catTomorrow()}`;
   dlgRender();
 }
 
@@ -5347,6 +5357,7 @@ document.addEventListener('keydown', e => { if (e.key === 'n' && !e.metaKey && !
 NPC.desk = { id: 'desk', desk: 1, x: 27, y: 5, name: 'Nermin’s desk', sub: 'her old house', where: 'in Nermin’s old house — east along the lane, past the beehives' };
 function trainIds(max = 8) {
   const out = [], add = id => { if (out.length < max && !out.includes(id) && unitOf(id)) out.push(id); };
+  (game().trCarry || []).forEach(add); /* last round's misses come first */
   shuffle(wildWords()).forEach(tr => add('z:' + tr));
   Object.keys(game().seenW || {}).filter(tr => !caught(tr)).forEach(tr => add('n:' + tr));
   dueCards(null).forEach(c => add(c.id));
@@ -5359,6 +5370,7 @@ const posOf = (id, u) => id.startsWith('z:') ? (E.loose(u.tr) === E.loose(id.sli
 const posTag = (id, u) => `<span class="pos">${posOf(id, u)}</span>`;
 function trainMode(u, id) {
   if (id && id.startsWith('f:')) return 'fix';
+  if (goodReviews(id) < 1) return 'pick'; /* the first look at anything is pick/listen; typed recall once you've got it right before */
   const nw = u.tr.trim().split(/\s+/).length;
   if (nw <= 2 && u.en.split(/\s+/).length <= 5) return 'type';
   if (DICT && Math.random() < .2) return 'say';
@@ -5390,11 +5402,13 @@ function trainAnswer(v, idk) {
   trainGrade(ok);
 }
 function trainGrade(ok) {
-  const D = DLG, id = D.id, z = id.startsWith('z:') ? id.slice(2) : null, before = z ? mood(z).s : null;
+  const D = DLG, id = D.id, z = id.startsWith('z:') ? id.slice(2) : null, before = z ? mood(z).s : null, wasR = z && mood(z).restless;
   record(id, D.u, ok ? 'good' : 'again');
-  if (z && mood(z).s > before) { D.calmed++; D.res.calm = 1; }
+  if (z && (mood(z).s > before || (ok && wasR && !mood(z).restless))) { D.calmed++; D.res.calm = 1; }
+  if (ok && wasR) { D.xp += 4; addXP(4); D.res.missed = 1; } /* a word that missed you: calming it is a bonus */
+  trainCarry(id, ok);
   if (ok) { D.right++; D.streak++; D.best = Math.max(D.best, D.streak); D.xp += 4; addXP(4); sfx(D.streak >= 3 && D.streak % 3 === 0 ? 'catch' : 'ok'); }
-  else { D.streak = 0; sfx('no'); if (!D.again.includes(id) && D.ids.length < 12) { D.again.push(id); D.ids.push(id); } }
+  else { D.streak = 0; sfx('no'); if (!D.again.includes(id)) D.again.push(id); } /* a round stays at 8: misses wait for the next one */
   say(D.u.tr); dlgRender(); hud();
 }
 function trainNext() {
@@ -5412,7 +5426,7 @@ function dlgTrain(D) {
   if (D.kind !== 'train') return '';
   const u = D.u, n = D.ids.length, pct = Math.round(100 * Math.min(D.i + (D.phase === 'ask' ? 0 : 1), n) / n);
   const top = `<div class="trtop"><div class="plate solo">Çalışma</div><span class="trprog"><i style="width:${pct}%"></i></span><span class="trc">${Math.min(D.i + 1, n)}/${n}</span>${D.streak >= 2 ? `<span class="trs">${flameIcon()} ${D.streak}</span>` : ''}<button class="x" data-act="g-close" aria-label="Stop">×</button></div>`;
-  if (D.phase === 'done') return `${top}<div class="qdone"><p class="qd-t">Round complete</p><b class="qd-n">${D.right} of ${D.ids.length} right</b><div class="qd-r"><span>+${D.xp} XP</span>${D.calmed ? `<span>${D.calmed} word${D.calmed > 1 ? 's' : ''} calmer</span>` : ''}${D.best >= 3 ? `<span>${flameIcon()} best streak ${D.best}</span>` : ''}</div></div><div class="row end"><button class="btn alt" data-act="g-trstart">Bir tur daha</button><button class="btn co" data-act="g-close">Bitir ▶</button></div>`;
+  if (D.phase === 'done') return `${top}<div class="qdone"><p class="qd-t">Done for today</p><b class="qd-n">Bugünlük tamam!</b><p class="note" style="margin:4px 0 0">${trainCount(D)}</p>${D.again.length ? `<p class="note" style="margin:4px 0 0">${D.again.length} tanesi bir sonraki tura kaldı · ${D.again.length} saved for next round</p>` : ''}<div class="qd-r"><span>+${D.xp} XP</span>${D.calmed ? `<span>${D.calmed} word${D.calmed > 1 ? 's' : ''} calmer</span>` : ''}${D.best >= 3 ? `<span>${flameIcon()} best streak ${D.best}</span>` : ''}</div></div><div class="row end"><button class="btn alt" data-act="g-trstart">Bir tur daha</button><button class="btn co" data-act="g-close">Bitir ▶</button></div>`;
   if (D.phase === 'res') {
     const r = D.res, d = r.v && !r.ok && D.mode !== 'pick' ? wdiff(r.v, u.tr) : null;
     const head = r.ok ? (r.typo ? 'Close enough!' : ['Doğru!', 'Harika!', 'Aferin!', 'Süper!'][D.i % 4]) : r.idk ? 'Şimdi biliyorsun' : r.close ? 'Çok yakın!' : 'Olmadı';
@@ -5448,7 +5462,7 @@ function dlgDesk(D) {
   const have = Object.keys(game().words || {}).length, all = myWords().length, w = wildWords().length;
   return `<div class="dh"><span class="deskic">${bookIcon()}</span><div class="plate">Nermin’in masası<small>her old house</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
     <p class="story">Dust everywhere, but her desk is just as she left it. Her Book of Words lies open — <b>${have} of ${all}</b> words written back in.</p>
-    <div class="opts"><button data-act="g-trstart"><b>Çalış</b><small>${w ? `${w} word${w > 1 ? 's' : ''} in your pouch need calming · ` : ''}8 cards</small></button>${qDone('q3') ? `<button data-act="g-trials"><b>Ek taşları</b><small>Stone trials · ${runeCount()} so far</small></button>` : ''}<button data-act="g-hands"><b>Dinle ve tekrarla</b><small>Hands-free: listen and repeat</small></button></div>`;
+    <div class="opts"><button data-act="g-trstart"><b>Çalış</b><small>${pouchWords().length ? `${pouchWords().length} wild word${pouchWords().length > 1 ? 's' : ''} to calm · ` : restlessWords().length ? `Kelimelerin seni özledi · +XP · ` : ''}8 cards</small></button>${qDone('q3') ? `<button data-act="g-trials"><b>Ek taşları</b><small>Stone trials · ${runeCount()} so far</small></button>` : ''}<button data-act="g-hands"><b>Dinle ve tekrarla</b><small>Hands-free: listen and repeat</small></button></div>`;
 }
 
 /* buildings: every door does something — even if it’s just “locked” */
@@ -6047,6 +6061,204 @@ function dlgPhr(D) {
 }
 
 /* ================= the return loop: morning greeting, pouch and review pacing, credits copy (see docs/AUDIT and journey audits) ================= */
+/* What lives here:
+   - the morning card (kind 'morning'): the first world load of a new local day, for someone who has played before
+   - the objective pill for the first 20 seconds of each session
+   - pouch rules: words handed to you (quests, reactions, the cat, a story) or already known from an import go in calm
+   - training pacing helpers (carry-over of misses, the friendly count at the end)
+   - AI out of credits / daily limit: when it comes back in the player's own clock, and the offline buttons
+   - the muhtar's friendship gate (q7)
+   - where the cat will be tomorrow
+   - Duolingo meanings cleanup for the import
+   - the walk tip never comes back once you've walked */
+
+/* ---- pouch ---- */
+const WILD_SRC = ['spot', 'grass', 'glow', 'orb']; // only words you find and catch yourself arrive wild
+const KNOWN_XP = 5;
+function knownImported(tr) { return !!tr && !!(S.cards['d:' + hash(tr)] || S.cards['d:' + hash(E.lc(tr))]); }
+/* a gift (or a word you already know) skips the pouch: one good review makes it calm */
+function giftCalm(tr, known) {
+  const g = game(), c = S.cards['z:' + tr]; if (g.words && g.words[tr]) { g.words[tr].gift = 1; if (known) g.words[tr].known = 1; }
+  if (c && !c.reps) { grade(c, 'good'); persistCard(c); }
+}
+/* words you calmed yourself: a gift only counts once you've shown you know it again */
+const calmCount = () => Object.entries(game().words || {}).filter(([tr, w]) => { const c = S.cards['z:' + tr]; return strength(c) >= 1 && (!(w && w.gift) || (c.reps || 0) >= 2); }).length;
+
+/* ---- training pacing ---- */
+const goodReviews = id => { const c = S.cards[id]; return c ? (c.reps || 0) - (c.lapses || 0) : 0; };
+function trainCarry(id, ok) {
+  const g = game(); let a = (g.trCarry || []).filter(x => x !== id);
+  if (!ok) a.push(id); g.trCarry = a.slice(-8); persistGame();
+}
+function trainCount(D) {
+  const r = D.right, n = D.ids.length;
+  if (r >= n) return `Hepsi doğru! · All ${n} right`;
+  if (!r) return 'Bugün ısınma turuydu · A warm-up round — they’ll stick next time';
+  return r * 2 >= n ? `${r} kelime doğru · Nice — you got ${r} right` : `${r} doğru, her tur daha iyi · ${r} right — every round helps`;
+}
+
+/* ---- AI out of credits / resting ---- */
+const aiOut = e => !!(e && e.code === 'rate_limited' && (e.credits || e.daily));
+let AIREST = 0; /* after "Fikirlerle devam": reply ideas instead of the AI until it comes back */
+const aiOff = D => !!(D && D.offline) || Date.now() < AIREST;
+const aiHome = () => { try { return ((MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP) === 'village'; } catch (e) { return true; } };
+function aiResetAt() { const at = new Date(); at.setUTCHours(24, 0, 0, 0); return at; }
+/* Turkish locative after a clock time follows the last number you'd say: 19:00 → on dokuzda, 03:00 → üçte */
+function trTimeSuf(h, m) {
+  const n = m || h, u = n % 10, t = Math.floor(n / 10);
+  if (u) return { 1: 'de', 2: 'de', 3: 'te', 4: 'te', 5: 'te', 6: 'da', 7: 'de', 8: 'de', 9: 'da' }[u];
+  return { 0: 'da', 1: 'da', 2: 'de', 3: 'da', 4: 'ta', 5: 'de' }[t] || 'da';
+}
+function aiBackAt() {
+  const at = aiResetAt(), h = at.getHours(), m = at.getMinutes(), p = x => String(x).padStart(2, '0');
+  const tt = `${p(h)}:${p(m)}’${trTimeSuf(h, m)}`, en = at.toLocaleTimeString('en-US', m ? { hour: 'numeric', minute: '2-digit' } : { hour: 'numeric' });
+  if (dkey(at) === dkey()) return h >= 17 ? { tr: `Bu akşam ${tt} yenilenir.`, en: `this evening at ${en}` } : { tr: `Bugün ${tt} yenilenir.`, en: `today at ${en}` };
+  return { tr: `Yarın ${tt} yenilenir.`, en: `tomorrow at ${en}` };
+}
+const canIdeas = D => D.kind === 'quest' && D.q && !D.q.chat && !D.q.daily && (D.q.opts || []).length;
+function errBox(D) {
+  if (!D.errOut) return `<p class="err">${esc(D.err)}</p>`;
+  const [tr, en] = D.err.split(' · ');
+  return `<div class="err aiout"><b>${esc(tr)}</b>${en ? `<small>${esc(en)}</small>` : ''}</div>
+    <div class="opts aiopts"><button data-act="g-offtrain"><b>Çalış</b><small>Train — practice works offline</small></button>${canIdeas(D) ? '<button data-act="g-offideas"><b>Fikirlerle devam</b><small>Continue with reply ideas</small></button>' : ''}</div>`;
+}
+
+/* ---- the muhtar wants to know you first (q7): 2 friends in the village, or 6 words you calmed ---- */
+const FGATE = { q7: { friends: 2, words: 6, map: 'village' } };
+const friendsIn = (map, not) => ((MAPS[map] || {}).NPCS || []).filter(n => n.id !== not && hearts(n.id) >= 1);
+function fgateOk(q) { const f = FGATE[q.id]; return !f || friendsIn(f.map, q.npc).length >= f.friends || calmCount() >= f.words; }
+function fgateNpc(q) {
+  const f = FGATE[q.id], ns = ((MAPS[f.map] || {}).NPCS || []).filter(n => n.id !== q.npc && NPC[n.id] && hearts(n.id) < 1 && (ENC[n.id] || MYCHATS[n.id]));
+  const open = ns.filter(n => (ENC[n.id] && game().enc[n.id] !== dkey()) || (SAMPLE && !chatDone(n.id)));
+  const best = (open.length ? open : ns).sort((a, b) => rel(b.id).p - rel(a.id).p)[0];
+  return best ? best.id : trainerId();
+}
+function fgateObj(q) {
+  const f = FGATE[q.id]; if (!f) return { q, text: `Reach Lv ${qlv(q)} to continue`, npc: trainerId(), gated: 1 };
+  const fr = friendsIn(f.map, q.npc).length, cw = calmCount();
+  return { q, text: `${NPC[q.npc].name} doesn’t know you yet — make friends in the village (${fr}/${f.friends}) or calm words (${cw}/${f.words})`, npc: fgateNpc(q), gated: 1, fg: 1 };
+}
+function fgateHtml(D) {
+  const q = D.q, f = q && FGATE[q.id]; if (!f || D.stones || level() < qlv(q) || fgateOk(q)) return '';
+  const fr = friendsIn(f.map, q.npc), cw = calmCount();
+  return `${dhead(D.n)}${line('Muhtar Bey seni tanımıyor daha. Önce köyde biraz arkadaş edin.', 'The muhtar doesn’t know you yet — make a couple of friends in the village first.', !!S.settings.showEn)}
+    <div class="qd-r fgate"><span>${heartIcon(fr.length > 0, 12)} ${fr.length}/${f.friends} arkadaş</span><span>${cw}/${f.words} sakin kelime</span></div>
+    <p class="note">Biri yeter · Either one is enough. Chat with villagers or answer their greetings to earn a heart, or calm your words at ${esc(trainerPlace())}.</p>
+    <div class="row"><button class="btn co" data-act="g-offtrain">Çalış · Train</button><button class="btn alt" data-act="g-close">Sonra · Later</button></div>`;
+}
+
+/* ---- the cat: where she'll be tomorrow (her spot is picked from the day, so we know it) ---- */
+function catSpot(dk) {
+  const V = MAPS.village, ok = CATSPOTS.filter(([x, y]) => x < (V.w || 22) && !V.SOLID[y][x] && 'gfp'.includes(V.TER[y][x]) && !V.NPCS.some(n => n.x === x && n.y === y));
+  return ok[hash(dk) % ok.length] || [6, 14];
+}
+/* genitive for a name: Mehmet Usta’nın, Ali’nin, Kemal’in, Yusuf’un */
+function trGen(name) {
+  const w = name.split(' ').pop(), v = ((w.match(/[aeıioöuü]/gi) || ['e']).pop()).toLowerCase(), end = /[aeıioöuü]$/i.test(w);
+  const s = { a: 'ın', ı: 'ın', e: 'in', i: 'in', o: 'un', u: 'un', ö: 'ün', ü: 'ün' }[v];
+  return `${name}’${end ? 'n' : ''}${s}`;
+}
+function catTomorrow() {
+  if (game().cat) return '';
+  const d = new Date(); d.setDate(d.getDate() + 1);
+  const [x, y] = catSpot(dkey(d)), near = (MAPS.village.NPCS || []).filter(n => NPC[n.id]).sort((a, b) => (Math.abs(a.x - x) + Math.abs(a.y - y)) - (Math.abs(b.x - x) + Math.abs(b.y - y)))[0];
+  return near ? `<p class="note">Yarın ${esc(trGen(near.name))} yanında olur · Tomorrow she’ll be near ${esc(near.name)}.</p>` : '';
+}
+
+/* ---- the import: Duolingo meanings come in junky ("doll's, folks', houses", "(the/a) candidate") ---- */
+function cleanEn(en) {
+  if (!en) return '';
+  const parts = String(en).replace(/\([^)]*\)/g, ' ').split(/\s*[,;/]\s*/).map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  if (!parts.length) return '';
+  const poss = p => /['’]s?$|['’]s\b/i.test(p), clean = parts.filter(p => !poss(p));
+  const pool = clean.length ? clean : parts.map(p => p.replace(/['’]s?$/i, ''));
+  const lc = new Set(pool.map(p => p.toLowerCase()));
+  const noPl = pool.filter(p => !((/es$/i.test(p) && lc.has(p.slice(0, -2).toLowerCase())) || (/s$/i.test(p) && lc.has(p.slice(0, -1).toLowerCase()))));
+  return noPl.find(p => !/[^s]s$/i.test(p)) || noPl[0] || pool[0];
+}
+
+/* ---- the objective pill: shown for the first 20 seconds you're out in the world each session ---- */
+let SESSW = 0;
+const loopPill = o => SESSW > 0 && SESSW < 20 && !DLG && !!o && !o.done && !$('#title') && VIEW === 'world';
+setInterval(() => {
+  if (typeof W === 'undefined' || !W || !$('#gwrap')) return;
+  const g = game();
+  /* the walk tip: once you've walked, never again */
+  if (W.pl && W.pl.moving) { g.tips = g.tips || {}; if (!g.tips.move) { g.tips.move = 1; persistGame(); } const t = $('#tip'); if (t && !t.hidden && t.dataset.id === 'move') tipOk(); }
+  if (VIEW !== 'world' || DLG || $('#title') || !g.intro || document.hidden) return;
+  const was = SESSW; SESSW += .25;
+  if ((was === 0) || (was < 20 && SESSW >= 20)) hud();
+}, 250);
+
+/* ---- the morning card: a short "welcome back" on the first load of a new day ---- */
+const MORNWHO = { village: 'ayse', liman: 'zeynep', kadikoy: 'selim' };
+const MORNLINE = {
+  ayse: ['Günaydın{n}! Kahvaltı hazır, otur biraz.', 'Good morning{n}! Breakfast is ready — sit a moment.'],
+  zeynep: ['Günaydın{n}! İyi uyudun mu?', 'Good morning{n}! Did you sleep well?'],
+  selim: ['Günaydın{n}! Hadi, bugün ne yapıyoruz?', 'Good morning{n}! So, what are we doing today?'],
+};
+let MORN_CHECKED = false;
+function morningWho() { const m = (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP; return NPC[MORNWHO[m]] ? MORNWHO[m] : 'ayse'; }
+function morningRows() {
+  const rows = [], r = restlessWords().length, o = objective();
+  if (r) rows.push(['words', `${r} kelimen huzursuz`, `${r} of your word${r > 1 ? 's' : ''} got restless — calm them for +XP`]);
+  if (o && !o.done && o.npc && NPC[o.npc]) { const n = NPC[o.npc]; rows.push(['npc', `${n.name} seni bekliyor`, `${n.name} is waiting for you`, n.id]); }
+  rows.push(['tea', 'Çayların doldu', `Your energy is full again (${EMAX}/${EMAX})`]);
+  return rows.slice(0, 3);
+}
+function morningMaybe() {
+  if (MORN_CHECKED || DLG || !$('#gwrap') || (W && W.sbk)) return false;
+  const g = game(); if (!g.intro) return false;
+  MORN_CHECKED = true;
+  const today = dkey(), back = g.lastDay ? g.lastDay !== today : Object.keys(S.log || {}).some(k => k < today && S.log[k] && (S.log[k].xp || S.log[k].r));
+  g.lastDay = today; persistGame();
+  if (!back || !g.start || !g.gender || g.mornDay === today) return false; /* never on the very first session, nor before you've met someone */
+  g.mornDay = today; persistGame();
+  DLG = { kind: 'morning', who: morningWho(), rows: morningRows() }; dlgRender(); sfx('calm');
+  const l = MORNLINE[DLG.who] || MORNLINE.ayse; if (S.settings.auto) say(l[0].replace('{n}', g.name ? ', ' + g.name : ''));
+  return true;
+}
+function dlgMorning(D) {
+  const n = NPC[D.who], g = game(), l = MORNLINE[D.who] || MORNLINE.ayse, nm = g.name ? ', ' + g.name : '';
+  const ic = r => r[0] === 'npc' ? `<canvas class="pt" width="16" height="20" data-npc="${esc(r[3])}"></canvas>` : r[0] === 'tea' ? teaGlass(true) : bookIcon(18);
+  return `${dhead(n)}${line(l[0].replace('{n}', nm), l[1].replace('{n}', nm), !!S.settings.showEn)}
+    <div class="morn">${D.rows.map(r => `<div class="mrow"><span class="mic2">${ic(r)}</span><div><b>${esc(r[1])}</b><small>${esc(r[2])}</small></div></div>`).join('')}</div>
+    <div class="row end"><button class="btn co" data-act="g-morn">Devam ▶</button></div>`;
+}
+
+/* ---- hooks: later files wrap earlier ones ---- */
+{
+  const ns0 = nextSetup; nextSetup = function () { if (morningMaybe()) return; return ns0(); };
+  const d20 = dlg2; dlg2 = function (D) { if (D.kind === 'morning') return dlgMorning(D); return d20(D); };
+  const ga0 = gameAct; gameAct = function (a, t) {
+    switch (a) {
+      case 'g-morn': sfx('close'); closeDlg(); return;
+      case 'g-offtrain': sfx('select'); trainStart(); return;
+      case 'g-offideas': { const D = DLG; if (!D) return; AIREST = aiResetAt().getTime(); D.offline = 1; D.err = ''; D.errOut = 0; D.ideas = 1; if (D.q && D.q.opts) D.opts = D.q.opts.map(o => ({ tr: o[0], en: o[1] })); sfx('select'); dlgRender(); return; }
+    }
+    return ga0(a, t);
+  };
+}
+
+/* ---- styles for the cards above ---- */
+(() => {
+  const st = document.createElement('style');
+  st.textContent = `
+.dbox .morn{display:flex;flex-direction:column;gap:6px;margin:10px 0 4px}
+.dbox .mrow{display:flex;align-items:center;gap:10px;background:#f3e2bd;border:2px solid #e0c896;border-radius:8px;padding:6px 10px}
+.dbox .mrow b{display:block;font-size:16px;font-weight:800;color:#3b2a20;line-height:1.2}
+.dbox .mrow small{display:block;font-size:13px;font-weight:500;color:#735a44;line-height:1.25}
+.dbox .mrow .mic2{flex:none;width:22px;display:flex;justify-content:center}
+.dbox .mrow canvas.pt{width:16px;height:20px;image-rendering:pixelated}
+.dbox .err.aiout{color:#735a44;background:#f3e2bd;border-left:3px solid #5b3a24;border-radius:6px;padding:6px 10px;margin:6px 0 4px}
+.dbox .err.aiout b{display:block;font-size:16px;font-weight:800;color:#3b2a20}
+.dbox .err.aiout small{display:block;font-size:14px;font-weight:500;color:#735a44}
+.dbox .opts.aiopts{margin-top:4px}
+.dbox .fgate{justify-content:flex-start;gap:12px;margin:8px 0 2px}
+.dbox .fgate span{display:inline-flex;align-items:center;gap:4px}
+`;
+  document.head.append(st);
+})();
 
 /* ================= feedback: players tell the maker what's working and what isn't. One card, from the bag.
    Sends the text, an optional email, and a little context (build, map, quest, level, device) to POST /api/feedback.
