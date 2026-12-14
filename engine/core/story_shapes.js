@@ -70,3 +70,27 @@ function storyCheck() {
   for (const q of QUESTS) for (const k of ['give', 'accept', 'open', 'win']) { const v = q[k]; if (isPair(v)) { tokOk(v[0], `${q.id}.${k}`); if (/\w\/\w/.test(v[0])) out.push(`${q.id}.${k}: slash in a spoken line`); } }
   return out;
 }
+
+/* ================= the book's data (filled by the pack: chapters/<id>/pages.js and story/book.js): the pages, the say-it-yourself
+   moments, quest reasons, the second letter, the epilogue. Nazar's canon: games/nazar-tr/docs/STORY_BIBLE.md · craft:
+   games/nazar-tr/docs/STORY_DESIGN_RESEARCH.md. Engine that reads this: book.js. Tokens as above.
+
+   PAGES[qid] = { by: npcId, title: [tr, en], lines: [[tr, en], …] }
+     One of Nermin's own pages, handed to you when you win main quest qid, by the person who kept it since the storm.
+     2–4 short lines in Nermin's voice (warm, wry, a teacher), A1–A2 Turkish that contains the quest's key phrase.
+   MOMENTS[id] = { npc, after: qid, open: [tr, en], say: [tr, en], accept: ['variant', …], reply: [tr, en], gift?: qid-of-page }
+     One emotional beat per chapter that the PLAYER says in Turkish (typed, or built from word tiles for beginners).
+   QUEST_WHY[qid] = { need: [tr, en], why: [tr, en], change: [tr, en] }
+     The three-line spine of a quest: who needs it, why you, what changes. Shown when the quest is offered.
+   GATE_VOUCH[qid] = { by: npcId, line: [tr, en], hint: [tr, en] }   a person vouches for you instead of a counter.
+   LETTER2 = { by: 'selim', pages: [[tr, en], …] }   Nermin's second letter, after the sofra (k9 / k_sofra).
+   EPILOGUE = { title: [tr, en], lines: { npcId: [tr, en], … }, close: [tr, en] }   everyone you met says your name.
+   CANON = ['fact', …]   short shared facts every AI villager may rely on (and nothing else about Nermin). */
+const PAGES = {}, MOMENTS = {}, QUEST_WHY = {}, GATE_VOUCH = {}, CANON = [];
+let LETTER2 = null, EPILOGUE = null;
+
+/* Extra field on a page (optional for the engine): found: [tr, en] — the keeper's one hand-off line, ≤ 90 characters,
+   saying where they found it after the storm. Where a page is a MOMENTS gift (q3, l6, k9), hand it over after the moment.
+   The pages tell Nermin's life in order: village = childhood, summers and the day she left at nineteen; Limanlı = the
+   night and the ferry; Kadıköy = arriving, teaching, Selim, fifty years of the market, the sofra. LETTER2 comes after. */
+

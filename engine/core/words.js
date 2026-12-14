@@ -24,12 +24,6 @@ QUESTS.splice(QUESTS.findIndex(q => q.id === 'q6'), 0,
     open: ['Bu börek köyün en iyisi, biliyor musun?', 'This börek is the best in the village, you know?'], opts: [['Tarifinizi öğrenebilir miyim?', 'May I learn your recipe?', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Ne kadar?', 'How much?', 0]],
     win: ['Hmm… Sana söyleyeyim ama kimseye söyleme!', 'Hmm… I’ll tell you, but don’t tell anyone!'], nudge: ['Bir şey mi istiyorsun, evladım?', 'Do you want something, son?'],
     learn: [['Tarifinizi öğrenebilir miyim?', 'May I learn your recipe?'], ['Kimseye söyleme!', 'Don’t tell anyone!']], words: ['tarif'] });
-const QW = { q1: ['ev'], q2: ['ekmek'], q3: ['çay'], q4: ['iş'], q5: ['telefon'], q6: ['otobüs', 'saat'], q7: ['mektup'], q8: ['bilet'] };
-QUESTS.forEach(q => { if (QW[q.id]) q.words = QW[q.id]; });
-const Q8 = QUESTS.find(q => q.id === 'q8');
-const Q7 = QUESTS.find(q => q.id === 'q7'); Q7.boss = 1;
-const Q5 = QUESTS.find(q => q.id === 'q5'); Q5.rune = 'lazim';
-const ENCW = { mehmet: 'fırın', ayse: 'börek', hasan: 'sağlık', ali: 'top', huseyin: 'hafta', kemal: 'balık', muhtar: 'misafir', erol: 'kutu' };
 
 /* words */
 const Wd = (tr, en, pl, r, ch, o = {}) => ({ tr, en, pl, r, ch, ...o });

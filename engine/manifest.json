@@ -4,6 +4,7 @@
   "app": "engine/ui/app.js",
   "game": [
     "engine/core/hooks.js",
+    "games/nazar-tr/chapters/village/people.js",
     "engine/core/game.js",
     "engine/core/world.js",
     "games/nazar-tr/world/areas/village.js",
@@ -13,6 +14,7 @@
     "games/nazar-tr/world/areas/road.js",
     "games/nazar-tr/world/links.js",
     "engine/core/chapters.js",
+    "games/nazar-tr/chapters/village/quests.js",
     "engine/core/words.js",
     "engine/core/talk.js",
     "engine/core/beats.js",
@@ -35,6 +37,7 @@
     "games/nazar-tr/chapters/village/story.js",
     "games/nazar-tr/chapters/liman/story.js",
     "games/nazar-tr/chapters/istanbul/story.js",
+    "games/nazar-tr/chapters/village/pages.js",
     "games/nazar-tr/story/pages.js",
     "games/nazar-tr/chapters/village/road_story.js",
     "games/nazar-tr/chapters/village/chapter.js",
