@@ -64,8 +64,6 @@ const SBK = [
   ['Door · Ayşe’s house (nap)', () => ({ kind: 'door', d: ['Ayşe Teyze’nin evi', 'Your room is upstairs.', 'nap'], nap: true })],
   ['Cat · winning her over', () => ({ kind: 'catjoin', order: [CATSAY[0], CATBAD[0]] })],
   ['Nazar · hint', () => ({ kind: 'nhint', o: { text: `Talk to Ayşe Teyze — ${NPC.ayse.where}`, npc: 'ayse' } })],
-  ['Bag · pause menu', () => ({ kind: 'pmenu' })],
-  ['Panel · Kese', null, () => gameAct('g-sozdex', document.body)],
   ['Panel · journal', null, () => gameAct('g-bag', document.body)],
   ['Tip · first steps', null, () => { TIPQ = ['move']; const el = $('#tip'); if (el) el.hidden = true; showTipNext(); }],
 ];

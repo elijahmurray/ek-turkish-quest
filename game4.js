@@ -169,7 +169,7 @@ function wildMiss(D, guessed) {
 function dlgWild(D) {
   const w = D.w, title = D.src === 'review' ? (mood(w.tr).s < 1 ? 'Yabani kelimen kaçmak istiyor!' : 'Kelimen seni özledi!') : w.r === 3 ? 'Efsanevi bir kelime!' : w.r === 2 ? 'Nadir bir kelime!' : 'Yabani bir kelime!';
   const card = `<div class="wcard r${w.r}"><div class="cw">${esc(w.tr)}</div>${spk(w.tr)}</div>`;
-  if (D.phase === 'full') return `<div class="plate solo">Kesen dolu!</div>${card}<p class="story">Your pouch is full of wild words (${pouchWords().length}/${pouchCap()}). Calm them by practicing at ${esc(trainerPlace())} — or open your bag (☰) → Nazar — to make room. This one will still be here.</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+  if (D.phase === 'full') return `<div class="plate solo">Çantan doldu!</div>${card}<p class="story">Çantan yeni kelimelerle dolu (Yeni ${pouchWords().length}/${pouchCap()}). <span class="mute">Your bag is full of new words. Practise them (Çalış) at ${esc(trainerPlace())} or from your bag to make room. This one will still be here.</span></p><div class="row end"><button class="btn alt" data-act="g-nazar">Çalış</button><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
   const blanks = `<div class="wcard hide r${w.r}"><div class="blk">${[...w.tr].map(c => c === ' ' ? '<i class="sp"></i>' : '<i></i>').join('')}</div></div>`;
   const reveal = `<div class="wcard r${w.r}"><div><div class="cw">${esc(w.tr)}</div><small class="cwe">${esc(w.en)} <span class="pos">noun</span></small></div>${spk(w.tr)}</div>`;
   /* a brand-new player meets a word before being asked for it: see it, hear it, then pick it out of two */
@@ -190,18 +190,8 @@ function dlgWild(D) {
 function dlgNote(D) { return `<div class="plate solo">${esc(D.t)}</div><p class="story">${esc(D.tx)}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`; }
 
 /* ---- training (taming) and the nazar ---- */
-function startTraining() { return trainStart();
-  closeDlg();
-  const wild = shuffle(wildWords()).slice(0, 8), ids = wild.map(w => 'z:' + w);
-  const rest = buildQueue({ size: Math.max(4, 10 - ids.length) }).filter(id => !ids.includes(id));
-  startDrill({ ids: shuffle([...ids, ...rest]).slice(0, 12), back: 'world', train: wild });
-}
-function nazarPractice() { return trainStart();
-  closeDlg();
-  const due = [...wildWords().map(w => 'z:' + w), ...dueCards(null).map(c => c.id)].filter((id, i, a) => a.indexOf(id) === i && unitOf(id)).slice(0, 8);
-  if (!due.length) { toast('Nothing to review right now — your nazar is calm.'); return; }
-  startDrill({ ids: due, back: 'world' });
-}
+function startTraining() { return trainStart(); }
+function nazarPractice() { return trainStart(); }
 function trainDone() { const t = SES.opt.train || (SES.ids || []).filter(id => id.startsWith('z:')).map(id => id.slice(2)); if (!t.length) return; game().pendingTame = t.filter(tr => !wildWords().includes(tr)).length; persistGame(); }
 
 /* ---- pause menu ---- */

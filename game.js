@@ -396,7 +396,7 @@ function worldMount() {
     worldInit();
   }
   hud(); if (DLG) dlgRender();
-  { const g0 = game(); if (g0.pendingTame != null) { const k = g0.pendingTame; g0.pendingTame = null; persistGame(); setTimeout(() => toast(k ? `${k} word${k > 1 ? 's' : ''} calmed down — pouch ${pouchWords().length}/${pouchCap()}` : 'They’re still restless. Try again!'), 400); } }
+  { const g0 = game(); if (g0.pendingTame != null) { const k = g0.pendingTame; g0.pendingTame = null; persistGame(); setTimeout(() => toast(k ? `${k} word${k > 1 ? 's' : ''} calmed down — Yeni ${pouchWords().length}/${pouchCap()}` : 'They’re still restless. Try again!'), 400); } }
   const g = game(); if (g.pendingRune && !DLG) { DLG = { kind: 'rune', id: g.pendingRune }; g.pendingRune = null; persistGame(); setTimeout(() => { dlgRender(); sfx('ok'); }, 250); }
 }
 function worldInit() {
@@ -454,7 +454,7 @@ function walkToSpot(s) {
 }
 function tapWorld(e) {
   if (!W) return;
-  if (DLG) { if (['quest', 'chat'].includes(DLG.kind)) byeChat(); else if (['menu', 'cat', 'pmenu', 'thing'].includes(DLG.kind)) closeDlg(); return; }
+  if (DLG) { if (['quest', 'chat'].includes(DLG.kind)) byeChat(); else if (['menu', 'cat', 'pmenu', 'bag', 'thing'].includes(DLG.kind)) closeDlg(); return; }
   if (e.pointerType === 'mouse') { kbHint(); return; }
   const r = W.cv.getBoundingClientRect();
   const ax = (e.clientX - r.left) * W.dpr / W.U + W.cam.x, ay = (e.clientY - r.top) * W.dpr / W.U + W.cam.y;
@@ -546,8 +546,8 @@ function draw() {
 function hud() {
   const h = $('#hud'); if (!h) return;
   const g = game(), L = level(), a = lvXP(L), b = lvXP(L + 1), pct = Math.round(100 * (g.xp - a) / (b - a)), o = objective(), st = steps().filter(x => x.done).length;
-  h.innerHTML = `<div class="lv"><b>Lv ${L}</b><span class="xpw" title="Experience: ${g.xp - a} of ${b - a} XP to Lv ${L + 1}"><span class="xpl">XP</span><span class="xpb"><i style="width:${pct}%"></i></span></span><span class="en" title="Energy (${energy()}/${EMAX}): searching a spot or a wrong guess costs one glass of tea. Drink tea, eat, or nap to refill — it's full again every morning." aria-label="Energy ${energy()} of ${EMAX}">${[...Array(EMAX)].map((_, i) => teaGlass(i < energy())).join('')}</span></div>
-    <div class="hb"><button data-act="g-mute" class="mute" aria-label="${audioOn() ? 'Turn sound off' : 'Turn sound on'}" title="${audioOn() ? 'Sound on — click to mute' : 'Sound off — click to unmute'}">${pxIcon(audioOn() ? SPK_PX : MUTE_PX, '#5b3a24', 18)}</button>${pouchCap() ? `<button data-act="g-sozdex" class="${pouchFull() ? 'full' : ''}">Kese ${pouchWords().length}/${pouchCap()}</button>` : ''}<button data-act="g-pmenu" aria-label="Menu">☰${g.newPhr ? `<i class="newb">+${Math.min(99, g.newPhr)}</i>` : ''}</button></div>`;
+  h.innerHTML = `<div class="hcol"><div class="lv"><b>Lv ${L}</b><span class="xpw" title="Experience: ${g.xp - a} of ${b - a} XP to Lv ${L + 1}"><span class="xpl">XP</span><span class="xpb"><i style="width:${pct}%"></i></span></span><span class="en" title="Energy (${energy()}/${EMAX}): searching a spot or a wrong guess costs one glass of tea. Drink tea, eat, or nap to refill — it's full again every morning." aria-label="Energy ${energy()} of ${EMAX}">${[...Array(EMAX)].map((_, i) => teaGlass(i < energy())).join('')}</span></div>${hudChips()}</div>
+    <div class="hb"><button data-act="g-mute" class="mute" aria-label="${audioOn() ? 'Turn sound off' : 'Turn sound on'}" title="${audioOn() ? 'Sound on — click to mute' : 'Sound off — click to unmute'}">${pxIcon(audioOn() ? SPK_PX : MUTE_PX, '#5b3a24', 18)}</button><button data-act="g-pmenu" class="satchel" aria-label="Çanta · Bag" title="Çanta · Bag (Esc)">${bagIcon(26)}${g.newPhr ? `<i class="newb">+${Math.min(99, g.newPhr)}</i>` : ''}</button></div>`;
   const q = $('#gq'); if (q) { q.textContent = o.text; q.classList.toggle('gated', !!o.gated); q.hidden = !loopPill(o); }
   hintBtn();
 }
@@ -612,7 +612,7 @@ function dlgRender() {
       ${D.pick ? `<div class="encres ${D.pick === right ? 'ok' : D.kind === 'enc' ? 'soft' : 'no'}"><b>${D.pick === right ? 'Doğru!' : D.kind === 'enc' ? `Şimdi biliyorsun: ${esc(right)}` : 'Not quite'}</b>${D.pick === right ? `<span>+${D.kind === 'enc' ? 15 : D.q.xp} XP</span>` : ''}</div><p class="story">${esc(D.kind === 'enc' ? e[3] : D.q.why)}</p><div class="row end"><button class="btn co" data-act="${D.kind === 'enc' ? 'g-encnext' : 'g-close'}">Devam ▶</button></div>` : ''}`;
   } else if (D.kind === 'menu') {
     const a = AMB[n.id];
-    const prac = `${n.trainer ? `<button data-act="g-tame"><b>Train with ${esc(n.name)}</b><small>${pouchWords().length ? `Calm your ${pouchWords().length} wild word${pouchWords().length > 1 ? 's' : ''} · frees pouch space` : restlessWords().length ? `${restlessWords().length} word${restlessWords().length > 1 ? 's' : ''} missed you · calm them for +XP` : 'A round of practice · XP for every right answer'}</small></button>` : ''}${n.trainer && qDone('q3') ? `<button data-act="g-trials"><b>Stone trials</b><small>Win Ek stones · ${runeCount()} so far</small></button>` : ''}${n.trainer ? `<button data-act="g-hands"><b>Listen and repeat</b><small>Hands-free audio lesson</small></button>` : ''}`;
+    const prac = `${n.trainer ? `<button data-act="g-tame"><b>Train with ${esc(n.name)}</b><small>${pouchWords().length ? `Calm your ${pouchWords().length} new word${pouchWords().length > 1 ? 's' : ''} · makes room in your bag` : restlessWords().length ? `${restlessWords().length} word${restlessWords().length > 1 ? 's' : ''} missed you · calm them for +XP` : 'A round of practice · XP for every right answer'}</small></button>` : ''}${n.trainer && qDone('q3') ? `<button data-act="g-trials"><b>Stone trials</b><small>Win Ek stones · ${runeCount()} so far</small></button>` : ''}${n.trainer ? `<button data-act="g-hands"><b>Listen and repeat</b><small>Hands-free audio lesson</small></button>` : ''}`;
     if (D.sub === 'practice') body = `${head}${line('Hadi, çalışalım!', 'Come on, let’s practice!', showEn)}<div class="opts">${prac}<button data-act="g-sub" data-v=""><b>◂ Geri</b><small>Back</small></button></div>`;
     else body = `${head}${line(a[0], a[1], showEn)}${helpOnce(D)}<div class="opts">
       ${n.trainer ? `<button data-act="g-sub" data-v="practice"><b>Çalışalım</b><small>${wildWords().length ? `Kelimelerin seni özledi · ` : ''}train, stone trials, listen & repeat</small></button>` : ''}
@@ -746,7 +746,7 @@ function openBag() {
   s.innerHTML = `<div class="sh-bg" data-act="peek-close"></div><div class="sh" role="dialog" aria-modal="true" aria-label="Character">
     <div class="row" style="flex-wrap:nowrap"><canvas class="pt big" width="16" height="20" data-npc="me"></canvas><div style="flex:1"><h2 style="font-size:28px">Lv ${L}</h2><p class="mute" style="margin:2px 0 0">${g.xp} XP total · ${lvXP(L + 1) - g.xp} to Lv ${L + 1}</p></div></div>
     <p class="note" style="margin:8px 0 0">${esc(CAREERS[g.career || 'ent'].t)} · ${esc(CAREERS[g.career || 'ent'].en)} — goal: ${esc(CAREERS[g.career || 'ent'].goal)}</p>
-    <div class="row" style="margin-top:10px"><button class="btn alt sm" data-act="g-sozdex">Word index ${Object.keys(g.words || {}).length}/${myWords().length}</button><button class="btn alt sm" data-act="g-stones">Ek stones ${runeCount()}</button><button class="btn alt sm" data-act="g-daily">Today’s path</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn alt sm" data-act="g-sozdex">Kelimelerim · My words ${Object.keys(g.words || {}).length}/${myWords().length}</button><button class="btn alt sm" data-act="g-stones">Ek stones ${runeCount()}</button><button class="btn alt sm" data-act="g-daily">Today’s path</button></div>
     <h3 class="bh">Skills</h3>${skillRows()}
     <h3 class="bh">Journey</h3><div class="journey">${journey()}</div>
     ${bookHtml()}${levelHtml()}${peopleHtml()}

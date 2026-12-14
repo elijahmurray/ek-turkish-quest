@@ -44,7 +44,7 @@ The design also matches real acquisition:
 
 ## Word XP and levels (Pokémon-style, driven by memory)
 
-- Each word has **XP and a level**, shown on its card and in the Kese.
+- Each word has **XP and a level**, shown on its card and in Kelimelerim.
 - XP comes from correct recalls (in training, the wild, chats and requests).
 - The level comes from SRS strength, so it reflects how well you really know the word:
   - Lv 1 = just caught

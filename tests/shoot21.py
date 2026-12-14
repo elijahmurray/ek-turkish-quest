@@ -21,7 +21,7 @@ async def main():
         await pg.fill('#gWi', 'ev'); await pg.click('[data-act=g-wtype]'); await pg.wait_for_timeout(300)
         await pg.screenshot(path='shots/v2-calmed.png')
         await pg.click('[data-act=g-close]')
-        await pg.evaluate(E("openSozdex()")); await pg.wait_for_timeout(300)
+        await pg.evaluate(E("bagOpen('words', 'words')")); await pg.wait_for_timeout(300)
         await pg.screenshot(path='shots/v3-kese.png')
         print(await pg.evaluate(E("JSON.stringify({wild:wildWords(), ev:S.cards['z:ev'].ivl})")))
         print('ERRORS', errs)

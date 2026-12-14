@@ -31,6 +31,7 @@
     "story_engine.js",
     "book.js",
     "road.js",
+    "bag.js",
     "gloss.js"
   ],
   "shims": ["shim.js", "tts-shim.js", "account-shim.js"],

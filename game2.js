@@ -62,7 +62,7 @@ const wstage = w => Math.min(strength(S.cards['z:' + w.tr]), runeCap(w));
 function zUnit(id) {
   const w = WDX[id.slice(2)]; if (!w) return null;
   const s = wstage(w), f = wforms(w)[s], en = CHAINS[w.ch].en(w)[s];
-  return { id, rule: 'word', kind: 'sent', tr: f, en, why: s ? `Evolved form (stage ${s + 1}) of ${w.tr}.` : `${w.tr} — from your word index.`, mn: (game().mn || {})[w.tr] };
+  return { id, rule: 'word', kind: 'sent', tr: f, en, why: s ? `Evolved form (stage ${s + 1}) of ${w.tr}.` : `${w.tr} — from your words (Kelimelerim).`, mn: (game().mn || {})[w.tr] };
 }
 function catchWord(tr, src) {
   const w = WDX[tr], g = game(); if (!w || caught(tr)) return null;
@@ -215,7 +215,7 @@ function dlg2(D) {
     <p class="story">The cat opens one eye. Your nazar glows — and somehow you understand her.</p>${line('Miyav! Nazarın parlıyor… Seninle geliyorum. Ben Tarçın.', 'Meow! Your nazar is glowing… I’m coming with you. I’m Tarçın.', showEn)}
     <div class="opts"><button data-act="g-catjoin"><b>Hoş geldin, Tarçın!</b><small>Welcome, Tarçın!</small></button></div>`;
   if (D.kind === 'cat') { const h = nearestOrbHint(), l = rnd(CAT_LINES); return `<div class="dh"><canvas class="pt cat" width="18" height="12" data-cat="1"></canvas><div><b>Tarçın</b><small>your guide</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
-    ${line(...(h || l), showEn)}<p class="note">Next: ${esc(objective().text)}</p><div class="opts"><button data-act="g-sozdex"><b>Word index</b><small>${Object.keys(game().words || {}).length}/${myWords().length} caught</small></button><button data-act="g-stones"><b>Ek stones</b><small>${runeCount()} grammar stones</small></button><button data-act="g-close"><b>Hadi gidelim</b><small>Let’s go</small></button></div>`; }
+    ${line(...(h || l), showEn)}<p class="note">Next: ${esc(objective().text)}</p><div class="opts"><button data-act="g-sozdex"><b>Kelimelerim · My words</b><small>${Object.keys(game().words || {}).length}/${myWords().length} caught</small></button><button data-act="g-stones"><b>Ek stones</b><small>${runeCount()} grammar stones</small></button><button data-act="g-close"><b>Hadi gidelim</b><small>Let’s go</small></button></div>`; }
   if (D.kind === 'catch') { const w = D.w; return `<div class="catch r${w.r}"><p class="lead">${['', 'Your nazar glows', 'A rare word!', 'A legendary word!'][w.r]}</p><div class="cw">${esc(w.tr)}</div>${spk(w.tr)}<p style="margin:6px 0">${esc(w.en)}</p>
     <p class="note">+${[0, 10, 25, 60][w.r]} XP · it joins your drills. Practice it to tame it, and win Ek stones to make it evolve.</p><div class="row"><button class="btn co" data-act="g-close">Harika!</button><button class="btn alt" data-act="g-sozdex">Word index</button></div></div>`; }
   if (D.kind === 'bossintro') return `${head}${line('Mektup mu? Önce sizi biraz tanımam lazım. Hazır mısınız?', 'A letter? First I need to get to know you a little. Are you ready?', showEn)}

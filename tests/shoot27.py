@@ -15,6 +15,6 @@ async def main():
         await pg.evaluate(E("closeDlg(); const g=game(); g.intro=1; g.gender='m'; g.start='lots'; g.career='ent'; g.tips={move:1,grass:1,sparkle:1,talk:1,catch:1,menu:1}; g.pouch=5; persistGame(); hud(); openNpc(NPC.ayse); DLG.msgs.push({who:'me', tr:'Kesinlikle bal severim.', score:2, fix:{better:'Bal çok severim.', note:'In Turkish kesinlikle means definitely, so çok sounds more natural.'}}, {who:'npc', tr:'Güzel! Bizim bal kekik balı.', en:'Nice! Our honey is thyme honey.'}); DLG.msgs.push({who:'me', tr:'Ne güzel neden bal kikek yapıyorsun?', score:2, fix:{better:'Ne güzel! Neden kekik balı yapıyorsun?', note:'Say kekik balı (thyme honey).'}}, {who:'npc', tr:'Çünkü burada çok kekik var.', en:'Because there is a lot of thyme here.'}); DLG.opts=[{tr:'Hangi bal en iyi?',en:'Which is best?'}]; dlgRender()"))
         await pg.wait_for_timeout(900); await pg.screenshot(path='shots/c-phone-fix.png')
         await pg.evaluate(E("closeDlg(); gameAct('g-pmenu', document.body)")); await pg.wait_for_timeout(300)
-        await pg.click('[data-act=g-bag]'); await pg.wait_for_timeout(500); await pg.screenshot(path='shots/c-phone-sheet.png')
+        await pg.click('[data-act=g-bag-pk][data-v=journal]'); await pg.wait_for_timeout(200); await pg.click('[data-act=g-bag]'); await pg.wait_for_timeout(500); await pg.screenshot(path='shots/c-phone-sheet.png')
         await b.close()
 asyncio.run(main())

@@ -19,13 +19,13 @@ function dlgIntro(D) {
 const TIPS = {
   move: ['Yürü', 'Tap the ground to walk, tap a person to talk.'],
   talk: ['Konuş', 'Answer in your own Turkish. Tap any word to see what it means.'],
-  pouch: ['Kese', 'Words hide in tall grass, rocks, pots and bushes.'],
+  pouch: ['Kelimelerim', 'Words hide in tall grass, rocks, pots and bushes.'],
   grass: ['Uzun otlar', 'Walk through tall grass — words jump out.'],
   sparkle: ['Parıltı', 'Something sparkles! Tap it to search (1 energy).'],
-  catch: ['Yabani', 'New words are wild. Answer them again later to calm them.'],
+  catch: ['Yeni', 'New words take a slot in your bag. Practise them (Çalış) to calm them.'],
   energy: ['Enerji', 'Low energy. Tea or börek restores it; it refills every morning.'],
-  restless: ['Seni özledi', 'Your words missed you — calm one for +XP. They don’t take pouch space.'],
-  menu: ['Çanta', '☰ is your bag: words, grammar book, stones, journal.'],
+  restless: ['Seni özledi', 'Your words missed you — calm one for +XP. They don’t take a slot in your bag.'],
+  menu: ['Çanta', 'The satchel is your bag: your words, Nermin’s book, stones, journal.'],
 };
 let TIPQ = [], TIPT = null;
 function tip(id) {

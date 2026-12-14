@@ -12,7 +12,7 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const rnd = a => a[Math.random() * a.length | 0];
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
-const ruleName = id => E.RULE[id]?.t || ({ mine: 'Sentences you saved', talk: 'From your conversations', word: 'Word index', world: 'Picked up in the village' })[id] || id;
+const ruleName = id => E.RULE[id]?.t || ({ mine: 'Sentences you saved', talk: 'From your conversations', word: 'My words', world: 'Picked up in the village' })[id] || id;
 const str = v => typeof v === 'string' ? v : v == null ? '' : String(v);
 const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
 const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
