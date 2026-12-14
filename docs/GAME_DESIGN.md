@@ -42,6 +42,43 @@ The design also matches real acquisition:
 6. **Daily play.** The morning card, daily requests, reactions, chats, the cat, and harvest respawn give a reason to play 10 minutes a day with no story pressure. Plan: S5 activities, G2/G3 generated requests.
 7. **Speed.** Listening and speaking pieces that gradually speed up, with Chirp voices at higher rates and shorter response windows in practice, for automaticity. Plan: after the refactor ("learning depth").
 
+## Word XP and levels (Pokémon-style, driven by memory)
+
+- Each word has **XP and a level**, shown on its card and in the Kese.
+- XP comes from correct recalls (in training, the wild, chats and requests).
+- The level comes from SRS strength, so it reflects how well you really know the word:
+  - Lv 1 = just caught
+  - Lv 5 ≈ remembered for a week
+  - Lv 10 = mastered
+- A lapse costs a little XP and makes the word restless, so it wants training. Levelling up gets a short sfx and a +1 badge.
+- **Evolution:** once a word reaches a level *and* you own the grammar, its longer forms unlock as collectibles of their own (ev → evim → evimize). The power tier rises with each step.
+- Plan: S5a pouch/train (XP and levels over `strength()`), G1 (evolved forms via `E.build`, limited to owned rules).
+
+## Areas are lessons with a place
+
+Each area is a lesson space with three parts:
+1. **A theme** for its harvest (word tables lean toward it).
+2. **A grammar focus** that its people use and teach in context.
+3. **A gym** run by a character who fits it.
+
+Some areas are open from the start and can be harvested forever. Others lock behind a tier or gym, so reaching them feels earned.
+
+Examples (the canon and the story bible decide the final cast):
+
+| Area | Theme words | Grammar focus | Gym |
+|---|---|---|---|
+| Farm (Çamlıköy east) | animals, food, nature | plural, *var/yok* | Fadime Nine |
+| Market (Limanlı / Kadıköy) | numbers, prices, food | *kaç / ne kadar*, accusative | Gül Abla |
+| Business district (locked until a tier) | work, money, office | *-mAk istiyorum*, *-AbIl* | a boss who "interviews" you |
+| **The library in the past** (a time-slip space) | history, family, old objects | **past tense -DI / -mIş**; everyone there talks about yesterday | the librarian |
+| Train station | travel, time | future *-(y)AcAK* | the station master |
+| Hospital / pharmacy | body, feelings | *-DIr*, *geçmiş olsun* | Selin (Limanlı eczane) |
+| Café | likes, wants | *-mAk istemek*, *-sIn mI?* | Can |
+
+The place teaches the grammar. In the past-tense library, every NPC line, page and wild word is about the past, so the lesson is the environment. Gyms only test what that space taught.
+
+Plan: S2 (areas and links, with locks via `link.open`), S3 (chapters can group lesson spaces), S5b (themed resource tables), S5c (gyms as goals and an activity), then curriculum expansion (one space and gym per rule cluster).
+
 ## Guardrails
 
 - Never punish a beginner. No dead ends; a gym loss teaches and invites a retry (as the muhtar debate does).
