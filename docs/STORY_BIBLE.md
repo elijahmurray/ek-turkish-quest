@@ -41,7 +41,7 @@ Nermin died this past winter, peacefully, abroad with her family. She left the p
 ## 2. Tone
 
 - **Cozy, warm, funny.** Think Stardew Valley neighbors, not a language exam. Everybody likes the player a little from the start, because of Nermin.
-- **Never punish a beginner.** A wrong answer is a near-miss, a laugh, a "tekrar deneyelim." NPCs never mock the player's Turkish, never sigh at them, never say "yanlış." When someone runs out of patience, they're *busy*, not offended.
+- **Never punish a beginner.** A wrong answer is a near-miss, a laugh, a "tekrar deneyelim." NPCs never mock the player's Turkish, never sigh at them, never say "yanlış." Nobody runs out of patience: English or a stuck line gets in-character help ("Türkçe söyle bakalım… şöyle de: «…»"), and a long talk ends with a friendly goodbye, never a failure.
 - **Small-town gossip.** Word travels. People mention what others said about you. Keep it kind.
 - **Hüzün, lightly.** Nermin is gone. Let her absence show in small moments (a pause, a teacup, "gurur duyardı") and never linger. One sad line, then something warm or funny.
 - **Real Turkey, not a postcard.** Prices in lira, dolmuş drivers in a hurry, cats everywhere, tea at every table. No caricature, no religious or political jokes. Courtesy formulas with *Allah* (`Allah mesut etsin`) are fine; they're everyday language.

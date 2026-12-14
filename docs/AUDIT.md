@@ -30,7 +30,7 @@ The game works and the tests pass, but finding where a behavior actually lives t
 - **Not built yet:**
   - Grammar stones that gate quests.
   - Wild nouns that quests require.
-- **AI dependence.** Patience, grading and boss "type" mode trust Claude's JSON (`english`, `score`, `goal_met`). The scripted fallback is thinner than the AI path.
+- **AI dependence.** Help-or-not (`english`, `score`), grading and boss "type" mode trust Claude's JSON (`english`, `score`, `goal_met`). The scripted fallback is thinner than the AI path.
 - **Saves.** The format is described in `ARCHITECTURE.md` §3. Migration is ad hoc: see the bottom of `game17.js` and scattered `g.x = g.x || …` lines. There is no version field.
 - **Tests.**
   - The Playwright scripts are screenshot-driven smoke tests, not assertions. Each one prints `ERRORS []` if no page errors occurred, and you have to look at `shots/` to judge the visuals.
@@ -47,5 +47,5 @@ The game works and the tests pass, but finding where a behavior actually lives t
    - soft gates
    - 4–5 main quests per town
    - the boss in battle mode
-6. **Turn the smoke tests into real assertions** on game state (quest states, XP, patience), not just "no errors".
+6. **Turn the smoke tests into real assertions** on game state (quest states, XP, help and the turn cap), not just "no errors".
 7. Consider moving from concatenated files to ES modules with a tiny bundler (esbuild), still emitting one HTML file.

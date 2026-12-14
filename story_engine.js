@@ -184,7 +184,7 @@ function begLocal(D, text) {
 }
 async function begTurn(text) {
   const D = DLG, q = D.q, steps = q.steps, t = begNorm(text), seen = D.ideas || D.hint || !produce() || !SAMPLE || aiOff(D), copied = !!seen && D.opts.some(o => E.loose(o.tr) === E.loose(text));
-  D.showLog = 0; D.patNote = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; D.errOut = 0; dlgRender(); sfx('send');
+  D.showLog = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; D.errOut = 0; dlgRender(); sfx('send');
   const tok = D.tok = (D.tok || 0) + 1, hinted = !!D.hintNow; D.hintNow = 0; game().stats.talk++;
   await wait(450); if (D.tok !== tok || DLG !== D) return;
   const last = D.msgs[D.msgs.length - 1], st = steps[D.beg.i], n = t.trim().split(' ').length;

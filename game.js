@@ -622,7 +622,7 @@ function dlgRender() {
       </div>`;
   } else if (D.kind === 'quest' || D.kind === 'chat') {
     const ideas = !!(D.ideas || !produce() || D.hint || !SAMPLE || aiOff(D)), canHint = !D.busy && D.opts.length && !ideas && !D.showLog && !D.errOut; /* ideas = the numbered reply ideas are on show */
-    body = `${head}${D.kind === 'quest' ? questWhyHead(D.q) : ''}${showGoal(D) && !D.hello ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q, D.have) : ''}${talkMeter(D)}<div class="dlog">${exchange(D, showEn)}${D.err ? errBox(D) : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
+    body = `${head}${D.kind === 'quest' ? questWhyHead(D.q) : ''}${showGoal(D) && !D.hello ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q, D.have) : ''}<div class="dlog">${exchange(D, showEn)}${D.err ? errBox(D) : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
       ${D.hello ? (!D.busy && !D.showLog && !D.errOut ? helloBody(D, showEn) : '') : !D.busy && !D.showLog && D.opts.length && ideas && !D.errOut ? `<div class="chs talk ${showEn || D.enT ? 'en-on' : ''}">${D.opts.map((o, i) => `<button class="ch ${D.pickI === i ? 'sel' : ''}" data-act="g-sugg" data-i="${i}"><b>${esc(o.tr)}</b><small>${esc(o.en)}</small></button>`).join('')}</div>` : ''}
       ${D.ended ? `<div class="row end"><button class="btn co" data-act="g-bye">Görüşürüz ▶</button></div>` : D.errOut || (D.hello && !(helloTyping(D) && SAMPLE && !aiOff(D))) ? '' : SAMPLE && !aiOff(D) ? `<div class="inrow">${DICT ? `<button class="mic ${DSTATE === 'listening' ? 'on' : ''}" data-act="g-mic" aria-label="Speak">${MIC}</button>` : ''}<input type="text" id="gIn" value="${esc(D.draft || '')}" placeholder="${!D.busy && D.opts.length && ideas ? '…ya da kendin söyle / or your way' : 'Kendin söyle / say it your way'}" autocomplete="off" enterkeyhint="send"><button class="send" data-act="g-send" aria-label="Send" ${D.busy ? 'disabled' : ''}>${SEND}</button></div>`
         : `<p class="note">Tap a reply to hear it, say it out loud, then tap it again to say it.</p>`}
@@ -654,10 +654,26 @@ function journey() {
   const L = level(), done = qDone('q8');
   return [['Çamlıköy', 'village', 1, true], ['Limanlı', 'harbor town', 'after the village', done], ['İstanbul', 'districts', 'after Limanlı', qDone('l6')]].map(([t, s, lv, open], i) => `<div class="jn ${open ? 'open' : ''}"><span>${i + 1}</span><b>${t}</b><small>${open ? s : typeof lv === 'number' ? `Lv ${lv}+ · locked` : `${lv} · locked`}</small></div>`).join('<i></i>');
 }
+/* English, nonsense or a stuck line never costs anything: the person helps in character (VLINES help) with one line to
+   say, and the reply ideas open for the rest of the talk. TALK_CAP keeps the AI cost bounded: after that many of your
+   lines without the goal, they wrap up kindly and the quest stays open. */
+const TALK_CAP = 12;
+function helpTarget(D, v) {
+  const q = D.q;
+  if (D.beg && q && q.steps) { const st = q.steps[D.beg.i], c = st && (st.chips || []).find(c => begHit(st.ok, begNorm(c[0]))); if (c) return [storyTok(c[0]), storyTok(c[1])]; }
+  if (v && v.fix && str(v.fix.better)) return [str(v.fix.better), ''];
+  const o = q && ((q.opts || []).find(o => o[2]) || (q.opts || [])[0]); if (o) return [storyTok(o[0]), storyTok(o[1] || '')];
+  const a = v && Array.isArray(v.options) && v.options[0]; return a && str(a.tr) ? [str(a.tr), str(a.en)] : null;
+}
+function helpLine(n, t) {
+  if (!t) return ['Anlamadım… Türkçe söyler misin?', 'I didn’t catch that… can you say it in Turkish?'];
+  const h = vline(n, 'help', ['Türkçe söyle bakalım… şöyle de:', 'Say it in Turkish… try this:']);
+  return [`${storyTok(h[0])} «${t[0]}»`, `${storyTok(h[1])} “${t[0]}”${t[1] ? ` (${t[1]})` : ''}`];
+}
 async function npcTurn(text) {
   const D = DLG; if (!D || D.busy || !text) return;
   const seen = !produce() || D.hint || D.ideas || aiOff(D) || !SAMPLE, copied = seen && (D.opts.some(o => E.loose(o.tr) === E.loose(text)) || !!(D.q && D.q.opts && D.q.opts.some(o => E.loose(o[0]) === E.loose(text))));
-  D.showLog = 0; D.patNote = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; D.errOut = 0; dlgRender(); sfx('send');
+  D.showLog = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; D.errOut = 0; dlgRender(); sfx('send');
   const tok = D.tok = (D.tok || 0) + 1; /* leaving bumps D.tok, so a reply that arrives after that is dropped */
   const g = game(); g.stats.talk++; const hinted = !!D.hintNow; D.hintNow = 0;
   const payTurn = m => { m.hinted = hinted; m.xp = (hinted ? { 3: 3, 2: 2, 1: 1 } : { 3: 8, 2: 5, 1: 2 })[m.score] || 1; addXP(m.xp); };
@@ -669,13 +685,13 @@ async function npcTurn(text) {
     D.hint = 0; D.msgs.push({ who: 'npc', tr: D.q.nudge[0], en: D.q.nudge[1] }); D.opts = D.q.opts.filter(o => o !== local).map(o => ({ tr: o[0], en: o[1] }));
     D.busy = false; dlgRender(); if (S.settings.auto) say(D.q.nudge[0]); return;
   }
-  const n = D.n, q = D.q, turns = D.msgs.filter(m => m.who === 'me').length, wrap = q && q.chat && turns >= 4, stuck = q && !q.chat && turns >= 4;
+  const n = D.n, q = D.q, turns = D.msgs.filter(m => m.who === 'me').length, wrap = q && q.chat && turns >= 4, stuck = q && !q.chat && turns >= 4, capped = !wrap && turns >= TALK_CAP;
   const tr = D.msgs.slice(-14).map(m => m.who === 'npc' ? `${n.name}: ${m.tr}` : `Learner: ${m.tr}`).join('\n');
   const prompt = `${persona()}
 This is a role-playing game set in ${MAPS[CURMAP].desc}. You are ${n.name}, ${n.role}. Stay in character.${npcxPrompt(n)} ${npcLevel()}
 ${relPrompt(n)}${bookPrompt(n)}
 ${q && q.tier === 2 ? 'This is a Level II scene: speak naturally at B1+, a little faster, with everyday expressions.\n' : ''}React like a real person: warmth and effort make you warmer; rudeness, nonsense or zero effort make you cooler. In a negotiation or a request, a weak attempt gets a worse result. The goal can be met with a mediocre result: grade it honestly.
-${q ? `The learner's goal in this scene (they see it in English): ${q.goal}\nThe goal is met when: ${q.success}.\nHelp them get there naturally, but don't do it for them; if they're stuck, nudge with a simpler question.${stuck ? ' They have been trying for a while: make your nudge very direct, almost telling them what to say.' : ''}${wrap ? ' This is the last turn of this chat: if the goal is not met yet, wrap up warmly in one sentence (you have to get back to work) and set goal_met false.' : ''}` : ''}
+${q ? `The learner's goal in this scene (they see it in English): ${q.goal}\nThe goal is met when: ${q.success}.\nHelp them get there naturally, but don't do it for them; if they're stuck, nudge with a simpler question.${stuck ? ' They have been trying for a while: make your nudge very direct, almost telling them what to say.' : ''}${wrap ? ' This is the last turn of this chat: if the goal is not met yet, wrap up warmly in one sentence (you have to get back to work) and set goal_met false.' : ''}` : ''}${capped ? ' This is the last turn of this talk: if the goal is not met yet, end on a warm, friendly note (you will talk again another time) and set goal_met false.' : ''}
 They speak through speech-to-text or quick typing: ignore spelling, missing Turkish letters, capitals and punctuation. Only correct grammar, word choice or meaning, and only the single most useful fix.
 Conversation:
 ${tr}
@@ -693,17 +709,24 @@ Reply with JSON only: {"goal_met": ${q ? 'true or false' : 'false'}, "english": 
       addCustom('f:' + hash(last.fix.better), 'talk', { kind: 'sent', tr: last.fix.better, en: text, why: last.fix.note }); adapt(-1.5);
     }
     const rp = v.reply || {};
-    if (!last.fix) last.ok = str(v.praise) || 'Understood — that works.';
+    if (!last.fix && v.english !== true) last.ok = str(v.praise) || 'Understood — that works.';
     last.score = Math.max(1, Math.min(3, Math.round(+v.score || (last.fix ? 2 : 3)))); if (last.fix && last.score > 2) last.score = 2; if (last.copied) last.score = 1; payTurn(last);
-    if (v.english === true || (last.score <= 1 && !last.copied && tier() > 0)) { /* a brand-new player trying in Turkish never loses patience for a clumsy line */ D.pat = (D.pat == null ? 3 : D.pat) - 1; last.lost = 1; sfx('flee'); g.tips = g.tips || {}; if (!g.tips.sabir) { g.tips.sabir = 1; D.patNote = 1; persistGame(); setTimeout(() => sfx('pop'), 450); } }
+    const help = !capped && (v.english === true || (last.score <= 1 && !last.copied)); /* never a cost: they help you say it */
     const id1 = bumpRel(n.id, Math.max(-1, Math.min(2, Math.round(+v.mood || 0)))); if (id1) D.idiom = id1;
     if (str(v.remember)) relNote(n.id, str(v.remember));
     if (q && v.goal_met === true && v.english !== true) { D.grade = ['great', 'good', 'ok'].includes(v.grade) ? v.grade : 'good'; D.outcome = str(v.outcome); if (D.outcome) relNote(n.id, D.outcome); return questWin([str(rp.tr), str(rp.en)]); }
-    D.msgs.push({ who: 'npc', tr: str(rp.tr), en: str(rp.en) }); D.hint = stuck ? 1 : 0; if (q && turns >= 2) markStuck(q);
-    if (D.pat != null && D.pat <= 0) { { const b = vline(n, 'busy', ['Kusura bakma, şimdi işim var. Sonra konuşalım!', 'Sorry, I’ve got work now. Let’s talk later!']); D.msgs.push({ who: 'npc', tr: storyTok(b[0]), en: storyTok(b[1]) }); } D.ended = 1; D.out = 1; if (q) markStuck(q); }
+    const target = help ? helpTarget(D, v) : null;
+    /* English: the help line replaces their "I didn't get that"; a clumsy Turkish line keeps their reply */
+    const said = help && v.english === true ? helpLine(n, target) : [str(rp.tr), str(rp.en)];
+    D.msgs.push({ who: 'npc', tr: said[0], en: said[1] }); D.hint = stuck ? 1 : 0; if (q && turns >= 2) markStuck(q);
+    if (capped) { /* a kind goodbye, not a failure: the quest stays open */
+      const b = vline(n, 'bye', ['Hadi, sonra yine konuşuruz!', 'Right, we’ll talk again later!']), m = D.msgs[D.msgs.length - 1];
+      m.tr = `${m.tr} ${storyTok(b[0])}`.trim(); m.en = `${m.en} ${storyTok(b[1])}`.trim(); D.ended = 1; D.wrapped = 1; if (q) markStuck(q);
+    }
     if (wrap) { D.ended = 1; markDaily(q); }
     D.opts = (Array.isArray(v.options) ? v.options : []).slice(0, 3).map(o => ({ tr: str(o && o.tr), en: str(o && o.en) })).filter(o => o.tr);
-    sfx('reply'); if (S.settings.auto) say(rp.tr);
+    if (help) { D.ideas = 1; if (target && !D.opts.some(o => E.loose(o.tr) === E.loose(target[0]))) D.opts = [{ tr: target[0], en: target[1] || (v.english === true ? text : '') }, ...D.opts].slice(0, 3); }
+    sfx(help ? 'pop' : 'reply'); if (S.settings.auto) say(said[0]);
   } catch (e) {
     if (D.tok !== tok) return;
     D.err = claudeErr(e); D.errOut = aiOut(e); D.opts = q ? q.opts.map(o => ({ tr: o[0], en: o[1] })) : [];

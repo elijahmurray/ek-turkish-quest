@@ -17,8 +17,8 @@
    4. AMB pools: every village AMB[id] is still a [tr, en] pair (what the engine reads today), with an extra
       `.pool` array of { tr, en, after?, time?: 'morning'|'evening' } lines. Rotate by day; prefer a matching `after`
       (the latest done quest wins) or time of day.
-   5. VLINES. Per-NPC busy / bye / gate / meet / point. The shared fallback is VLINES._default (non-enumerable, so
-      storyCheck doesn't flag it as an unknown NPC). Wire them into: busy → game.js:699 out-of-patience line;
+   5. VLINES. Per-NPC help / bye / gate / meet / point (busy is legacy, unused). The shared fallback is VLINES._default (non-enumerable, so
+      storyCheck doesn't flag it as an unknown NPC). Wire them into: help → game.js helpLine (English or stuck);
       bye → game9.js:31 ("Güle güle! Yine bekleriz." is shop talk, wrong for Ali, Kemal, the muhtar);
       meet → game18.js:36,42 (the muhtar must not say "seni tanıyayım"); gate → q.gate || VLINES[n].gate || GATE;
       point → townHelp() when NUDGE has nothing.
@@ -38,7 +38,7 @@
    9. Career picker (game2.js:207): "…and how your journey ends in Istanbul" promises endings that don't exist →
       "It changes some quests and the words you find." Bag screen (game.js:745) prints "goal:" before CAREERS.goal —
       the goals below are now modest dreams, so "dream:" reads better.
-  10. Out-of-patience card (game9.js:30) says "ask the villagers" in every town → "ask around" + trainerPlace().
+  10. (Done: the out-of-patience card is gone; talks never fail out.)
   11. NPCX.reg / NPCX.knows into the NPC prompt (game.js:671): "Address the learner with {reg}. About Nermin you know
       only: {knows}." The role strings below already say the register too.
   12. Tarçın has no NPC entry, so she gets no VLINES/ENCPOOL; her lines are CAT_LINES / CATSAY only.
@@ -526,10 +526,11 @@
   });
 
   /* =====================================================================
-     6. VLINES — per-character busy / bye / gate / meet / point, and the shared fallback
+     6. VLINES — per-character help / bye / gate / meet / point (busy is legacy), and the shared fallback
      ===================================================================== */
   Object.defineProperty(VLINES, '_default', { enumerable: false, configurable: true, writable: true, value: {
     busy: ['Kusura bakma, şimdi işim var. Sonra konuşalım!', 'Sorry, I’m busy right now. Let’s talk later!'],
+    help: ['Türkçe söyle bakalım… şöyle de:', 'Say it in Turkish… try this:'],
     bye: ['Güle güle! Yine gel.', 'Bye! Come again.'],
     gate: ['Şimdi olmaz. Biraz sonra gel, olur mu?', 'Not right now. Come back a bit later, okay?'],
     meet: ['Hoş geldin! Sen Ayşe Teyze’nin misafiri olmalısın. Evi şurada, kırmızı çatılı.', 'Welcome! You must be Ayşe Teyze’s guest. Her house is just over there, with the red roof.'],
@@ -537,26 +538,31 @@
   } });
   Object.assign(VLINES, {
     ayse: { busy: ['Ay, ocakta yemek var! Sonra konuşalım, kuzum.', 'Oh, I’ve got food on the stove! Let’s talk later, dear.'],
+      help: ['Türkçe söyle, kuzum. Şöyle de:', 'Say it in Turkish, dear. Like this:'],
       bye: ['Güle güle, evladım! Akşam yemeğe gel!', 'Bye, dear! Come for dinner tonight!'],
       gate: ['Daha erken, kuzum. Biraz gez, sonra gel.', 'It’s still early, dear. Look around a bit, then come back.'],
       meet: ['Aa, misafirim geldi! Gel evladım, gel.', 'Oh, my guest is here! Come in, dear, come in.'],
       point: ['Bunu {kim} bilir, kuzum. Ona sor!', '{kim} knows that one, dear. Ask!'] },
     muhtar: { busy: ['Kusura bakmayın, şimdi işim var. Sonra konuşalım.', 'I’m sorry, I’m busy just now. Let’s talk later.'],
+      help: ['Türkçe deneyelim mi? Şöyle diyebilirsiniz:', 'Shall we try it in Turkish? You can say:'],
       bye: ['Güle güle. Yine buyurun.', 'Goodbye. Do come again.'],
       gate: ['Henüz erken. Biraz sonra buyurun.', 'It’s a little early. Please come back later.'],
       meet: ['Hoş geldiniz! Ben Muhtar Rıza. Siz Ayşe Hanım’ın misafiri olmalısınız. Evi şurada, kırmızı çatılı.', 'Welcome! I’m Muhtar Rıza. You must be Ayşe Hanım’s guest. Her house is just there, with the red roof.'],
       point: ['Bunu {kim} bilir. Ona sorun.', 'Ask {kim}, please. They’ll know.'] },
     erol: { busy: ['Kardeşim, geç kaldım! Sonra konuşuruz!', 'Mate, I’m late! We’ll talk later!'],
+      help: ['Türkçe, kardeşim, Türkçe! Şöyle de:', 'Turkish, mate, Turkish! Say:'],
       bye: ['Hadi, görüşürüz kardeşim!', 'Right, see you, mate!'],
       gate: ['Sabır, sabır, kardeşim! Daha erken.', 'Patience, patience, mate! It’s still early.'],
       meet: ['Hoş geldin, kardeşim! Ben Erol. Ayşe Teyze’nin misafiri sen misin? Hadi, seni bekliyor. Kırmızı çatılı ev!', 'Welcome, mate! I’m Erol. Are you Ayşe Teyze’s guest? Go on, she’s waiting for you. The red-roofed house!'],
       point: ['Bunu {kim} bilir, kardeşim!', '{kim} knows that one, mate!'] },
     mehmet: { busy: ['Kusura bakmayın, fırın dolu! Sonra gelin.', 'Sorry, the oven’s full! Come back later.'],
+      help: ['Türkçe söyleyin bakalım… şöyle deyin:', 'Say it in Turkish… try this:'],
       bye: ['Güle güle! Yarın ekmek yine taze!', 'Bye! The bread’s fresh again tomorrow!'],
       gate: ['Daha erken. Ekmek bile hazır değil!', 'It’s too early. Even the bread isn’t ready!'],
       meet: ['Buyurun! Yeni bir yüz… Ayşe Teyze’nin misafiri siz misiniz? Sizi bekliyor. Kırmızı çatılı ev.', 'Come in! A new face… Are you Ayşe Teyze’s guest? She’s expecting you. The red-roofed house.'],
       point: ['Ben ekmekten anlarım. Bunu {kim} bilir.', 'I know bread. {kim} knows that one.'] },
     hasan: { busy: ['Biraz yoruldum, evlat. Sonra yine otur.', 'I’m a bit tired, kid. Come and sit again later.'],
+      help: ['Yavaş yavaş, evlat. Türkçe şöyle de:', 'Slowly, kid. In Turkish, say:'],
       bye: ['Güle güle, evlat. Çay hep burada.', 'Bye, kid. The tea is always here.'],
       gate: ['Acele etme, evlat. Önce bir çay iç.', 'Don’t rush, kid. Have a tea first.'],
       meet: ['Hoş geldin, evlat! Sen Ayşe’nin misafirisin, değil mi? Önce ona git, sonra çaya gel.', 'Welcome, kid! You’re Ayşe’s guest, aren’t you? Go to her first, then come for tea.'],
@@ -567,6 +573,7 @@
       meet: ['Buyurun, hoş geldiniz! Ayşe Teyze’nin misafiri siz misiniz? Evi şurada, kırmızı çatılı.', 'Come in, welcome! Are you Ayşe Teyze’s guest? Her house is just there, with the red roof.'],
       point: ['O bende yok. {kim} bilir.', 'I don’t have that one. {kim} will know.'] },
     ali: { busy: ['Maç var, {abi}! Sonra konuşuruz!', 'There’s a match on! Talk later!'],
+      help: ['Türkçe söyle, {abi}! Şöyle:', 'Say it in Turkish! Like this:'],
       bye: ['Hadi bay bay, {abi}!', 'Bye-bye!'],
       gate: ['Şimdi maç var, {abi}! Sonra gel, oynarız!', 'There’s a match on now! Come back later and we’ll play!'],
       meet: ['Sen Ayşe Teyze’nin misafiri misin? Seni bekliyor! Kırmızı çatılı ev, hadi!', 'Are you Ayşe Teyze’s guest? She’s waiting for you! The red-roofed house, go on!'],

@@ -234,7 +234,7 @@ async def main():
         await pg.fill('#gIn', en); await pg.click('[data-act=g-send]'); await pg.wait_for_timeout(900)
         check(await ev(pg, "game().name + '|' + game().from") == 'John|Ohio' and await stage(pg) == 'who', 'English: name and home kept, still waiting for Turkish')
         check(await ev(pg, "DLG.opts[0].tr") == 'Benim adım John. Ohio’dan geliyorum.' and 'Türkçe söyle' in await last_npc(pg), 'she hands you “Benim adım John. Ohio’dan geliyorum.”')
-        check(await ev(pg, "DLG.pat == null"), 'no patience lost on the very first chat')
+        check(not await ev(pg, "DLG.ended") and not await ev(pg, "!!document.querySelector('#dlg .cmeter, #dlg .patnote')"), 'the first chat never ends on English')
         await pg.screenshot(path='shots/op-p30-english.png')
         await pg.click('#dlg [data-act=g-sugg][data-i="0"]'); await pg.wait_for_timeout(900)
         check(await stage(pg) == 'gender' and 'Ohio’dan mi geldin' in await last_npc(pg), 'tapping the Turkish moves on')

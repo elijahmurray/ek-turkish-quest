@@ -14,9 +14,12 @@
      Never the NPC's own lines. Use tokens instead of ___ (see TOKENS).
    TRADE[npcId] = [ { tr, en, hook: [tr, en] }, … ]
      Words of the day from that NPC's own life/trade (Mehmet: taze, Tanesi on lira). Given when no piece fits them.
-   VLINES[npcId] = { busy: [tr, en], bye: [tr, en], gate: [tr, en], meet: [tr, en], point: [tr, en] }
-     Per-character versions of the shared lines: out of patience, goodbye, level gate, the first-talk greeting, and
-     "point": what they say to send you to whoever can help (may use {kim} = that person's name, {nerede} = where).
+   VLINES[npcId] = { help?: [tr, en], bye: [tr, en], gate: [tr, en], meet: [tr, en], point: [tr, en], busy?: [tr, en] }
+     Per-character versions of the shared lines: goodbye (also the kind wrap-up when a talk hits its turn cap), level gate,
+     the first-talk greeting, and "point": what they say to send you to whoever can help (may use {kim} = that person's
+     name, {nerede} = where). "help": the warm lead-in when you answer in English or get stuck, followed by the line to
+     say, e.g. ['Türkçe söyle bakalım… şöyle de:', 'Say it in Turkish… try this:'] → … «Bir çay, lütfen.» (game.js
+     helpLine; falls back to VLINES._default.help). "busy" is legacy (the old out-of-patience line) and no longer shown.
    ENCPOOL[npcId] = [ { sit: 'English situation', line: [tr, en], opts: [right, wrong1, wrong2], gloss: 'English of right',
                          tip: 'one-line tip', once: 1?, after: 'q3'? }, … ]   ≥4 moments; picked one per day, no repeats.
      Distractors must be real formulas that are WRONG here (bible §7 formula canon).
@@ -56,7 +59,7 @@ function storyCheck() {
     });
   }
   for (const [id, list] of Object.entries(TRADE)) { if (!npc(id)) out.push(`TRADE.${id}: unknown NPC`); (list || []).forEach((t, i) => { if (!t || !t.tr || !t.en) out.push(`TRADE.${id}[${i}]: needs tr, en`); if (t && t.hook && !isPair(t.hook)) out.push(`TRADE.${id}[${i}]: hook must be [tr, en]`); }); }
-  for (const [id, v] of Object.entries(VLINES)) { if (!npc(id)) out.push(`VLINES.${id}: unknown NPC`); for (const [k, p] of Object.entries(v || {})) { if (!['busy', 'bye', 'gate', 'meet', 'point'].includes(k)) out.push(`VLINES.${id}.${k}: unknown key`); else if (!isPair(p)) out.push(`VLINES.${id}.${k}: must be [tr, en]`); else tokOk(p[0], `VLINES.${id}.${k}`); } }
+  for (const [id, v] of Object.entries(VLINES)) { if (!npc(id)) out.push(`VLINES.${id}: unknown NPC`); for (const [k, p] of Object.entries(v || {})) { if (!['busy', 'bye', 'gate', 'meet', 'point', 'help'].includes(k)) out.push(`VLINES.${id}.${k}: unknown key`); else if (!isPair(p)) out.push(`VLINES.${id}.${k}: must be [tr, en]`); else tokOk(p[0], `VLINES.${id}.${k}`); } }
   for (const [id, list] of Object.entries(ENCPOOL)) {
     if (!npc(id)) out.push(`ENCPOOL.${id}: unknown NPC`);
     if ((list || []).length < 4) out.push(`ENCPOOL.${id}: needs ≥4 moments (has ${(list || []).length})`);

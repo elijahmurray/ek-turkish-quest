@@ -38,15 +38,6 @@ function myBadge(me) {
   const tip = me.copied ? 'Said from the ideas — try your own words next' : SCORE_TIP[me.score];
   return `<span class="mbadge" title="${tip}">${me.copied ? '' : THUMBS(me.score)}${me.xp != null ? `<small>+${me.xp} XP${me.hinted ? ' · hint' : ''}</small>` : ''}</span>`;
 }
-/* patience (sabır): little hourglasses, not hearts, so they never get mixed up with friendship.
-   It runs in the background and only shows once it has dropped; the very first drop gets a one-line note. */
-const HOURGLASS_PX = ['#######', '.#ttt#.', '.#ttt#.', '..#t#..', '...#...', '..#b#..', '.#bbb#.', '.#bbb#.', '#######'];
-const hourglass = (full, s = 12) => pxIcon2(HOURGLASS_PX, full ? { '#': '#5b3a24', t: '#d9a441', b: '#fffaf0' } : { '#': '#c9b28a', t: '#fffaf0', b: '#e3cfa6' }, s);
-function talkMeter(D) {
-  if (D.showLog || D.pat == null || D.pat >= 3) return '';
-  const pat = Math.max(0, D.pat), who = D.n ? D.n.name : '';
-  return `<div class="cmeter" title="Patience: English, nonsense or a reply that doesn’t make sense costs one"><span class="pat">${[0, 1, 2].map(i => hourglass(i < pat)).join('')}</span><span>Sabır · patience</span></div>${D.patNote ? `<p class="patnote">${esc(who)} biraz şaşırdı. <span>${esc(who)} is a bit lost — try answering in Turkish.</span></p>` : ''}`;
-}
 /* audio on/off right next to the bag (satchel) button */
 function muteToggle() {
   const on = S.settings.sfx || S.settings.music !== 0;

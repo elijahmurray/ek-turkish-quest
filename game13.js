@@ -88,7 +88,7 @@ function dlgTrain(D) {
 }
 function trainAct(a, t) {
   switch (a) {
-    case 'g-trstart': trainStart(DLG && DLG.out && DLG.q ? { focus: (teachFor(DLG.q) || []).map(x => x[0]) } : {}); return true;
+    case 'g-trstart': trainStart({}); return true;
     case 'g-trgo': trainAnswer($('#gTr')?.value); return true;
     case 'g-trpick': trainAnswer(t.dataset.v); return true;
     case 'g-tridk': trainAnswer(null, true); return true;

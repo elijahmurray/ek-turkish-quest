@@ -24,17 +24,29 @@ async def main():
         await pg.evaluate(E("closeDlg(); openNpc(NPC.ayse)")); await pg.wait_for_timeout(400)
         print('ayse notes', await pg.evaluate(E("($('#dlg .qnotes')||{}).textContent")))
         await pg.screenshot(path='shots/v-ayse.png')
-        # english costs hearts (not in Ayşe's first talk, which is the onboarding and never runs out: use the bakery)
+        # English never costs anything: the NPC helps in character, the ideas open, the chat goes on (bakery: Ayşe's first talk is the onboarding)
+        def check(ok, what):
+            print('OK  ' if ok else 'BAD ', what)
+            if not ok: errs.append('CHECK FAILED: ' + what)
         await pg.evaluate(E("closeDlg(); const g=game(); g.q.q1='done'; g.given.q2=1; persistGame(); openNpc(NPC.mehmet)")); await pg.wait_for_timeout(400)
         for t in ['hello my name is elijah','hello please','hello bread']:
             await pg.fill('#gIn', t); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1300)
-            print('pat', await pg.evaluate(E("DLG.pat + ' ended ' + !!DLG.ended + ' out ' + !!DLG.out")))
-        await pg.screenshot(path='shots/v-out.png')
+            st = await pg.evaluate(E("({ ended: !!DLG.ended, ideas: !!DLG.ideas, opts: DLG.opts.length, chips: document.querySelectorAll('#dlg [data-act=g-sugg]').length, npc: DLG.msgs.filter(m=>m.who==='npc').pop().tr, meter: !!document.querySelector('#dlg .cmeter, #dlg .patnote') })"))
+            print('help', st)
+            check(not st['ended'] and st['ideas'] and st['opts'] > 0 and st['chips'] > 0 and '«' in st['npc'] and not st['meter'], f'English “{t}”: NPC helps, ideas open, chat goes on')
+        await pg.screenshot(path='shots/v-help.png')
+        # the turn cap: a kind wrap-up, not a failure; the quest stays open
+        await pg.evaluate(E("for (let i = DLG.msgs.filter(m=>m.who==='me').length; i < TALK_CAP - 1; i++) DLG.msgs.push({ who: 'me', tr: 'şey', score: 2 }, { who: 'npc', tr: 'Evet?', en: 'Yes?' }); dlgRender()"))
+        await pg.fill('#gIn', 'hello again'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1300)
+        st = await pg.evaluate(E("({ ended: !!DLG.ended, wrapped: !!DLG.wrapped, npc: DLG.msgs.filter(m=>m.who==='npc').pop().tr, bye: storyTok(vline(NPC.mehmet, 'bye', ['x'])[0]), q2: game().q.q2 || '' })"))
+        print('cap', st)
+        check(st['ended'] and st['wrapped'] and st['bye'] in st['npc'] and st['q2'] != 'done', 'turn cap: kind wrap-up with the bye line, quest still open')
+        await pg.screenshot(path='shots/v-wrap.png')
         await pg.click('[data-act=g-bye]'); await pg.wait_for_timeout(400)
-        await pg.screenshot(path='shots/v-outcard.png')
-        print('bye', await pg.evaluate(E("DLG.kind + ' ' + $('#dlg .qd-t').textContent")))
-        await pg.click('[data-act=g-trstart]'); await pg.wait_for_timeout(400)
-        print('focused practice', await pg.evaluate(E("DLG.kind + ' ' + DLG.ids.slice(0,4).map(id=>unitOf(id).tr).join(' | ')")))
+        await pg.screenshot(path='shots/v-wrapcard.png')
+        card = await pg.evaluate(E("DLG.kind + ' | ' + $('#dlg').textContent"))
+        print('bye', card[:160])
+        check(card.startswith('bye') and 'Quest still open' in card and 'patience' not in card.lower() and not await pg.evaluate(E("!!document.querySelector('[data-act=g-trstart]')")), 'goodbye card: friendly, quest open, no out-of-patience')
         # run the chain quickly with correct local answers
         chain = [('ayse','q1'),('ayse','give'),('mehmet','q2'),('hasan','q3'),('ali','q4')]
         for who,qid in chain:

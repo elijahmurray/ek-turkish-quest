@@ -30,7 +30,7 @@ This explains how the game is put together, so you can find things and change th
 | `game10.js` | Learn-from-the-town (`TEACH`, `teachNext`, lesson cards), nudges, notes, idle detection, the shy cat, typed quick reactions, `T` key. |
 | `game12.js` | Chiptune audio: `chip(kind)` sound effects (`sfx` routes here) and the music sequencer (`SONGS`, sections and form). |
 | `game13.js` | **In-world training** (card types: type, pick, hear, say, fix), Nermin's desk dialog, doors (`DOORS`, `openDoor`), gender pick, the nazar hint button, NPC wandering, extra sounds and footsteps. |
-| `game14.js` | Pixel icons (`pxIcon`, `pxIcon2`: thumbs, hearts, tea glass, book, flame, hourglass), your line in a chat (`myBadge`), the patience meter (`talkMeter`, hourglasses), the mute button. |
+| `game14.js` | Pixel icons (`pxIcon`, `pxIcon2`: thumbs, hearts, tea glass, book, flame), your line in a chat (`myBadge`), the mute button. |
 | `game15.js` | Interior map for Nermin's house (`MAPS.nhouse`, custom painter), `enterMap`, `mapExit`. |
 | `game16.js` | Storybook QA tool. |
 | `story_road.js` | Content for the coast road between Çamlıköy and Limanlı: its five people (`RNPCS`), side quests `rq1`–`rq3`, pieces, pages (`rq1`, hidden `rsec`), lines, `ROAD_TXT`, and the `road1` / `rwalk` / `rsec` story beats. Loaded after `story_pages.js`, before `story_engine.js`. |
@@ -68,7 +68,7 @@ This explains how the game is put together, so you can find things and change th
 | `runes`, `dtier` | Ek stones (grammar), Istanbul district levels |
 | `map`, `pos` | Current map and tile |
 | `cat`, `catT`, `catDay` | Tarçın adopted, trust (0–3), last visit day |
-| `tips`, `seen`, `nhouse` | First-time tips shown (also `sabir` / `friend`: the patience and friendship notes were explained once), story beats seen, Nermin's house found |
+| `tips`, `seen`, `nhouse` | First-time tips shown (also `friend`: the friendship note was explained once; `sabir` is a legacy key from the removed patience note), story beats seen, Nermin's house found |
 | `walked`, `walkOld`, `rsec` | Walked into Limanlı on the coast road (the dolmuş is fast travel after that); had already been there by dolmuş; found the hidden page on the hill |
 
 - **Cards** (`S.cards`, spaced repetition via `record(id, unit, 'good'|'again')`). The id prefix says where a card came from:
@@ -103,7 +103,8 @@ This explains how the game is put together, so you can find things and change th
   - `fix {better,note}` / `praise`
   - `options`, `mood`, `remember`, `outcome`, `grade`
 - **Turn rules:**
-  - English or a 1-score reply costs **patience** (*sabır*, 3 hourglasses per conversation). The meter only shows once it has dropped, and the very first drop ever gets a one-line note. At 0 the person ends the chat, and the goodbye card offers focused practice.
+  - **Nothing ever fails out.** English or a 1-score reply costs nothing: the person helps in character (`helpLine`: their `VLINES.help` lead-in, or the shared one, then the line to say, «…»). The line comes from the beginner step's chips, else the AI's `fix.better`, else the quest's right option (`helpTarget`). The reply ideas open (`D.ideas`) for the rest of the talk, with that line first (word chips for a beginner on a `q.steps` quest).
+  - **Turn cap** (`TALK_CAP` = 12 of your lines): the AI is told it's the last turn, and the person wraps up kindly with their `VLINES.bye` line (`D.wrapped`). The quest stays open; the goodbye card says so.
   - **The card shows only what matters yet:** friendship hearts in the header once that person likes you (the first heart ever is explained on the reward card), *Notların* once a villager has taught you a piece (never on `q1`), the goal line only when stuck, after a hint or after 2 replies, and the English under reply ideas only with the English setting, `T` or the English chip.
   - XP per reply: 8/5/2, or 3/2/1 after a hint.
   - Suggestions are hidden behind **Hint** at `tier() ≥ 1`. Tapping one sends it.
