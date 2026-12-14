@@ -80,7 +80,7 @@
   Q('q1').learn[2] = ['Evimiz senin evin.', 'Our home is your home.'];
 
   Object.assign(Q('q2'), {
-    give: ['Aa, ekmek bitti! Mehmet Usta’dan iki ekmek alır mısın?', 'Oh, the bread’s run out! Could you get two loaves from Mehmet Usta?'],
+    give: ['Bu akşam sana hoş geldin sofrası! Ama ekmek bitti. Mehmet Usta’dan iki ekmek alır mısın?', 'Tonight’s your welcome dinner! But the bread’s run out. Could you get two loaves from Mehmet Usta?'],
     accept: ['Tabii, hemen!', 'Sure, right away!'],
     goal: 'Buy two loaves at the bakery and ask how much they are.',
     success: 'the learner asked for two loaves of bread (iki ekmek) and asked the price (ne kadar) or paid',
@@ -125,7 +125,7 @@
   });
 
   Object.assign(Q('q5'), {
-    goal: 'Your phone is nearly dead. Ask Hüseyin for a charger.',
+    goal: 'Your father wants a photo of Nermin’s house, and your phone is nearly dead. Ask Hüseyin for a charger.',
     open: ['Buyurun, ne lazım? Her şey var!', 'Come in, what do you need? I’ve got everything!'],
     opts: [['Bana bir şarj aleti lazım. Var mı?', 'I need a phone charger. Do you have one?', 1], ['Ekmek var mı?', 'Do you have bread?', 0], ['Ne kadar?', 'How much?', 0]],
     win: ['Var tabii! Şu rafta, buyurun. İki yüz lira.', 'Of course! On that shelf, here you go. Two hundred lira.'],
@@ -666,7 +666,9 @@
     ['Köpekler mi? Onlardan korkmam. Pek.', 'Dogs? I’m not afraid of them. Much.'],
     ['Kelimeler nerede mi? Çalılara bak. Ben her şeyi bilirim.', 'Where are the words? Check the bushes. I know everything.'],
     ['Kemal bana balık verir. Kemal iyi insan.', 'Kemal gives me fish. Kemal is a good person.'],
-    ['Nermin bana hep peynir verirdi. Sen de verebilirsin.', 'Nermin always gave me cheese. You could too.']);
+    ['Nermin bana hep peynir verirdi. Sen de verebilirsin.', 'Nermin always gave me cheese. You could too.'],
+    /* the secret pays off: Kemal hands over the q6 page, the one where Nermin names her */
+    ['Bir sırrım var. Kemal’in teknesinde, bir sayfanın üstünde uyudum. Sor bakalım.', 'I have a secret. I slept on a page in Kemal’s boat. Go on, ask him.']);
   Object.assign(TIPS, {
     energy: ['Enerji', 'Low energy. Hasan Amca’s tea or Ayşe Teyze’s börek restores it, and it refills every morning.'],
     catch: ['Yabani', 'New words are wild. Answer them again later — or study at Nermin’s desk — to calm them.'],
