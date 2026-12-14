@@ -1,8 +1,11 @@
-import os
-exec(open('build.py').read())
-h = open('index.html').read()
-shim = open('shim.js').read() + '\n' + open('tts-shim.js').read() + '\n' + open('account-shim.js').read()  # tts-shim and account-shim wrap the shim's window.claude
-h = h.replace('<script>\n/*', '<script>\n' + shim + '\n</script>\n<script>\n/*', 1) if False else h
+import os, sys
+from build import build, shims, BuildError
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+try:
+    h = build()  # also writes index.html, as before
+    shim = shims()  # shim.js + tts-shim.js + account-shim.js (manifest order); the last two wrap the shim's window.claude
+except BuildError as e:
+    print('build failed:', e, file=sys.stderr); sys.exit(1)
 i = h.index('<script>')
 h = h[:i] + '<script>\n' + shim + '\n</script>\n' + h[i:]
 # share card + app icons (files in dist/public, served by dist/server/server.js); __ORIGIN__ is filled per request by the server
