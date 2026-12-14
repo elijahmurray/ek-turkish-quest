@@ -614,7 +614,7 @@ body.inworld #sheet .sh .xpb,body.inworld #sheet .sh [class*=bar]{background:#ef
 .stars{display:inline-flex;align-items:center;gap:6px;font-size:14px;letter-spacing:0}.stars b{font-family:Figtree,system-ui,sans-serif;font-size:11px;font-weight:800;color:#2a8f7a}
 .stars.s1 b{color:var(--mute2)}
 .rank>b{font-size:24px;width:auto;min-width:52px;padding:0 8px}
-.ruu>b{background:#ffd84a}.ru>b{background:#bfe3a8}.rd>b{background:#efe2cf}.rdd>b{background:#efe2cf}
+.ruu>b{background:#ffd84a}.ru>b{background:#bfe3a8}.rd>b{background:#efe2cf}.rdd>b{background:#efe2cf}.rgrow>b,.recho>b{background:#dcefc9}.rank span small.en{display:block;font-family:var(--ui,inherit);font-weight:600}
 /* wild words */
 .wcard.hide .blk{display:flex;gap:7px;justify-content:center;align-items:flex-end;height:38px}.wcard.hide .blk i{display:block;width:20px;height:4px;background:var(--wood);border-radius:2px}.wcard.hide .blk i.sp{background:none;width:10px}
 .wcard .cwe{display:block;text-align:center;font-size:15px;color:var(--mute2);margin-top:-2px}
@@ -926,15 +926,15 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
 })();
 
 /* Standalone neural voice: when the server offers /api/tts (it sets window.EK_TTS), give the game the same
-   `tts` capability the Claude app provides — speak(text, {language, rate}) and stop(). Any failure (offline,
+   `tts` capability the Claude app provides — speak(text, {language, rate, voice}) and stop(). Any failure (offline,
    credits used up, autoplay blocked) rejects, and the game falls back to the browser's own voice. */
 (function () {
   if (!window.EK_TTS || !window.ekStandaloneBox || !window.claude) return; // only on our standalone server
   const URLS = new Map(), MAXC = 150; // recent lines as object URLs, so replays are instant and free
   let cur = null, coolUntil = 0; // after a 429 (credits used up), use the browser voice for a while
   const stop = () => { if (cur) { const c = cur; cur = null; c.a.pause(); c.done(); } };
-  async function audioUrl(text, lang, rate) {
-    const q = `${window.EK_TTS}?l=${lang}&r=${(Math.round(rate * 20) / 20).toFixed(2)}&t=${encodeURIComponent(text)}`;
+  async function audioUrl(text, lang, rate, voice) {
+    const q = `${window.EK_TTS}?l=${lang}&r=${(Math.round(rate * 20) / 20).toFixed(2)}${voice ? '&v=' + encodeURIComponent(voice) : ''}&t=${encodeURIComponent(text)}`;
     if (URLS.has(q)) { const u = URLS.get(q); URLS.delete(q); URLS.set(q, u); return u; }
     if (Date.now() < coolUntil) throw { code: 'unavailable' };
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000);
@@ -951,7 +951,7 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
       const lang = o.language === 'en' ? 'en' : 'tr', rate = o.rate || 1;
       return new Promise((res, rej) => {
         const me = { a: new Audio(), done: res }; cur = me;
-        audioUrl(String(text).slice(0, 400), lang, rate).then(u => {
+        audioUrl(String(text).slice(0, 400), lang, rate, o.voice).then(u => {
           if (cur !== me) return res(); // stopped or replaced while loading
           me.a.src = u; me.a.onended = () => { if (cur === me) cur = null; res(); };
           me.a.onerror = () => { if (cur === me) cur = null; rej({ code: 'unavailable' }); };
@@ -1728,7 +1728,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 
 </script>
 <script>
-const EK_BUILD = '2026-12-13 23:33 · 85bd5ff*';
+const EK_BUILD = '2026-12-14 01:14 · 1e696c0*';
 {
 const E = EK;
 const $ = s => document.querySelector(s);
@@ -1925,7 +1925,8 @@ function say(text, o = {}) {
       if (!('speechSynthesis' in window)) return res();
       try { const u = new SpeechSynthesisUtterance(text); u.lang = lang === 'tr' ? 'tr-TR' : 'en-US'; u.rate = rate; const v = bestVoice(lang); if (v) u.voice = v; u.onend = u.onerror = () => res(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(res, 12000); } catch (e) { res(); }
     };
-    if (TTS) TTS.speak(text, { language: lang, rate }).then(() => res(), e => { if (gen !== SPGEN) return res(); if (e && e.code === 'not_granted') TTS = null; if (e && ['busy', 'rate_limited', 'viewer_stopped'].includes(e.code)) return res(); fb(); });
+    const voice = lang === 'tr' && typeof voiceFor === 'function' ? voiceFor(o.who) : undefined;
+    if (TTS) TTS.speak(text, { language: lang, rate, voice }).then(() => res(), e => { if (gen !== SPGEN) return res(); if (e && e.code === 'not_granted') TTS = null; if (e && ['busy', 'rate_limited', 'viewer_stopped'].includes(e.code)) return res(); fb(); });
     else fb();
   });
 }
@@ -3305,7 +3306,7 @@ Reply with JSON only: {"goal_met": ${q ? 'true or false' : 'false'}, "english": 
     const rp = v.reply || {};
     if (!last.fix) last.ok = str(v.praise) || 'Understood — that works.';
     last.score = Math.max(1, Math.min(3, Math.round(+v.score || (last.fix ? 2 : 3)))); if (last.fix && last.score > 2) last.score = 2; if (last.copied) last.score = 1; payTurn(last);
-    if (v.english === true || (last.score <= 1 && !last.copied)) { D.pat = (D.pat == null ? 3 : D.pat) - 1; last.lost = 1; sfx('flee'); g.tips = g.tips || {}; if (!g.tips.sabir) { g.tips.sabir = 1; D.patNote = 1; persistGame(); setTimeout(() => sfx('pop'), 450); } }
+    if (v.english === true || (last.score <= 1 && !last.copied && tier() > 0)) { // a brand-new player trying in Turkish never loses patience for a clumsy line D.pat = (D.pat == null ? 3 : D.pat) - 1; last.lost = 1; sfx('flee'); g.tips = g.tips || {}; if (!g.tips.sabir) { g.tips.sabir = 1; D.patNote = 1; persistGame(); setTimeout(() => sfx('pop'), 450); } }
     const id1 = bumpRel(n.id, Math.max(-1, Math.min(2, Math.round(+v.mood || 0)))); if (id1) D.idiom = id1;
     if (str(v.remember)) relNote(n.id, str(v.remember));
     if (q && v.goal_met === true && v.english !== true) { D.grade = ['great', 'good', 'ok'].includes(v.grade) ? v.grade : 'good'; D.outcome = str(v.outcome); if (D.outcome) relNote(n.id, D.outcome); return questWin([str(rp.tr), str(rp.en)]); }
@@ -4238,7 +4239,7 @@ function wdiff(a, b) {
   while (i < n && j < m) { if (la[i] && la[i] === lb[j]) { ka[i] = kb[j] = 1; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
   return { a: A.map((w, k) => ka[k] ? esc(w) : `<mark class="wx">${esc(w)}</mark>`).join(' '), b: B.map((w, k) => kb[k] ? esc(w) : `<mark class="wn">${esc(w)}</mark>`).join(' ') };
 }
-const starsHtml = (s, xp) => s ? `<i class="stars s${s}" title="${['', 'Hard to follow, or copied', 'Understood, with a slip', 'Natural and correct'][s]}">${THUMBS(s)}${xp != null ? `<b>${xp ? '+' + xp + ' XP' : 'hint · 0 XP'}</b>` : ''}</i>` : '';
+const starsHtml = (s, xp) => s ? `<i class="stars s${s}" title="${SCORE_TIP[s]}">${THUMBS(s)}${xp != null ? `<b>${xp ? '+' + xp + ' XP' : 'hint · 0 XP'}</b>` : ''}</i>` : '';
 function meLine(me) {
   const d = me.fix ? wdiff(me.tr, me.fix.better) : null;
   return `<div class="me1"><span>Sen</span><em>${d ? d.a : esc(me.tr)}</em>${myBadge(me)}</div>${me.fix ? `<div class="fix1"><span>✎</span><div><b class="trl">${d.b}</b>${me.fix.note ? `<small>${nt(me.fix.note)}</small>` : ''}</div>${spk(me.fix.better)}</div>` : me.ok ? `<div class="ok1">✓ ${esc(me.ok)}</div>` : ''}`;
@@ -5040,17 +5041,21 @@ if (KB) { let qd = 0; new MutationObserver(() => { if (qd) return; qd = requestA
 
 /* ================= conversation rank: every reply you write earns 1–3 stars; the whole chat gets a letter ================= */
 const myScores = D => (D.msgs || []).filter(m => m.who === 'me' && m.score).map(m => m.score);
+/* lines you said from the reply ideas don't count against you: the rank is only about lines in your own words */
+const ownScores = D => (D.msgs || []).filter(m => m.who === 'me' && m.score && !m.copied).map(m => m.score);
 /* simple and readable: two thumbs up great, one up good, one down shaky, two down rough (pixel icons, never emoji) */
-const THUMB = { uu: ['👍👍', 'Great — like a local'], u: ['👍', 'Good'], d: ['👎', 'Shaky'], dd: ['👎👎', 'Rough — keep at it'] };
+/* never a thumbs-down: a beginner who's trying is doing it right. Low scores read as growth, echoed lines as a nudge. */
+const THUMB = { uu: ['Harika!', 'Like a local'], u: ['Güzel!', 'Good — they understood you'], grow: ['Gelişiyorsun', 'You’re getting there — every try counts'], echo: ['İlk adım', 'Next time, try one line in your own words — even one word counts'] };
 function talkRank(D) {
-  const s = myScores(D); if (!s.length) return '';
+  const s = ownScores(D); if (!s.length) return myScores(D).length ? 'echo' : '';
   const a = s.reduce((x, y) => x + y, 0) / s.length;
-  return a >= 2.7 ? 'uu' : a >= 2 ? 'u' : a >= 1.4 ? 'd' : 'dd';
+  return a >= 2.7 ? 'uu' : a >= 2 ? 'u' : 'grow';
 }
 const rankXP = D => ({ uu: 25, u: 10 })[talkRank(D)] || 0;
 function rankCard(D) {
   const r = talkRank(D); if (!r) return '';
-  return `<div class="rank r${r}"><b>${({ uu: thumbUp(22) + thumbUp(22), u: thumbUp(22), d: thumbDown(22), dd: thumbDown(22) + thumbDown(22) })[r]}</b><div><span>${THUMB[r][1]}</span><small>${myScores(D).length} repl${myScores(D).length > 1 ? 'ies' : 'y'}${rankXP(D) ? ` · +${rankXP(D)} XP bonus` : ''}</small></div></div>`;
+  const icon = ({ uu: thumbUp(22) + thumbUp(22), u: thumbUp(22), grow: sproutIcon(22), echo: sproutIcon(22) })[r], n = ownScores(D).length;
+  return `<div class="rank r${r}"><b>${icon}</b><div><span>${THUMB[r][0]} <small class="en">${THUMB[r][1]}</small></span><small>${n ? `${n} repl${n > 1 ? 'ies' : 'y'} in your own words` : ''}${rankXP(D) ? `${n ? ' · ' : ''}+${rankXP(D)} XP bonus` : ''}</small></div></div>`;
 }
 function byeChat() {
   const D = DLG; if (!D) return;
@@ -5570,12 +5575,16 @@ const SPK_PX = ['...#.....', '..##..#..', '####.#.#.', '####.#.#.', '####.#.#.',
 const MUTE_PX = ['...#.....', '..##.#.#.', '####..#..', '####.#.#.', '####.....', '..##.....', '...#.....'];
 const thumbUp = (s = 14) => pxIcon(THUMB_PX, '#2a7a4f', s);
 const thumbDown = (s = 14) => pxIcon(THUMB_PX, '#c8352a', s, true);
-const THUMBS = s => s === 3 ? thumbUp() + thumbUp() : s === 2 ? thumbUp() : s === 1 ? thumbDown() : '';
+/* a little seedling: "you're growing" — what a beginner sees instead of a thumbs-down (there is no thumbs-down) */
+const SPROUT_PX = ['.##...##.', '####.####', '.###.###.', '...#.#...', '....#....', '....#....', '...###...'];
+const sproutIcon = (s = 14) => pxIcon(SPROUT_PX, '#4f9a3a', s);
+const THUMBS = s => s === 3 ? thumbUp() + thumbUp() : s === 2 ? thumbUp() : s === 1 ? sproutIcon() : '';
+const SCORE_TIP = ['', 'Keep going — every try counts', 'Understood, with a small slip', 'Natural and correct'];
 /* one tidy line for what you said: your words (mistakes in red), and on the right a thumb and the XP it earned */
 function myBadge(me) {
   if (!me.score) return '';
-  const tip = ['', 'Hard to follow, or copied', 'Understood, with a slip', 'Natural and correct'][me.score];
-  return `<span class="mbadge" title="${tip}">${THUMBS(me.score)}${me.xp != null ? `<small>+${me.xp} XP${me.hinted ? ' · hint' : ''}</small>` : ''}</span>`;
+  const tip = me.copied ? 'Said from the ideas — try your own words next' : SCORE_TIP[me.score];
+  return `<span class="mbadge" title="${tip}">${me.copied ? '' : THUMBS(me.score)}${me.xp != null ? `<small>+${me.xp} XP${me.hinted ? ' · hint' : ''}</small>` : ''}</span>`;
 }
 /* patience (sabır): little hourglasses, not hearts, so they never get mixed up with friendship.
    It runs in the background and only shows once it has dropped; the very first drop gets a one-line note. */
@@ -5960,6 +5969,20 @@ document.addEventListener('keydown', e => {
 }, true);
 document.addEventListener('input', e => { if (e.target && (e.target.id === 'mName' || e.target.id === 'mFrom')) meetDraft(); });
 
+/* ---- voices: each villager speaks with their own neural voice (Google Chirp 3 HD names; the server allowlists them).
+   Whoever you're talking to (DLG.n) voices the line; your own reply ideas use a voice that matches your gender. ---- */
+const NPC_VOICE = {
+  ayse: 'Sulafat', hatice: 'Gacrux', fadime: 'Vindemiatrix', fatma: 'Kore', nur: 'Despina', zeynep: 'Laomedeia', selin: 'Erinome', gul: 'Autonoe',
+  muhtar: 'Charon', necati: 'Algenib', hasan: 'Rasalgethi', mehmet: 'Orus', selim: 'Sadaltager', nuri: 'Schedar', erol: 'Puck', erol2: 'Puck',
+  huseyin: 'Alnilam', ali: 'Achird', kemal: 'Algieba', cem: 'Iapetus', burak: 'Fenrir', can: 'Zubenelgenubi', mert: 'Sadachbia', emre: 'Umbriel',
+  kenan: 'Algieba', yusuf: 'Enceladus',
+};
+function voiceFor(who) {
+  if (who === 'me') { const g = game(); return g.gender === 'm' ? 'Iapetus' : g.gender === 'f' ? 'Leda' : undefined; }
+  const n = who && NPC[who] ? NPC[who] : DLG && DLG.n; // the person you're talking to; narration and drills keep the default voice
+  return n && NPC_VOICE[n.id] || undefined;
+}
+
 /* ================= tap any Turkish word for English ================= */
 const FW = { ve: 'and', ama: 'but', fakat: 'but', veya: 'or', ya: 'or / well', bir: 'a, one', çok: 'very, a lot', bu: 'this', şu: 'that', o: 'he, she, it, that', ben: 'I', sen: 'you', biz: 'we', siz: 'you (plural/polite)', onlar: 'they',
   de: 'too, also', da: 'too, also', mi: '(question)', mı: '(question)', mu: '(question)', mü: '(question)', ne: 'what', nasıl: 'how', neden: 'why', niye: 'why', nerede: 'where', nereye: 'where to', kim: 'who', kaç: 'how many', hangi: 'which',
@@ -6095,7 +6118,7 @@ window.addEventListener('scroll', closeGloss, true);
 
 /* ---------------- events ---------------- */
 document.addEventListener('click', e => {
-  const sp = e.target.closest('[data-say]'); if (sp) { say(sp.dataset.say, { lang: sp.dataset.lang }); return; }
+  const sp = e.target.closest('[data-say]'); if (sp) { say(sp.dataset.say, { lang: sp.dataset.lang, who: sp.closest('.opts') ? 'me' : undefined }); return; }
   const tab = e.target.closest('[data-tab]');
   if (tab) { if (tab.dataset.tab === 'rules') RULEV = null; if (location.hash === '#' + tab.dataset.tab) { e.preventDefault(); setView(tab.dataset.tab); } return; }
   const t = e.target.closest('[data-act]'); if (!t) return;

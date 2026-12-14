@@ -69,3 +69,17 @@ document.addEventListener('keydown', e => {
   else if (e.target.id === 'mFrom') { e.preventDefault(); meetDone(); }
 }, true);
 document.addEventListener('input', e => { if (e.target && (e.target.id === 'mName' || e.target.id === 'mFrom')) meetDraft(); });
+
+/* ---- voices: each villager speaks with their own neural voice (Google Chirp 3 HD names; the server allowlists them).
+   Whoever you're talking to (DLG.n) voices the line; your own reply ideas use a voice that matches your gender. ---- */
+const NPC_VOICE = {
+  ayse: 'Sulafat', hatice: 'Gacrux', fadime: 'Vindemiatrix', fatma: 'Kore', nur: 'Despina', zeynep: 'Laomedeia', selin: 'Erinome', gul: 'Autonoe',
+  muhtar: 'Charon', necati: 'Algenib', hasan: 'Rasalgethi', mehmet: 'Orus', selim: 'Sadaltager', nuri: 'Schedar', erol: 'Puck', erol2: 'Puck',
+  huseyin: 'Alnilam', ali: 'Achird', kemal: 'Algieba', cem: 'Iapetus', burak: 'Fenrir', can: 'Zubenelgenubi', mert: 'Sadachbia', emre: 'Umbriel',
+  kenan: 'Algieba', yusuf: 'Enceladus',
+};
+function voiceFor(who) {
+  if (who === 'me') { const g = game(); return g.gender === 'm' ? 'Iapetus' : g.gender === 'f' ? 'Leda' : undefined; }
+  const n = who && NPC[who] ? NPC[who] : DLG && DLG.n; // the person you're talking to; narration and drills keep the default voice
+  return n && NPC_VOICE[n.id] || undefined;
+}

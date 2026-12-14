@@ -194,7 +194,8 @@ function say(text, o = {}) {
       if (!('speechSynthesis' in window)) return res();
       try { const u = new SpeechSynthesisUtterance(text); u.lang = lang === 'tr' ? 'tr-TR' : 'en-US'; u.rate = rate; const v = bestVoice(lang); if (v) u.voice = v; u.onend = u.onerror = () => res(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(res, 12000); } catch (e) { res(); }
     };
-    if (TTS) TTS.speak(text, { language: lang, rate }).then(() => res(), e => { if (gen !== SPGEN) return res(); if (e && e.code === 'not_granted') TTS = null; if (e && ['busy', 'rate_limited', 'viewer_stopped'].includes(e.code)) return res(); fb(); });
+    const voice = lang === 'tr' && typeof voiceFor === 'function' ? voiceFor(o.who) : undefined;
+    if (TTS) TTS.speak(text, { language: lang, rate, voice }).then(() => res(), e => { if (gen !== SPGEN) return res(); if (e && e.code === 'not_granted') TTS = null; if (e && ['busy', 'rate_limited', 'viewer_stopped'].includes(e.code)) return res(); fb(); });
     else fb();
   });
 }
@@ -884,7 +885,7 @@ function vMe() {
 /*__GAME__*/
 /* ---------------- events ---------------- */
 document.addEventListener('click', e => {
-  const sp = e.target.closest('[data-say]'); if (sp) { say(sp.dataset.say, { lang: sp.dataset.lang }); return; }
+  const sp = e.target.closest('[data-say]'); if (sp) { say(sp.dataset.say, { lang: sp.dataset.lang, who: sp.closest('.opts') ? 'me' : undefined }); return; }
   const tab = e.target.closest('[data-tab]');
   if (tab) { if (tab.dataset.tab === 'rules') RULEV = null; if (location.hash === '#' + tab.dataset.tab) { e.preventDefault(); setView(tab.dataset.tab); } return; }
   const t = e.target.closest('[data-act]'); if (!t) return;

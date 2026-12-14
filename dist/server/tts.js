@@ -16,6 +16,11 @@ let SA = null; try { if (E.GOOGLE_TTS_CREDENTIALS) SA = JSON.parse(E.GOOGLE_TTS_
 const UPSTREAM = E.EK_TTS_UPSTREAM_URL || 'https://texttospeech.googleapis.com/v1/text:synthesize';
 const TOKEN_URL = E.EK_TTS_TOKEN_URL || 'https://oauth2.googleapis.com/token';
 const VOICE = { tr: E.EK_TTS_VOICE_TR || 'tr-TR-Chirp3-HD-Aoede', en: E.EK_TTS_VOICE_EN || 'en-US-Chirp3-HD-Aoede' };
+// Per-character voices: the client may ask for one Chirp 3 HD voice by its short name (?v=Charon). Only these
+// names are accepted, so the request can't pick an arbitrary (pricier) voice model.
+const CHIRP = new Set(['Achernar', 'Aoede', 'Autonoe', 'Callirrhoe', 'Despina', 'Erinome', 'Gacrux', 'Kore', 'Laomedeia', 'Leda', 'Pulcherrima', 'Sulafat', 'Vindemiatrix', 'Zephyr',
+  'Achird', 'Algenib', 'Algieba', 'Alnilam', 'Charon', 'Enceladus', 'Fenrir', 'Iapetus', 'Orus', 'Puck', 'Rasalgethi', 'Sadachbia', 'Sadaltager', 'Schedar', 'Umbriel', 'Zubenelgenubi']);
+const voiceName = (lang, v) => CHIRP.has(v) && /-Chirp3-HD-/.test(VOICE[lang]) ? VOICE[lang].replace(/-Chirp3-HD-.*/, '-Chirp3-HD-' + v) : VOICE[lang];
 const PRICE = +(E.EK_TTS_PRICE_PER_MCHARS || 30), MAXLEN = 400;
 const PER_HOUR = +(E.EK_TTS_PER_HOUR || 300); // new (uncached) lines per IP per hour; cached lines don't count
 const CACHE_MAX = +(E.EK_TTS_CACHE_MB || 64) * 1e6, DIR = E.EK_TTS_CACHE_DIR || '';
@@ -43,10 +48,10 @@ async function token() {
   tok = { v: j.access_token, exp: now + (j.expires_in || 3600) }; return tok.v;
 }
 
-async function synth(text, lang, rate) {
+async function synth(text, lang, rate, name) {
   const headers = { 'content-type': 'application/json' };
   if (API_KEY) headers['x-goog-api-key'] = API_KEY; else headers.authorization = 'Bearer ' + await token();
-  const r = await fetch(UPSTREAM, { method: 'POST', headers, body: JSON.stringify({ input: { text }, voice: { languageCode: lang === 'tr' ? 'tr-TR' : 'en-US', name: VOICE[lang] }, audioConfig: { audioEncoding: 'MP3', speakingRate: rate } }) });
+  const r = await fetch(UPSTREAM, { method: 'POST', headers, body: JSON.stringify({ input: { text }, voice: { languageCode: lang === 'tr' ? 'tr-TR' : 'en-US', name }, audioConfig: { audioEncoding: 'MP3', speakingRate: rate } }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.audioContent) { const e = new Error('tts ' + r.status + ' ' + JSON.stringify(j.error || j).slice(0, 200)); e.billed = false; throw e; }
   return Buffer.from(j.audioContent, 'base64');
@@ -59,9 +64,10 @@ module.exports = function makeTts({ tryReserve, settle, ipOf }) {
     const u = new URL(req.url, 'http://x'), lang = u.searchParams.get('l') === 'en' ? 'en' : 'tr';
     const text = (u.searchParams.get('t') || '').replace(/\s+/g, ' ').trim();
     const rate = Math.round(Math.min(1.5, Math.max(.5, +u.searchParams.get('r') || 1)) * 20) / 20; // few distinct rates = better cache hits
+    const name = voiceName(lang, u.searchParams.get('v') || '');
     if (!text) return send(res, 400, { error: 'no text' });
     if (text.length > MAXLEN) return send(res, 413, { error: 'too long' });
-    const k = crypto.createHash('sha1').update(VOICE[lang] + '|' + rate + '|' + text).digest('hex');
+    const k = crypto.createHash('sha1').update(name + '|' + rate + '|' + text).digest('hex');
     const ok = buf => { res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': buf.length, 'cache-control': 'public, max-age=31536000, immutable' }); res.end(buf); };
     const c = fromCache(k); if (c) return ok(c);
     let job = inflight.get(k);
@@ -75,7 +81,7 @@ module.exports = function makeTts({ tryReserve, settle, ipOf }) {
       if (job) settle(hold, 0);
       else {
         h.push(now); hits.set(ip, h);
-        job = synth(text, lang, rate).then(buf => { settle(hold, usd); remember(k, buf); if (DIR) fs.writeFile(path.join(DIR, k + '.mp3'), buf, () => {}); return buf; },
+        job = synth(text, lang, rate, name).then(buf => { settle(hold, usd); remember(k, buf); if (DIR) fs.writeFile(path.join(DIR, k + '.mp3'), buf, () => {}); return buf; },
           e => { settle(hold, e.billed === false ? 0 : usd); throw e; }).finally(() => inflight.delete(k));
         inflight.set(k, job);
       }
