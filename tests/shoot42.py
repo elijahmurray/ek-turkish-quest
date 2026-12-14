@@ -40,7 +40,7 @@ async def main():
         await pg.wait_for_timeout(600)
         if await kind() == 'morning': errs.append('morning card on the first session')
         await ev("openNpc(NPC.ayse)"); await pg.wait_for_timeout(400)
-        await pg.click('[data-act=g-meetg][data-v=f]'); await pg.click('[data-act=g-meetl][data-v=some]'); await pg.click('[data-act=g-meet]'); await pg.wait_for_timeout(500)
+        assert await pg.evaluate(E("DLG && DLG.hello && DLG.hello.stage")) == 'who', 'Ayşe asks who you are in the conversation (no meet card)'; await pg.evaluate(E("game().gender='f'; setStart('some'); persistGame()")); await pg.wait_for_timeout(500)
         await ev("closeDlg(); const g=game(); g.career='ent'; g.name='Eli'; g.pouch=5; g.tips={grass:1,sparkle:1,talk:1,catch:1,menu:1,pouch:1}; W.noWander=1; persistGame(); addXP(5)")
         # five words caught and calmed once: tomorrow they're restless
         await ev("['su','kum','çam','domates','zeytin'].forEach(w => { catchWord(w,'spot'); record('z:'+w, zUnit('z:'+w), 'good'); }); persistGame(); saveLocal()")
@@ -123,8 +123,8 @@ async def main():
         st = json.loads(await ev("JSON.stringify({chips: document.querySelectorAll('#dlg .chs .ch').length, input: !!$('#gIn'), err: DLG.err})")); print('ideas', st)
         if not st['chips'] or st['input']: errs.append('reply ideas path not shown ' + str(st))
         await pg.screenshot(path='shots/l42-ideas.png')
-        right = await ev("DLG.opts.findIndex(o => DLG.q.opts.find(x => x[2] && x[0] === o.tr))")
-        await pg.click(f'#dlg .chs .ch >> nth={right}'); await pg.wait_for_timeout(1200)
+        # Ayşe's first talk offline: the "Benim adım ___." fill-in finishes it without the AI
+        await pg.click('#dlg [data-act=g-hfill]'); await pg.fill('#hName', 'Eli'); await pg.click('[data-act=g-hsay]'); await pg.wait_for_timeout(1200)
         print('offline win', await kind(), await ev("game().q.q1"))
         if await ev("game().q.q1") != 'done': errs.append('offline reply ideas did not finish the quest')
         await ev("window.__MODE = ''; AIREST = 0; closeDlg()")

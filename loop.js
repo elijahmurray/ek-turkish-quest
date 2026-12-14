@@ -172,7 +172,7 @@ function dlgMorning(D) {
     switch (a) {
       case 'g-morn': sfx('close'); closeDlg(); return;
       case 'g-offtrain': sfx('select'); trainStart(); return;
-      case 'g-offideas': { const D = DLG; if (!D) return; AIREST = aiResetAt().getTime(); D.offline = 1; D.err = ''; D.errOut = 0; D.ideas = 1; if (D.q && D.q.opts) D.opts = D.q.opts.map(o => ({ tr: o[0], en: o[1] })); sfx('select'); dlgRender(); return; }
+      case 'g-offideas': { const D = DLG; if (!D) return; AIREST = aiResetAt().getTime(); D.offline = 1; D.err = ''; D.errOut = 0; D.ideas = 1; if (D.hello) D.opts = [fillChip(D.hello.stage === 'from' ? 'from' : 'who')]; else if (D.q && D.q.opts) D.opts = D.q.opts.map(o => ({ tr: o[0], en: o[1] })); sfx('select'); dlgRender(); return; }
     }
     return ga0(a, t);
   };

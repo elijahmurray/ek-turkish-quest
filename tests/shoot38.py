@@ -24,7 +24,8 @@ async def main():
         await pg.evaluate(E("closeDlg(); openNpc(NPC.ayse)")); await pg.wait_for_timeout(400)
         print('ayse notes', await pg.evaluate(E("($('#dlg .qnotes')||{}).textContent")))
         await pg.screenshot(path='shots/v-ayse.png')
-        # english costs hearts
+        # english costs hearts (not in Ayşe's first talk, which is the onboarding and never runs out: use the bakery)
+        await pg.evaluate(E("closeDlg(); const g=game(); g.q.q1='done'; g.given.q2=1; persistGame(); openNpc(NPC.mehmet)")); await pg.wait_for_timeout(400)
         for t in ['hello my name is elijah','hello please','hello bread']:
             await pg.fill('#gIn', t); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1300)
             print('pat', await pg.evaluate(E("DLG.pat + ' ended ' + !!DLG.ended + ' out ' + !!DLG.out")))

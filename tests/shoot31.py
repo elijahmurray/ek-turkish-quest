@@ -16,7 +16,7 @@ async def main():
         await pg.click('[data-act=g-ipage]'); await pg.wait_for_timeout(200); await pg.click('[data-act=g-ipage]'); await pg.wait_for_timeout(200); await pg.click('[data-act=g-intro]'); await pg.wait_for_timeout(700)
         print('after intro', await pg.evaluate(E("DLG && DLG.kind")))
         await pg.screenshot(path='shots/y-who.png')
-        await pg.evaluate(E("openNpc(NPC.ayse)")); await pg.wait_for_timeout(400); await pg.click('[data-act=g-meetg][data-v=f]'); await pg.click('[data-act=g-meetl][data-v=some]'); await pg.click('[data-act=g-meet]'); await pg.wait_for_timeout(600)
+        await pg.evaluate(E("openNpc(NPC.ayse)")); await pg.wait_for_timeout(400); assert await pg.evaluate(E("DLG && DLG.hello && DLG.hello.stage")) == 'who', 'Ayşe asks who you are in the conversation (no meet card)'; await pg.evaluate(E("game().gender='f'; setStart('some'); persistGame()")); await pg.wait_for_timeout(600)
         print('then', await pg.evaluate(E("DLG && DLG.kind + ' gender:' + game().gender + ' id:' + myId()")))
         await pg.evaluate(E("closeDlg(); game().career='ent'; persistGame()")); await pg.wait_for_timeout(600)
         for i in range(6):

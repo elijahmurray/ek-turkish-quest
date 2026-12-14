@@ -54,7 +54,7 @@ async def main():
         await pg.click('[data-act=g-ipage]'); await pg.wait_for_timeout(200); await pg.click('[data-act=g-ipage]'); await pg.wait_for_timeout(200); await pg.click('[data-act=g-intro]'); await pg.wait_for_timeout(700)
         check(not await ev(pg, "DLG && DLG.kind"), 'no setup screen after the letter: dropped straight into the village')
         await ev(pg, "openNpc(NPC.ayse)"); await pg.wait_for_timeout(300)
-        check(await ev(pg, "DLG && DLG.kind") == 'meet' and await pg.query_selector('#mName') is not None, 'first talk asks who you are')
+        check(await ev(pg, "DLG && DLG.hello && DLG.hello.stage") == 'who' and await pg.query_selector('#mName') is None, 'first talk: Ayşe asks who you are in the conversation, no form')
         await ev(pg, "closeDlg()"); await pg.wait_for_timeout(200)
         q1 = await ev(pg, "QMAP.q1.opts[0][0] + ' | ' + QMAP.q1.win[0]"); print('q1 no name', q1)
         check('Elijah' not in q1 and 'Miami' not in q1 and q1 == 'Merhaba! Çok uzaktan geliyorum. | Ne güzel! Hoş geldin. Evimiz senin evin.', 'no name yet: q1 needs no name')
@@ -73,13 +73,13 @@ async def main():
         g = json.loads(await ev(pg, "JSON.stringify({n: game().name, f: game().from, k: DLG && DLG.kind, then: window.__then})")); print(g)
         check(g['n'] == 'Deniz' and g['f'] == 'Paris' and g['then'] == 1, 'Enter saves name and home and runs the callback')
         q1 = await ev(pg, "QMAP.q1.opts[0][0] + ' | ' + QMAP.q1.win[0] + ' | ' + QMAP.q1.learn[1][0]"); print('q1', q1)
-        check(q1 == 'Ben Deniz. Paris’ten geliyorum. | Ne güzel! Hoş geldin Deniz. Evimiz senin evin. | Paris’ten geliyorum.', 'q1 uses the name and Paris’ten (buffer t)')
+        check(q1 == 'Benim adım Deniz. Paris’ten geliyorum. | Ne güzel! Hoş geldin Deniz. Evimiz senin evin. | Paris’ten geliyorum.', 'q1 uses the name and Paris’ten (buffer t)')
         boss = await ev(pg, "BOSS2[0][2][0] + ' | ' + BOSS2[1][2][0]"); print('boss', boss)
         check(boss == 'Benim adım Deniz. | Paris’ten geliyorum.' and await ev(pg, "bossSet().length") == 7, 'boss asks and expects the player’s name and home')
         for city, want in [('Berlin', 'Berlin’den'), ('Miami', 'Miami’den'), ('New York', 'New York’tan'), ('Tokyo', 'Tokyo’dan')]:
             got = await ev(pg, f"fromAbl({json.dumps(city)})"); check(got == want, f'ablative {city} -> {got}')
         await ev(pg, "setPlayerName('Deniz', '')")
-        check(await ev(pg, "QMAP.q1.opts[0][0]") == 'Ben Deniz. Çok uzaktan geliyorum.' and await ev(pg, "game().from") is None, 'setPlayerName with no home: a line with no suffix')
+        check(await ev(pg, "QMAP.q1.opts[0][0]") == 'Benim adım Deniz. Çok uzaktan geliyorum.' and await ev(pg, "game().from") is None, 'setPlayerName with no home: a line with no suffix')
         check(await ev(pg, "setPlayerName('  ', 'X')") is False, 'setPlayerName ignores an empty name')
         await ev(pg, "setPlayerName('Deniz', 'Paris')")
         # tap path: type, then Tamam
@@ -93,7 +93,7 @@ async def main():
         await ev(pg, "bossType('benim adim deniz')"); await pg.wait_for_timeout(300)
         check(await ev(pg, "DLG.cur.q + ' ' + DLG.phase + ' ' + (DLG.pick === 'Benim adım Deniz.') + ' ' + DLG.hearts") == 'Adınız ne? hit true 3', 'boss accepts “benim adim deniz” for Adınız ne?')
         await ev(pg, "closeDlg()"); await pg.reload(); await pg.wait_for_timeout(1400)
-        check(await ev(pg, "game().name + ' | ' + QMAP.q1.opts[0][0]") == 'Deniz | Ben Deniz. Paris’ten geliyorum.', 'name survives a reload and is applied to q1')
+        check(await ev(pg, "game().name + ' | ' + QMAP.q1.opts[0][0]") == 'Deniz | Benim adım Deniz. Paris’ten geliyorum.', 'name survives a reload and is applied to q1')
         await ctx.close()
 
         # (b) a cloud save with progress plus a fresh, newer local save: the cloud progress wins
@@ -108,7 +108,7 @@ async def main():
         check(st['x'] == 5 and st['y'] == 7 and st['map'] == 'village', 'world starts at the cloud save position')
         sets = json.loads(await ev(pg, "JSON.stringify(window.__SETS.filter(s => s[0] === 'settings').map(s => s[1].game && s[1].game.q))"))
         check(all(q and q.get('q3') == 'done' for q in sets), 'nothing pushed the fresh save over the cloud (%d settings writes)' % len(sets))
-        check(await ev(pg, "QMAP.q1.opts[0][0]") == 'Ben Deniz. Berlin’den geliyorum.', 'identity comes from the cloud save')
+        check(await ev(pg, "QMAP.q1.opts[0][0]") == 'Benim adım Deniz. Berlin’den geliyorum.', 'identity comes from the cloud save')
         await ctx.close()
 
         # a local save with intro but less progress, newer than the cloud: still the cloud wins

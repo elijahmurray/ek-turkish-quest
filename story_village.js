@@ -70,7 +70,7 @@
   Object.assign(Q('q1'), {
     goal: 'Ayşe Teyze asks your name and where you’re from. Tell her.',
     success: 'the learner said their name and where they are from (any place, or "far away")',
-    open: ['Hoş geldin, evladım! Ben Ayşe. Adın ne? Nerelisin?', 'Welcome, dear! I’m Ayşe. What’s your name? Where are you from?'],
+    open: ['Aa, misafirim geldi! Hoş geldin, evladım. Ben Ayşe. Adın ne? Nerelisin?', 'Oh, my guest is here! Welcome, dear. I’m Ayşe. What’s your name? Where are you from?'],
     nudge: ['Ay, ne güzel! Peki, adın ne? Nerelisin?', 'Oh, how nice! But what’s your name? Where are you from?'],
   });
   /* “Hoş bulduk” is the right answer to “Hoş geldin”, so it can't be a wrong option (C12) */
@@ -80,10 +80,10 @@
   Q('q1').learn[2] = ['Evimiz senin evin.', 'Our home is your home.'];
 
   Object.assign(Q('q2'), {
-    give: ['Bu akşam sofra senin için! Ama ekmek bitti. Mehmet Usta’dan iki ekmek alır mısın?', 'Tonight the table is set for you! But we’re out of bread. Could you get two loaves from Mehmet Usta?'],
-    accept: ['Tabii, hemen!', 'Sure, right away!'],
-    goal: 'Buy two loaves at the bakery and ask how much they are.',
-    success: 'the learner asked for two loaves of bread (iki ekmek) and asked the price (ne kadar) or paid',
+    give: ['Kesen hazır! Bahçede, yolda kelimeler var. Birkaç tane topla, sonra fırına uğra: akşam sofrası için ekmek lazım.', 'Your pouch is ready! There are words in the garden and along the lane. Catch a few, then stop by the bakery: we need bread for tonight’s dinner.'],
+    accept: ['Tamam, hemen!', 'Okay, right away!'],
+    goal: 'Buy bread at the bakery for Ayşe’s dinner. Even just “ekmek” works.',
+    success: 'the learner asked for bread: just the word "ekmek" or "iki ekmek" counts (a price question is a bonus, not required)',
     open: ['Buyurun! Sıcak sıcak ekmek var. Ne istersiniz?', 'Come in! Bread, hot from the oven. What would you like?'],
     opts: [['İki ekmek, lütfen. Ne kadar?', 'Two loaves, please. How much?', 1], ['Bir çay, lütfen.', 'A tea, please.', 0], ['Merhaba!', 'Hello!', 0]],
     win: ['İki ekmek, otuz lira. Buyurun, sıcak sıcak! Ayşe Teyze’ye selam söyleyin.', 'Two loaves, thirty lira. Here you are, piping hot! My regards to Ayşe Teyze.'],
@@ -408,7 +408,7 @@
     busy: ['Kusura bakma, şimdi işim var. Sonra konuşalım!', 'Sorry, I’m busy right now. Let’s talk later!'],
     bye: ['Güle güle! Yine gel.', 'Bye! Come again.'],
     gate: ['Şimdi olmaz. Biraz sonra gel, olur mu?', 'Not right now. Come back a bit later, okay?'],
-    meet: ['Hoş geldin! Önce bir tanışalım.', 'Welcome! First, let’s get to know each other.'],
+    meet: ['Hoş geldin! Sen Ayşe Teyze’nin misafiri olmalısın. Evi şurada, kırmızı çatılı.', 'Welcome! You must be Ayşe Teyze’s guest. Her house is just over there, with the red roof.'],
     point: ['Bunu {kim} bilir. Ona sor!', 'Ask {kim} — they’ll know.'],
   } });
   Object.assign(VLINES, {
@@ -420,47 +420,47 @@
     muhtar: { busy: ['Kusura bakmayın, şimdi işim var. Sonra konuşalım.', 'I’m sorry, I’m busy just now. Let’s talk later.'],
       bye: ['Güle güle. Yine buyurun.', 'Goodbye. Do come again.'],
       gate: ['Henüz erken. Biraz sonra buyurun.', 'It’s a little early. Please come back later.'],
-      meet: ['Hoş geldiniz! Ben Muhtar Rıza. Kendinizi tanıtır mısınız?', 'Welcome! I’m Muhtar Rıza. Would you introduce yourself?'],
+      meet: ['Hoş geldiniz! Ben Muhtar Rıza. Siz Ayşe Hanım’ın misafiri olmalısınız. Evi şurada, kırmızı çatılı.', 'Welcome! I’m Muhtar Rıza. You must be Ayşe Hanım’s guest. Her house is just there, with the red roof.'],
       point: ['Bunu {kim} bilir. Ona sorun.', 'Ask {kim}, please. They’ll know.'] },
     erol: { busy: ['Kardeşim, geç kaldım! Sonra konuşuruz!', 'Mate, I’m late! We’ll talk later!'],
       bye: ['Hadi, görüşürüz kardeşim!', 'Right, see you, mate!'],
       gate: ['Sabır, sabır, kardeşim! Daha erken.', 'Patience, patience, mate! It’s still early.'],
-      meet: ['Hoş geldin, kardeşim! Ben Erol. Sen kimsin bakalım?', 'Welcome, mate! I’m Erol. So who are you?'],
+      meet: ['Hoş geldin, kardeşim! Ben Erol. Ayşe Teyze’nin misafiri sen misin? Hadi, seni bekliyor. Kırmızı çatılı ev!', 'Welcome, mate! I’m Erol. Are you Ayşe Teyze’s guest? Go on, she’s waiting for you. The red-roofed house!'],
       point: ['Bunu {kim} bilir, kardeşim!', '{kim} knows that one, mate!'] },
     mehmet: { busy: ['Kusura bakmayın, fırın dolu! Sonra gelin.', 'Sorry, the oven’s full! Come back later.'],
       bye: ['Güle güle! Yarın ekmek yine taze!', 'Bye! The bread’s fresh again tomorrow!'],
       gate: ['Daha erken. Ekmek bile hazır değil!', 'It’s too early. Even the bread isn’t ready!'],
-      meet: ['Buyurun! Yeni bir yüz… Önce bir tanışalım.', 'Come in! A new face… Let’s get acquainted first.'],
+      meet: ['Buyurun! Yeni bir yüz… Ayşe Teyze’nin misafiri siz misiniz? Sizi bekliyor. Kırmızı çatılı ev.', 'Come in! A new face… Are you Ayşe Teyze’s guest? She’s expecting you. The red-roofed house.'],
       point: ['Ben ekmekten anlarım. Bunu {kim} bilir.', 'I know bread. {kim} knows that one.'] },
     hasan: { busy: ['Biraz yoruldum, evlat. Sonra yine otur.', 'I’m a bit tired, kid. Come and sit again later.'],
       bye: ['Güle güle, evlat. Çay hep burada.', 'Bye, kid. The tea is always here.'],
       gate: ['Acele etme, evlat. Önce bir çay iç.', 'Don’t rush, kid. Have a tea first.'],
-      meet: ['Hoş geldin, evlat! Otur, otur. Kimsin sen?', 'Welcome, kid! Sit, sit. Who are you, then?'],
+      meet: ['Hoş geldin, evlat! Sen Ayşe’nin misafirisin, değil mi? Önce ona git, sonra çaya gel.', 'Welcome, kid! You’re Ayşe’s guest, aren’t you? Go to her first, then come for tea.'],
       point: ['Bunu {kim} bilir, evlat. Ona sor.', '{kim} knows that one, kid. Ask.'] },
     huseyin: { busy: ['Kusura bakmayın, müşteri var. Sonra konuşalım.', 'Sorry, I’ve got a customer. Let’s talk later.'],
       bye: ['Güle güle! Yine bekleriz.', 'Bye! Come again.'],
       gate: ['Bu biraz erken. Sonra uğrayın.', 'That’s a bit early. Drop by later.'],
-      meet: ['Buyurun, hoş geldiniz! Yeni misiniz? Bir tanışalım.', 'Come in, welcome! Are you new? Let’s get acquainted.'],
+      meet: ['Buyurun, hoş geldiniz! Ayşe Teyze’nin misafiri siz misiniz? Evi şurada, kırmızı çatılı.', 'Come in, welcome! Are you Ayşe Teyze’s guest? Her house is just there, with the red roof.'],
       point: ['O bende yok. {kim} bilir.', 'I don’t have that one. {kim} will know.'] },
     ali: { busy: ['Maç var, {abi}! Sonra konuşuruz!', 'There’s a match on! Talk later!'],
       bye: ['Hadi bay bay, {abi}!', 'Bye-bye!'],
       gate: ['Şimdi maç var, {abi}! Sonra gel, oynarız!', 'There’s a match on now! Come back later and we’ll play!'],
-      meet: ['Sen kimsin? Yeni misin? Adın ne?', 'Who are you? Are you new? What’s your name?'],
+      meet: ['Sen Ayşe Teyze’nin misafiri misin? Seni bekliyor! Kırmızı çatılı ev, hadi!', 'Are you Ayşe Teyze’s guest? She’s waiting for you! The red-roofed house, go on!'],
       point: ['Ben bilmem, {abi}. {kim} bilir!', 'Dunno! {kim} knows!'] },
     kemal: { busy: ['Balık geldi, balık! Sonra konuşuruz!', 'A fish is biting! Talk later!'],
       bye: ['Hadi eyvallah! Yine gel.', 'Cheers, then! Come again.'],
       gate: ['Boş ver, acele etme. Sonra gel.', 'Never mind, no rush. Come back later.'],
-      meet: ['Hayırdır? Yeni misin buralarda? Otur bakalım.', 'What’s up? New around here? Have a seat.'],
+      meet: ['Hayırdır? Ha, Ayşe Teyze’nin misafiri sensin! Önce ona uğra, kırmızı çatılı ev.', 'What’s up? Oh, you’re Ayşe Teyze’s guest! Drop by hers first: the red-roofed house.'],
       point: ['Ben balıktan anlarım. Bunu {kim} bilir.', 'I know fish. {kim} knows that one.'] },
     fadime: { busy: ['Tavuklar kaçtı, kuzum! Sonra gel.', 'The hens got out, dear! Come back later.'],
       bye: ['Güle güle, yavrum. Yine gel, aç kalma!', 'Bye, sweetheart. Come again — don’t go hungry!'],
       gate: ['Sabır, yavrum. Her şeyin bir vakti var.', 'Patience, sweetheart. Everything has its time.'],
-      meet: ['Gel yavrum, gel! Kimsin sen bakayım?', 'Come, sweetheart, come! Let me see, who are you?'],
+      meet: ['Gel yavrum, gel! Sen Ayşe’nin misafirisin, değil mi? Önce ona uğra, yavrum.', 'Come, sweetheart, come! You’re Ayşe’s guest, aren’t you? Drop by hers first, sweetheart.'],
       point: ['Bunu {kim} bilir, kuzum.', '{kim} knows that one, dear.'] },
     yusuf: { busy: ['Şey… arılar huzursuz. Sonra… gelir misiniz?', 'Um… the bees are restless. Could you… come back later?'],
       bye: ['İyi günler… Yine gelin.', 'Have a nice day… Come again.'],
       gate: ['Şey… biraz erken. Sonra… olur mu?', 'Um… it’s a bit early. Later… okay?'],
-      meet: ['Merhaba… Ben Yusuf. Siz… yeni misiniz?', 'Hi… I’m Yusuf. Are you… new here?'],
+      meet: ['Merhaba… Ben Yusuf. Siz… Ayşe Teyze’nin misafiri misiniz? Evi… şurada.', 'Hi… I’m Yusuf. Are you… Ayşe Teyze’s guest? Her house is… over there.'],
       point: ['Bilmiyorum… ama {kim} bilir.', 'I don’t know… but {kim} does.'] },
   });
   /* the shared lines today's engine reads (game.js:585–586); arrays are const but their contents aren't */
@@ -636,12 +636,10 @@
     ['Seni seven babaannen, Nermin', 'With love, your grandmother, Nermin']);
   const cut = id => STORY.find(s => s.id === id);
   cut('pouch').pages = [
-    ['n', 'Bir dakika… Bu nazar… Nermin’in nazarı!', 'Wait a minute… This nazar… it’s Nermin’s!'],
-    ['n', 'Sen Nermin’in torunusun, değil mi? Gözlerin onun gözleri.', 'You’re Nermin’s grandchild, aren’t you? You have her eyes.'],
-    ['n', 'Nermin bu köyün masalcısıydı. Bana okumayı o öğretti.', 'Nermin was this village’s storyteller. She taught me to read.'],
-    ['n', 'Sevdiği her kelimeyi kitabına yazardı. Geçen yaz fırtınada sayfalar uçtu.', 'Every word she loved, she wrote in her book. Last summer, in the storm, the pages flew away.'],
-    ['n', 'Al, bu onun kesesi. Kelimeleri bununla toplardı. Artık senin.', 'Here. This is her pouch. She gathered her words in it. It’s yours now.'],
-    ['nar', 'You got <b>Nermin’s pouch</b>! It holds <b>5 wild words</b>. Words hide in tall grass, under rocks, in pots and bushes. Search them, then catch what jumps out.'] ];
+    /* one scene with q1 and the q2 hand-off (game18.js flowAfterQ1): kept to three pages */
+    ['n', 'Bir dakika… Bu nazar… Nermin’in nazarı! Sen onun torunusun, değil mi? Gözlerin onun gözleri.', 'Wait a minute… This nazar… it’s Nermin’s! You’re her grandchild, aren’t you? You have her eyes.'],
+    ['n', 'Nermin her kelimeyi kitabına yazardı. Fırtınada sayfalar uçtu. Al, bu onun kesesi. Artık senin.', 'Nermin wrote every word in her book. In the storm, the pages flew away. Here, this is her pouch. It’s yours now.'],
+    ['nar', 'You got <b>Nermin’s pouch</b>! It holds <b>5 wild words</b>. Words hide in tall grass, pots and bushes: walk through, then catch what jumps out.'] ];
   cut('tame').pages = [
     ['n', 'Demek Nermin’in torunusun… Aynı sırada otururduk.', 'So you’re Nermin’s grandchild… She and I shared a desk at school.'],
     ['n', 'Sınıfın en akıllısı oydu. En yaramazı? Ben!', 'She was the cleverest in the class. The naughtiest? Me!'],

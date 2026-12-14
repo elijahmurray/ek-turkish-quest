@@ -18,7 +18,7 @@ async def main():
         await pg.goto('file://'+ROOT+'/index_t.html'); await pg.wait_for_timeout(1000)
         await pg.screenshot(path='shots/s1-intro.png')
         await pg.click('[data-act=g-ipage]'); await pg.wait_for_timeout(200); await pg.click('[data-act=g-ipage]'); await pg.wait_for_timeout(200); await pg.click('[data-act=g-intro]'); await pg.wait_for_timeout(700)
-        await pg.evaluate(E("openNpc(NPC.ayse)")); await pg.wait_for_timeout(400); await pg.click('[data-act=g-meetg][data-v=m]'); await pg.click('[data-act=g-meetl][data-v=lots]'); await pg.click('[data-act=g-meet]'); await pg.wait_for_timeout(600)
+        await pg.evaluate(E("openNpc(NPC.ayse)")); await pg.wait_for_timeout(400); assert await pg.evaluate(E("DLG && DLG.hello && DLG.hello.stage")) == 'who', 'Ayşe asks who you are in the conversation (no meet card)'; await pg.evaluate(E("game().gender='m'; setStart('lots'); persistGame()")); await pg.wait_for_timeout(600)
         await pg.evaluate(E("closeDlg(); game().career='ent'; persistGame()")); await pg.wait_for_timeout(300)
         await pg.screenshot(path='shots/s2-world.png')
         # finish q1 -> story
@@ -34,11 +34,12 @@ async def main():
         await tapTile(pg, 20, 4); await pg.wait_for_timeout(4000)
         await pg.screenshot(path='shots/s4-wild.png')
         right = await pg.evaluate(E("DLG && DLG.w ? DLG.w.tr : ''"))
-        if right: await pg.fill('#gWi', right); await pg.click('[data-act=g-wtype]'); await pg.wait_for_timeout(400)
+        # the very first wild word is shown and picked (see it, hear it, pick it); typed recall comes after the first three
+        if right: await pg.click(f'#dlg [data-act=g-wsay][data-v="{right}"]'); await pg.wait_for_timeout(400)
         await pg.screenshot(path='shots/s5-caught.png')
         await pg.click('[data-act=g-close]'); await pg.wait_for_timeout(300)
         # grass encounter forced
-        await pg.evaluate(E("startWild(WDX['deniz'],'grass')")); await pg.wait_for_timeout(300)
+        await pg.evaluate(E("['elma','kuş'].forEach(w => catchWord(w, 'grass')); startWild(WDX['deniz'],'grass')")); await pg.wait_for_timeout(300)
         await pg.fill('#gWi', 'yanlis'); await pg.click('[data-act=g-wtype]'); await pg.wait_for_timeout(300)
         await pg.screenshot(path='shots/s6-after.png')
         await pg.click('[data-act=g-close]'); await pg.wait_for_timeout(300)

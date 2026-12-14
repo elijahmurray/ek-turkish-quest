@@ -133,7 +133,7 @@ function identityLines() {
   const g = game(), nm = String(g.name || '').trim(), fr = String(g.from || '').trim(), abl = fromAbl(fr);
   const from = abl ? [`${abl} geliyorum.`, `I’m from ${fr}.`] : ['Çok uzaktan geliyorum.', 'I come from far away.'];
   return { nm, from,
-    intro: nm ? [`Ben ${nm}. ${from[0]}`, `I’m ${nm}. ${from[1]}`] : [`Merhaba! ${from[0]}`, `Hello! ${from[1]}`],
+    intro: nm ? [`Benim adım ${nm}. ${from[0]}`, `My name is ${nm}. ${from[1]}`] : [`Merhaba! ${from[0]}`, `Hello! ${from[1]}`],
     win: nm ? [`Ne güzel! Hoş geldin ${nm}. Evimiz senin evin.`, `How lovely! Welcome, ${nm}. Our home is your home.`] : ['Ne güzel! Hoş geldin. Evimiz senin evin.', 'How lovely! Welcome. Our home is your home.'],
     name: nm ? [`Benim adım ${nm}.`, `My name is ${nm}.`] : ['Benim adım …', 'My name is …'] };
 }

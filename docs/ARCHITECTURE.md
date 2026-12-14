@@ -35,6 +35,7 @@ This explains how the game is put together, so you can find things and change th
 | `game16.js` | Storybook QA tool. |
 | `story_road.js` | Content for the coast road between Çamlıköy and Limanlı: its five people (`RNPCS`), side quests `rq1`–`rq3`, pieces, pages (`rq1`, hidden `rsec`), lines, `ROAD_TXT`, and the `road1` / `rwalk` / `rsec` story beats. Loaded after `story_pages.js`, before `story_engine.js`. |
 | `road.js` | The coast road's engine (loaded after `book.js`): `MAPS.road` (48×28, tile `K` = cliff), walking between maps at the edges (`RX`, `roadGo`), `dolmusOk()` (the dolmuş is fast travel once you've walked into Limanlı), the walk objective + exit arrow + nazar “Beni götür”, road lesson pieces, goats, the hill secret, look tags, `SONGS.road`, storybook states. |
+| `game18.js` | The opening: title screen; **Ayşe's first talk is the onboarding** (`helloInit`/`helloTurn`/`helloPick`: she asks "Adın ne? Nerelisin?", the name and home are read from the answer by `parseWho` and the AI judge, then kızım/oğlum/just-my-name and the level as reply chips; `helloFill` is the "Benim adım ___." fill-in for beginners); villagers met before her point the way (`needsMeet`/`openMeet`); the first visit runs as one scene (`flowAfterQ1` → pouch cut → `cutThen` → q2 give); starter words (`STARTER`), the first-words objective and the word-level bakery (`breadInit`/`breadTurn`); voices; the learn moment; Sözlerim. |
 | `game17.js` | Battle mode for boss interviews (`renderBattle`, `bossStart2`, `BOSS2`, modes, battle music) and old-save migration. |
 | `gloss.js` | Tap any Turkish word: local dictionary (`FW` + engine roots + game words), background prefetch of meanings with the quick model (`preScan`/`preRun`), the popup. |
 | `shim.js` | Standalone stand-in for `window.claude`. |
@@ -55,7 +56,8 @@ This explains how the game is put together, so you can find things and change th
 
 | Field | Meaning |
 |---|---|
-| `intro`, `gender`, `start`, `career` | Onboarding choices (`start`: new / some / lots) |
+| `intro`, `gender`, `start`, `career` | Onboarding choices (`start`: new / some / lots; `gender`: f / m / n = "just my name", neutral tokens). Gender and level come from Ayşe's first talk; career after the bread (q2b) |
+| `hiName`, `hiDone`, `greet` | The first talk heard your name from you / finished; villagers who already pointed you to Ayşe |
 | `name`, `from` | The player's first name and (optional) home, set by `setPlayerName` / `askName` (`game13.js`). `applyIdentity()` (`game17.js`) writes them into q1 and the boss; `fromAbl()` builds the ablative (Berlin’den, Paris’ten) |
 | `xp`, `sk` | XP (levels via `lvXP(n) = 100·n·(n−1)`), adaptive skill score (`tier()` = 0–4) |
 | `en`, `enDay`, `rest`, `nap` | Energy (tea glasses, max `EMAX` = 5), daily refill, one-per-day rests |
