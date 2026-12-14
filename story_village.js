@@ -70,8 +70,8 @@
   Object.assign(Q('q1'), {
     goal: 'Ayşe Teyze asks your name and where you’re from. Tell her.',
     success: 'the learner said their name and where they are from (any place, or "far away")',
-    open: ['Hoş geldin evladım! Ben Ayşe. Adın ne? Nerelisin?', 'Welcome, dear! I’m Ayşe. What’s your name? Where are you from?'],
-    nudge: ['Ay, ne güzel! Peki adın ne? Nerelisin?', 'Aww, lovely! So what’s your name? Where are you from?'],
+    open: ['Hoş geldin, evladım! Ben Ayşe. Adın ne? Nerelisin?', 'Welcome, dear! I’m Ayşe. What’s your name? Where are you from?'],
+    nudge: ['Ay, ne güzel! Peki, adın ne? Nerelisin?', 'Oh, how nice! But what’s your name? Where are you from?'],
   });
   /* “Hoş bulduk” is the right answer to “Hoş geldin”, so it can't be a wrong option (C12) */
   Q('q1').opts[1] = ['Teşekkür ederim.', 'Thank you.', 0];
@@ -80,19 +80,19 @@
   Q('q1').learn[2] = ['Evimiz senin evin.', 'Our home is your home.'];
 
   Object.assign(Q('q2'), {
-    give: ['Bu akşam sana hoş geldin sofrası! Ama ekmek bitti. Mehmet Usta’dan iki ekmek alır mısın?', 'Tonight’s your welcome dinner! But the bread’s run out. Could you get two loaves from Mehmet Usta?'],
+    give: ['Bu akşam sofra senin için! Ama ekmek bitti. Mehmet Usta’dan iki ekmek alır mısın?', 'Tonight the table is set for you! But we’re out of bread. Could you get two loaves from Mehmet Usta?'],
     accept: ['Tabii, hemen!', 'Sure, right away!'],
     goal: 'Buy two loaves at the bakery and ask how much they are.',
     success: 'the learner asked for two loaves of bread (iki ekmek) and asked the price (ne kadar) or paid',
-    open: ['Buyurun! Sıcak sıcak ekmek var. Ne istersiniz?', 'Come in! Hot bread, fresh out. What would you like?'],
+    open: ['Buyurun! Sıcak sıcak ekmek var. Ne istersiniz?', 'Come in! Bread, hot from the oven. What would you like?'],
     opts: [['İki ekmek, lütfen. Ne kadar?', 'Two loaves, please. How much?', 1], ['Bir çay, lütfen.', 'A tea, please.', 0], ['Merhaba!', 'Hello!', 0]],
-    win: ['İki ekmek otuz lira. Buyurun, sıcak sıcak! Ayşe Teyze’ye selam söyleyin.', 'Two loaves, thirty lira. Here you go, piping hot! Say hi to Ayşe Teyze.'],
+    win: ['İki ekmek, otuz lira. Buyurun, sıcak sıcak! Ayşe Teyze’ye selam söyleyin.', 'Two loaves, thirty lira. Here you are, piping hot! My regards to Ayşe Teyze.'],
     nudge: ['Ekmek mi? Kaç tane?', 'Bread? How many?'],
     learn: [['Buyurun.', 'Here you go / come in.'], ['İki ekmek, lütfen.', 'Two loaves, please.'], ['Ne kadar?', 'How much is it?']],
   });
 
   Object.assign(Q('q2b'), {
-    open: ['Aa, ekmekler geldi! Sağ ol, evladım.', 'Oh, the bread’s here! Thank you, dear.'],
+    open: ['Aa, ekmekler geldi! Hâlâ sıcak. Sağ ol, evladım.', 'Oh, the bread’s here! Still warm. Thank you, dear.'],
     opts: [['Rica ederim!', 'You’re welcome!', 1], ['Hoş bulduk!', 'Glad to be here!', 0], ['Geçmiş olsun.', 'Get well soon.', 0]],
     why: '“Rica ederim” is how you answer “thank you”.',
   });
@@ -100,9 +100,9 @@
   Object.assign(Q('q3'), {
     goal: 'Order a tea, then ask Hasan Amca if he knew Nermin.',
     success: 'the learner ordered tea in Turkish AND asked whether he knew Nermin (e.g. Nermin’i tanıyor musunuz?)',
-    open: ['Hoş geldin evlat! Otur, otur. Ne içersin?', 'Welcome, kid! Sit, sit. What’ll you have?'],
+    open: ['Hoş geldin, evlat! Otur, otur. Ne içersin?', 'Welcome, kid! Sit, sit. What’ll you have?'],
     opts: [['Bir çay, lütfen. Nermin’i tanıyor musunuz? O benim babaannem.', 'A tea, please. Do you know Nermin? She’s my grandmother.', 1], ['Bir çay, lütfen.', 'A tea, please.', 0], ['İyiyim, teşekkürler.', 'I’m fine, thanks.', 0]],
-    win: ['Nermin mi? Tabii tanırım! Okul arkadaşımdı. Otur, anlatayım.', 'Nermin? Of course I know her! We were at school together. Sit, I’ll tell you.'],
+    win: ['Nermin mi?… Tabii tanırım. Okul arkadaşımdı. Otur evlat, anlatayım.', 'Nermin?… Of course I know her. We were at school together. Sit down, kid. Let me tell you.'],
     nudge: ['Çayın geliyor, evlat. Başka bir şey?', 'Your tea’s coming, kid. Anything else?'],
     learn: [['Bir çay, lütfen.', 'A tea, please.'], ['Nermin’i tanıyor musunuz?', 'Do you know Nermin?'], ['O benim babaannem.', 'She’s my grandmother.']],
   });
@@ -407,14 +407,14 @@
     busy: ['Kusura bakma, şimdi işim var. Sonra konuşalım!', 'Sorry, I’m busy right now. Let’s talk later!'],
     bye: ['Güle güle! Yine gel.', 'Bye! Come again.'],
     gate: ['Şimdi olmaz. Biraz sonra gel, olur mu?', 'Not right now. Come back a bit later, okay?'],
-    meet: ['Hoş geldin! Önce biraz seni tanıyayım.', 'Welcome! Let me get to know you a little first.'],
+    meet: ['Hoş geldin! Önce bir tanışalım.', 'Welcome! First, let’s get to know each other.'],
     point: ['Bunu {kim} bilir. Ona sor!', 'Ask {kim} — they’ll know.'],
   } });
   Object.assign(VLINES, {
     ayse: { busy: ['Ay, ocakta yemek var! Sonra konuşalım, kuzum.', 'Oh, I’ve got food on the stove! Let’s talk later, dear.'],
       bye: ['Güle güle, evladım! Akşam yemeğe gel!', 'Bye, dear! Come for dinner tonight!'],
       gate: ['Daha erken, kuzum. Biraz gez, sonra gel.', 'It’s still early, dear. Look around a bit, then come back.'],
-      meet: ['Hoş geldin, evladım! Gel, seni bir tanıyayım.', 'Welcome, dear! Come, let me get to know you.'],
+      meet: ['Aa, misafirim geldi! Gel evladım, gel.', 'Oh, my guest is here! Come in, dear, come in.'],
       point: ['Bunu {kim} bilir, kuzum. Ona sor!', '{kim} knows that one, dear. Ask!'] },
     muhtar: { busy: ['Kusura bakmayın, şimdi işim var. Sonra konuşalım.', 'I’m sorry, I’m busy just now. Let’s talk later.'],
       bye: ['Güle güle. Yine buyurun.', 'Goodbye. Do come again.'],
@@ -429,7 +429,7 @@
     mehmet: { busy: ['Kusura bakmayın, fırın dolu! Sonra gelin.', 'Sorry, the oven’s full! Come back later.'],
       bye: ['Güle güle! Yarın ekmek yine taze!', 'Bye! The bread’s fresh again tomorrow!'],
       gate: ['Daha erken. Ekmek bile hazır değil!', 'It’s too early. Even the bread isn’t ready!'],
-      meet: ['Buyurun! Yeni bir yüz! Önce bir tanışalım.', 'Come in! A new face! Let’s get acquainted first.'],
+      meet: ['Buyurun! Yeni bir yüz… Önce bir tanışalım.', 'Come in! A new face… Let’s get acquainted first.'],
       point: ['Ben ekmekten anlarım. Bunu {kim} bilir.', 'I know bread. {kim} knows that one.'] },
     hasan: { busy: ['Biraz yoruldum, evlat. Sonra yine otur.', 'I’m a bit tired, kid. Come and sit again later.'],
       bye: ['Güle güle, evlat. Çay hep burada.', 'Bye, kid. The tea is always here.'],
@@ -507,7 +507,7 @@
       M('Hasan Amca sneezes like a cannon. The tea glasses rattle.', 'Hapşu!', 'Achoo!', ['Çok yaşa!', 'Afiyet olsun!', 'Geçmiş olsun.'], 'Bless you! (lit. live long)', 'After a sneeze: “Çok yaşa!” He’ll answer “Sen de gör!”', { once: 1 }),
       M('Hasan Amca is wiping tables, humming. The tea garden is full today.', 'Bugün herkes burada!', 'Everyone’s here today!', ['Kolay gelsin!', 'Afiyet olsun!', 'Çok yaşa!'], G.kolay, TIP.kolay),
       M('Hasan Amca starts his favorite story again: the winter the sea froze.', 'Bizim zamanımızda deniz dondu, evlat!', 'In our day, the sea froze, kid!', ['Yok artık!', 'Geçmiş olsun.', 'Afiyet olsun.'], 'No way!', '“Yok artık!” — no way! — the perfect answer to a tall tale.'),
-      M('Hasan Amca puts his tea glass down. He is quiet for a moment.', 'Nermin’i çok severdim. Başın sağ olsun, evlat.', 'I loved Nermin dearly. I’m sorry for your loss, kid.', ['Dostlar sağ olsun.', 'Afiyet olsun.', 'Hoş bulduk.'], 'Thank you (the answer to condolences; lit. may friends be well)', 'To “Başın sağ olsun” — my condolences — the answer is “Dostlar sağ olsun.”', { once: 1, after: 'q3' }),
+      M('Hasan Amca puts his tea glass down. He looks at the empty chair beside him.', 'Şu sandalyeye kimse oturmuyor. Nermin’in yeri. Başın sağ olsun, evlat.', 'Nobody sits in that chair. It’s Nermin’s place. I’m sorry for your loss, kid.', ['Dostlar sağ olsun.', 'Afiyet olsun.', 'Hoş bulduk.'], 'Thank you (the answer to condolences; lit. may friends be well)', 'To “Başın sağ olsun” — my condolences — the answer is “Dostlar sağ olsun.”', { once: 1, after: 'q3' }),
     ],
     huseyin: [
       M('Hüseyin is stacking boxes of tomatoes. A big delivery just came.', 'Of, bu kutular çok ağır!', 'Ugh, these boxes are so heavy!', ['Kolay gelsin!', 'Afiyet olsun!', 'Çok yaşa!'], G.kolay, TIP.kolay),
@@ -623,21 +623,30 @@
   });
 
   /* =====================================================================
-     10. Story cuts: pouch, tame, selim, nhouse
+     10. The opening letter, and the story cuts: pouch, tame, selim, nhouse
      ===================================================================== */
+  /* Nermin's first letter (game6.js LETTER, patched in place: same six rows, the last one is the signature).
+     “I have so much to tell you” is the setup; LETTER2 in story_pages.js (“At last, we’re talking”) is the payoff. */
+  LETTER.splice(0, LETTER.length,
+    ['Sevgili torunum,', 'My dear grandchild,'],
+    ['Ben Çamlıköy’de doğdum. Bütün kelimelerimi bir kitaba yazdım: Kelimeler Kitabı.', 'I was born in Çamlıköy. I wrote all my words in one book: the Book of Words.'],
+    ['Bir gün büyük bir fırtına çıktı. Sayfalar uçtu, kelimeler dağıldı.', 'One day a great storm came. The pages flew away, and the words scattered.'],
+    ['Sana anlatacak çok şeyim var. Hepsi o sayfalarda.', 'I have so much to tell you. It’s all in those pages.'],
+    ['Nazar boncuğum artık senin. Çamlıköy’e git. Kelimelerimi bul.', 'My nazar bead is yours now. Go to Çamlıköy. Find my words.'],
+    ['Seni seven babaannen, Nermin', 'With love, your grandmother, Nermin']);
   const cut = id => STORY.find(s => s.id === id);
   cut('pouch').pages = [
     ['n', 'Bir dakika… Bu nazar… Nermin’in nazarı!', 'Wait a minute… This nazar… it’s Nermin’s!'],
-    ['n', 'Sen Nermin’in torunusun, değil mi? Gözlerin aynı.', 'You’re Nermin’s grandchild, aren’t you? Same eyes.'],
-    ['n', 'Nermin bu köyün masalcısıydı. Bana okumayı o öğretti.', 'Nermin was this village’s storyteller. She’s the one who taught me to read.'],
-    ['n', 'Her kelimeyi Kelimeler Kitabı’na yazardı. Geçen yaz fırtınada sayfalar uçtu.', 'She wrote every word in her Book of Words. Last summer, in the storm, the pages flew away.'],
-    ['n', 'Al, bu onun kesesi. Kelimeleri bununla toplardı. Artık senin.', 'Here, this is her pouch. She gathered words with it. Now it’s yours.'],
+    ['n', 'Sen Nermin’in torunusun, değil mi? Gözlerin onun gözleri.', 'You’re Nermin’s grandchild, aren’t you? You have her eyes.'],
+    ['n', 'Nermin bu köyün masalcısıydı. Bana okumayı o öğretti.', 'Nermin was this village’s storyteller. She taught me to read.'],
+    ['n', 'Sevdiği her kelimeyi kitabına yazardı. Geçen yaz fırtınada sayfalar uçtu.', 'Every word she loved, she wrote in her book. Last summer, in the storm, the pages flew away.'],
+    ['n', 'Al, bu onun kesesi. Kelimeleri bununla toplardı. Artık senin.', 'Here. This is her pouch. She gathered her words in it. It’s yours now.'],
     ['nar', 'You got <b>Nermin’s pouch</b>! It holds <b>5 wild words</b>. Words hide in tall grass, under rocks, in pots and bushes. Search them, then catch what jumps out.'] ];
   cut('tame').pages = [
-    ['n', 'Nermin’in torunu ha? Biz onunla aynı okula giderdik.', 'Nermin’s grandchild, eh? She and I went to the same school.'],
-    ['n', 'Sınıfın en akıllısıydı. En yaramaz kimdi? Bendim!', 'She was the cleverest in class. The naughtiest? That was me!'],
-    ['n', 'Fırtınada bazı sayfalar İstanbul’a kadar uçtu, derler.', 'They say that in the storm some pages flew all the way to Istanbul.'],
-    ['n', 'Muhtar Bey’e söylerim. Sana bir mektup yazar. Mühürlü!', 'I’ll tell the muhtar. He’ll write you a letter. With his stamp!'],
+    ['n', 'Demek Nermin’in torunusun… Aynı sırada otururduk.', 'So you’re Nermin’s grandchild… She and I shared a desk at school.'],
+    ['n', 'Sınıfın en akıllısı oydu. En yaramazı? Ben!', 'She was the cleverest in the class. The naughtiest? Me!'],
+    ['n', 'Derler ki bazı sayfalar İstanbul’a kadar uçtu.', 'They say some of the pages flew all the way to Istanbul.'],
+    ['n', 'Muhtar Bey’e söylerim. Sana bir mektup yazar. Mühürlü!', 'I’ll have a word with the muhtar. He’ll write you a letter. Stamp and all!'],
     ['nar', 'Hasan Amca’s tea restores your <b>energy</b>. To practise and calm wild words, study at <b>Nermin’s desk</b> in her old house, east along the lane.'] ];
   cut('selim').pages = [
     ['n', 'Bir şey daha… Nermin Hanım’ın kardeşi İstanbul’da yaşıyor. Adı Selim Bey.', 'One more thing… Nermin Hanım’s brother lives in Istanbul. His name is Selim Bey.'],
