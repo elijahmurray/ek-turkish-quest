@@ -12,7 +12,7 @@ artifact workflow and the tests read it there); any other pack's to out/<id>/ind
 
 Checks (the build fails on any of them):
 - a file listed in the manifest or a slot is missing, or a slot is unknown / not filled;
-- a .js file under engine/core, engine/ui, engine/runtime or the pack (outside its tests/) is not listed;
+- a .js file under engine/core, engine/activities, engine/ui, engine/runtime or the pack (outside its tests/) is not listed;
 - the same top-level name (`function X`, `const/let/var X`) is declared in two files of the shared block
   scope (app.js + game files), unless the manifest's "dup_allow" lists it;
 - a top-level function (app.js + game files) is reassigned anywhere (`fn = function…`, `fn = (…) =>`, `fn = x =>`), the old
@@ -24,7 +24,7 @@ import datetime, html, json, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # engine folders whose .js files must all be listed (engine/server and engine/tests are not part of the page)
-SCAN = ['engine/core', 'engine/ui', 'engine/runtime']
+SCAN = ['engine/core', 'engine/activities', 'engine/ui', 'engine/runtime']
 BANNER = '/* @@file {} */'
 # what PACK (the page's view of game.json) carries
 PACK_KEYS = ['id', 'version', 'storage', 'start', 'branding', 'lang', 'chapters', 'areas']

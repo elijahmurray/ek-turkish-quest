@@ -6,6 +6,8 @@
   },
   "game": [
     "engine/core/hooks.js",
+    "engine/core/activities.js",
+    "engine/core/saves.js",
     {
       "slot": "pack.branding"
     },
@@ -26,6 +28,7 @@
       "slot": "pack.words"
     },
     "engine/core/talk.js",
+    "engine/core/friendship.js",
     "engine/core/beats.js",
     {
       "slot": "pack.content"
@@ -44,6 +47,14 @@
     "engine/core/battle.js",
     "engine/core/opening.js",
     "engine/core/loop.js",
+    "engine/activities/harvest.js",
+    "engine/activities/pouch.js",
+    "engine/activities/train.js",
+    "engine/activities/trials.js",
+    "engine/activities/rest.js",
+    "engine/activities/chat.js",
+    "engine/activities/daily.js",
+    "engine/activities/reactions.js",
     "engine/core/feedback.js",
     "engine/core/story_shapes.js",
     {

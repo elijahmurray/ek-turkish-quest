@@ -31,29 +31,33 @@ HOOKS = {
     'dlg:after': ['bag:fit'],
     'tile:exit': ['world:links'],
     'keyBlocked': ['world:edges'],
-    'tile': ['road:page'],
+    'tile': ['road:page', 'act:tile'],
     'teach': ['road:pieces'],
     'look': ['world:posts', 'road:look'],
     'paint': ['world:paint', 'road:paint'],
-    'drawSpots': ['world:gates', 'road:goats', 'cat:draw'],
-    'npcMenu': ['world:links'],
+    'drawSpots': ['world:gates', 'road:goats', 'act:draw', 'cat:draw'],
+    'npcMenu': ['act:menu', 'world:links'],
+    'npcMarker': ['act:marker'],
+    'bagTiles': ['act:bag'],
+    'day': ['act:day'],
     'travel:arrive': ['road:walked', 'chapter:arrive'],
     'questPrep': ['careers:q4'],
     'npcAt': ['cat:home'],
     'frame': ['cat:step'],
     'walked': ['cat:trail'],
-    'poke': ['cat:poke'],
+    'poke': ['act:poke'],
     'dlg:shown': ['cat:portrait'],
 }
 # hook points with no handler yet (call sites for later stages): they must still be reached
-EMPTY = ['npcMarker', 'bagTiles', 'morningRows', 'day', 'thing']
+EMPTY = ['morningRows', 'thing', 'heart']
 KINDS = ['intro', 'give', 'gate', 'react', 'enc', 'menu', 'quest', 'chat', 'reward', 'idiom', 'chapterEnd', 'cut', 'wild', 'note',
          'pmenu', 'imap', 'import', 'career', 'cat', 'catch', 'bossintro', 'boss', 'rune', 'start', 'place', 'ride', 'arrive',
          'blocked', 'bye', 'catjoin', 'train', 'desk', 'door', 'who', 'name', 'nhint', 'phr', 'morning', 'fb', 'teach',
          'book', 'moment', 'letter2', 'epi', 'bag', 'savenudge', 'fast']
 ACTIONS = ['g-chapter', 'g-morn', 'g-offtrain', 'g-offideas', 'g-book', 'g-grammar', 'g-bkpage', 'g-bkflip', 'g-bkch', 'g-bkback', 'g-bkread',
            'g-bkend', 'g-l2', 'g-epi', 'g-epiend', 'g-mtile', 'g-mundo', 'g-msend', 'g-mtiles', 'g-mnext', 'g-hintexit', 'g-pmenu',
-           'g-sozdex', 'g-phr', 'g-nazar', 'g-music', 'g-settings', 'g-svn-code', 'g-close', 'g-fast', 'g-catsay', 'g-catjoin']
+           'g-sozdex', 'g-phr', 'g-nazar', 'g-music', 'g-settings', 'g-svn-code', 'g-close', 'g-fast', 'g-catsay', 'g-catjoin',
+           'g-tame', 'g-trials', 'g-hands', 'g-rest', 'g-chat']
 PREFIXES = ['g-tr', 'g-bag-', 'g-set-', 'g-sv-']
 
 SPY = r"""(() => {
@@ -77,6 +81,12 @@ STEPS = [
     ('objective + npcMarker', "objective(); NPCS.forEach(n => npcMarker(n.id)); ''"),
     ('openNpc + npcOpened + teach', "closeDlg(); openNpc(NPC.hasan); const k = DLG && DLG.kind; closeDlg(); k ? '' : 'openNpc opened nothing'"),
     ('gateCard', "const q = QUESTS.find(q => q.giver || q.npc) ; DLG = { kind: 'gate', n: NPC[q.npc], q }; dlgRender(); const ok = !!$('#dlg').innerHTML; closeDlg(); ok ? '' : 'gate did not render'"),
+    ('heart (a new heart)', "const r = rel('hasan'), p = r.p; r.p = 3; bumpRel('hasan', 1); r.p = p; persistGame(); ''"),
+    ('activities: the trainer menu and practice entries (train, rest, chat; train, trials, listen)', r"""
+      closeDlg(); const g = game(); g.q.q3 = 'done'; g.en = 1; g.rest = {}; DLG = { kind: 'menu', n: NPC.nuri }; dlgRender(); const h = $('#dlg').innerHTML;
+      const a = ['g-sub', 'g-rest'].map(x => h.indexOf('data-act="' + x + '"')); DLG.sub = 'practice'; dlgRender(); const h2 = $('#dlg').innerHTML;
+      const b = ['g-tame', 'g-trials', 'g-hands'].map(x => h2.indexOf('data-act="' + x + '"')); closeDlg(); g.en = EMAX; persistGame();
+      return a.every(i => i >= 0) && a[0] < a[1] && b.every(i => i >= 0) && b[0] < b[1] && b[1] < b[2] ? '' : 'menu order ' + a + ' / ' + b;"""),
     ('identity', "setPlayerName(game().name || 'Elif', game().from || ''); ''"),
     ('nextSetup', "closeDlg(); nextSetup(); closeDlg(); ''"),
     ('paint + drawSpots + look', "paintStatic(); drawSpots(W.fx, 0, 0); objAt(0, 0); ''"),

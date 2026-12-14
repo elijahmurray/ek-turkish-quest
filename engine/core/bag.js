@@ -204,9 +204,7 @@ function bagRows(rows) {
     : `<div class="bg-row off" data-i="${i}"><span class="bg-ic">${ic}</span><span><b>${esc(tr)}</b><small>${esc(en)}</small></span></div>`).join('')}</div>`;
 }
 const ptIcon = id => `<canvas class="pt" width="16" height="20" data-npc="${esc(id)}"></canvas>`;
-function requestsToday() {
-  try { if (CURMAP !== 'liman' || !qDone('l1')) return null; const g = game(), done = g.daily && g.daily.k === dkey() ? g.daily.done : [], ps = dailyPicks(); return { list: ps, done: ps.filter(d => done.includes(d.id)).length }; } catch (e) { return null; }
-}
+/* today's requests: requestsToday() (engine/activities/daily.js) */
 definePocket({
   id: 'journal', name: ['Günlük', 'Journal'], icon: () => journalIcon(14), order: 20,
   render: () => {

@@ -120,6 +120,7 @@ SONGS.battle = { bpm: 132, root: 57, prog: [[0, 3, 7], [-4, 0, 3], [-2, 2, 5], [
 function migrateSave() {
   const g = game(); if (g.q && !g.m2b) { g.m2b = 1; if (g.q.q2 === 'done') g.q.q2b = 'done'; if (g.q.q7 === 'done') g.q.q8 = 'done'; } /* only saves from before these scenes came back skip them */
   migrateArrived(g); /* g.arrived2 → g.arrived.liman (chapters.js; also runs on every read, since the chapters load after this file) */
+  migrationsRun(g); /* g.v and the versioned steps (saves.js) */
 }
 migrateSave();
 

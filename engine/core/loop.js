@@ -121,9 +121,9 @@ setInterval(() => {
 /* who greets you and what they say: the chapter's greeter / morning line (chapters.js: morningWho, morningLine) */
 let MORN_CHECKED = false;
 function morningRows() {
-  const rows = [], r = restlessWords().length, o = objective();
-  if (r) rows.push(['words', `${r} kelimen huzursuz`, `${r} of your word${r > 1 ? 's' : ''} got restless — calm them for +XP`]);
+  const rows = actMorning('top'), o = objective(); /* the activities' rows first (pouch: restless words) */
   if (o && !o.done && o.npc && NPC[o.npc]) { const n = NPC[o.npc]; rows.push(['npc', `${n.name} seni bekliyor`, `${n.name} is waiting for you`, n.id]); }
+  rows.push(...actMorning('end'));
   rows.push(['tea', 'Çayların doldu', `Your energy is full again (${EMAX}/${EMAX})`]);
   return hooks.filter('morningRows', rows).slice(0, 3);
 }

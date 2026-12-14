@@ -145,19 +145,8 @@ const DAILY = [
     learn: [['Kazansam … alırdım.', 'If I won, I’d buy …'], ['Ne yapardın?', 'What would you do?']] },
 ];
 DAILY.forEach((d, i) => Object.assign(d, { id: 'dly' + i, daily: 1, xp: 60, lv: 1 }));
-let DPK = null;
-function dailyPicks() {
-  const k = dkey(); if (DPK && DPK.k === k) return DPK.v; let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const order = DAILY.map((_, i) => i).sort((a, b) => hrand(a, h % 9973, 5) - hrand(b, h % 9973, 5)), out = [], seen = new Set();
-  for (const i of order) { if (seen.has(DAILY[i].npc)) continue; seen.add(DAILY[i].npc); out.push(DAILY[i]); if (out.length === 2) break; }
-  return out;
-}
-function dailyFor(id) {
-  if (CURMAP !== 'liman' || !qDone('l1')) return null;
-  const g = game(), done = g.daily && g.daily.k === dkey() ? g.daily.done : [];
-  return dailyPicks().find(d => d.npc === id && !done.includes(d.id)) || null;
-}
-function markDaily(q) { const g = game(); if (!g.daily || g.daily.k !== dkey()) g.daily = { k: dkey(), done: [] }; if (!g.daily.done.includes(q.id)) g.daily.done.push(q.id); }
+/* the daily-request activity (engine/activities/daily.js) reads Limanlı's pool from its resources, once you've met Zeynep (l1) */
+MAPS.liman.resources.daily = { pool: DAILY, open: () => qDone('l1'), n: 2 };
 
 /* dialogs for chapter 2 */
 /* the ride (dialog() in hooks.js) */

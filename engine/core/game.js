@@ -6,7 +6,7 @@ const hrand = (i, j, k = 0) => { let h = (i * 73856093) ^ (j * 19349663) ^ (k * 
 
 /* ---------- game state ---------- */
 function game() {
-  const g = S.settings.game || (S.settings.game = {});
+  const g = S.settings.game || (S.settings.game = { v: migrations.latest(), seed: seed32() }); /* a new game starts at the latest save version (saves.js) */
   g.q = g.q || {}; g.given = g.given || {}; g.enc = g.enc || {}; g.stats = g.stats || { say: 0, listen: 0, talk: 0 }; g.phr = g.phr || [];
   if (g.xp == null) g.xp = Object.values(S.log).reduce((a, v) => a + (v.xp || 0), 0);
   if (!g.pos) g.pos = { x: PACK.start.pos[0], y: PACK.start.pos[1] };
@@ -57,8 +57,7 @@ function objectiveBase() {
 }
 function npcMarker(id) {
   const ob = objective(); if (ob.npc === id && !ob.done) return ob.gated ? '?' : '!';
-  const hm = hooks.first('npcMarker', id, ob); if (hm) return hm;
-  if (dailyFor(id)) return '★';
+  const hm = hooks.first('npcMarker', id, ob); if (hm) return hm; /* the activities (daily: ★) */
   const more = QUESTS.some(q => { const s = questState(q); return (s === 'give' && q.giver === id) || (s === 'open' && q.npc === id); });
   return more || (qDone('q1') && game().enc[id] !== dkey() && ENC[id]) ? '…' : ''; /* no chatter bubbles until you've met Ayşe */
 }
@@ -529,12 +528,9 @@ function dlgReact(D) {
 function dlgMenu(D) {
   const n = D.n, showEn = !!S.settings.showEn, head = dlgHeadOf(D);
   const a = AMB[n.id];
-  const prac = `${n.trainer ? `<button data-act="g-tame"><b>Train with ${esc(n.name)}</b><small>${pouchWords().length ? `Calm your ${pouchWords().length} new word${pouchWords().length > 1 ? 's' : ''} · makes room in your bag` : restlessWords().length ? `${restlessWords().length} word${restlessWords().length > 1 ? 's' : ''} missed you · calm them for +XP` : 'A round of practice · XP for every right answer'}</small></button>` : ''}${n.trainer && qDone('q3') ? `<button data-act="g-trials"><b>Stone trials</b><small>Win Ek stones · ${runeCount()} so far</small></button>` : ''}${n.trainer ? `<button data-act="g-hands"><b>Listen and repeat</b><small>Hands-free audio lesson</small></button>` : ''}`;
+  const prac = actPractice(n); /* the trainer's practice menu: the activities' practice() entries (train, trials, listen) */
   if (D.sub === 'practice') return `${head}${line('Hadi, çalışalım!', 'Come on, let’s practice!', showEn)}<div class="opts">${prac}<button data-act="g-sub" data-v=""><b>◂ Geri</b><small>Back</small></button></div>`;
   else return `${head}${line(a[0], a[1], showEn)}${helpOnce(D)}<div class="opts">
-    ${n.trainer ? `<button data-act="g-sub" data-v="practice"><b>Çalışalım</b><small>${wildWords().length ? `Kelimelerin seni özledi · ` : ''}train, stone trials, listen & repeat</small></button>` : ''}
-    ${REST[n.id] && !(game().rest || {})[n.id] && energy() < EMAX ? `<button data-act="g-rest"><b>${esc(REST[n.id][0])}</b><small>${esc(REST[n.id][1])} · +${REST[n.id][2]} energy</small></button>` : ''}
-    ${SAMPLE && !chatDone(n.id) ? `<button data-act="g-chat"><b>Sohbet et · Chat</b><small>Optional — ${esc(chatTopic(n.id).goal.replace(/^./, c => c.toLowerCase()))} · +${chatTopic(n.id).xp} XP</small></button>` : ''}
     ${hooks.filter('npcMenu', [], n).join('')}
     </div>`;
 }
@@ -806,7 +802,6 @@ function gameAct(a, t) {
     case 'g-fbsend': fbSend(); break;
     case 'g-phrpg': DLG.page = Math.max(0, DLG.page + +t.dataset.v); dlgRender(); sfx('nav'); break;
     case 'g-stones': closeDlg(); openStones(); break;
-    case 'g-trials': closeDlg(); openTrials(); break;
     case 'g-trial': $('#sheet') && ($('#sheet').hidden = true); startTrial(t.dataset.id); break;
     case 'g-peekrule': peek(t.dataset.id); break;
     case 'g-word': openWord(t.dataset.w); break;
@@ -836,9 +831,7 @@ function gameAct(a, t) {
     case 'g-hint': DLG.hint = 1; DLG.usedHint = 1; DLG.hintNow = 1; dlgRender(); break;
     case 'g-send': { const v = ($('#gIn')?.value || '').trim(); DLG.pickI = null; npcTurn(v); break; }
     case 'g-mic': micStart('dlg', ($('#gIn')?.value || '').trim()); break;
-    case 'g-chat': { const n = DLG.n, a = AMB[n.id], q = chatTopic(n.id); DLG = { kind: 'quest', n, q, msgs: [{ who: 'npc', tr: a[0], en: a[1] }], opts: [], draft: '' }; dlgRender(); break; }
     case 'g-train': closeDlg(); trainStart({ focus: bossFocus() }); break;
-    case 'g-hands': closeDlg(); startHands(); break;
     case 'g-daily': go('today'); break;
     case 'g-bag': openBag(); break;
     case 'g-quest': { const o = objective(); if (o.done) openBag(); else goObjective(o); break; }
@@ -850,8 +843,6 @@ function gameAct(a, t) {
     case 'g-wtype': wildType($('#gWi')?.value); break;
     case 'g-wsay': wildType(t.dataset.v); break;
     case 'g-wpick2': wildPick2(t.dataset.v); break;
-    case 'g-tame': startTraining(); break;
-    case 'g-rest': { const n2 = DLG.n; if (restEnergy(n2.id, REST[n2.id][2])) { toast(`${REST[n2.id][0]}… +${REST[n2.id][2]} energy`); sfx('heal'); } dlgRender(); break; }
     case 'g-talkp': closeDlg(); go('talk'); break;
     case 'g-settings': closeDlg(); go('me'); break;
     case 'g-next': { closeDlg(); goObjective(objective()); break; }

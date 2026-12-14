@@ -104,19 +104,8 @@ function drawTallGrass(x, cx, cy) {
   x.fillStyle = '#3b8a35'; for (let i = 1; i < 16; i += 2) x.fillRect(X + i, Y + (i % 4 ? 1 : 0), 1, 5);
   x.fillStyle = '#58ad4c'; for (let i = 2; i < 16; i += 4) x.fillRect(X + i, Y - 1, 1, 4);
 }
-function onTile(px, py) {
-  if (hooks.first('tile', px, py)) return true; /* something on this tile (road.js: the hill page) */
-  const t = (TER[py] || [])[px];
-  if (t !== 'h' || !pouchCap() || DLG) return false;
-  tip('grass');
-  if (energy() <= 0) { if (Math.random() < .15) toast('Çok yorgunsun… Have a tea to get your energy back.'); return false; }
-  if (W.grassCD > 0) { W.grassCD--; return false; }
-  const pool = (GPOOL[CURMAP] || []).filter(w => !caught(w) && !fledToday(w) && !knownImported(w));
-  /* your first words come quickly and are everyday things (duck, apple, dog); the rarer ones once you have a few */
-  const first = firstWordsLeft() > 0, easy = pool.filter(w => STARTER.includes(w));
-  if (pool.length && Math.random() < (first ? .35 : .1)) { W.grassCD = first ? 2 : 6; startWild(WDX[rnd(easy.length ? easy : pool)], 'grass'); return true; }
-  return false;
-}
+/* a step onto a tile: the road's page (road.js, the `tile` hook), then the activities (activities.js; harvest: the tall grass roll) */
+function onTile(px, py) { return !!hooks.first('tile', px, py); }
 function searchSpot(s) {
   if (s.k === 'glow') return startWild(WDX[s.w], 'glow');
   if (!pouchCap()) { DLG = { kind: 'note', t: 'Nazarın parlıyor…', tx: 'Your nazar glows — but you have nowhere to put a word yet. Maybe Ayşe Teyze can help.' }; dlgRender(); return; }

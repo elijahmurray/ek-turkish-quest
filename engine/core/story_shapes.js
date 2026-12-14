@@ -41,33 +41,60 @@
 const PIECES = {}, TRADE = {}, VLINES = {}, ENCPOOL = {}, NPCX = {};
 const STORY_TOKENS = ['ad', 'ad-bh', 'nereden', 'memleket', 'abi', 'oğlum', 'mesleğim', 'kim', 'nerede', 'bro'];
 
-/* checker: storyCheck() → list of problems (empty = fine). Writers: run it in the browser via the test hook. */
+/* checkers: one validator per item (each returns a list of problems, empty = fine), and storyCheck() over all the authored data.
+   Generated content (stages G2/G3) runs through the same validators. Writers: run storyCheck() in the browser via the test hook. */
+const isPair = p => Array.isArray(p) && p.length >= 2 && typeof p[0] === 'string' && typeof p[1] === 'string' && !!p[0].trim() && !!p[1].trim();
+/* a spoken line: tokens only from STORY_TOKENS, no ___ blanks */
+function checkTokens(s, where) {
+  const out = [];
+  for (const m of String(s).matchAll(/\{([^}]+)\}/g)) if (!STORY_TOKENS.includes(m[1])) out.push(`${where}: unknown token {${m[1]}}`);
+  if (/___/.test(s)) out.push(`${where}: uses ___ (use a token)`);
+  return out;
+}
+/* PIECES[qid]: the lesson pieces for a quest */
+function checkPiece(qid, list) {
+  const out = [];
+  if (!QMAP[qid]) out.push(`PIECES.${qid}: no such quest`);
+  (list || []).forEach((p, i) => {
+    const w = `PIECES.${qid}[${i}]`;
+    if (!p || typeof p.tr !== 'string' || typeof p.en !== 'string') { out.push(`${w}: needs tr and en`); return; }
+    out.push(...checkTokens(p.tr, w));
+    if (!Array.isArray(p.by) || !p.by.length) out.push(`${w}: needs by: [npc ids]`);
+    for (const id of p.by || []) { if (!NPC[id]) out.push(`${w}: unknown NPC ${id}`); if (!p.hook || !isPair(p.hook[id])) out.push(`${w}: no hook for ${id}`); else out.push(...checkTokens(p.hook[id][0], `${w}.hook.${id}`)); }
+    if (QMAP[qid] && QMAP[qid].npc && (p.by || []).includes(QMAP[qid].npc)) out.push(`${w}: ${QMAP[qid].npc} is who you say it TO — they can't teach it`);
+  });
+  return out;
+}
+/* VLINES[id]: a person's voice lines */
+function checkVline(id, v) {
+  const out = [];
+  if (!NPC[id]) out.push(`VLINES.${id}: unknown NPC`);
+  for (const [k, p] of Object.entries(v || {})) { if (!['busy', 'bye', 'gate', 'meet', 'point', 'help'].includes(k)) out.push(`VLINES.${id}.${k}: unknown key`); else if (!isPair(p)) out.push(`VLINES.${id}.${k}: must be [tr, en]`); else out.push(...checkTokens(p[0], `VLINES.${id}.${k}`)); }
+  return out;
+}
+/* ENCPOOL[id]: a person's quick-reaction moments (≥4) */
+function checkEnc(id, list) {
+  const out = [];
+  if (!NPC[id]) out.push(`ENCPOOL.${id}: unknown NPC`);
+  if ((list || []).length < 4) out.push(`ENCPOOL.${id}: needs ≥4 moments (has ${(list || []).length})`);
+  (list || []).forEach((m, i) => { const w = `ENCPOOL.${id}[${i}]`; if (!m || !m.sit || !isPair(m.line) || !Array.isArray(m.opts) || m.opts.length !== 3 || !m.gloss) out.push(`${w}: needs sit, line [tr,en], opts [right, wrong, wrong], gloss`); else { out.push(...checkTokens(m.line[0], w)); if (new Set(m.opts).size !== 3) out.push(`${w}: duplicate options`); } if (m && m.after && !QMAP[m.after]) out.push(`${w}: after ${m.after} is not a quest`); if (m && m.until && !QMAP[m.until]) out.push(`${w}: until ${m.until} is not a quest`); });
+  return out;
+}
+/* a quest's (or a daily request's) static lines: tokens only from the list, no stray slashes like "kızım/oğlum" */
+function checkQuest(q) {
+  const out = [];
+  if (!q || !q.id) return ['a quest without an id'];
+  for (const k of ['give', 'accept', 'open', 'win']) { const v = q[k]; if (isPair(v)) { out.push(...checkTokens(v[0], `${q.id}.${k}`)); if (/\w\/\w/.test(v[0])) out.push(`${q.id}.${k}: slash in a spoken line`); } }
+  return out;
+}
 function storyCheck() {
-  const out = [], isPair = p => Array.isArray(p) && p.length >= 2 && typeof p[0] === 'string' && typeof p[1] === 'string' && p[0].trim() && p[1].trim();
-  const toks = s => [...String(s).matchAll(/\{([^}]+)\}/g)].map(m => m[1]);
-  const tokOk = (s, where) => { for (const t of toks(s)) if (!STORY_TOKENS.includes(t)) out.push(`${where}: unknown token {${t}}`); if (/___/.test(s)) out.push(`${where}: uses ___ (use a token)`); };
-  const npc = id => !!NPC[id];
-  for (const [qid, list] of Object.entries(PIECES)) {
-    if (!QMAP[qid]) out.push(`PIECES.${qid}: no such quest`);
-    (list || []).forEach((p, i) => {
-      const w = `PIECES.${qid}[${i}]`;
-      if (!p || typeof p.tr !== 'string' || typeof p.en !== 'string') { out.push(`${w}: needs tr and en`); return; }
-      tokOk(p.tr, w);
-      if (!Array.isArray(p.by) || !p.by.length) out.push(`${w}: needs by: [npc ids]`);
-      for (const id of p.by || []) { if (!npc(id)) out.push(`${w}: unknown NPC ${id}`); if (!p.hook || !isPair(p.hook[id])) out.push(`${w}: no hook for ${id}`); else tokOk(p.hook[id][0], `${w}.hook.${id}`); }
-      if (QMAP[qid] && QMAP[qid].npc && (p.by || []).includes(QMAP[qid].npc)) out.push(`${w}: ${QMAP[qid].npc} is who you say it TO — they can't teach it`);
-    });
-  }
-  for (const [id, list] of Object.entries(TRADE)) { if (!npc(id)) out.push(`TRADE.${id}: unknown NPC`); (list || []).forEach((t, i) => { if (!t || !t.tr || !t.en) out.push(`TRADE.${id}[${i}]: needs tr, en`); if (t && t.hook && !isPair(t.hook)) out.push(`TRADE.${id}[${i}]: hook must be [tr, en]`); }); }
-  for (const [id, v] of Object.entries(VLINES)) { if (!npc(id)) out.push(`VLINES.${id}: unknown NPC`); for (const [k, p] of Object.entries(v || {})) { if (!['busy', 'bye', 'gate', 'meet', 'point', 'help'].includes(k)) out.push(`VLINES.${id}.${k}: unknown key`); else if (!isPair(p)) out.push(`VLINES.${id}.${k}: must be [tr, en]`); else tokOk(p[0], `VLINES.${id}.${k}`); } }
-  for (const [id, list] of Object.entries(ENCPOOL)) {
-    if (!npc(id)) out.push(`ENCPOOL.${id}: unknown NPC`);
-    if ((list || []).length < 4) out.push(`ENCPOOL.${id}: needs ≥4 moments (has ${(list || []).length})`);
-    (list || []).forEach((m, i) => { const w = `ENCPOOL.${id}[${i}]`; if (!m || !m.sit || !isPair(m.line) || !Array.isArray(m.opts) || m.opts.length !== 3 || !m.gloss) out.push(`${w}: needs sit, line [tr,en], opts [right, wrong, wrong], gloss`); else { tokOk(m.line[0], w); if (new Set(m.opts).size !== 3) out.push(`${w}: duplicate options`); } if (m && m.after && !QMAP[m.after]) out.push(`${w}: after ${m.after} is not a quest`); if (m && m.until && !QMAP[m.until]) out.push(`${w}: until ${m.until} is not a quest`); });
-  }
-  for (const [id, x] of Object.entries(NPCX)) { if (!npc(id)) out.push(`NPCX.${id}: unknown NPC`); if (!x || !['sen', 'siz', 'siz→sen'].includes(x.reg)) out.push(`NPCX.${id}: reg must be sen | siz | siz→sen`); }
-  /* static lines in quests and NPCs: tokens only from the list, no stray slashes like "kızım/oğlum" */
-  for (const q of QUESTS) for (const k of ['give', 'accept', 'open', 'win']) { const v = q[k]; if (isPair(v)) { tokOk(v[0], `${q.id}.${k}`); if (/\w\/\w/.test(v[0])) out.push(`${q.id}.${k}: slash in a spoken line`); } }
+  const out = [];
+  for (const [qid, list] of Object.entries(PIECES)) out.push(...checkPiece(qid, list));
+  for (const [id, list] of Object.entries(TRADE)) { if (!NPC[id]) out.push(`TRADE.${id}: unknown NPC`); (list || []).forEach((t, i) => { if (!t || !t.tr || !t.en) out.push(`TRADE.${id}[${i}]: needs tr, en`); if (t && t.hook && !isPair(t.hook)) out.push(`TRADE.${id}[${i}]: hook must be [tr, en]`); }); }
+  for (const [id, v] of Object.entries(VLINES)) out.push(...checkVline(id, v));
+  for (const [id, list] of Object.entries(ENCPOOL)) out.push(...checkEnc(id, list));
+  for (const [id, x] of Object.entries(NPCX)) { if (!NPC[id]) out.push(`NPCX.${id}: unknown NPC`); if (!x || !['sen', 'siz', 'siz→sen'].includes(x.reg)) out.push(`NPCX.${id}: reg must be sen | siz | siz→sen`); }
+  for (const q of QUESTS) out.push(...checkQuest(q));
   return out;
 }
 

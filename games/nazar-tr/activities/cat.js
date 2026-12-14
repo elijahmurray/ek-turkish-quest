@@ -1,5 +1,6 @@
 /* ================= Tarçın, the village cat: she sits somewhere new each day, takes three days to trust you, then follows you and
-   points at words. Nazar-only: the engine reaches her through hooks (npcAt, frame, walked, drawSpots, poke, dlg:shown) and actions.
+   points at words. Nazar-only: a pack activity (defineActivity: tap/Space → onInteract, her dialogs and actions), plus hooks
+   for her place, steps and sprite (npcAt, frame, walked, drawSpots, dlg:shown).
    Loaded right after engine/core/words.js, before the chapters' story files (story.js fills CAT_LINES / CATSAY) ================= */
 /* Tarçın the cat */
 const CATROWS = ['...........o..o.', '...........oooo.', '.o.........oeoeo', '.o.........ooWoo', '..o.....ooooooo.', '..oooooooooWWo..', '..oDoooDoooWWo..', '..oooooooooooo..'];
@@ -42,11 +43,11 @@ function dlgCatJoin(D) {
     <p class="story">The cat opens one eye. Your nazar glows — and somehow you understand her.</p>${line('Miyav! Nazarın parlıyor… Seninle geliyorum. Ben Tarçın.', 'Meow! Your nazar is glowing… I’m coming with you. I’m Tarçın.', showEn)}
     <div class="opts"><button data-act="g-catjoin"><b>Hoş geldin, Tarçın!</b><small>Welcome, Tarçın!</small></button></div>`;
 }
-dialog('cat', D => {
+function dlgCat(D) {
   const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
   const h = nearestOrbHint(), l = rnd(CAT_LINES); return `<div class="dh"><canvas class="pt cat" width="18" height="12" data-cat="1"></canvas><div><b>Tarçın</b><small>your guide</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
     ${line(...(h || l), showEn)}<p class="note">Next: ${esc(objective().text)}</p><div class="opts"><button data-act="g-sozdex"><b>Kelimelerim · My words</b><small>${Object.keys(game().words || {}).length}/${myWords().length} caught</small></button><button data-act="g-stones"><b>Ek stones</b><small>${runeCount()} grammar stones</small></button><button data-act="g-close"><b>Hadi gidelim</b><small>Let’s go</small></button></div>`;
-});
+}
 function paintCats() { document.querySelectorAll('canvas[data-cat]').forEach(c => { const x = c.getContext('2d'); x.clearRect(0, 0, 18, 12); x.drawImage(catSprite('right', 0), 0, 0); }); }
 let CATD = '';
 /* Tarçın: a different spot each day, and she takes three days to trust you */
@@ -58,8 +59,7 @@ function catPlace() {
 }
 const CATSAY = [['Pisi pisi, gel!', 'Here kitty, come!'], ['Merhaba, güzel kedi!', 'Hello, pretty cat!'], ['Korkma, gel buraya.', 'Don’t be scared — come here.']];
 const CATBAD = [['Git buradan!', 'Go away!'], ['Bir çay, lütfen.', 'A tea, please.'], ['Ne kadar?', 'How much?']];
-/* winning the cat over; once she trusts you, her welcome card (game2.js) */
-dialog('catjoin', D => dlgCatTrust(D) || dlgCatJoin(D));
+/* winning the cat over (dlgCatTrust); once she trusts you, her welcome card (dlgCatJoin): the `catjoin` dialog */
 function dlgCatTrust(D) {
   if (D.kind !== 'catjoin') return '';
   const g = game(), t = g.catT || 0; if (t >= 3 && !D.res) return '';
@@ -97,19 +97,28 @@ function catTomorrow() {
 }
 const CATNPC = { id: 'tarcin', x: 6, y: 14, cat: 1, name: 'Tarçın' };
 
-/* ---- the engine's hooks ---- */
+/* ---- the activity (engine/core/activities.js) and the engine's hooks ---- */
 const catOpen = () => { DLG = { kind: 'cat' }; dlgRender(); say('Miyav?'); return true; };
+defineActivity({
+  id: 'cat', name: ['Tarçın', 'Tarçın the cat'], areas: '*', /* she lives in the village, but follows you everywhere once she trusts you */ legacy: ['cat', 'catT', 'catDay'],
+  /* tap her, face her and press Space, or stand next to her and press Space (the `poke` hook) */
+  onInteract: (tx, ty, how) => {
+    const c = game().cat && W.cat; if (!c) return;
+    if (how === 'tap' && Math.abs(c.x - tx) + Math.abs(c.y - ty) <= 0) return catOpen();
+    if (how === 'face' && Math.round(c.x) === tx && Math.round(c.y) === ty) return catOpen();
+    if (how === 'near' && Math.abs(Math.round(c.x) - tx) + Math.abs(Math.round(c.y) - ty) === 1) return catOpen();
+  },
+  dialogs: { cat: dlgCat, catjoin: [D => dlgCatTrust(D) || dlgCatJoin(D), { sbk: [['Cat · winning her over', () => ({ kind: 'catjoin', order: [CATSAY[0], CATBAD[0]] })]] }] },
+  actions: {
+    'g-catsay': (a, t) => { catSay(t.dataset.v || ($('#gRe')?.value || '').trim()); },
+    'g-catjoin': () => { const g2 = game(); g2.cat = 1; persistGame(); W.cat = null; const w = catchWord('kedi', 'cat'); DLG = w ? { kind: 'catch', w } : null; if (DLG) dlgRender(); else closeDlg(); },
+  },
+  resources: m => m === 'village' ? ['kedi'] : [],
+});
+/* her place, steps, trail, sprite and portrait: plain hooks (no activity field for these) */
 hooks.on('npcAt', (x, y) => CURMAP === 'village' && !game().cat && x === CATHOME.x && y === CATHOME.y ? CATNPC : undefined, { id: 'cat:home' });
 hooks.on('frame', dt => { if (CATD !== dkey()) catPlace(); catStep(dt); }, { id: 'cat:step' });
 hooks.on('walked', (x, y) => catTrail(x, y), { id: 'cat:trail' });
 /* her draw item goes first in the spots' list, where game.js's draw() had it */
 hooks.on('drawSpots', (list, x, cx, cy) => [{ y: game().cat && W.cat ? W.cat.py - 1 : CATHOME.y * 16 - 1, draw: () => drawCat(x, cx, cy) }, ...list], { order: 100, id: 'cat:draw' });
-hooks.on('poke', (tx, ty, how) => {
-  const c = game().cat && W.cat; if (!c) return;
-  if (how === 'tap' && Math.abs(c.x - tx) + Math.abs(c.y - ty) <= 0) return catOpen();
-  if (how === 'face' && Math.round(c.x) === tx && Math.round(c.y) === ty) return catOpen();
-  if (how === 'near' && Math.abs(Math.round(c.x) - tx) + Math.abs(Math.round(c.y) - ty) === 1) return catOpen();
-}, { id: 'cat:poke' });
 hooks.on('dlg:shown', () => paintCats(), { id: 'cat:portrait' });
-action('g-catsay', (a, t) => { catSay(t.dataset.v || ($('#gRe')?.value || '').trim()); });
-action('g-catjoin', () => { const g2 = game(); g2.cat = 1; persistGame(); W.cat = null; const w = catchWord('kedi', 'cat'); DLG = w ? { kind: 'catch', w } : null; if (DLG) dlgRender(); else closeDlg(); });
