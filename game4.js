@@ -44,7 +44,9 @@ const TAME = [['Yabani', 'Wild'], ['Sakin', 'Calm'], ['Evcil', 'Tame'], ['Sadık
 function mood(tr) { const c = S.cards['z:' + tr], s = strength(c); return { s, restless: s > 0 && s < 3 && c.due <= Date.now() }; }
 const wildWords = () => Object.keys(game().words || {}).filter(tr => { const m = mood(tr); return m.s < 1 || m.restless; });
 const restlessWords = () => Object.keys(game().words || {}).filter(tr => mood(tr).restless);
-const pouchFull = () => wildWords().length >= pouchCap();
+/* only truly wild words take a pouch slot; restless ones are old friends that missed you (calming them is a bonus, never a block) */
+const pouchWords = () => Object.keys(game().words || {}).filter(tr => mood(tr).s < 1);
+const pouchFull = () => pouchWords().length >= pouchCap();
 
 /* ---- spots and grass ---- */
 const SPOTS = [
@@ -108,7 +110,7 @@ function onTile(px, py) {
   tip('grass');
   if (energy() <= 0) { if (Math.random() < .15) toast('Çok yorgunsun… Have a tea to get your energy back.'); return false; }
   if (W.grassCD > 0) { W.grassCD--; return false; }
-  const pool = (GPOOL[CURMAP] || []).filter(w => !caught(w) && !fledToday(w));
+  const pool = (GPOOL[CURMAP] || []).filter(w => !caught(w) && !fledToday(w) && !knownImported(w));
   if (pool.length && Math.random() < .1) { W.grassCD = 6; startWild(WDX[rnd(pool)], 'grass'); return true; }
   return false;
 }
@@ -123,6 +125,7 @@ Object.assign(LOOK, { rock: ['taş', 'rock', '', ''], pot2: ['küp', 'clay pot',
 function startWild(w, src) {
   if (!w) return;
   if (src !== 'review' && caught(w.tr)) return;
+  if (src !== 'review' && knownImported(w.tr)) { catchWord(w.tr, src); DLG = { kind: 'wild', w, src, phase: 'caught', knew: 1 }; if (W && W.pl) { W.pl.path = []; W.pl.pend = null; } sfx('ok'); dlgRender(); say(w.tr); return; }
   if (src !== 'review' && pouchFull()) { DLG = { kind: 'wild', w, src, phase: 'full' }; dlgRender(); say(w.tr); return; }
   if (src === 'review' && mood(w.tr).restless) tip('restless');
   DLG = { kind: 'wild', w, src, phase: 'ask', seen: !!(game().seenW || {})[w.tr] };
@@ -162,12 +165,13 @@ function wildMiss(D, guessed) {
   adapt(-.5); persistGame(); D.phase = guessed ? 'fled' : 'idk'; sfx('flee'); say(tr);
 }
 function dlgWild(D) {
-  const w = D.w, title = D.src === 'review' ? (mood(w.tr).s < 1 ? 'Yabani kelimen kaçmak istiyor!' : 'Huzursuz bir kelime!') : w.r === 3 ? 'Efsanevi bir kelime!' : w.r === 2 ? 'Nadir bir kelime!' : 'Yabani bir kelime!';
+  const w = D.w, title = D.src === 'review' ? (mood(w.tr).s < 1 ? 'Yabani kelimen kaçmak istiyor!' : 'Kelimen seni özledi!') : w.r === 3 ? 'Efsanevi bir kelime!' : w.r === 2 ? 'Nadir bir kelime!' : 'Yabani bir kelime!';
   const card = `<div class="wcard r${w.r}"><div class="cw">${esc(w.tr)}</div>${spk(w.tr)}</div>`;
-  if (D.phase === 'full') return `<div class="plate solo">Kesen dolu!</div>${card}<p class="story">Your pouch is full of wild and restless words (${wildWords().length}/${pouchCap()}). Calm them by practicing at ${esc(trainerPlace())} — or open your bag (☰) → Nazar — to make room. This one will still be here.</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+  if (D.phase === 'full') return `<div class="plate solo">Kesen dolu!</div>${card}<p class="story">Your pouch is full of wild words (${pouchWords().length}/${pouchCap()}). Calm them by practicing at ${esc(trainerPlace())} — or open your bag (☰) → Nazar — to make room. This one will still be here.</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
   const blanks = `<div class="wcard hide r${w.r}"><div class="blk">${[...w.tr].map(c => c === ' ' ? '<i class="sp"></i>' : '<i></i>').join('')}</div></div>`;
   const reveal = `<div class="wcard r${w.r}"><div><div class="cw">${esc(w.tr)}</div><small class="cwe">${esc(w.en)} <span class="pos">noun</span></small></div>${spk(w.tr)}</div>`;
-  if (D.phase === 'ask') return `<div class="plate solo">${title}</div>${D.src === 'review' ? '<p class="note" style="text-align:center;margin:4px 0 0">One of yours, back from your pouch — show you still know it to calm it down.</p>' : ''}${blanks}<p class="wq">How do you say <b>“${esc(w.en)}”</b>? <span class="pos">noun</span></p>${D.seen ? '<p class="note" style="text-align:center;margin:0 0 4px">You’ve seen this one before.</p>' : ''}<div class="inrow"><input type="text" id="gWi" placeholder="Type it in Turkish" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button class="send" data-act="g-wtype" aria-label="Catch">${SEND}</button></div><div class="row wrow"><button class="btn alt" data-act="g-widk">Bilmiyorum</button><button class="btn alt" data-act="g-close">Kaç</button></div>`;
+  if (D.phase === 'ask') return `<div class="plate solo">${title}</div>${D.src === 'review' ? '<p class="note" style="text-align:center;margin:4px 0 0">Seni özledi · One of yours missed you — calm it for +8 XP.</p>' : ''}${blanks}<p class="wq">How do you say <b>“${esc(w.en)}”</b>? <span class="pos">noun</span></p>${D.seen ? '<p class="note" style="text-align:center;margin:0 0 4px">You’ve seen this one before.</p>' : ''}<div class="inrow"><input type="text" id="gWi" placeholder="Type it in Turkish" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button class="send" data-act="g-wtype" aria-label="Catch">${SEND}</button></div><div class="row wrow"><button class="btn alt" data-act="g-widk">Bilmiyorum</button><button class="btn alt" data-act="g-close">Kaç</button></div>`;
+  if (D.phase === 'caught' && D.knew) return `<div class="wtop"><div class="plate solo">Zaten biliyorsun!</div><div class="wgain"><span>+${KNOWN_XP} XP</span></div></div>${reveal}<p class="note" style="text-align:center;margin:4px 0 0">You already know this one — it goes straight in as calm, no pouch slot.</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`;
   if (D.phase === 'caught') return `<div class="wtop"><div class="plate solo">Yakaladın!</div><div class="wgain"><span>+1 kelime</span><span>+${[0, 10, 25, 60][w.r]} XP</span></div></div>${reveal}${D.typo ? `<p class="note" style="text-align:center;margin:4px 0 0">Close enough — it’s spelled <b>${esc(w.tr)}</b>.</p>` : ''}<div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`;
   if (D.phase === 'known') { const c = S.cards['z:' + w.tr], days = c ? Math.max(1, Math.round((c.due - Date.now()) / 864e5)) : 1;
     return `<div class="wtop"><div class="plate solo">Sakinleşti!</div><div class="wgain"><span>+8 XP</span></div></div>${reveal}<div class="qd-r"><span>${esc(TAME[D.after][0])} · ${esc(TAME[D.after][1])}</span><span>next check in ${days} day${days > 1 ? 's' : ''}</span></div><p class="note" style="text-align:center;margin:6px 0 0">${D.up ? 'It trusts you more now.' : 'Keep showing you know it and it’ll settle for longer.'}</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`; }
@@ -196,7 +200,7 @@ function trainDone() { const t = SES.opt.train || (SES.ids || []).filter(id => i
 /* ---- pause menu ---- */
 function dlgPMenu() {
   const g = game(), tiles = [
-    ['g-sozdex', 'Kese', `${wildWords().length}/${pouchCap()} wild or restless · ${Object.keys(g.words || {}).length} found`],
+    ['g-sozdex', 'Kese', `${pouchWords().length}/${pouchCap()} wild${restlessWords().length ? ` · ${restlessWords().length} missed you` : ''} · ${Object.keys(g.words || {}).length} found`],
     ['g-phr', 'Sözlerim', `${(g.phr || []).length} phrases you’ve learned`],
     ['g-book', 'Nermin’in Kitabı', 'Grammar, chapter by chapter'],
     ['g-stones', 'Ek Taşları', `${runeCount()} stones`],

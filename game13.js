@@ -2,6 +2,7 @@
 NPC.desk = { id: 'desk', desk: 1, x: 27, y: 5, name: 'Nermin’s desk', sub: 'her old house', where: 'in Nermin’s old house — east along the lane, past the beehives' };
 function trainIds(max = 8) {
   const out = [], add = id => { if (out.length < max && !out.includes(id) && unitOf(id)) out.push(id); };
+  (game().trCarry || []).forEach(add); /* last round's misses come first */
   shuffle(wildWords()).forEach(tr => add('z:' + tr));
   Object.keys(game().seenW || {}).filter(tr => !caught(tr)).forEach(tr => add('n:' + tr));
   dueCards(null).forEach(c => add(c.id));
@@ -14,6 +15,7 @@ const posOf = (id, u) => id.startsWith('z:') ? (E.loose(u.tr) === E.loose(id.sli
 const posTag = (id, u) => `<span class="pos">${posOf(id, u)}</span>`;
 function trainMode(u, id) {
   if (id && id.startsWith('f:')) return 'fix';
+  if (goodReviews(id) < 1) return 'pick'; /* the first look at anything is pick/listen; typed recall once you've got it right before */
   const nw = u.tr.trim().split(/\s+/).length;
   if (nw <= 2 && u.en.split(/\s+/).length <= 5) return 'type';
   if (DICT && Math.random() < .2) return 'say';
@@ -45,11 +47,13 @@ function trainAnswer(v, idk) {
   trainGrade(ok);
 }
 function trainGrade(ok) {
-  const D = DLG, id = D.id, z = id.startsWith('z:') ? id.slice(2) : null, before = z ? mood(z).s : null;
+  const D = DLG, id = D.id, z = id.startsWith('z:') ? id.slice(2) : null, before = z ? mood(z).s : null, wasR = z && mood(z).restless;
   record(id, D.u, ok ? 'good' : 'again');
-  if (z && mood(z).s > before) { D.calmed++; D.res.calm = 1; }
+  if (z && (mood(z).s > before || (ok && wasR && !mood(z).restless))) { D.calmed++; D.res.calm = 1; }
+  if (ok && wasR) { D.xp += 4; addXP(4); D.res.missed = 1; } /* a word that missed you: calming it is a bonus */
+  trainCarry(id, ok);
   if (ok) { D.right++; D.streak++; D.best = Math.max(D.best, D.streak); D.xp += 4; addXP(4); sfx(D.streak >= 3 && D.streak % 3 === 0 ? 'catch' : 'ok'); }
-  else { D.streak = 0; sfx('no'); if (!D.again.includes(id) && D.ids.length < 12) { D.again.push(id); D.ids.push(id); } }
+  else { D.streak = 0; sfx('no'); if (!D.again.includes(id)) D.again.push(id); } /* a round stays at 8: misses wait for the next one */
   say(D.u.tr); dlgRender(); hud();
 }
 function trainNext() {
@@ -67,7 +71,7 @@ function dlgTrain(D) {
   if (D.kind !== 'train') return '';
   const u = D.u, n = D.ids.length, pct = Math.round(100 * Math.min(D.i + (D.phase === 'ask' ? 0 : 1), n) / n);
   const top = `<div class="trtop"><div class="plate solo">Çalışma</div><span class="trprog"><i style="width:${pct}%"></i></span><span class="trc">${Math.min(D.i + 1, n)}/${n}</span>${D.streak >= 2 ? `<span class="trs">${flameIcon()} ${D.streak}</span>` : ''}<button class="x" data-act="g-close" aria-label="Stop">×</button></div>`;
-  if (D.phase === 'done') return `${top}<div class="qdone"><p class="qd-t">Round complete</p><b class="qd-n">${D.right} of ${D.ids.length} right</b><div class="qd-r"><span>+${D.xp} XP</span>${D.calmed ? `<span>${D.calmed} word${D.calmed > 1 ? 's' : ''} calmer</span>` : ''}${D.best >= 3 ? `<span>${flameIcon()} best streak ${D.best}</span>` : ''}</div></div><div class="row end"><button class="btn alt" data-act="g-trstart">Bir tur daha</button><button class="btn co" data-act="g-close">Bitir ▶</button></div>`;
+  if (D.phase === 'done') return `${top}<div class="qdone"><p class="qd-t">Done for today</p><b class="qd-n">Bugünlük tamam!</b><p class="note" style="margin:4px 0 0">${trainCount(D)}</p>${D.again.length ? `<p class="note" style="margin:4px 0 0">${D.again.length} tanesi bir sonraki tura kaldı · ${D.again.length} saved for next round</p>` : ''}<div class="qd-r"><span>+${D.xp} XP</span>${D.calmed ? `<span>${D.calmed} word${D.calmed > 1 ? 's' : ''} calmer</span>` : ''}${D.best >= 3 ? `<span>${flameIcon()} best streak ${D.best}</span>` : ''}</div></div><div class="row end"><button class="btn alt" data-act="g-trstart">Bir tur daha</button><button class="btn co" data-act="g-close">Bitir ▶</button></div>`;
   if (D.phase === 'res') {
     const r = D.res, d = r.v && !r.ok && D.mode !== 'pick' ? wdiff(r.v, u.tr) : null;
     const head = r.ok ? (r.typo ? 'Close enough!' : ['Doğru!', 'Harika!', 'Aferin!', 'Süper!'][D.i % 4]) : r.idk ? 'Şimdi biliyorsun' : r.close ? 'Çok yakın!' : 'Olmadı';
@@ -103,7 +107,7 @@ function dlgDesk(D) {
   const have = Object.keys(game().words || {}).length, all = myWords().length, w = wildWords().length;
   return `<div class="dh"><span class="deskic">${bookIcon()}</span><div class="plate">Nermin’in masası<small>her old house</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
     <p class="story">Dust everywhere, but her desk is just as she left it. Her Book of Words lies open — <b>${have} of ${all}</b> words written back in.</p>
-    <div class="opts"><button data-act="g-trstart"><b>Çalış</b><small>${w ? `${w} word${w > 1 ? 's' : ''} in your pouch need calming · ` : ''}8 cards</small></button>${qDone('q3') ? `<button data-act="g-trials"><b>Ek taşları</b><small>Stone trials · ${runeCount()} so far</small></button>` : ''}<button data-act="g-hands"><b>Dinle ve tekrarla</b><small>Hands-free: listen and repeat</small></button></div>`;
+    <div class="opts"><button data-act="g-trstart"><b>Çalış</b><small>${pouchWords().length ? `${pouchWords().length} wild word${pouchWords().length > 1 ? 's' : ''} to calm · ` : restlessWords().length ? `Kelimelerin seni özledi · +XP · ` : ''}8 cards</small></button>${qDone('q3') ? `<button data-act="g-trials"><b>Ek taşları</b><small>Stone trials · ${runeCount()} so far</small></button>` : ''}<button data-act="g-hands"><b>Dinle ve tekrarla</b><small>Hands-free: listen and repeat</small></button></div>`;
 }
 
 /* buildings: every door does something — even if it’s just “locked” */
