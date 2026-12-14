@@ -618,7 +618,7 @@ function dlgRender() {
       ${n.trainer ? `<button data-act="g-sub" data-v="practice"><b>Çalışalım</b><small>${wildWords().length ? `Kelimelerin seni özledi · ` : ''}train, stone trials, listen & repeat</small></button>` : ''}
       ${REST[n.id] && !(game().rest || {})[n.id] && energy() < EMAX ? `<button data-act="g-rest"><b>${esc(REST[n.id][0])}</b><small>${esc(REST[n.id][1])} · +${REST[n.id][2]} energy</small></button>` : ''}
       ${SAMPLE && !chatDone(n.id) ? `<button data-act="g-chat"><b>Sohbet et · Chat</b><small>Optional — ${esc(chatTopic(n.id).goal.replace(/^./, c => c.toLowerCase()))} · +${chatTopic(n.id).xp} XP</small></button>` : ''}
-      ${n.id === 'erol' && qDone('q8') ? `<button data-act="g-travel" data-v="liman"><b>Limanlı’ya gidelim!</b><small>Ride the dolmuş to Limanlı</small></button>` : ''}${n.id === 'erol2' ? `<button data-act="g-travel" data-v="village"><b>Köye dönelim.</b><small>Ride back to Çamlıköy</small></button>` : ''}${(n.id === 'necati' && qDone('l6')) || n.id === 'kenan' ? `<button data-act="g-imap"><b>${n.id === 'kenan' ? 'Haritaya bakalım' : 'İstanbul’a gidelim!'}</b><small>Choose a district</small></button>` : ''}
+      ${n.id === 'erol' && qDone('q8') && dolmusOk() ? `<button data-act="g-travel" data-v="liman"><b>Limanlı’ya gidelim!</b><small>Ride the dolmuş to Limanlı</small></button>` : ''}${n.id === 'erol2' ? `<button data-act="g-travel" data-v="village"><b>Köye dönelim.</b><small>Ride back to Çamlıköy</small></button>` : ''}${(n.id === 'necati' && qDone('l6')) || n.id === 'kenan' ? `<button data-act="g-imap"><b>${n.id === 'kenan' ? 'Haritaya bakalım' : 'İstanbul’a gidelim!'}</b><small>Choose a district</small></button>` : ''}
       </div>`;
   } else if (D.kind === 'quest' || D.kind === 'chat') {
     const ideas = !!(D.ideas || !produce() || D.hint || !SAMPLE || aiOff(D)), canHint = !D.busy && D.opts.length && !ideas && !D.showLog && !D.errOut; /* ideas = the numbered reply ideas are on show */
@@ -639,7 +639,7 @@ function dlgRender() {
     body = `${head}${idiomCard(n, D.idiom)}<div class="row end"><button class="btn co" data-act="${D.q && ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : 'g-close'}">Devam ▶</button></div>`;
   } else if (D.kind === 'chapter') {
     body = `<div class="chap"><p class="lead">Chapter 1 complete</p><h2>Çamlıköy → Limanlı</h2><p>You talked your way out of the village. Next stop: <b>Limanlı</b>, a harbor town — jobs, a ferry, and a much faster crowd.</p>
-      <div class="journey">${journey()}</div><p class="note">Erol’s dolmuş is waiting at the bus stop — go find him when you’re ready. You can always ride back to visit.</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div></div>`;
+      <div class="journey">${journey()}</div><p class="note">${qDone('q8') && !dolmusOk() ? 'Walk the coast road to Limanlı: it starts at the east end of the lane, past the beehives. Erol is taking your bag.' : 'Erol’s dolmuş is waiting at the bus stop — go find him when you’re ready. You can always ride back to visit.'}</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div></div>`;
   }
   if (!body) body = dlgMeet(D) || dlgPhr(D) || dlgFeedback(D) || dlgTeach(D) || dlgBye(D) || dlgCatTrust(D) || dlgTrain(D) || dlgDesk(D) || dlgDoor(D) || dlgWho(D) || dlgHint(D) || dlg2(D) || '';
   d.innerHTML = `<div class="dbox ${D.kind}">${body}</div>`; d.hidden = false; paintCats(); typeIn(d, D);

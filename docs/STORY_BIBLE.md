@@ -290,7 +290,7 @@ How to read this table:
 | q5 Şarj aleti (side) | huseyin | ask for a thing you need | `Bana … lazım`, `var mı?` | side: no lesson cards; `learn` only |
 | q6 Otobüs (side) | kemal | ask about a time | `saat kaçta?`, dative `-(y)A` | side: learn only |
 | q7 Mektup (boss) | muhtar | give reasons, be interviewed | `istiyorum`, `çünkü`, siz questions | `İstanbul'a gitmek istiyorum.` → hasan, erol · `Çünkü Nermin'in sayfaları orada.` → ayse, hasan · `Memnun oldum.` → erol, huseyin. Everything else in `BOSS2` must already have been taught by q1–q4. |
-| q8 Bilet | erol | (auto-completes with q7) | | |
+| q8 Bilet | erol | ask for a ticket; the dolmuş is full, so Erol sends you walking down the coast road and keeps your bag | | `TEACH.q8` |
 | qc_ent İşler nasıl? | huseyin | ask about business, suggest | `-(y)Abilirsiniz` | side |
 | qc_mus Doğum günü | ali | wish happy birthday, offer | `-(y)AyIm mı?` | side |
 | qc_chef Gizli tarif | mehmet | ask politely for a recipe | `öğrenebilir miyim?` | side |
@@ -434,6 +434,7 @@ If the gender is unknown, `{abi}` becomes `canım`, and `{oğlum}` becomes `evla
 | **1 · Çamlıköy** | **NPCs:** ayse, muhtar, erol, mehmet, hasan, huseyin, ali, kemal, fadime, yusuf, tarcin.<br>**Quests:** q1–q8, qc_ent, qc_mus, qc_chef, qf1, qf2, and `BOSS2`.<br>**Data:** `TEACH` q1–qf2, `NUDGE`; the village keys of `ENC`, `AMB`, `REST`, `IDIOMS`, `ENCW`, `MYCHATS`, `CATSAY`, `CAT_LINES`, `DOORS`; `STORY` pouch, tame, selim, nhouse.<br>**Files:** `game.js` 33–114; `game2.js` 2–32, 159; `game4.js` 3–20, 226–237; `game6.js` (letter, intro, `TIPS`); `game7.js` 33–70; `game10.js` 3–26, 90–91; `game13.js` 110–117; `game17.js` 3–11, 130–137; `game18.js` 36–52 (the meet line); `game3.js` 240–248.<br>**Shared lines** (`GATE`, `STONEGATE`, the busy line in `game.js:699`, the bye card in `game9.js:30–31`, the patience note in `game14.js:281`): Writer 1 drafts them, and each writer supplies per-NPC variants for their own cast. |
 | **2 · Limanlı** | **NPCs:** erol2, zeynep, selin, nuri, cem, fatma, burak, necati.<br>**Quests:** l1–l6 (with l5e, l5m, l5c) and `DAILY` dly0–dly7.<br>**Data:** new `TEACH` l1–l6; the Limanlı keys of `ENC`, `AMB`, `REST`, `IDIOMS`, `ENCW`; new `MYCHATS`; `STORY` necati; `RIDE` liman and village.<br>**Files:** `game3.js` 2–200, 220–221, 249–254, 369; `game4.js` 21–23. |
 | **3 · İstanbul** | **NPCs:** selim, gul, can, mert, nur, hatice, emre, kenan.<br>**Quests:** k1–k9.<br>**Data:** new `TEACH` k1–k9; the Kadıköy keys of `ENC`, `AMB`, `REST`, `IDIOMS`, `ENCW`; new `MYCHATS`; `STORY` selim1 and kadikoy2; `DISTRICTS` blurbs; `RIDE` kadikoy and liman2; `HOPTXT`.<br>**Files:** `game5.js` (all), plus the chapter-3 hand-off card in `game3.js:221`.<br>**Also:** the "end of current content" beat at k9. |
+| **Road · Sahil yolu** | **NPCs:** sukriye, davut, lena, ismail, elif.<br>**Quests:** rq1–rq3 (side), the hidden page `rsec`.<br>**Data:** everything in `story_road.js` (PIECES, TRADE, VLINES, ENCPOOL, NPCX, AMB, REST, IDIOMS, MYCHATS, ENCW, PAGES, QUEST_WHY, EPILOGUE lines, one CANON line, `ROAD_TXT`, STORY road1 / rwalk / rsec).<br>**Files:** `story_road.js`; engine in `road.js`. |
 
 Every writer also rewrites the `role` string of their NPCs (it's the AI prompt). Make it one sentence that includes register, catchphrases, what they know about Nermin, and topics, taken from §5. Example:
 
@@ -477,5 +478,10 @@ Every setup in the game, where it pays off, and its status. Add a row whenever y
 | Fatma's son moving to Istanbul | Limanlı daily | None yet | **Open**: ok as texture; don't promise a meeting |
 | Selin's shy niece | Limanlı daily | Selin's epilogue line | **Paid** (lightly) |
 | Kemal in Limanlı on Tuesdays | q6 | Not in the Limanlı map | **Open**: never say "see you in Limanlı" until he's there |
+| Nermin walked the coast road to school | `story_road.js` (CANON, Şükriye's role, `rq1` win) | `rq1` page “Okul yolu” (Şükriye kept it in the plane tree); hidden `rsec` page “Tepeden” (she skipped school once to climb the hill and promised to come back every summer: pays off the canon that she returned every summer) | **Paid** |
+| The dolmuş is full: walk the coast road (q8) | q8 `win` (Erol keeps your bag) | `rwalk` beat in Limanlı: “Yürüdün mü? Helal! Artık dolmuşla da gidebilirsin.” — the dolmuş becomes fast travel | **Paid** |
+| Davut's goats block Erol's dolmuş | Davut's role, ENC, AMB; Erol's existing goat lines | `rq3`: you find the white goat on the hill; `QUEST_WHY.rq3` (“tomorrow Erol finds the road clear”) is a joke, not a promise | **Paid** (lightly) |
+| Something glows in the cove | İsmail's AMB | the glow word `sıla` in the cove's far corner | **Paid** |
+| Lena, a learner like you | `rq2` | Her epilogue line (“now I even dream in Turkish”) | **Paid** (lightly) |
 
 **Engine notes for `book.js`** (data is ready): hand each page at its quest's win with the keeper's `found` line; for the three `MOMENTS` gifts (q3, l6, k9) hand the page after the moment instead. Sequence at the end: k9 win → `k_sofra` cut → `MOMENTS.kadikoy` → page k9 → `LETTER2` → `EPILOGUE`. Fill tokens with `storyTok` on every pair (pages, `found`, epilogue, vouches). `MOMENTS.*.accept` entries are lowercase with no punctuation; normalize the player's text the same way.
