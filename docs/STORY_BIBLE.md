@@ -297,6 +297,26 @@ How to read this table:
 | qf1 Nermin | fadime | ask what someone was like | `nasıl biriydi`, `çocukken` | side |
 | qf2 Bal | yusuf | ask which is best, the price | `en`, `kaç lira` | side |
 
+**What a beginner says (tier 0–1, `q.stage` + `q.steps`, see `story.js`).** NPCs keep full Turkish with English beneath; the player's part grows by stage (GAME_DESIGN "words → word + suffix → phrases → sentences"). Every ask names the target, and every answer models the next stage in a full sentence. Tier ≥ 2 and imported players keep the open talk above.
+
+| Quest | Stage | The ask | Accepted (and anything longer that holds it) |
+|---|---|---|---|
+| q2 | 1 | Mehmet: "Ne istersiniz?" | `ekmek` (game18.js) |
+| q2b | 1 | Ayşe: "Ne yersin? Peynir mi, yumurta mı?" | a food word (`peynir`, `yumurta`, `süt`…) |
+| q3 | 1 | Hasan: "Çay mı, kahve mi?" → "Sen kimin torunusun?" | `çay` → `Nermin` |
+| q4 | 2 | Ali: "Ne iş yapıyorsun? Futbolcu musun? Aşçı mısın?" | `Girişimciyim.` / `Müzisyenim.` / `Aşçıyım.` |
+| q5 | 2 | Hüseyin: "Su mu, pil mi, şarj aleti mi?" | `şarj aleti` |
+| q6 | 3 | Kemal: "Limanlı’ya mı gidiyorsun?" → "Saati biliyor musun?" | `Evet` / `Limanlı’ya` → `Saat kaçta?` |
+| q7 | 4 | the muhtar's interview (`BOSS2`, picks for beginners) | short sentences: `Ben girişimciyim.`, `O benim babaannem.`, `Çünkü Nermin’in sayfaları orada.` |
+| q8 | 3 | Erol: "Limanlı’ya mı? Bilet mi lazım?" | `Limanlı’ya bir bilet, lütfen.` (or `bilet`) |
+| qc_chef | 1 | Mehmet: "Börek mi, tarif mi?" | `tarif` |
+| qc_mus | 3 | Ali: birthday → "Şarkı mı, türkü mü?" | `İyi ki doğdun!` → `şarkı` |
+| qc_ent | 3 | Hüseyin: "İnternet mi, reklam mı?" | `İnternet!` / `İnternetten satın!` |
+| qf1 | 1 | Fadime: "Yumurta mı, süt mü?" → "Okulu mu, defterini mi?" | a food word → `defter` / `okul` |
+| qf2 | 2 | Yusuf: "Kaç kavanoz?" → "Kekik balı mı, çiçek balı mı?" | `iki kavanoz` (any number) → `kekik` / `çiçek` |
+
+The words they need wait nearby before the quest: starter grass (food, animals), `ekmek` by the bakery, `çay` in the tea garden, `telefon` by the bakkal, `saat` on the beach, `bilet` by the dolmuş, `kavanoz` by the hives, `defter` by Fadime's coop, your job word by the football field and your career's idea word (`internet` / `şarkı` / `tarif`) glowing in the square.
+
 ### Chapter 2: Limanlı (A2 → B1)
 
 TEACH entries don't exist yet; the writer adds them. Today the engine falls back to `q.learn`, which is wrong (see the audit).

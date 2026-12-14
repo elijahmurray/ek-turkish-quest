@@ -149,3 +149,74 @@ dlgTeach = function (D) {
   return `${dhead(n)}${t.hook ? line(t.hook[0], t.hook[1], showEn) : ''}${label}<div class="tcard"><b class="trl">${esc(t.tr)}</b><small>${esc(t.en)}</small>${spk(t.tr.replace(/___|…/g, ''))}</div>${foot}<div class="row end"><button class="btn co" data-act="g-tnext">Devam ▶</button></div>`;
 };
 
+/* ================= what the player produces grows (docs/GAME_DESIGN.md): word-level quest steps =================
+   The q2 bakery (game18.js breadInit/breadLocal) made general. A quest with `steps` (story.js) runs, for a beginner
+   (tier 0–1, not imported), as a few short beats: the NPC asks so the target is obvious, you answer with a word or a
+   chunk (chips at the quest's stage), and they answer in a full sentence that models the next stage.
+   Checked right here, with or without the AI: a step passes when your line holds one of its `ok` words, so a longer
+   correct line counts too (and one line may cover several steps). A line that matches nothing still goes to the AI
+   when there is one (it judges q.success); offline, the NPC re-asks. Tier ≥ 2 and imported players keep the open talk. */
+const begOn = () => tier() < 2 && !game().imported;
+const begNorm = s => ' ' + E.loose(lowTr(s)).replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+const BEG_NUM = / (bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on|yirmi|[0-9]+) /;
+/* an `ok` entry is a word or a few words, matched at a word start (so suffixes count: çay → çayı, Nermin → Nermin’i);
+   a trailing $ wants the whole word (su$ is not sucuk), and #num is any number */
+const begHit = (list, t) => (list || []).some(w => {
+  if (w === '#num') return BEG_NUM.test(t);
+  const whole = /\$$/.test(w), k = begNorm(w.replace(/\$$/, '')).trim();
+  return !!k && t.includes(' ' + k + (whole ? ' ' : ''));
+});
+const begNo = (st, t) => Object.keys((st && st.no) || {}).find(k => begHit([k], t));
+function begChips(D) {
+  const st = D.q.steps[D.beg.i], used = D.beg.used || [];
+  return shuffle((st.chips || []).filter(c => !used.some(k => begHit([k], begNorm(c[0])))).map(([tr, en]) => ({ tr: storyTok(tr), en: storyTok(en) })));
+}
+function begInit(D) {
+  if (!D || !D.q || !D.q.steps || D.q.daily || !begOn()) return false;
+  D.beg = { i: 0, used: [] }; D.opts = begChips(D);
+  if (tier() === 0 || game().start === 'new') { D.ideas = 1; D.enT = 1; } // day-one players see the word chips and the English; tier 1 has them behind Hint
+  return true;
+}
+function begLocal(D, text) {
+  if (!D || D.kind !== 'quest' || !D.beg || D.busy || !text || !D.q.steps || qDone(D.q.id)) return false;
+  const st = D.q.steps[D.beg.i], t = begNorm(text);
+  return begHit(st.ok, t) || !!begNo(st, t) || D.opts.some(o => E.loose(o.tr) === E.loose(text)) || !SAMPLE || aiOff(D);
+}
+async function begTurn(text) {
+  const D = DLG, q = D.q, steps = q.steps, t = begNorm(text), seen = D.ideas || D.hint || !produce() || !SAMPLE || aiOff(D), copied = !!seen && D.opts.some(o => E.loose(o.tr) === E.loose(text));
+  D.showLog = 0; D.patNote = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; D.errOut = 0; dlgRender(); sfx('send');
+  const tok = D.tok = (D.tok || 0) + 1, hinted = !!D.hintNow; D.hintNow = 0; game().stats.talk++;
+  await wait(450); if (D.tok !== tok || DLG !== D) return;
+  const last = D.msgs[D.msgs.length - 1], st = steps[D.beg.i], n = t.trim().split(' ').length;
+  const npc = ln => { const tr = storyTok(ln[0]), en = storyTok(ln[1]); D.msgs.push({ who: 'npc', tr, en }); D.busy = false; dlgRender(); sfx('reply'); if (S.settings.auto) say(tr); };
+  if (begHit(st.ok, t)) {
+    let j = D.beg.i + 1; while (j < steps.length && begHit(steps[j].ok, t)) j++; // one line may answer the next steps too
+    last.score = copied ? 1 : n >= 3 ? 3 : 2; last.hinted = hinted; last.xp = (hinted ? { 3: 3, 2: 2, 1: 1 } : { 3: 8, 2: 5, 1: 2 })[last.score]; addXP(last.xp);
+    if (!copied) last.ok = n === 1 ? 'Understood: one word is enough here.' : 'Understood, and in more than one word. Nice!';
+    if (j >= steps.length) { D.grade = last.score >= 3 ? 'great' : 'good'; return questWin(q.win); }
+    D.beg.i = j; D.beg.used = []; D.opts = begChips(D); return npc(steps[j - 1].then || q.nudge);
+  }
+  /* a chip that's wrong here, or (offline) anything else: they react kindly and ask again, a little more plainly */
+  const k = begNo(st, t); if (k) D.beg.used.push(k);
+  D.hint = 0; D.opts = begChips(D); npc(k ? st.no[k] : st.miss || q.nudge);
+}
+{ const nt1 = npcTurn; npcTurn = function (text) {
+  const D = DLG; if (begLocal(D, text)) return begTurn(text);
+  const r = nt1.apply(this, arguments);
+  /* the AI answered a beginner's line: keep their word chips for this step rather than the AI's sentence ideas */
+  if (D && D.beg && r && r.then) r.then(() => { if (DLG === D && D.kind === 'quest' && !D.ended && !D.busy) { D.opts = begChips(D); dlgRender(); } });
+  return r;
+}; }
+{ const on1 = openNpc; openNpc = function (n) {
+  /* a react quest (q2b) with steps: a beginner answers in a word instead of picking a formula */
+  const q = !DLG && n && !n.cat && !n.desk && !needsMeet(n) ? QUESTS.find(x => x.npc === n.id && x.react && x.steps && questState(x) === 'open') : null;
+  if (q && begOn() && !QUESTS.find(x => x.giver === n.id && questState(x) === 'give') && !(objective().travel && objective().npc === n.id)) {
+    W.pl.path = []; W.pl.pend = null; const a = q.steps[0].ask || q.open;
+    DLG = { kind: 'quest', n, q, msgs: [{ who: 'npc', tr: storyTok(a[0]), en: storyTok(a[1]) }], opts: [], draft: '' }; begInit(DLG);
+    sfx('talk'); dlgRender(); if (S.settings.auto) say(DLG.msgs[0].tr); return;
+  }
+  const r = on1.apply(this, arguments), D = DLG;
+  if (D && D.kind === 'quest' && D.q && D.q.steps && !D.beg && begInit(D)) dlgRender();
+  return r;
+}; }
+

@@ -22,6 +22,17 @@
      Distractors must be real formulas that are WRONG here (bible §7 formula canon).
    NPCX[npcId] = { reg: 'sen' | 'siz' | 'siz→sen', knows: 'what they know about Nermin, one line' }   (goes into the AI prompt)
 
+   QUEST STEPS (on a quest, for beginners: tier 0–1, not imported; engine in story_engine.js, docs/GAME_DESIGN.md stages)
+     q.stage = 1 | 2 | 3 | 4     what the player produces: 1 a word · 2 word + suffix or number · 3 a fixed phrase · 4 a short sentence
+     q.steps = [ { ask?: [tr, en],              step 0 only, and only on a react quest (q2b); otherwise q.open is the first ask
+                   ok: ['çay', 'su$', '#num'],  a line passes when it holds one of these (at a word start, so suffixes and
+                                                longer answers count; $ = whole word; #num = any number)
+                   chips: [[tr, en], …],        reply ideas at the quest's stage (shown at once on tier 0, behind Hint on tier 1)
+                   no?: { kahve: [tr, en] },    a wrong-but-reasonable word and the NPC's kind re-ask
+                   miss?: [tr, en],             the re-ask when nothing matched (offline; falls back to q.nudge)
+                   then: [tr, en] }, … ]        the NPC's full-sentence answer + the next step's ask (not on the last step: q.win)
+     Keep q.success in step with it: say what the bare word / chunk is, so the AI accepts it too.
+
    TOKENS (filled at render and before speech): {ad} {ad-bh} {nereden} {memleket} {abi} {oğlum} {mesleğim}; in VLINES.point
    also {kim} {nerede}. Unknown gender: {abi}→canım, {oğlum}→evladım. No name: {ad} and the space/comma before it vanish. */
 const PIECES = {}, TRADE = {}, VLINES = {}, ENCPOOL = {}, NPCX = {};
