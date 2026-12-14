@@ -1,0 +1,58 @@
+/* ================= story layer: the data shapes the chapter files (story_village.js, story_limanli.js,
+   story_istanbul.js) fill in, and the checker they run. Canon: docs/STORY_BIBLE.md. Engine reads these in game18/story code.
+
+   Chapter files may ALSO patch existing data in place when the shape is unchanged, e.g.
+     Object.assign(QMAP.q2, { give: [...], accept: [...], opts: [...], win: [...], learn: [...] });
+     Object.assign(NPC.mehmet, { role: '…', sub: '…' });   AMB.mehmet = [...];   MYCHATS.mehmet = [...];
+   Never redeclare a top-level name (everything lives in one block scope). Only touch your own chapter's ids.
+
+   New shapes (all keyed by quest id or NPC id):
+
+   PIECES[qid] = [ { tr, en, by: ['hasan', 'ayse'], hook: { hasan: [tr, en], ayse: [tr, en] } }, … ]
+     The lines the PLAYER will say in quest qid, taught one per visit. Only NPCs in `by` may teach a piece, each with a
+     ≤8-word hook in their own voice that says why they're telling you ("Ben balıkçıyım. Sen? Şöyle de:").
+     Never the NPC's own lines. Use tokens instead of ___ (see TOKENS).
+   TRADE[npcId] = [ { tr, en, hook: [tr, en] }, … ]
+     Words of the day from that NPC's own life/trade (Mehmet: taze, Tanesi on lira). Given when no piece fits them.
+   VLINES[npcId] = { busy: [tr, en], bye: [tr, en], gate: [tr, en], meet: [tr, en], point: [tr, en] }
+     Per-character versions of the shared lines: out of patience, goodbye, level gate, the first-talk greeting, and
+     "point": what they say to send you to whoever can help (may use {kim} = that person's name, {nerede} = where).
+   ENCPOOL[npcId] = [ { sit: 'English situation', line: [tr, en], opts: [right, wrong1, wrong2], gloss: 'English of right',
+                         tip: 'one-line tip', once: 1?, after: 'q3'? }, … ]   ≥4 moments; picked one per day, no repeats.
+     Distractors must be real formulas that are WRONG here (bible §7 formula canon).
+   NPCX[npcId] = { reg: 'sen' | 'siz' | 'siz→sen', knows: 'what they know about Nermin, one line' }   (goes into the AI prompt)
+
+   TOKENS (filled at render and before speech): {ad} {ad-bh} {nereden} {memleket} {abi} {oğlum} {mesleğim}; in VLINES.point
+   also {kim} {nerede}. Unknown gender: {abi}→canım, {oğlum}→evladım. No name: {ad} and the space/comma before it vanish. */
+const PIECES = {}, TRADE = {}, VLINES = {}, ENCPOOL = {}, NPCX = {};
+const STORY_TOKENS = ['ad', 'ad-bh', 'nereden', 'memleket', 'abi', 'oğlum', 'mesleğim', 'kim', 'nerede'];
+
+/* checker: storyCheck() → list of problems (empty = fine). Writers: run it in the browser via the test hook. */
+function storyCheck() {
+  const out = [], isPair = p => Array.isArray(p) && p.length >= 2 && typeof p[0] === 'string' && typeof p[1] === 'string' && p[0].trim() && p[1].trim();
+  const toks = s => [...String(s).matchAll(/\{([^}]+)\}/g)].map(m => m[1]);
+  const tokOk = (s, where) => { for (const t of toks(s)) if (!STORY_TOKENS.includes(t)) out.push(`${where}: unknown token {${t}}`); if (/___/.test(s)) out.push(`${where}: uses ___ (use a token)`); };
+  const npc = id => !!NPC[id];
+  for (const [qid, list] of Object.entries(PIECES)) {
+    if (!QMAP[qid]) out.push(`PIECES.${qid}: no such quest`);
+    (list || []).forEach((p, i) => {
+      const w = `PIECES.${qid}[${i}]`;
+      if (!p || typeof p.tr !== 'string' || typeof p.en !== 'string') { out.push(`${w}: needs tr and en`); return; }
+      tokOk(p.tr, w);
+      if (!Array.isArray(p.by) || !p.by.length) out.push(`${w}: needs by: [npc ids]`);
+      for (const id of p.by || []) { if (!npc(id)) out.push(`${w}: unknown NPC ${id}`); if (!p.hook || !isPair(p.hook[id])) out.push(`${w}: no hook for ${id}`); else tokOk(p.hook[id][0], `${w}.hook.${id}`); }
+      if (QMAP[qid] && QMAP[qid].npc && (p.by || []).includes(QMAP[qid].npc)) out.push(`${w}: ${QMAP[qid].npc} is who you say it TO — they can't teach it`);
+    });
+  }
+  for (const [id, list] of Object.entries(TRADE)) { if (!npc(id)) out.push(`TRADE.${id}: unknown NPC`); (list || []).forEach((t, i) => { if (!t || !t.tr || !t.en) out.push(`TRADE.${id}[${i}]: needs tr, en`); if (t && t.hook && !isPair(t.hook)) out.push(`TRADE.${id}[${i}]: hook must be [tr, en]`); }); }
+  for (const [id, v] of Object.entries(VLINES)) { if (!npc(id)) out.push(`VLINES.${id}: unknown NPC`); for (const [k, p] of Object.entries(v || {})) { if (!['busy', 'bye', 'gate', 'meet', 'point'].includes(k)) out.push(`VLINES.${id}.${k}: unknown key`); else if (!isPair(p)) out.push(`VLINES.${id}.${k}: must be [tr, en]`); else tokOk(p[0], `VLINES.${id}.${k}`); } }
+  for (const [id, list] of Object.entries(ENCPOOL)) {
+    if (!npc(id)) out.push(`ENCPOOL.${id}: unknown NPC`);
+    if ((list || []).length < 4) out.push(`ENCPOOL.${id}: needs ≥4 moments (has ${(list || []).length})`);
+    (list || []).forEach((m, i) => { const w = `ENCPOOL.${id}[${i}]`; if (!m || !m.sit || !isPair(m.line) || !Array.isArray(m.opts) || m.opts.length !== 3 || !m.gloss) out.push(`${w}: needs sit, line [tr,en], opts [right, wrong, wrong], gloss`); else { tokOk(m.line[0], w); if (new Set(m.opts).size !== 3) out.push(`${w}: duplicate options`); } if (m && m.after && !QMAP[m.after]) out.push(`${w}: after ${m.after} is not a quest`); });
+  }
+  for (const [id, x] of Object.entries(NPCX)) { if (!npc(id)) out.push(`NPCX.${id}: unknown NPC`); if (!x || !['sen', 'siz', 'siz→sen'].includes(x.reg)) out.push(`NPCX.${id}: reg must be sen | siz | siz→sen`); }
+  /* static lines in quests and NPCs: tokens only from the list, no stray slashes like "kızım/oğlum" */
+  for (const q of QUESTS) for (const k of ['give', 'accept', 'open', 'win']) { const v = q[k]; if (isPair(v)) { tokOk(v[0], `${q.id}.${k}`); if (/\w\/\w/.test(v[0])) out.push(`${q.id}.${k}: slash in a spoken line`); } }
+  return out;
+}
