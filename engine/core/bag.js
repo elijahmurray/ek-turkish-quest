@@ -58,6 +58,22 @@ function wordXp(tr) {
   const i = (S.cards['z:' + tr] || {}).ivl || 0, a = lv === 2 ? 0 : LV_IVL[lv], b = LV_IVL[lv + 1];
   return Math.max(0, Math.min(1, (i - a) / (b - a)));
 }
+/* a right answer about a word anywhere (training, the wild, review encounters): a small float, "+XP", and on a new level
+   "Lv up!" with a jingle. record() (app.js) calls this. The `wordLevel` hook (tr, lv) is where evolution will plug in:
+   TODO(G1): once a word reaches a level and you own the grammar, its longer forms (ev → evim → evimize, via E.build) become
+   collectibles of their own (docs/GAME_DESIGN.md "Word XP and levels"). */
+function wordGain(tr, before, after) {
+  const up = after > before && after >= 2;
+  wordFloat(up ? `<b>${esc(tr)}</b> Lv ${after} · Lv up!` : `+XP · <b>${esc(tr)}</b>`, up);
+  if (up) { sfx('wlvup'); hooks.emit('wordLevel', tr, after); }
+}
+function wordFloat(html, up) {
+  if (typeof document === 'undefined') return;
+  const el = document.createElement('div'); el.className = 'wxpf' + (up ? ' up' : ''); el.setAttribute('aria-live', 'polite'); el.innerHTML = html;
+  document.querySelectorAll('.wxpf').forEach(x => x.remove()); document.body.append(el);
+  setTimeout(() => el.remove(), up ? 2200 : 1400);
+}
+Object.assign(JINGLES, { wlvup: [[72, .05, 'square'], [79, .05, 'square'], [84, .05, 'square'], [88, .16, 'square']] });
 
 /* ---- which area a word belongs to: where it grows (spots, glows, grass), else whose word it is ---- */
 let WAREA = null;
@@ -138,7 +154,7 @@ function wordsBody(D) {
   const L = wordsShown(D), per = wordsPer(D), items = more ? [...L, null] : L, pages = Math.max(1, Math.ceil(items.length / per));
   const p = Math.min(D.page, pages - 1), list = items.slice(p * per, p * per + per);
   const cap = pouchCap(), nw = D.demo ? 2 : pouchWords().length;
-  const step = `<div class="bg-area"><button class="btn alt" data-act="g-bag-area" data-v="-1" aria-label="Önceki bölge · Previous area" ${ai > 0 ? '' : 'disabled'}>‹</button><b>${D.area === 'all' ? 'Hepsi' : esc(areaName(D.area))} · ${cnt.found} / ${cnt.total}</b><button class="btn alt" data-act="g-bag-area" data-v="1" aria-label="Sonraki bölge · Next area" ${ai < areas.length - 1 ? '' : 'disabled'}>›</button>${cap || D.demo ? `<span class="bg-new ${nw >= (cap || 5) ? 'full' : ''}" title="New words you haven’t practised yet take a slot">Yeni ${nw}/${cap || 5}</span>` : ''}</div>`;
+  const step = `<div class="bg-area"><button class="btn alt" data-act="g-bag-area" data-v="-1" aria-label="Önceki bölge · Previous area" ${ai > 0 ? '' : 'disabled'}>‹</button><b>${D.area === 'all' ? 'Hepsi' : esc(areaName(D.area))} · ${cnt.found} / ${cnt.total}${D.area !== 'all' && !D.demo && goalRec(`area:${D.area}:all`) ? ` <span class="bg-stamp" title="Tamam · Every word here">${stampIcon(14)}</span>` : ''}</b><button class="btn alt" data-act="g-bag-area" data-v="1" aria-label="Sonraki bölge · Next area" ${ai < areas.length - 1 ? '' : 'disabled'}>›</button>${cap || D.demo ? `<span class="bg-new ${nw >= (cap || 5) ? 'full' : ''}" title="New words you haven’t practised yet take a slot">Yeni ${nw}/${cap || 5}</span>` : ''}</div>`;
   const tiles = list.map((x, i) => x ? wordTile(x, i) : `<button class="bg-t more" data-act="g-bag-more" data-i="${i}"><b>+${more} daha</b><span class="bg-lv">${more} more</span></button>`).join('');
   return { html: `${step}<div class="bg-grid" data-cols="${bagCols()}" style="--c:${bagCols()}">${tiles}</div>`, pages };
 }
@@ -205,12 +221,47 @@ function bagRows(rows) {
 }
 const ptIcon = id => `<canvas class="pt" width="16" height="20" data-npc="${esc(id)}"></canvas>`;
 /* today's requests: requestsToday() (engine/activities/daily.js) */
+/* Hedefler · Goals (goals.js): ready to collect first, then the closest ones, then the collected ones with their stamp */
+const GOALS_DEMO = [
+  { id: 'd1', title: ['Çamlıköy: kelimelerin yarısı', 'Half of Çamlıköy’s words'], p: [12, 12], ready: 1, reward: { xp: 40 } },
+  { id: 'd2', title: ['Hasan Amca ile yakın arkadaş ol', 'Become good friends with Hasan Amca (3 hearts)'], p: [2, 3], npc: 'hasan', reward: { xp: 40 } },
+  { id: 'd3', title: ['5 tur çalış', 'Finish 5 practice rounds'], p: [3, 5], reward: { xp: 60, title: ['Çalışkan', 'Hard worker'] } },
+  { id: 'd4', title: ['10 kelimeyi sakinleştir', 'Calm 10 words'], p: [4, 10], reward: { xp: 60 } },
+  { id: 'd5', title: ['25 kelime yakala', 'Catch 25 words'], p: [25, 25], got: 1, reward: { xp: 60, title: ['Kelime avcısı', 'Word hunter'] } },
+];
+function goalRows(D) {
+  if (D.demo) return GOALS_DEMO;
+  const ready = goalsReady().map(gl => ({ id: gl.id, title: gl.title, p: goalProg(gl), ready: 1, reward: gl.reward, npc: gl.npc }));
+  const open = goalsOpenList().map(x => ({ id: x.gl.id, title: x.gl.title, p: x.p, reward: x.gl.reward, npc: x.gl.npc }));
+  const got = goalsAll().filter(gl => { const r = goalRec(gl.id); return r && r.c; }).map(gl => ({ id: gl.id, title: gl.title, p: goalProg(gl), got: 1, reward: gl.reward }));
+  return [...ready, ...open, ...got];
+}
+function goalRowHtml(x, i) {
+  const pct = Math.round(100 * Math.min(1, x.p[0] / x.p[1])), rw = x.reward || {};
+  const gain = `+${rw.xp || 0} XP${rw.title ? ` · ${rw.title[0]}` : ''}${rw.stamp ? ' · mühür' : ''}`;
+  const body = `<span><b>${esc(x.title[0])}</b><small>${x.got ? 'Tamam · Done' : x.ready ? `Hazır! Dokun, al · Done! Tap to collect · ${esc(gain)}` : `${x.p[0]}/${x.p[1]} · ${esc(x.title[1])}`}</small>${x.got || x.ready ? '' : `<i class="gl-bar"><i style="width:${pct}%"></i></i>`}</span>`;
+  const ic = x.got ? stampIcon(18) : x.ready ? starIcon(16, '#d99a1e') : x.npc ? ptIcon(x.npc) : stampIcon(18, false);
+  if (x.ready) return `<button class="bg-row gl ready" data-act="g-goal" data-v="${esc(x.id)}" data-i="${i}"><span class="bg-ic">${ic}</span>${body}<em>▶</em></button>`;
+  if (!x.got && x.npc && NPC[x.npc]) return `<button class="bg-row gl" data-act="g-bag-go" data-v="${esc(x.npc)}" data-i="${i}"><span class="bg-ic">${ic}</span>${body}<em>▶</em></button>`;
+  return `<div class="bg-row gl off ${x.got ? 'got' : ''}" data-i="${i}"><span class="bg-ic">${ic}</span>${body}</div>`;
+}
+function goalsBody(D) {
+  const all = D.forceEmpty ? [] : goalRows(D), t = D.demo ? ['Kelime avcısı', 'Word hunter'] : myTitle();
+  if (!all.length) return { html: `<div class="bg-empty">${stampIcon(30, false)}<b>Henüz hedef yok. Kelime topla, insanlarla tanış.</b><small>No goals yet. Catch words and get to know people.</small></div>`, pages: 1 };
+  const per = Math.max(2, rowsPer('gl', 60, t ? 276 : 248)), pages = Math.ceil(all.length / per), p = Math.min(D.page || 0, pages - 1);
+  return { html: `${t ? `<p class="gl-title">${stampIcon(14)} Unvanın · <b>${esc(t[0])}</b> <small>${esc(t[1])}</small></p>` : ''}<div class="bg-rows list" data-cols="1">${all.slice(p * per, p * per + per).map(goalRowHtml).join('')}</div>`, pages };
+}
 definePocket({
   id: 'journal', name: ['Günlük', 'Journal'], icon: () => journalIcon(14), order: 20,
-  render: () => {
+  badge: () => goalsReady().length,
+  chips: D => [{ id: 'today', tr: 'Bugün', en: 'Today' }, { id: 'goals', tr: 'Hedefler', en: 'Goals', badge: D.demo ? 1 : goalsReady().length }],
+  primary: D => D.chip === 'goals' && !D.demo && goalsReady().length > 1 ? { label: `Hepsini al ▶ · ${goalsReady().length}`, act: 'g-goal-all' } : null,
+  render: D => {
+    if (D.chip === 'goals') return goalsBody(D);
     const rq = requestsToday(), o = objective(), rows = [];
     if (o && !o.done && o.npc && NPC[o.npc]) rows.push(['g-bag-go', ptIcon(o.npc), `${NPC[o.npc].name} seni bekliyor`, `${NPC[o.npc].name} is waiting for you · show the way`, o.npc]);
     if (rq) rq.list.filter(d => !(game().daily && game().daily.k === dkey() && game().daily.done.includes(d.id))).forEach(d => NPC[d.npc] && rows.push(['g-bag-go', starIcon(14, '#d99a1e'), `${NPC[d.npc].name}: ${d.title || 'istek'}`, `Today’s request · ${rq.done}/${rq.list.length} done`, d.npc]));
+    if (o && o.done && o.goal) { const x = goalNext(); if (x) rows.push(['g-bag-chip', x.ready ? starIcon(14, '#d99a1e') : stampIcon(16, false), goalLine(x)[0], goalLine(x)[1], 'goals']); }
     rows.push(['g-bag', journalIcon(16), 'Günlük · İşler, insanlar, seviye', 'Quests, people, your level']);
     rows.push(['g-talkp', ptIcon('me'), 'Hayal · Konuşma provası', 'Practice talks (café, dinner…)']);
     return { html: bagRows(rows.slice(0, 5)), pages: 1 };
@@ -385,6 +436,9 @@ document.addEventListener('keydown', e => {
     ['Bag · phrases', st({ demo: 1, chip: 'phr' })],
     ['Bag · phrases (empty)', st({ chip: 'phr', forceEmpty: 1 })],
     ['Bag · journal (for now)', st({ pocket: 'journal' })],
+    ['Bag · journal: Hedefler · goals', st({ pocket: 'journal', chip: 'goals', demo: 1 })],
+    ['Bag · journal: Hedefler (empty)', st({ pocket: 'journal', chip: 'goals', forceEmpty: 1 })],
+    ['Word XP · level up', null, () => wordFloat('<b>ekmek</b> Lv 4 · Lv up!', true)],
     ['Bag · book (for now)', st({ pocket: 'book' })],
     ['Bag · stones (for now)', st({ pocket: 'stones' })],
     ['Bag · map (for now)', st({ pocket: 'map' })],
@@ -519,6 +573,20 @@ document.addEventListener('keydown', e => {
 #hud .hchip.pulse{animation:hpulse .5s ease-out 2}
 @keyframes hpulse{50%{transform:scale(1.08)}}
 #hud .hb button.satchel{display:inline-grid;place-items:center;min-width:46px;padding:0 8px}
+#dlg .bag .bg-row.gl{min-height:56px}
+#dlg .bag .bg-row.gl.ready{border-color:#d99a1e;background:#fff3cf}
+#dlg .bag .bg-row.gl.got b{color:#735a44}
+#dlg .bag .gl-bar{display:block;height:6px;margin-top:4px;background:#fffaf0;border:1px solid #e0c896;border-radius:3px;overflow:hidden}
+#dlg .bag .gl-bar i{display:block;height:100%;background:#3a7fd5}
+#dlg .bag .gl-title{flex:none;display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:14px;font-weight:500;color:#735a44}
+#dlg .bag .gl-title b{color:#3b2a20;font-weight:800}
+#dlg .bag .gl-title small{display:none}
+@media (min-width:900px){#dlg .bag .gl-title small{display:inline}}
+.wxpf{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:12;pointer-events:none;padding:4px 12px;background:var(--paper,#fdf3dc);color:#3b2a20;border:3px solid #5b3a24;border-radius:8px;box-shadow:0 3px 0 rgba(40,24,12,.35);font-family:var(--px);font-size:14px;font-weight:800;white-space:nowrap;animation:wxpf 1.4s ease-out forwards}
+.wxpf b{font-weight:800}
+.wxpf.up{border-color:#3a7fd5;color:#1f4f8f;font-size:16px;animation-duration:2.2s}
+@keyframes wxpf{0%{opacity:0;transform:translate(-50%,8px)}15%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
+@media (prefers-reduced-motion:reduce){.wxpf{animation:none}}
 `;
   document.head.append(st);
 })();

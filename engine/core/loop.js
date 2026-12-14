@@ -106,7 +106,7 @@ function cleanEn(en) {
 
 /* ---- the objective pill: shown for the first 20 seconds you're out in the world each session ---- */
 let SESSW = 0;
-const loopPill = o => SESSW > 0 && SESSW < 20 && !DLG && !!o && !o.done && !$('#title') && VIEW === 'world';
+const loopPill = o => SESSW > 0 && SESSW < 20 && !DLG && !!o && (!o.done || !!o.goal) && !$('#title') && VIEW === 'world'; /* goals.js: a done thread shows its next goal */
 setInterval(() => {
   if (typeof W === 'undefined' || !W || !$('#gwrap')) return;
   const g = game();
@@ -141,7 +141,7 @@ function morningMaybe() {
 }
 function dlgMorning(D) {
   const n = NPC[D.who], g = game(), l = morningLine(D.who), nm = g.name ? ', ' + g.name : '';
-  const ic = r => r[0] === 'npc' ? `<canvas class="pt" width="16" height="20" data-npc="${esc(r[3])}"></canvas>` : r[0] === 'tea' ? teaGlass(true) : bookIcon(18);
+  const ic = r => r[0] === 'npc' ? `<canvas class="pt" width="16" height="20" data-npc="${esc(r[3])}"></canvas>` : r[0] === 'tea' ? teaGlass(true) : r[0] === 'goal' ? stampIcon(18) : bookIcon(18);
   return `${dhead(n)}${line(l[0].replace('{n}', nm), l[1].replace('{n}', nm), !!S.settings.showEn)}
     <div class="morn">${D.rows.map(r => `<div class="mrow"><span class="mic2">${ic(r)}</span><div><b>${esc(r[1])}</b><small>${esc(r[2])}</small></div></div>`).join('')}</div>
     <div class="row end"><button class="btn co" data-act="g-morn">Devam ▶</button></div>`;
@@ -150,7 +150,8 @@ function dlgMorning(D) {
 /* ---- hooks (hooks.js) ---- */
 hooks.on('nextSetup', () => morningMaybe(), { order: -10, id: 'loop:morning' }); /* after the book's ending (book.js, -20) */
 hooks.on('gateCard', D => fgateHtml(D), { order: 0, id: 'loop:fgate' });
-dialog('morning', dlgMorning, { sbk: [['Morning · welcome back', () => ({ kind: 'morning', who: 'ayse', rows: [['words', '2 kelimen huzursuz', '2 of your words got restless — calm them for +XP'], ['npc', 'Hasan seni bekliyor', 'Hasan is waiting for you', 'hasan'], ['tea', 'Çayların doldu', `Your energy is full again (${EMAX}/${EMAX})`]] })]] });
+dialog('morning', dlgMorning, { sbk: [['Morning · welcome back', () => ({ kind: 'morning', who: 'ayse', rows: [['words', '2 kelimen huzursuz', '2 of your words got restless — calm them for +XP'], ['npc', 'Hasan seni bekliyor', 'Hasan is waiting for you', 'hasan'], ['tea', 'Çayların doldu', `Your energy is full again (${EMAX}/${EMAX})`]] })],
+  ['Morning · a goal (the story is done)', () => ({ kind: 'morning', who: 'ayse', rows: [['words', '2 kelimen huzursuz', '2 of your words got restless — calm them for +XP'], ['goal', 'Hedef: Çamlıköy sözlüğü (18/24)', 'Goal: Every word in Çamlıköy (18/24)'], ['tea', 'Çayların doldu', `Your energy is full again (${EMAX}/${EMAX})`]] })]] });
 action('g-morn', () => { sfx('close'); closeDlg(); });
 action('g-offtrain', () => { sfx('select'); trainStart(); });
 action('g-offideas', () => { const D = DLG; if (!D) return; AIREST = aiResetAt().getTime(); D.offline = 1; D.err = ''; D.errOut = 0; D.ideas = 1; if (D.hello) D.opts = [fillChip(D.hello.stage === 'from' ? 'from' : 'who')]; else if (D.beg) D.opts = begChips(D); else if (D.q && D.q.opts) D.opts = D.q.opts.map(o => ({ tr: o[0], en: o[1] })); sfx('select'); dlgRender(); });

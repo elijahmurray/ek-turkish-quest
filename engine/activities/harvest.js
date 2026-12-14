@@ -110,5 +110,12 @@ function grassStep(px, py) {
 defineActivity({
   id: 'harvest', name: ['Kelime avı', 'Word harvest'], areas: '*', legacy: ['words', 'seenW', 'fled'],
   onTile: (x, y) => grassStep(x, y),
+  /* every area's word collection: half of it, then all of it (a stamp on the area's tab in Kelimelerim) */
+  goals: () => [
+    { id: 'harvest:25', title: ['25 kelime yakala', 'Catch 25 words'], progress: () => [Object.keys(game().words || {}).filter(tr => WDX[tr]).length, 25], reward: { xp: 60, title: ['Kelime avcısı', 'Word hunter'] } },
+    ...Object.keys(MAPS).filter(m => !MAPS[m].parent && areaCount(m).total >= 4).flatMap(m => [
+      { id: `area:${m}:half`, area: m, family: 'area', title: [`${MAPS[m].name}: kelimelerin yarısı`, `Half of ${MAPS[m].name}’s words`], progress: () => { const c = areaCount(m); return [c.found, Math.ceil(c.total / 2)]; }, open: () => !!visitedAreas()[m], reward: { xp: 40 } },
+      { id: `area:${m}:all`, area: m, family: 'area', title: [`${MAPS[m].name} sözlüğü`, `Every word in ${MAPS[m].name}`], progress: () => { const c = areaCount(m); return [c.found, c.total]; }, open: () => !!visitedAreas()[m] && !!goalRec(`area:${m}:half`), reward: { xp: 120, stamp: m } }]),
+  ],
   resources: m => { const r = resOf(m); return [...(r.spots || []), ...(r.glows || []), ...(r.orbs || []), ...((r.tables || {}).grass || { entries: [] }).entries].map(x => x.w); },
 });

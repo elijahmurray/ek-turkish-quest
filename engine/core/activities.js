@@ -14,7 +14,7 @@
      morningRow()          → [row] for the morning card; morningAt: 'top' (default) | 'end' (after "X is waiting for you")
      marker(id, ob)        → '★' / '…' / '' for a person          (the `npcMarker` hook)
      onDay(dkey)           → the first HUD of a new local day     (the `day` hook)
-     goals: [defineGoal records], dialogs: { kind: render | [render, { sbk }] }, actions: { name: fn }, sbk: [[name, () => DLG, run?]],
+     goals: [defineGoal records] or () => [records] (made on first use), dialogs: { kind: render | [render, { sbk }] }, actions: { name: fn }, sbk: [[name, () => DLG, run?]],
      resources?: (area) => [word, …]   words this activity can hand out (activityCheck checks they exist) })
    Activities run in registration order (engine files first, then the pack's). Every field is optional.
    The hook ids are `act:<hook>`; docs/ARCHITECTURE.md §10 and engine/tests/hooks_check.py list them. ================= */
@@ -26,6 +26,9 @@ function defineActivity(a) {
   ACTIVITIES.push(a);
   for (const [kind, d] of Object.entries(a.dialogs || {})) Array.isArray(d) ? dialog(kind, d[0], d[1] || {}) : dialog(kind, d);
   for (const [name, fn] of Object.entries(a.actions || {})) action(name, fn);
+  /* goals.js: a list, or a function that makes the list once the world is built */
+  if (typeof a.goals === 'function') defineGoals(() => a.goals().map(gl => Object.assign({ activity: a.id }, gl)));
+  else (a.goals || []).forEach(gl => defineGoal(Object.assign({ activity: a.id }, gl)));
   return a;
 }
 const activity = id => ACTIVITIES.find(a => a.id === id) || null;
@@ -70,6 +73,16 @@ function activityCheck() {
       if (s[1]) { try { const D = s[1](); if (D && !DIALOGS[D.kind]) out.push(`${w}: sbk "${s[0]}" has no dialog kind ${D.kind}`); } catch (e) { out.push(`${w}: sbk "${s[0]}" threw ${e.message}`); } }
     });
     if (a.resources) for (const m of Object.keys(MAPS)) { let ws = []; try { ws = a.resources(m) || []; } catch (e) { out.push(`${w}: resources(${m}) threw ${e.message}`); } for (const x of ws) if (!WDX[x]) out.push(`${w}: resources(${m}) has unknown word ${x}`); }
+  }
+  /* goals (goals.js): ids, titles, progress, people */
+  if (typeof goalsAll === 'function') for (const gl of goalsAll()) {
+    const w = `goal ${gl.id}`;
+    if (!Array.isArray(gl.title) || !gl.title[0] || !gl.title[1]) out.push(`${w}: title must be [tr, en]`);
+    try { const p = gl.progress(); if (!Array.isArray(p) || p.length !== 2 || !(p[1] > 0) || isNaN(p[0])) out.push(`${w}: progress() must return [n, N] with N > 0`); } catch (e) { out.push(`${w}: progress() threw ${e.message}`); }
+    if (gl.npc && !NPC[gl.npc]) out.push(`${w}: unknown person ${gl.npc}`);
+    if (gl.area && !MAPS[gl.area]) out.push(`${w}: unknown area ${gl.area}`);
+    if (gl.activity && !activity(gl.activity)) out.push(`${w}: unknown activity ${gl.activity}`);
+    if (gl.reward && gl.reward.title && (!Array.isArray(gl.reward.title) || gl.reward.title.length < 2)) out.push(`${w}: reward.title must be [tr, en]`);
   }
   /* every area's resource table: words exist, spots sit on the map */
   for (const [m, M] of Object.entries(MAPS)) {

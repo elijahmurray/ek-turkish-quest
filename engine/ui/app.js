@@ -259,12 +259,13 @@ function grade(c, g) {
 }
 function record(id, u, g) {
   let c = S.cards[id]; const isNew = !c;
-  const zw = id.startsWith('z:') ? WDX[id.slice(2)] : null, zb = zw ? wstage(zw) : 0;
+  const zw = id.startsWith('z:') ? WDX[id.slice(2)] : null, zb = zw ? wstage(zw) : 0, lb = zw ? wordLv(zw.tr) : 0;
   if (!c) { c = S.cards[id] = { id, rule: u.rule, ease: 2.5, ivl: 0, reps: 0, lapses: 0, due: 0, created: Date.now() }; }
   grade(c, g);
   const L = day(); L.r++; if (g !== 'again') L.ok++; if (isNew) L.n++;
   persistCard(c); persistLog();
   if (zw) { const za = wstage(zw); if (za > zb) { const f = wforms(zw)[za]; toast(`${zw.tr} evolved into ${f}!`); sfx('ok'); setTimeout(() => sfx('ok'), 200); } }
+  if (zw && g !== 'again') wordGain(zw.tr, lb, wordLv(zw.tr)); /* bag.js: "+XP", or "Lv up!" with a jingle */
 }
 function addCustom(id, rule, d) {
   if (S.cards[id]) return false;

@@ -3,6 +3,7 @@
 defineActivity({
   id: 'trials', name: ['Taş sınavları', 'Stone trials'], areas: '*', legacy: ['runes'],
   practice: n => n.trainer && qDone('q3') ? [`<button data-act="g-trials"><b>Stone trials</b><small>Win Ek stones · ${runeCount()} so far</small></button>`] : [],
+  goals: [{ id: 'trials:3', title: ['3 Ek taşı kazan', 'Win 3 grammar stones'], progress: () => [runeCount(), 3], reward: { xp: 80 } }],
   actions: { 'g-trials': () => { closeDlg(); openTrials(); } },
 });
 /* the hands-free audio lesson (app.js startHands), last in the trainer's practice menu */

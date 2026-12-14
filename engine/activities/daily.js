@@ -16,7 +16,10 @@ function dailyFor(id) {
   const done = dailyDone();
   return dailyPicks().find(d => d.npc === id && !done.includes(d.id)) || null;
 }
-function markDaily(q) { const g = game(); if (!g.daily || g.daily.k !== dkey()) g.daily = { k: dkey(), done: [] }; if (!g.daily.done.includes(q.id)) g.daily.done.push(q.id); }
+function markDaily(q) {
+  const g = game(); if (!g.daily || g.daily.k !== dkey()) g.daily = { k: dkey(), done: [] };
+  if (!g.daily.done.includes(q.id)) { g.daily.done.push(q.id); const a = actState(String(q.id).startsWith('chat:') ? 'chat' : 'daily'); a.n = (a.n || 0) + 1; } /* chats share g.daily; the counts feed the goals */
+}
 /* today's requests where you are: { list, done } or null */
 function requestsToday() {
   try { if (!dailyOpen()) return null; const done = dailyDone(), ps = dailyPicks(); return { list: ps, done: ps.filter(d => done.includes(d.id)).length }; } catch (e) { return null; }
@@ -24,4 +27,5 @@ function requestsToday() {
 defineActivity({
   id: 'daily', name: ['Günün istekleri', 'Daily requests'], areas: '*', legacy: ['daily'],
   marker: id => dailyFor(id) ? '★' : null,
+  goals: [{ id: 'daily:5', title: ['5 isteği yerine getir', 'Help with 5 daily requests'], progress: () => [actPeek('daily').n || 0, 5], open: () => Object.keys(MAPS).some(m => dailyOpen(m)), reward: { xp: 80, title: ['Yardımsever', 'Helper'] } }],
 });

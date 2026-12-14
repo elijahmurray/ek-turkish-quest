@@ -19,13 +19,14 @@ HOOKS = {
     'npcPrompt': ['story:npcx', 'book:canon'],
     'questWin:before': ['book:page'],
     'questWon': ['opening:q1slim', 'book:page'],
-    'objective': ['opening:firstwords', 'book:objective'],
+    'objective': ['opening:firstwords', 'goals:objective', 'book:objective'],
     'nextSetup': ['book:ending', 'loop:morning'],
     'gateCard': ['book:vouch', 'loop:fgate'],
     'openNpc': ['book:moment', 'story:beg'],
     'npcOpened': ['story:beg', 'book:vouch'],
     'hud:before': ['book:pages', 'story:fill'],
-    'hud:after': ['book:endpill'],
+    'hud:after': ['book:endpill', 'goals:tick'],
+    'heart': ['goals:heart'],
     'identity': ['story:fill'],
     'dlg:before': ['settings:bigtext', 'bag:focus'],
     'dlg:after': ['bag:fit'],
@@ -49,7 +50,7 @@ HOOKS = {
     'dlg:shown': ['cat:portrait'],
 }
 # hook points with no handler yet (call sites for later stages): they must still be reached
-EMPTY = ['morningRows', 'thing', 'heart']
+EMPTY = ['morningRows', 'thing', 'wordLevel']
 KINDS = ['intro', 'give', 'gate', 'react', 'enc', 'menu', 'quest', 'chat', 'reward', 'idiom', 'chapterEnd', 'cut', 'wild', 'note',
          'pmenu', 'imap', 'import', 'career', 'cat', 'catch', 'bossintro', 'boss', 'rune', 'start', 'place', 'ride', 'arrive',
          'blocked', 'bye', 'catjoin', 'train', 'desk', 'door', 'who', 'name', 'nhint', 'phr', 'morning', 'fb', 'teach',
@@ -57,7 +58,7 @@ KINDS = ['intro', 'give', 'gate', 'react', 'enc', 'menu', 'quest', 'chat', 'rewa
 ACTIONS = ['g-chapter', 'g-morn', 'g-offtrain', 'g-offideas', 'g-book', 'g-grammar', 'g-bkpage', 'g-bkflip', 'g-bkch', 'g-bkback', 'g-bkread',
            'g-bkend', 'g-l2', 'g-epi', 'g-epiend', 'g-mtile', 'g-mundo', 'g-msend', 'g-mtiles', 'g-mnext', 'g-hintexit', 'g-pmenu',
            'g-sozdex', 'g-phr', 'g-nazar', 'g-music', 'g-settings', 'g-svn-code', 'g-close', 'g-fast', 'g-catsay', 'g-catjoin',
-           'g-tame', 'g-trials', 'g-hands', 'g-rest', 'g-chat']
+           'g-tame', 'g-trials', 'g-hands', 'g-rest', 'g-chat', 'g-goal', 'g-goal-all']
 PREFIXES = ['g-tr', 'g-bag-', 'g-set-', 'g-sv-']
 
 SPY = r"""(() => {
@@ -87,6 +88,7 @@ STEPS = [
       const a = ['g-sub', 'g-rest'].map(x => h.indexOf('data-act="' + x + '"')); DLG.sub = 'practice'; dlgRender(); const h2 = $('#dlg').innerHTML;
       const b = ['g-tame', 'g-trials', 'g-hands'].map(x => h2.indexOf('data-act="' + x + '"')); closeDlg(); g.en = EMAX; persistGame();
       return a.every(i => i >= 0) && a[0] < a[1] && b.every(i => i >= 0) && b[0] < b[1] && b[1] < b[2] ? '' : 'menu order ' + a + ' / ' + b;"""),
+    ('wordLevel (a right answer lifts a word a level)', "catchWord('ev', 'spot'); Object.assign(S.cards['z:ev'], { reps: 1, ivl: 1, lapses: 0 }); const a = wordLv('ev'); record('z:ev', zUnit('z:ev'), 'good'); const b = wordLv('ev'); b > a && $('.wxpf.up') ? '' : 'no level-up float ' + a + ' ' + b"),
     ('identity', "setPlayerName(game().name || 'Elif', game().from || ''); ''"),
     ('nextSetup', "closeDlg(); nextSetup(); closeDlg(); ''"),
     ('paint + drawSpots + look', "paintStatic(); drawSpots(W.fx, 0, 0); objAt(0, 0); ''"),

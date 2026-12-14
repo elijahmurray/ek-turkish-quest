@@ -58,7 +58,7 @@ function trainGrade(ok) {
 }
 function trainNext() {
   const D = DLG; D.i++;
-  if (D.i >= D.ids.length) { D.phase = 'done'; if (!D.again.length) { addXP(10); D.xp += 10; } sfx('quest'); dlgRender(); hud(); return; }
+  if (D.i >= D.ids.length) { D.phase = 'done'; const a = actState('train'); a.rounds = (a.rounds || 0) + 1; persistGame(); if (!D.again.length) { addXP(10); D.xp += 10; } sfx('quest'); dlgRender(); hud(); return; }
   trainLoad(); dlgRender();
 }
 function trainSaid(text) {

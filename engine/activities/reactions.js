@@ -3,5 +3,6 @@
    g.enc, the pools' encPick / encUsed / encDone. ================= */
 defineActivity({
   id: 'reactions', name: ['Tepkiler', 'Quick reactions'], areas: '*', legacy: ['enc', 'encPick', 'encUsed', 'encDone'],
+  goals: [{ id: 'reactions:10', title: ['10 tepkiyi bil', 'Get 10 quick reactions right'], progress: () => [actPeek('reactions').n || 0, 10], reward: { xp: 60 } }],
   resources: m => (MAPS[m].NPCS || []).map(n => ENCW[n.id]).filter(Boolean),
 });

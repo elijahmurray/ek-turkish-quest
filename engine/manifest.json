@@ -8,6 +8,7 @@
     "engine/core/hooks.js",
     "engine/core/activities.js",
     "engine/core/saves.js",
+    "engine/core/goals.js",
     {
       "slot": "pack.branding"
     },

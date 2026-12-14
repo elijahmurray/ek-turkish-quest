@@ -41,11 +41,13 @@ const REST = { hasan: ['Bir çay iç', 'Have a tea', 3], nuri: ['Bir çay iç', 
 const pouchCap = () => game().pouch || 0;
 /* taming follows spaced repetition: wild → calm → tame → loyal; a calm word that’s due gets restless again */
 const TAME = [['Yabani', 'Wild'], ['Sakin', 'Calm'], ['Evcil', 'Tame'], ['Sadık', 'Loyal']];
-function mood(tr) { const c = S.cards['z:' + tr], s = strength(c); return { s, restless: s > 0 && s < 3 && c.due <= Date.now() }; }
+/* restless: a calm word that's due, or a word you knew and just missed (a lapse: it wants training, but never takes a new-word slot) */
+const lapsed = c => !!c && !strength(c) && (c.lapses || 0) > 0 && (c.reps || 0) > (c.lapses || 0);
+function mood(tr) { const c = S.cards['z:' + tr], s = strength(c); return { s, restless: (s > 0 && s < 3 && c.due <= Date.now()) || lapsed(c) }; }
 const wildWords = () => Object.keys(game().words || {}).filter(tr => { const m = mood(tr); return m.s < 1 || m.restless; });
 const restlessWords = () => Object.keys(game().words || {}).filter(tr => mood(tr).restless);
 /* only truly wild words take a pouch slot; restless ones are old friends that missed you (calming them is a bonus, never a block) */
-const pouchWords = () => Object.keys(game().words || {}).filter(tr => mood(tr).s < 1);
+const pouchWords = () => Object.keys(game().words || {}).filter(tr => { const m = mood(tr); return m.s < 1 && !m.restless; });
 const pouchFull = () => pouchWords().length >= pouchCap();
 
 /* ---- spots and grass ---- */
@@ -146,7 +148,7 @@ function wildMiss(D, guessed) {
   adapt(-.5); persistGame(); D.phase = guessed ? 'fled' : 'idk'; sfx('flee'); say(tr);
 }
 function dlgWild(D) {
-  const w = D.w, title = D.src === 'review' ? (mood(w.tr).s < 1 ? 'Yabani kelimen kaçmak istiyor!' : 'Kelimen seni özledi!') : w.r === 3 ? 'Efsanevi bir kelime!' : w.r === 2 ? 'Nadir bir kelime!' : 'Yabani bir kelime!';
+  const w = D.w, title = D.src === 'review' ? (mood(w.tr).s < 1 && !mood(w.tr).restless ? 'Yabani kelimen kaçmak istiyor!' : 'Kelimen seni özledi!') : w.r === 3 ? 'Efsanevi bir kelime!' : w.r === 2 ? 'Nadir bir kelime!' : 'Yabani bir kelime!';
   const card = `<div class="wcard r${w.r}"><div class="cw">${esc(w.tr)}</div>${spk(w.tr)}</div>`;
   if (D.phase === 'full') return `<div class="plate solo">Çantan doldu!</div>${card}<p class="story">Çantan yeni kelimelerle dolu (Yeni ${pouchWords().length}/${pouchCap()}). <span class="mute">Your bag is full of new words. Practise them (Çalış) at ${esc(trainerPlace())} or from your bag to make room. This one will still be here.</span></p><div class="row end"><button class="btn alt" data-act="g-nazar">Çalış</button><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
   const blanks = `<div class="wcard hide r${w.r}"><div class="blk">${[...w.tr].map(c => c === ' ' ? '<i class="sp"></i>' : '<i></i>').join('')}</div></div>`;

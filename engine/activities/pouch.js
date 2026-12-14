@@ -3,5 +3,6 @@
    Kelimelerim pocket in core/bag.js. Here: the morning card's "your words got restless" row. Save fields (legacy): g.pouch, cards z:/n:. */
 defineActivity({
   id: 'pouch', name: ['Kese', 'Pouch'], areas: '*', legacy: ['pouch'],
+  goals: [{ id: 'pouch:calm10', title: ['10 kelimeyi sakinleştir', 'Calm 10 words'], progress: () => [calmCount(), 10], reward: { xp: 60 } }],
   morningRow: () => { const r = restlessWords().length; return r ? [['words', `${r} kelimen huzursuz`, `${r} of your word${r > 1 ? 's' : ''} got restless — calm them for +XP`]] : []; },
 });

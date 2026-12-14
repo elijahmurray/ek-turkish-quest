@@ -822,7 +822,7 @@ function gameAct(a, t) {
     case 'g-react': {
       const D = DLG, v = t.dataset.v, opts = D.kind === 'enc' ? ENC[D.n.id][2] : D.q.opts.map(o => o[0]), ok = v === opts[0];
       D.pick = v; sfx(ok ? 'ok' : D.kind === 'enc' ? 'select' : 'no'); say(opts[0]);
-      if (D.kind === 'enc') { game().enc[D.n.id] = dkey(); adapt(ok ? .5 : -1); const encE = ENC[D.n.id]; if (ok) { addXP(15); bumpRel(D.n.id, 1); const cw = catchWord(ENCW[D.n.id], 'enc'); if (cw) toast(`New word caught: ${cw.tr} (${cw.en})`); } learnPhrases([[opts[0], encE[4] || encE[3]]]); persistGame(); dlgRender(); }
+      if (D.kind === 'enc') { game().enc[D.n.id] = dkey(); adapt(ok ? .5 : -1); const encE = ENC[D.n.id]; if (ok) { addXP(15); const ra = actState('reactions'); ra.n = (ra.n || 0) + 1; bumpRel(D.n.id, 1); const cw = catchWord(ENCW[D.n.id], 'enc'); if (cw) toast(`New word caught: ${cw.tr} (${cw.en})`); } learnPhrases([[opts[0], encE[4] || encE[3]]]); persistGame(); dlgRender(); }
       else if (ok) { D.win = D.q.open; questWin([D.q.open[0], D.q.open[1]]); D.kind = 'reward'; dlgRender(); }
       else dlgRender();
       break;
@@ -834,7 +834,7 @@ function gameAct(a, t) {
     case 'g-train': closeDlg(); trainStart({ focus: bossFocus() }); break;
     case 'g-daily': go('today'); break;
     case 'g-bag': openBag(); break;
-    case 'g-quest': { const o = objective(); if (o.done) openBag(); else goObjective(o); break; }
+    case 'g-quest': { const o = objective(); if (o.done && o.goal) bagOpen('journal', 'goals'); else if (o.done) openBag(); else goObjective(o); break; }
     case 'g-travel': travel(t.dataset.v); break;
     case 'g-imap': DLG = { kind: 'imap' }; dlgRender(); break;
     case 'g-cut': { const D = DLG; if (D.i < D.b.pages.length - 1) { D.i++; dlgRender(); const p = D.b.pages[D.i]; if (p[0] !== 'nar') say(p[1]); } else { const g2 = game(); g2.seen = g2.seen || {}; g2.seen[D.b.id] = 1; if (D.b.after) D.b.after(); persistGame(); hud(); if (!cutThen(D)) closeDlg(); } break; }
