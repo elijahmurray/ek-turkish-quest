@@ -884,6 +884,24 @@ function vMe() {
     <p class="note" style="margin:14px 0 0">Sürüm · Build ${esc(typeof EK_BUILD === 'string' ? EK_BUILD : 'dev')}${window.EK_DEPLOY ? ` · live ${esc(window.EK_DEPLOY)}` : ''}</p></div>`;
 }
 
+/* ---------------- new game and backups (the study-app Me view and Ayarlar › Kayıt both call these) ---------------- */
+/* erase this game on this device (and in the cloud save it syncs to). Sound and reading preferences stay.
+   opt.fresh: the cloud save was left with the old player (a new anonymous account), so there is nothing to delete there. */
+function newGame(opt) {
+  const ids = Object.keys(S.cards), o = S.settings, keep = { interests: o.interests, script: o.script };
+  for (const k of ['sfx', 'music', 'musicVol', 'auto', 'slow', 'big', 'showEn']) if (o[k] != null) keep[k] = o[k];
+  S.cards = {}; S.log = {}; S.settings = { newPerDay: 10, focus: [...FOCUS0], auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', v: 2, t: 0, reset: Date.now(), ...keep };
+  ARM = null; if (!(opt && opt.fresh)) ids.forEach(i => push(cardDoc(i), { id: i, del: 1, t: Date.now() }));
+  persistSettings(); persistLog();
+  if (W && W.ro) W.ro.disconnect();
+  W = null; DLG = null; TIPQ = []; try { localStorage.removeItem('ek.gloss'); } catch (e) {}
+}
+function backupCopy() { navigator.clipboard?.writeText(JSON.stringify(S)).then(() => toast('Yedek kopyalandı · Backup copied.'), () => toast('Kopyalanamadı · Your browser blocked copying.')); }
+function backupRestore(text) {
+  try { const o = JSON.parse(text); if (!o.cards) throw 0; const now = Date.now(); for (const c of Object.values(o.cards)) { c.t = now; S.cards[c.id] = c; persistCard(c); } if (o.settings) { S.settings = { ...S.settings, ...o.settings }; persistSettings(); } toast(`Restored ${Object.keys(o.cards).length} cards.`); return true; }
+  catch (err) { toast('Bu bir yedek gibi görünmüyor · That doesn’t look like a backup.'); return false; }
+}
+
 /*__GAME__*/
 /* ---------------- events ---------------- */
 document.addEventListener('click', e => {
@@ -962,14 +980,9 @@ document.addEventListener('click', e => {
     case 'rewrite': rewriteScript(); break;
     case 'del-line': S.settings.script.splice(+t.dataset.i, 1); persistSettings(); render(); break;
     case 'del': if (ARM !== id) { ARM = id; render(); } else { delete S.cards[id]; ARM = null; saveLocal(); push(cardDoc(id), { id, del: 1, t: Date.now() }); render(); } break;
-    case 'reset': if (ARM !== 'reset') { ARM = 'reset'; render(); } else {
-      const ids = Object.keys(S.cards), keep = { interests: S.settings.interests, script: S.settings.script };
-      S.cards = {}; S.log = {}; S.settings = { newPerDay: 10, focus: [...FOCUS0], auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', v: 2, t: 0, reset: Date.now(), ...keep };
-      ARM = null; ids.forEach(i => push(cardDoc(i), { id: i, del: 1, t: Date.now() })); persistSettings(); persistLog();
-      W = null; DLG = null; TIPQ = []; try { localStorage.removeItem('ek.gloss'); } catch (e) {}
-      toast('New game started.'); go('world'); } break;
-    case 'copy': navigator.clipboard?.writeText(JSON.stringify(S)).then(() => toast('Backup copied.'), () => toast('Couldn’t copy — your browser blocked it.')); break;
-    case 'restore': { try { const o = JSON.parse($('#restore').value); if (!o.cards) throw 0; const now = Date.now(); for (const c of Object.values(o.cards)) { c.t = now; S.cards[c.id] = c; persistCard(c); } if (o.settings) { S.settings = { ...S.settings, ...o.settings }; persistSettings(); } toast(`Restored ${Object.keys(o.cards).length} cards.`); render(); } catch (err) { toast('That doesn’t look like a backup.'); } break; }
+    case 'reset': if (ARM !== 'reset') { ARM = 'reset'; render(); } else { ARM = null; newGame(); toast('New game started.'); go('world'); } break;
+    case 'copy': backupCopy(); break;
+    case 'restore': backupRestore($('#restore').value); render(); break;
   }
 });
 document.addEventListener('change', e => {

@@ -31,6 +31,8 @@ One family: **Figtree**. `--px` is Figtree 800 and is used for plates, buttons a
 
 No more than 3 sizes in one dialog.
 
+**Büyük · Large text** (Ayarlar › Oyun, `S.settings.big`): dialogs step up one notch (20→22, 16→18, 14→16); the bag's rows go 16→18 and 14→16.
+
 ## Color
 
 | Token | Hex | Use |
@@ -72,6 +74,8 @@ Top-left: `Lv N` + XP bar + tea-glass energy. Top-right: sound · bag (a pixel s
 
 One framed panel (`bag.js`, see `docs/BAG_DESIGN.md`): a leather flap, a strip of pocket icons (the active one is the wood plate with its name), optional chips, a body of fixed height that pages instead of scrolling, and a footer with the pager left and one primary right. Pockets register with `definePocket`. Inside a card the strip becomes `‹ Geri · title · ×`.
 
+**Settings rows** (Ayarlar, `settings.js`): Turkish label over its English, the value on the right as `◀ Açık ▶`. ← → or a tap on the arrows change it, Enter cycles it; the change applies at once with a `select` sfx. Destructive buttons (`Sil ve baştan başla`) use `.btn.bad` (bad-coloured outline); the safe choice is the primary.
+
 ## Keys
 
 | Key | Action |
@@ -94,4 +98,4 @@ One framed panel (`bag.js`, see `docs/BAG_DESIGN.md`): a leather flap, a strip o
 
 ## Checking
 
-Use the **storybook** (Ayarlar → UI storybook) to flip through every dialog and card type before shipping a visual change.
+Use the **storybook** (backtick, or tap the build line in Ayarlar › Kayıt five times) to flip through every dialog and card type before shipping a visual change.

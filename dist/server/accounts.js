@@ -172,6 +172,13 @@ module.exports = function makeAccounts({ url, freeUsd, ipMult, budgetUsd, ipOf }
     const u = new URL(req.url, 'http://x'), m = req.method, pth = u.pathname;
     if (m === 'GET' && pth === '/api/me') { const p = await find(req); return send(res, 200, await creditsLeft(req, p)); }
     if (m === 'POST' && pth === '/api/session') { await ensure(req, res); return send(res, 200, { ok: true }); }
+    // "New game" on a device: forget this browser's player (drop the cookie). The old save stays on the server,
+    // reachable only with its save code; the next write makes a new anonymous player.
+    if (m === 'POST' && pth === '/api/signout') {
+      await readJson(req, 100); // JSON only, so a cross-site form can't sign a player out
+      res.setHeader('set-cookie', `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${local(req) ? '' : '; Secure'}`);
+      return send(res, 200, { ok: true });
+    }
     if (m === 'POST' && pth === '/api/save-code') {
       const p = await ensure(req, res), rotate = u.searchParams.get('rotate') === '1';
       for (let i = 0; i < 5; i++) {

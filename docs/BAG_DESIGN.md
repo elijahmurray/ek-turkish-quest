@@ -529,6 +529,8 @@ Total: about 9 days. B1–B4 (6 days) remove every study-app screen a normal pla
 
 ### B2: settings and saving (1.5 days)
 
+**Shipped 2026-12-14** in `settings.js` (not `bag.js`), with the title screen in `game18.js` and tests in `tests/shoot47.py`. Extras beyond this plan: a returning player's title shows a progress line and `New game` (confirm card); New game on the standalone server first signs the browser out of its old player (`ekAccount.newPlayer()` → `POST /api/signout`) so the save code still restores the old game; a one-time "Save your progress?" card after the first quest.
+
 - **`bag.js`:** the Ayarlar pocket; row component `setRow(k, values)`; cards `savecode`, `restore`, `newgame`, `studied`, `backup`, `aikey`.
 - **`app.js`:** extract the reset body (`case 'reset'`, `app.js:965-970`) and the JSON copy/restore into functions (`newGame()`, `backupCopy()`, `backupRestore(text)`) that both old and new UI call; add `S.settings.big` handling (class on `#dlg`).
 - **`game18.js` `showTitle`:** the `Kodum var` link and restore card for new players.

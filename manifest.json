@@ -32,6 +32,7 @@
     "book.js",
     "road.js",
     "bag.js",
+    "settings.js",
     "gloss.js"
   ],
   "shims": ["shim.js", "tts-shim.js", "account-shim.js"],
