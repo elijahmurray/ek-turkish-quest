@@ -67,7 +67,9 @@ function catchWord(tr, src) {
   const w = WDX[tr], g = game(); if (!w || caught(tr)) return null;
   g.words = g.words || {}; g.words[tr] = { t: Date.now(), src };
   addCustom('z:' + tr, 'word', { kind: 'sent', tr: w.tr, en: w.en });
-  addXP([0, 10, 25, 60][w.r]); persistGame(); sfx('catch');
+  /* words handed to you (quests, reactions, the cat, story) or that you already know from an import go in calm: no pouch slot */
+  const known = knownImported(tr); if (known || !WILD_SRC.includes(src)) giftCalm(tr, known);
+  addXP(known ? KNOWN_XP : [0, 10, 25, 60][w.r]); persistGame(); sfx('catch');
   return w;
 }
 
@@ -233,7 +235,7 @@ function sheet(html) { let s = $('#sheet'); if (!s) { s = document.createElement
 function openSozdex() {
   const ws = myWords(), n = ws.filter(w => caught(w.tr)).length;
   const wl = wildWords();
-  sheet(`<h2 style="font-size:28px">Kese</h2><p class="mute" style="margin:2px 0 8px">${wl.length}/${pouchCap()} wild or restless words in your pouch. Words calm down each time you show you know them — then come back days later to check. Show them often enough and they turn loyal. ${n} of ${ws.length} words of Nermin’s book found.</p>${seenList()}${wl.length ? `<div class="wildl">${wl.map(w => `<span class="${mood(w).s ? 'rs' : ''}">${esc(w)} <i>${mood(w).s ? 'restless' : 'wild'}</i></span>`).join('')}</div>` : ''}
+  sheet(`<h2 style="font-size:28px">Kese</h2><p class="mute" style="margin:2px 0 8px">${pouchWords().length}/${pouchCap()} wild words in your pouch${restlessWords().length ? ` · ${restlessWords().length} missed you (calm them for +XP; they don’t take a slot)` : ''}. Words calm down each time you show you know them — then come back days later to check. Show them often enough and they turn loyal. ${n} of ${ws.length} words of Nermin’s book found.</p>${seenList()}${wl.length ? `<div class="wildl">${wl.map(w => `<span class="${mood(w).s ? 'rs' : ''}">${esc(w)} <i>${mood(w).s ? 'restless' : 'wild'}</i></span>`).join('')}</div>` : ''}
     <div class="dex">${ws.map((w, i) => { const c = caught(w.tr), s = c ? wstage(w) : 0; return `<button class="dx r${w.r} ${c ? '' : 'un'}" data-act="g-word" data-w="${esc(w.tr)}"><small>#${String(i + 1).padStart(2, '0')}</small><b>${c ? esc(wforms(w)[s]) : '? ? ?'}</b><span class="st">${c ? [...Array(4)].map((_, k) => `<i class="${k <= s ? 'on' : ''}"></i>`).join('') : ''}</span>${c ? `<em class="tm t${mood(w.tr).restless ? 'r' : mood(w.tr).s}">${mood(w.tr).restless ? 'Huzursuz' : TAME[mood(w.tr).s][0]}</em>` : ''}</button>`; }).join('')}</div>`);
 }
 function openWord(tr) {

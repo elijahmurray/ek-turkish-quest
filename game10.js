@@ -93,8 +93,8 @@ function dlgCatTrust(D) {
   if (D.kind !== 'catjoin') return '';
   const g = game(), t = g.catT || 0; if (t >= 3 && !D.res) return '';
   const head = `<div class="dh"><canvas class="pt cat" width="18" height="12" data-cat="1"></canvas><div><b>Kedi</b><small>a ginger street cat · trust ${[0, 1, 2].map(i => heartIcon(i < t)).join('')}</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>`;
-  if (D.res) return `${head}<p class="story">${D.res}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
-  if (g.catDay === dkey()) return `${head}<p class="story">She’s curled up asleep in the sun. Come back tomorrow.</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+  if (D.res) return `${head}${D.res}<div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+  if (g.catDay === dkey()) return `${head}${line('Uyuyor. Yarın gel.', 'She’s curled up asleep in the sun. Come back tomorrow.', true)}${catTomorrow()}<div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
   const situ = ['A ginger cat watches you from a safe distance. Her tail twitches.', 'The ginger cat is back. She remembers you — and doesn’t run.', 'The cat trots over and sniffs your shoes.'][t];
   const good = CATSAY[t], opts = D.order || (D.order = shuffle([good, CATBAD[t]]));
   const typed = S.settings.typeReact && SAMPLE;
@@ -109,7 +109,8 @@ async function catSay(text) {
   if (ok) { g.catT = t + 1; say(good[0]); }
   persistGame();
   if (ok && g.catT >= 3) { DLG = { kind: 'catjoin' }; dlgRender(); say('Miyav!'); return; }
-  D.res = ok ? `She blinks at you slowly — cat for “I like you” — then pads away. <b>Trust ${g.catT}/3.</b> Come back tomorrow; she’ll be somewhere else.` : `She flattens her ears and bolts. <i>“${esc(good[0])}”</i> would have worked better. Try again tomorrow.`;
+  D.res = ok ? `${line('Sana yavaşça göz kırpıyor. Yarın gel!', `She blinks at you slowly — cat for “I like you” — then pads away. Trust ${g.catT}/3. Come back tomorrow.`, true)}${catTomorrow()}`
+    : `${line('Kaçtı! Yarın tekrar dene.', `She flattens her ears and bolts. “${good[0]}” would have worked better. Try again tomorrow.`, true)}${catTomorrow()}`;
   dlgRender();
 }
 

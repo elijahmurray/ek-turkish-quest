@@ -24,7 +24,7 @@ const TIPS = {
   sparkle: ['Parıltı', 'Something sparkles! Tap it to search (1 energy).'],
   catch: ['Yabani', 'New words are wild. Answer them again later to calm them.'],
   energy: ['Enerji', 'Low energy. Tea or börek restores it; it refills every morning.'],
-  restless: ['Huzursuz', 'This word is due for review. Calm it to free your pouch.'],
+  restless: ['Seni özledi', 'Your words missed you — calm one for +XP. They don’t take pouch space.'],
   menu: ['Çanta', '☰ is your bag: words, grammar book, stones, journal.'],
 };
 let TIPQ = [], TIPT = null;
