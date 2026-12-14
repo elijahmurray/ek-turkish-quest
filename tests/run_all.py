@@ -6,6 +6,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
 REGRESSION = [12, 18, 19, 21, 22, 23, 24, 25, 26, 30, 31, 35, 37, 38, 40, 41, 42, 43, 44]
+# non-shoot checks: script, and the line its output must contain
+CHECKS = [('world_snapshot', 'WORLD OK'), ('registry_check', 'REGISTRY OK')]
 
 def run(cmd):
     r = subprocess.run(cmd, capture_output=True, text=True)
@@ -18,6 +20,13 @@ ok_engine = 'bad 0' in out or ' 0 bad' in out
 print('engine  ', 'ok' if ok_engine else 'FAIL', out.strip().splitlines()[-1] if out.strip() else '')
 
 fails = [] if ok_engine else ['engine']
+for name, want in CHECKS:
+    code, out = run([sys.executable, f'tests/{name}.py'])
+    ok = code == 0 and want in out and 'ERRORS []' in out and 'Traceback' not in out
+    print(f'{name:<15}', 'ok' if ok else 'FAIL')
+    if not ok:
+        fails.append(name)
+        print('   ', '\n    '.join(out.strip().splitlines()[-20:]))
 for n in REGRESSION:
     code, out = run([sys.executable, f'tests/shoot{n}.py'])
     ok = code == 0 and 'ERRORS []' in out and 'Traceback' not in out

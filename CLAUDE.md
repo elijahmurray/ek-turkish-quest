@@ -15,9 +15,10 @@ python3 build.py              # → index.html (artifact build)
 python3 build_standalone.py   # → dist/index.html (adds shim.js + tts-shim.js + PWA meta)
 ```
 
-`build.py` concatenates: `template.html` ← `core.js` (at `/*__CORE__*/`) and `app.js` (at `/*__APP__*/`), and inside `app.js` the marker `/*__GAME__*/` is replaced by, in order:
-`game.js … game17.js game18.js loop.js feedback.js story.js story_village.js story_limanli.js story_istanbul.js story_pages.js story_road.js story_engine.js book.js road.js gloss.js` (see `build.py` for the exact list).
-**Order matters**: later files add to or wrap earlier ones. If you add a file, add it to `build.py` in the right place.
+`build.py` concatenates: `template.html` ← `core.js` (at `/*__CORE__*/`) and `app.js` (at `/*__APP__*/`), and inside `app.js` the marker `/*__GAME__*/` is replaced by the `"game"` files in **`manifest.json`**, in order (`game.js … game18.js loop.js feedback.js story*.js book.js road.js gloss.js`). `build_standalone.py` imports `build()` and adds the `"shims"` from the same manifest.
+**Order lives in `manifest.json`** and matters: later files add to or wrap earlier ones. If you add a file, add it to `manifest.json` in the right place.
+
+The build fails on: a listed file that's missing; a top-level `.js` that isn't listed (non-game files are allowlisted in `NOT_GAME` in `build.py`); the same top-level `function`/`const`/`let`/`var` name declared in two files (`"dup_allow"` in the manifest, currently empty); a `node --check` syntax error in the game block. Each file starts with a `/* @@file x.js */` banner in the output; `python3 tools/where.py <line> [index.html|dist/index.html]` maps a built line (e.g. from a stack trace) back to `file:line`.
 
 Everything from `app.js` + the game files lives inside **one block scope** (`{ … }`), so top-level `function` declarations are block-scoped and visible to each other; `const`/`let` are in temporal dead zone until their line runs. Don't redeclare a function name in a later file. Patch the original or add a hook.
 
@@ -27,6 +28,8 @@ Everything from `app.js` + the game files lives inside **one block scope** (`{ �
 node test.js                                   # 105 engine cases (Turkish morphology in core.js) — must print "bad 0"
 python3 tests/run_all.py                       # all Playwright regressions (needs Chrome at /usr/bin/google-chrome)
 python3 tests/shoot38.py                       # one scenario
+python3 tests/world_snapshot.py                # every map (TER/SOLID/BLD/DECOR/NPCs/spots/orbs/grass) vs tests/golden/world.json; --update after an intended world change
+python3 tests/registry_check.py                # data checks (storyCheck() today)
 ```
 
 The Playwright scripts load `index_t.html` (a copy of `index.html` with a `window.__ek = s => eval(s)` hook injected so tests can drive internals) and mock `window.claude` (see the `MOCK` string in `tests/shoot3.py`, extended in `tests/shoot12.py`). Each script prints `ERRORS []` on success. `shoot12.py` regenerates `index_t.html`, so run `build.py` first.

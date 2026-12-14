@@ -1,0 +1,1541 @@
+{
+ "kadikoy": {
+  "name": "Kadıköy",
+  "w": 22,
+  "h": 28,
+  "bus": false,
+  "parent": null,
+  "spawn": [
+   15,
+   21
+  ],
+  "TER": [
+   "TTTTTTTTTTTTTTTTTTTTTT",
+   "TTgggTggfgTggggggggggT",
+   "TghhhggggggggggggggggT",
+   "TghhhggggfgTgggggggggT",
+   "TghhgghhhgggggggggfggT",
+   "TTgggghhhgfggggggggggT",
+   "TfggggfgfggggggfggggTT",
+   "TqqqqqqqqqqqqqqqqqqqqT",
+   "TqqqqqqqqqqqqqqqqqqqqT",
+   "TqqqqqqqqqqqqqqqqqqqqT",
+   "TqqqqqqqqqqqqqqqqqqqqT",
+   "TqqqqqqqqqqqqqqqqqqqqT",
+   "TqqqqqqqqqqqqqqqqqqqqT",
+   "TqqqqqqqqqqqqFqqqqqqqT",
+   "TqqqqqqqtqqqqqqqqqqqqT",
+   "TqqqqqqqqqqqqqqqqqqqqT",
+   "TqqqqqqqqqqqqtqqqqqqqT",
+   "TqqqqqqqqqqqqqqqqqqqqT",
+   "TqqqqqqqqqqqqqqqqqqqqT",
+   "qqqqqqqqqqqqqqqqqqqqqq",
+   "qqqqqqqqqqqqqqqqqqqqqq",
+   "qqqqqqqqqqqqqqqqqqqqqq",
+   "wwwwwwwwwwwwwwwddwwwww",
+   "wwwwwwwwwwwwwwwddwwwww",
+   "wwwwwwwwwwwwwwwddwwwww",
+   "wwwwwwwwwwwwwwwddwwwww",
+   "wwwwwwwwwwwwwwwddwwwww",
+   "wwwwwwwwwwwwwwwwwwwwww"
+  ],
+  "SOLID": [
+   "######################",
+   "##...#....#..........#",
+   "#........#...#########",
+   "#.......#..#.#########",
+   "#............#########",
+   "##..........#........#",
+   "#...................##",
+   "#.......#............#",
+   "#.#####..####..####..#",
+   "#.######.####..####..#",
+   "#.#####..####..####..#",
+   "#....................#",
+   "#....................#",
+   "#......#.....#.....#.#",
+   "#.......#............#",
+   "#..#.#...............#",
+   "#.....#......#.....#.#",
+   "#....................#",
+   "##.........#........##",
+   ".......#..............",
+   ".#....................",
+   "......................",
+   "###############..#####",
+   "###############..#####",
+   "###############..#####",
+   "###############..#####",
+   "###############..#####",
+   "######################"
+  ],
+  "BLD": [
+   {
+    "x": 13,
+    "y": 2,
+    "w": 4,
+    "h": 3,
+    "roof": "#6b4a33",
+    "wall": "#f3e9d8",
+    "door": 15,
+    "sign": "#6b4a33",
+    "cup": 1
+   },
+   {
+    "x": 17,
+    "y": 2,
+    "w": 4,
+    "h": 3,
+    "roof": "#2f8f6f",
+    "wall": "#eef0e6",
+    "door": 19,
+    "sign": "#2f8f6f"
+   },
+   {
+    "x": 2,
+    "y": 8,
+    "w": 5,
+    "h": 3,
+    "roof": "#c84b31",
+    "wall": "#f6e4c4",
+    "door": 4,
+    "sign": "#7a4a2a",
+    "chimney": 1
+   },
+   {
+    "x": 9,
+    "y": 8,
+    "w": 4,
+    "h": 3,
+    "roof": "#e9a920",
+    "wall": "#fbf3e4",
+    "door": 11,
+    "sign": "#e9a920"
+   },
+   {
+    "x": 15,
+    "y": 8,
+    "w": 4,
+    "h": 3,
+    "roof": "#d0453a",
+    "wall": "#fff6e8",
+    "door": 17,
+    "sign": "#d0453a"
+   }
+  ],
+  "DECOR": [
+   {
+    "k": "crates",
+    "x": 3,
+    "y": 15
+   },
+   {
+    "k": "crates",
+    "x": 5,
+    "y": 15
+   },
+   {
+    "k": "cart",
+    "x": 6,
+    "y": 16
+   },
+   {
+    "k": "bench",
+    "x": 11,
+    "y": 18
+   },
+   {
+    "k": "bench",
+    "x": 7,
+    "y": 19
+   },
+   {
+    "k": "lamp",
+    "x": 8,
+    "y": 7
+   },
+   {
+    "k": "lamp",
+    "x": 20,
+    "y": 18
+   },
+   {
+    "k": "lamp",
+    "x": 1,
+    "y": 18
+   },
+   {
+    "k": "parasol",
+    "x": 19,
+    "y": 13
+   },
+   {
+    "k": "bench",
+    "x": 8,
+    "y": 3
+   },
+   {
+    "k": "boat",
+    "x": 6,
+    "y": 24
+   },
+   {
+    "k": "ferry",
+    "x": 17,
+    "y": 22
+   },
+   {
+    "k": "bunting",
+    "x": 1,
+    "y": 7,
+    "tier": 2
+   },
+   {
+    "k": "bunting",
+    "x": 1,
+    "y": 12,
+    "tier": 2
+   },
+   {
+    "k": "fishbox",
+    "x": 20,
+    "y": 15,
+    "tier": 2
+   },
+   {
+    "k": "parasol",
+    "x": 15,
+    "y": 15,
+    "tier": 2
+   }
+  ],
+  "OBJ": null,
+  "NPCS": [
+   {
+    "id": "selim",
+    "x": 13,
+    "y": 18
+   },
+   {
+    "id": "gul",
+    "x": 4,
+    "y": 15
+   },
+   {
+    "id": "can",
+    "x": 15,
+    "y": 5
+   },
+   {
+    "id": "mert",
+    "x": 19,
+    "y": 5
+   },
+   {
+    "id": "nur",
+    "x": 4,
+    "y": 11
+   },
+   {
+    "id": "hatice",
+    "x": 11,
+    "y": 11
+   },
+   {
+    "id": "emre",
+    "x": 17,
+    "y": 11
+   },
+   {
+    "id": "kenan",
+    "x": 14,
+    "y": 21
+   }
+  ],
+  "SPOTS": [
+   {
+    "m": "kadikoy",
+    "k": "basket",
+    "x": 7,
+    "y": 13,
+    "w": "baharat"
+   },
+   {
+    "m": "kadikoy",
+    "k": "pot",
+    "x": 12,
+    "y": 5,
+    "w": "fincan"
+   },
+   {
+    "m": "kadikoy",
+    "k": "barrel",
+    "x": 7,
+    "y": 9,
+    "w": "çatal"
+   },
+   {
+    "m": "kadikoy",
+    "k": "basket",
+    "x": 19,
+    "y": 16,
+    "w": "lokum"
+   },
+   {
+    "m": "kadikoy",
+    "k": "bush",
+    "x": 9,
+    "y": 2,
+    "w": "nane"
+   },
+   {
+    "m": "kadikoy",
+    "k": "barrel",
+    "x": 1,
+    "y": 20,
+    "w": "bıçak"
+   },
+   {
+    "m": "kadikoy",
+    "k": "glow",
+    "x": 14,
+    "y": 6,
+    "w": "hatır",
+    "hint": "in Kadıköy, after your first coffee with Can"
+   },
+   {
+    "m": "kadikoy",
+    "k": "glow",
+    "x": 20,
+    "y": 20,
+    "w": "nasip",
+    "hint": "in Kadıköy, once the district reaches Level II"
+   }
+  ],
+  "ORBS": [],
+  "GRASS": [
+   [
+    2,
+    2,
+    3,
+    2
+   ],
+   [
+    6,
+    4,
+    3,
+    2
+   ],
+   [
+    2,
+    4,
+    2,
+    1
+   ]
+  ]
+ },
+ "liman": {
+  "name": "Limanlı",
+  "w": 22,
+  "h": 28,
+  "bus": true,
+  "parent": null,
+  "spawn": [
+   17,
+   7
+  ],
+  "TER": [
+   "TTTTTTTTTTTTTTTTTrrTTT",
+   "TTThhhhTghhhhToggrrgTT",
+   "ThhhhhhgTggfggTfgrrfTT",
+   "TgggggggggggggfggrrgTT",
+   "TgggggggofgfgggogrrggT",
+   "TggggggggggggggggrrgfT",
+   "TggggggggggggggggrrogT",
+   "ppppppppppppppppprrhhT",
+   "ThhhhhhgggphhggggrrhhT",
+   "TqqqqqqqqqqqqqqqqqqqqT",
+   "TqqqqqqqqqqqqqqqqqqqqT",
+   "TqqqqqqqqqqqqqqqqqqqqT",
+   "TqqqqqqqqqFqqqqqqqqqqT",
+   "TqqqqqtqqqqqqqqqqqqqqT",
+   "TqqtqqqqqqqqqqqqqqqqqT",
+   "TqqqqqqqqqqqqqqqqqqqqT",
+   "TqqqqqqqqqqqqqqqqqqqqT",
+   "TqqqqqqqqqqqqqqqqqqqqT",
+   "qqqqqqqqqqqqqqqqqqqqqq",
+   "qqqqqqqqqqqqqqqqqqqqqq",
+   "qqqqqqqqqqqqqqqqqqqqqq",
+   "wwwwwwwwwwwwwwwddwwwww",
+   "wwwwwwwwwwwwwwwddwwwww",
+   "wwwwwwwwwwwwwwwddwwwww",
+   "wwwwwwwwwwwwwwwddwwwww",
+   "wwwwwwwwwwwwwwwddwwwww",
+   "wwwwwwwwwwwwwwwwwwwwww",
+   "wwwwwwwwwwwwwwwwwwwwww"
+  ],
+  "SOLID": [
+   "#################..###",
+   "###....#.....##..##.##",
+   "#.......#.....#..##.##",
+   "#.#####...####...##.##",
+   "#.#####.#.####.#.##..#",
+   "#.#####...####.......#",
+   "##.................#.#",
+   ".....................#",
+   "#......#......#......#",
+   "#.####......#.#####..#",
+   "#.####........#####..#",
+   "#.####........#####..#",
+   "#.........#..........#",
+   "#.....#.......#...#..#",
+   "#..#.................#",
+   "#..................#.#",
+   "#.....#.#.#.#........#",
+   "#....................#",
+   "...#...............#..",
+   "......#...#..........#",
+   ".#..................#.",
+   "###############..#####",
+   "###############..#####",
+   "###############..#####",
+   "###############..#####",
+   "###############..#####",
+   "######################",
+   "######################"
+  ],
+  "BLD": [
+   {
+    "x": 2,
+    "y": 3,
+    "w": 5,
+    "h": 3,
+    "roof": "#2f6fc2",
+    "wall": "#fbfbf7",
+    "door": 4,
+    "sign": "#2f6fc2"
+   },
+   {
+    "x": 10,
+    "y": 3,
+    "w": 4,
+    "h": 3,
+    "roof": "#3a8f5a",
+    "wall": "#f2f4ee",
+    "door": 12,
+    "sign": "#2fa05a",
+    "cross": 1
+   },
+   {
+    "x": 2,
+    "y": 9,
+    "w": 4,
+    "h": 3,
+    "roof": "#a65530",
+    "wall": "#f6e4c4",
+    "door": 4,
+    "sign": "#7a4a2a",
+    "chimney": 1
+   },
+   {
+    "x": 14,
+    "y": 9,
+    "w": 5,
+    "h": 3,
+    "roof": "#d9822b",
+    "wall": "#fbf3e4",
+    "door": 16,
+    "sign": "#d9822b",
+    "cup": 1
+   }
+  ],
+  "DECOR": [
+   {
+    "k": "lamp",
+    "x": 7,
+    "y": 8
+   },
+   {
+    "k": "lamp",
+    "x": 14,
+    "y": 8
+   },
+   {
+    "k": "fishbox",
+    "x": 8,
+    "y": 16
+   },
+   {
+    "k": "fishbox",
+    "x": 10,
+    "y": 16
+   },
+   {
+    "k": "parasol",
+    "x": 18,
+    "y": 13
+   },
+   {
+    "k": "parasol",
+    "x": 14,
+    "y": 13
+   },
+   {
+    "k": "crates",
+    "x": 12,
+    "y": 16
+   },
+   {
+    "k": "cart",
+    "x": 6,
+    "y": 16
+   },
+   {
+    "k": "bench",
+    "x": 6,
+    "y": 19
+   },
+   {
+    "k": "bench",
+    "x": 10,
+    "y": 19
+   },
+   {
+    "k": "lamp",
+    "x": 3,
+    "y": 18
+   },
+   {
+    "k": "lamp",
+    "x": 19,
+    "y": 18
+   },
+   {
+    "k": "boat",
+    "x": 5,
+    "y": 23
+   },
+   {
+    "k": "boat",
+    "x": 10,
+    "y": 24
+   },
+   {
+    "k": "ferry",
+    "x": 17,
+    "y": 22
+   }
+  ],
+  "OBJ": null,
+  "NPCS": [
+   {
+    "id": "erol2",
+    "x": 16,
+    "y": 5
+   },
+   {
+    "id": "zeynep",
+    "x": 4,
+    "y": 6
+   },
+   {
+    "id": "selin",
+    "x": 12,
+    "y": 6
+   },
+   {
+    "id": "nuri",
+    "x": 4,
+    "y": 12
+   },
+   {
+    "id": "cem",
+    "x": 16,
+    "y": 12
+   },
+   {
+    "id": "fatma",
+    "x": 9,
+    "y": 16
+   },
+   {
+    "id": "burak",
+    "x": 13,
+    "y": 20
+   },
+   {
+    "id": "necati",
+    "x": 16,
+    "y": 25
+   }
+  ],
+  "SPOTS": [
+   {
+    "m": "liman",
+    "k": "basket",
+    "x": 12,
+    "y": 9,
+    "w": "simit"
+   },
+   {
+    "m": "liman",
+    "k": "barrel",
+    "x": 20,
+    "y": 20,
+    "w": "halat"
+   },
+   {
+    "m": "liman",
+    "k": "barrel",
+    "x": 1,
+    "y": 20,
+    "w": "gemi"
+   },
+   {
+    "m": "liman",
+    "k": "basket",
+    "x": 19,
+    "y": 15,
+    "w": "çarşı"
+   },
+   {
+    "m": "liman",
+    "k": "rock",
+    "x": 21,
+    "y": 19,
+    "w": "fener"
+   },
+   {
+    "m": "liman",
+    "k": "glow",
+    "x": 20,
+    "y": 9,
+    "w": "imbat",
+    "hint": "in Limanlı, once you’ve told Burak about your day"
+   },
+   {
+    "m": "liman",
+    "k": "glow",
+    "x": 1,
+    "y": 17,
+    "w": "gurbet",
+    "hint": "in Limanlı, when you’ve caught 30 words"
+   }
+  ],
+  "ORBS": [
+   {
+    "w": "martı",
+    "x": 12,
+    "y": 18,
+    "m": "liman"
+   },
+   {
+    "w": "liman",
+    "x": 2,
+    "y": 20,
+    "m": "liman"
+   },
+   {
+    "w": "dalga",
+    "x": 8,
+    "y": 20,
+    "m": "liman"
+   },
+   {
+    "w": "simit",
+    "x": 12,
+    "y": 10,
+    "m": "liman"
+   },
+   {
+    "w": "fener",
+    "x": 20,
+    "y": 19,
+    "m": "liman"
+   },
+   {
+    "w": "gemi",
+    "x": 15,
+    "y": 20,
+    "m": "liman"
+   },
+   {
+    "w": "halat",
+    "x": 15,
+    "y": 23,
+    "m": "liman"
+   },
+   {
+    "w": "çarşı",
+    "x": 7,
+    "y": 11,
+    "m": "liman"
+   },
+   {
+    "w": "imbat",
+    "x": 20,
+    "y": 9,
+    "m": "liman",
+    "hint": "in Limanlı, once you’ve told Burak about your day"
+   },
+   {
+    "w": "gurbet",
+    "x": 1,
+    "y": 17,
+    "m": "liman",
+    "hint": "in Limanlı, when you’ve caught 30 words"
+   }
+  ],
+  "GRASS": [
+   [
+    3,
+    1,
+    4,
+    2
+   ],
+   [
+    1,
+    2,
+    2,
+    1
+   ],
+   [
+    9,
+    1,
+    4,
+    1
+   ],
+   [
+    1,
+    8,
+    6,
+    1
+   ],
+   [
+    11,
+    8,
+    2,
+    1
+   ],
+   [
+    19,
+    7,
+    2,
+    2
+   ]
+  ]
+ },
+ "nhouse": {
+  "name": "Nermin’in evi",
+  "w": 12,
+  "h": 9,
+  "bus": false,
+  "parent": "village",
+  "spawn": [
+   5,
+   7
+  ],
+  "TER": [
+   "XXXXXXXXXXXX",
+   "XWWWWWWWWWWX",
+   "XWWWWWWWWWWX",
+   "XkkkkkkkkkkX",
+   "XkkkkkkkkkkX",
+   "XkkkkkkkkkkX",
+   "XkkkkkkkkkkX",
+   "XkkkkkkkkkkX",
+   "XXXXXDXXXXXX"
+  ],
+  "SOLID": [
+   "############",
+   "############",
+   "############",
+   "#.##.....###",
+   "#........###",
+   "#..........#",
+   "#..........#",
+   "##........##",
+   "#####.######"
+  ],
+  "BLD": [],
+  "DECOR": [],
+  "OBJ": [
+   {
+    "k": "desk",
+    "x": 2,
+    "y": 3,
+    "w": 2,
+    "h": 1
+   },
+   {
+    "k": "bed",
+    "x": 9,
+    "y": 3,
+    "w": 2,
+    "h": 2
+   },
+   {
+    "k": "plant",
+    "x": 10,
+    "y": 7,
+    "w": 1,
+    "h": 1
+   },
+   {
+    "k": "teatable",
+    "x": 1,
+    "y": 7,
+    "w": 1,
+    "h": 1
+   },
+   {
+    "k": "rug",
+    "x": 4,
+    "y": 5,
+    "w": 4,
+    "h": 2,
+    "walk": 1
+   },
+   {
+    "k": "window",
+    "x": 5,
+    "y": 1,
+    "w": 2,
+    "h": 1,
+    "wall": 1
+   },
+   {
+    "k": "shelf",
+    "x": 8,
+    "y": 1,
+    "w": 2,
+    "h": 2,
+    "wall": 1
+   },
+   {
+    "k": "photo",
+    "x": 2,
+    "y": 1,
+    "w": 1,
+    "h": 1,
+    "wall": 1
+   }
+  ],
+  "NPCS": [],
+  "SPOTS": [],
+  "ORBS": [],
+  "GRASS": []
+ },
+ "road": {
+  "name": "Sahil yolu",
+  "w": 48,
+  "h": 28,
+  "bus": false,
+  "parent": null,
+  "spawn": [
+   1,
+   7
+  ],
+  "TER": [
+   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+   "TTTTTggTTTTTTTTTTTTTTgTTggTgfgfggfgggTTTgTTTTTTT",
+   "TTTTTTTgTTTTTTfgTTTTgTTTfTggggggggggTTTTgTTgTTTg",
+   "gTfTgfgTTggTTggTTTTgTgTgTTgfggggggggTggTgTTggfTg",
+   "gggTgfTTggTgggTTTTTgggTTTTgggggpgggfTgggggggggTg",
+   "fggggTgggggggggggggTTgggTggggggpgggfggggTgTfggfg",
+   "gggggggggggggogoggggggggggggghhpggggooggoggggggg",
+   "ppppppppppgggggogogggfggfgggghhpgggggopppppppppp",
+   "ppppppppppgggggggoggggggggggghhpggggggpppppppppp",
+   "goggogggppgggggggggggoggggggggggghhhogppoggggggg",
+   "gghhhhgoppggggggggggggggggggggggghhhggppghhhhgog",
+   "gghhhhggppgggqqqqqqqggggggggggggggggggppghhhhggg",
+   "goggggogppgggqtqtqqqgggggggggggggoggggppgggogggg",
+   "ggggggggppppppppppppppppppppppppppppppppggggfggg",
+   "ggggfgggppppppppppppppppppppppppppppppppgggggggg",
+   "ggggggggggggggggggggKKKKqKKKKKgggggggggggggggggg",
+   "ssssssssssssssssssssKssKsssssKssssssssssssssssss",
+   "ssssssssssssssssssssKssKsssssKssssssssssssssssss",
+   "ssssssssssssssssssssKssssssssKssssssssssssssssss",
+   "wwwwwwwwwwwwwwwwwwwwKwwwwwwwwKwwwwwwwwwwwwwwwwww",
+   "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+   "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+   "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+   "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+   "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+   "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+   "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+   "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+  ],
+  "SOLID": [
+   "################################################",
+   "#####..##############.##..#..........###.#######",
+   "#######.######..####.###.#......#.#.####.##.###.",
+   ".#.#...##..##..####.#.#.##...#......#..#.##...#.",
+   "...#..##..#...#####...####..........#.........#.",
+   ".....#.............##...#...............#.#.....",
+   "..#..........#.#....................##..#....#..",
+   "...............#.#...................#..........",
+   ".................#..............................",
+   ".#..#........#####...#...#..........#...#.......",
+   ".......#.....#######....#...##................#.",
+   "...............#..##.......#.#..................",
+   ".#....#...#.#.#.#.....##.........#.........#....",
+   "................................................",
+   "................................................",
+   "....................####.#####..................",
+   "....................#..#..#..#..................",
+   "....................#..#.....#..................",
+   "....................#........#..................",
+   "################################################",
+   "################################################",
+   "################################################",
+   "################################################",
+   "################################################",
+   "################################################",
+   "################################################",
+   "################################################",
+   "################################################"
+  ],
+  "BLD": [],
+  "DECOR": [
+   {
+    "k": "bench",
+    "x": 32,
+    "y": 2
+   },
+   {
+    "k": "boat",
+    "x": 25,
+    "y": 21
+   }
+  ],
+  "OBJ": null,
+  "NPCS": [
+   {
+    "id": "sukriye",
+    "x": 19,
+    "y": 12
+   },
+   {
+    "id": "davut",
+    "x": 26,
+    "y": 10
+   },
+   {
+    "id": "lena",
+    "x": 36,
+    "y": 12
+   },
+   {
+    "id": "ismail",
+    "x": 27,
+    "y": 17
+   },
+   {
+    "id": "elif",
+    "x": 11,
+    "y": 12
+   }
+  ],
+  "SPOTS": [
+   {
+    "m": "road",
+    "k": "rock",
+    "x": 34,
+    "y": 2,
+    "w": "kaya"
+   },
+   {
+    "m": "road",
+    "k": "rock",
+    "x": 26,
+    "y": 16,
+    "w": "koy"
+   },
+   {
+    "m": "road",
+    "k": "pot",
+    "x": 23,
+    "y": 12,
+    "w": "çeşme"
+   },
+   {
+    "m": "road",
+    "k": "glow",
+    "x": 21,
+    "y": 16,
+    "w": "sıla",
+    "hint": "in the far corner of the cove on the coast road"
+   }
+  ],
+  "ORBS": [
+   {
+    "w": "sıla",
+    "x": 21,
+    "y": 16,
+    "m": "road",
+    "hint": "in the far corner of the cove on the coast road"
+   },
+   {
+    "w": "ufuk",
+    "x": 32,
+    "y": 3,
+    "m": "road",
+    "hint": "on top of the hill above the coast road"
+   }
+  ],
+  "GRASS": [
+   [
+    2,
+    10,
+    4,
+    2
+   ],
+   [
+    33,
+    9,
+    3,
+    2
+   ],
+   [
+    41,
+    10,
+    4,
+    2
+   ],
+   [
+    29,
+    6,
+    2,
+    3
+   ]
+  ]
+ },
+ "village": {
+  "name": "Çamlıköy",
+  "w": 36,
+  "h": 28,
+  "bus": true,
+  "parent": null,
+  "spawn": [
+   17,
+   7
+  ],
+  "TER": [
+   "TTTTTTTTTTTTTTTTTrrTTTTTTTTTTTTTTTTT",
+   "TTTThhTTTggggTTggrrgTTgTTgggggTgggTT",
+   "TThhhhgTgggggggggrrfTTggggggggggggTT",
+   "TggggfgggggggfgogrrggTTgggfggggggggT",
+   "TgggfggoggfggggggrrggTgfgggggggfgfgT",
+   "TggggfgggggfggggfrrfgTggggfpfggggggT",
+   "TgggpfgggggpfggggrrgggggggfpgggggggT",
+   "Tggpppppppppppppprrppppppppppppppppp",
+   "TTfgggggggpgggggfrrhhggggggggpgfgggT",
+   "TTgggfhhtqqqthhhggggTTggoggogpghhogT",
+   "TggggghhqqqqqhhgggggTTgghhhggpghhgTT",
+   "TgggfghhtqqqthhggfgggTggoggogpgggogT",
+   "TgggggghqqqqqgggggfggTgggggggpgwwwgT",
+   "TggqqqqqqqqqqqqqqqqggpppoppoppgwwwgT",
+   "TTgqqqqqqqqqqqqqqqqgTTghhhgggpgggggT",
+   "TggqqqqqqqqqqqFqqqqfTTfhhhgogpghhogT",
+   "TgggggggfgpgggggfggggggggggggpgfgggT",
+   "TgGGGGGGggpggggggfgfgTTvvvvvpggggggT",
+   "TfGGGGGppppfoggggggggTgvvvvvpfgggggT",
+   "TgGGGGGGgfphhhgggggggTgvvvvvpgggggTT",
+   "TgGGGGGGggphhogggggfoTTvvvvvpggggggT",
+   "TgggggggogpfogggggogggggggggggggfggT",
+   "sssssssssssssssddsssssssssssssssssss",
+   "sssssssssssssssddsssssssssssssssssss",
+   "wwwwwwwwwwwwwwwddwwwwwwwwwwwwwwwwwww",
+   "wwwwwwwwwwwwwwwddwwwwwwwwwwwwwwwwwww",
+   "wwwwwwwwwwwwwwwddwwwwwwwwwwwwwwwwwww",
+   "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+  ],
+  "SOLID": [
+   "#################..#################",
+   "####..###....##..##.##.##.....#...##",
+   "##.....##........##.##............##",
+   "#.####...#####.#.##..##..####......#",
+   "#.####.#.#####...##.##...####...##.#",
+   "#.####...#####.......#...####......#",
+   "##...............................###",
+   "#...................................",
+   "##...#.........#..........#.......##",
+   "##......#...#.......##..#..#.....#.#",
+   "#.####.........####.##............##",
+   "#.####..#...#..####..#..#..#.....#.#",
+   "#.#####........#######.........###.#",
+   "#.......................#..#...###.#",
+   "##..................##........#....#",
+   "#.............#.#...##.....#.....#.#",
+   "#.#####....................#.......#",
+   "#.............###.#####.......####.#",
+   "#...........#.###.####........####.#",
+   "#.............###.####........######",
+   "#............#......###............#",
+   "#.......#...#.....##....#..........#",
+   "....................................",
+   ".....#..............................",
+   "###############..###################",
+   "###############..###################",
+   "###############..###################",
+   "####################################"
+  ],
+  "BLD": [
+   {
+    "x": 2,
+    "y": 3,
+    "w": 4,
+    "h": 3,
+    "roof": "#c84b31",
+    "wall": "#f4ead6",
+    "door": 4
+   },
+   {
+    "x": 9,
+    "y": 3,
+    "w": 5,
+    "h": 3,
+    "roof": "#3d6db5",
+    "wall": "#efe8d8",
+    "door": 11,
+    "flag": 1
+   },
+   {
+    "x": 2,
+    "y": 10,
+    "w": 4,
+    "h": 3,
+    "roof": "#a65530",
+    "wall": "#f6e4c4",
+    "door": 4,
+    "sign": "#7a4a2a",
+    "chimney": 1
+   },
+   {
+    "x": 15,
+    "y": 10,
+    "w": 4,
+    "h": 3,
+    "roof": "#2f8f6f",
+    "wall": "#eef0e6",
+    "door": 17,
+    "sign": "#2f8f6f"
+   },
+   {
+    "x": 14,
+    "y": 17,
+    "w": 3,
+    "h": 3,
+    "roof": "#c84b31",
+    "wall": "#f4ead6",
+    "door": 15
+   },
+   {
+    "x": 18,
+    "y": 17,
+    "w": 3,
+    "h": 3,
+    "roof": "#b5583e",
+    "wall": "#efe2cf",
+    "door": 19
+   },
+   {
+    "x": 25,
+    "y": 3,
+    "w": 4,
+    "h": 3,
+    "roof": "#8a7a6a",
+    "wall": "#d9cfbf",
+    "door": 27,
+    "old": 1
+   },
+   {
+    "x": 30,
+    "y": 17,
+    "w": 4,
+    "h": 3,
+    "roof": "#c84b31",
+    "wall": "#f4ead6",
+    "door": 31,
+    "chimney": 1
+   }
+  ],
+  "DECOR": [
+   {
+    "k": "cart",
+    "x": 6,
+    "y": 12
+   },
+   {
+    "k": "crates",
+    "x": 19,
+    "y": 12
+   },
+   {
+    "k": "bench",
+    "x": 16,
+    "y": 15
+   },
+   {
+    "k": "lamp",
+    "x": 5,
+    "y": 8
+   },
+   {
+    "k": "lamp",
+    "x": 15,
+    "y": 8
+   },
+   {
+    "k": "boat",
+    "x": 12,
+    "y": 25
+   },
+   {
+    "k": "fence",
+    "x": 2,
+    "y": 16
+   },
+   {
+    "k": "fence",
+    "x": 3,
+    "y": 16
+   },
+   {
+    "k": "fence",
+    "x": 4,
+    "y": 16
+   },
+   {
+    "k": "fence",
+    "x": 5,
+    "y": 16
+   },
+   {
+    "k": "fence",
+    "x": 6,
+    "y": 16
+   },
+   {
+    "k": "hive",
+    "x": 32,
+    "y": 4
+   },
+   {
+    "k": "hive",
+    "x": 33,
+    "y": 4
+   },
+   {
+    "k": "hive",
+    "x": 33,
+    "y": 6
+   },
+   {
+    "k": "hen",
+    "x": 25,
+    "y": 21
+   },
+   {
+    "k": "hen",
+    "x": 27,
+    "y": 21
+   },
+   {
+    "k": "fence2",
+    "x": 23,
+    "y": 16
+   },
+   {
+    "k": "bench",
+    "x": 26,
+    "y": 8
+   }
+  ],
+  "OBJ": null,
+  "NPCS": [
+   {
+    "id": "ayse",
+    "x": 4,
+    "y": 6
+   },
+   {
+    "id": "muhtar",
+    "x": 11,
+    "y": 6
+   },
+   {
+    "id": "erol",
+    "x": 16,
+    "y": 5
+   },
+   {
+    "id": "mehmet",
+    "x": 4,
+    "y": 13
+   },
+   {
+    "id": "hasan",
+    "x": 11,
+    "y": 10
+   },
+   {
+    "id": "huseyin",
+    "x": 17,
+    "y": 13
+   },
+   {
+    "id": "ali",
+    "x": 4,
+    "y": 19
+   },
+   {
+    "id": "kemal",
+    "x": 16,
+    "y": 26
+   },
+   {
+    "id": "fadime",
+    "x": 31,
+    "y": 20
+   },
+   {
+    "id": "yusuf",
+    "x": 31,
+    "y": 5
+   }
+  ],
+  "SPOTS": [
+   {
+    "m": "village",
+    "k": "bush",
+    "x": 8,
+    "y": 2,
+    "w": "çiçek"
+   },
+   {
+    "m": "village",
+    "k": "pot",
+    "x": 1,
+    "y": 6,
+    "w": "su"
+   },
+   {
+    "m": "village",
+    "k": "rock",
+    "x": 20,
+    "y": 4,
+    "w": "çam"
+   },
+   {
+    "m": "village",
+    "k": "basket",
+    "x": 20,
+    "y": 12,
+    "w": "domates"
+   },
+   {
+    "m": "village",
+    "k": "rock",
+    "x": 5,
+    "y": 23,
+    "w": "kum"
+   },
+   {
+    "m": "village",
+    "k": "pot",
+    "x": 19,
+    "y": 21,
+    "w": "zeytin"
+   },
+   {
+    "m": "village",
+    "k": "glow",
+    "x": 9,
+    "y": 10,
+    "w": "keyif",
+    "hint": "after you’ve shared a tea with Hasan Amca"
+   },
+   {
+    "m": "village",
+    "k": "glow",
+    "x": 15,
+    "y": 25,
+    "w": "yakamoz",
+    "hint": "by the sea, once you reach Lv 3"
+   },
+   {
+    "m": "village",
+    "k": "glow",
+    "x": 1,
+    "y": 22,
+    "w": "hüzün",
+    "hint": "on the beach, once you know when the bus leaves"
+   },
+   {
+    "m": "village",
+    "k": "glow",
+    "x": 13,
+    "y": 2,
+    "w": "gönül",
+    "hint": "when you’ve caught 20 words"
+   },
+   {
+    "m": "village",
+    "k": "basket",
+    "x": 24,
+    "y": 21,
+    "w": "tavuk"
+   },
+   {
+    "m": "village",
+    "k": "pot",
+    "x": 34,
+    "y": 6,
+    "w": "bal"
+   },
+   {
+    "m": "village",
+    "k": "rock",
+    "x": 30,
+    "y": 14,
+    "w": "göl"
+   },
+   {
+    "m": "village",
+    "k": "basket",
+    "x": 27,
+    "y": 16,
+    "w": "bahçe"
+   }
+  ],
+  "ORBS": [
+   {
+    "w": "zeytin",
+    "x": 19,
+    "y": 22
+   },
+   {
+    "w": "deniz",
+    "x": 5,
+    "y": 23
+   },
+   {
+    "w": "çiçek",
+    "x": 6,
+    "y": 5
+   },
+   {
+    "w": "bayrak",
+    "x": 14,
+    "y": 5
+   },
+   {
+    "w": "ışık",
+    "x": 5,
+    "y": 9
+   },
+   {
+    "w": "çam",
+    "x": 2,
+    "y": 2
+   },
+   {
+    "w": "su",
+    "x": 13,
+    "y": 16
+   },
+   {
+    "w": "domates",
+    "x": 20,
+    "y": 12
+   },
+   {
+    "w": "kum",
+    "x": 12,
+    "y": 23
+   },
+   {
+    "w": "keyif",
+    "x": 10,
+    "y": 12,
+    "hint": "after you’ve shared a tea"
+   },
+   {
+    "w": "yakamoz",
+    "x": 15,
+    "y": 26,
+    "hint": "when your nazar is stronger (Lv 3)"
+   },
+   {
+    "w": "hüzün",
+    "x": 1,
+    "y": 23,
+    "hint": "once you know the bus is leaving"
+   },
+   {
+    "w": "gönül",
+    "x": 13,
+    "y": 2,
+    "hint": "when you’ve caught 20 words"
+   }
+  ],
+  "GRASS": [
+   [
+    6,
+    9,
+    2,
+    3
+   ],
+   [
+    7,
+    12,
+    1,
+    1
+   ],
+   [
+    13,
+    9,
+    2,
+    3
+   ],
+   [
+    15,
+    9,
+    1,
+    1
+   ],
+   [
+    11,
+    19,
+    3,
+    1
+   ],
+   [
+    11,
+    20,
+    2,
+    1
+   ],
+   [
+    2,
+    2,
+    4,
+    1
+   ],
+   [
+    4,
+    1,
+    2,
+    1
+   ],
+   [
+    19,
+    8,
+    2,
+    1
+   ]
+  ]
+ }
+}
