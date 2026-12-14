@@ -853,17 +853,22 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
 #title .tt-hint{margin:16px 0 0;font-size:14px;font-weight:800;color:#e0c896}#title .tt-hint small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8a7a62;margin-top:4px}
 @keyframes ttbob{50%{transform:translateY(-6px)}}@keyframes ttpulse{50%{transform:scale(1.04)}}
 @media (prefers-reduced-motion:reduce){#title .tt-nz svg,#title .tt-go{animation:none}}
-/* first-talk "who are you" card (game18.js) */
+/* chip rows (the feedback card, feedback.js) */
 #dlg .meet{margin:6px 0 4px}
-#dlg .meet .mrow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#dlg .meet label{display:flex;flex-direction:column;gap:2px;font-size:14px}#dlg .meet label b{font-weight:800;color:var(--ink2)}#dlg .meet label small,#dlg .meet .mq small{font-size:13px;color:#735a44;font-weight:500}
-#dlg .meet input{min-height:44px;border:2px solid var(--wood);border-radius:8px;padding:0 10px;background:#fffaf0;color:var(--ink2);font-size:16px;margin-top:2px}
-#dlg .meet .mq{margin:12px 0 6px;font-size:15px}#dlg .meet .mq b{font-weight:800;color:var(--ink2);margin-right:6px}
+#dlg .meet .mq{margin:12px 0 6px;font-size:15px}#dlg .meet .mq b{font-weight:800;color:var(--ink2);margin-right:6px}#dlg .meet .mq small{font-size:13px;color:#735a44;font-weight:500}
 #dlg .meet .mchips{display:grid;grid-template-columns:1fr 1fr;gap:8px}#dlg .meet .mchips.three{grid-template-columns:1fr 1fr 1fr}
 #dlg .meet .mchips button{min-height:48px;border:2px solid var(--gold);border-radius:8px;background:var(--paper2);color:var(--ink2);padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;cursor:pointer}
 #dlg .meet .mchips button b{font-size:15px;font-weight:800}#dlg .meet .mchips button small{font-size:13px;color:#735a44}
 #dlg .meet .mchips button.on{border-color:var(--wood);background:#fffaf0;box-shadow:inset 0 0 0 2px #c8442c}
-#dlg .meet .mimp{margin:10px 0 0;background:none;border:0;padding:4px 0;color:#1f4f8f;font-weight:800;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}#dlg .meet .mimp small{font-weight:500;font-size:13px}
+/* Ayşe's first talk (game18.js): reply chips, and "Benim adım ___." with blanks to write your name and home into */
+#dlg .mimp{display:block;margin:4px 0 0 8px;background:none;border:0;padding:6px 0;min-height:36px;color:#1f4f8f;font-weight:800;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:left}#dlg .mimp small{font-weight:500;font-size:13px}
+#dlg .hfill{margin:6px 0 2px;padding:10px 12px 8px;border:2px dashed var(--gold);border-radius:8px;background:#fffaf0}
+#dlg .hf-s{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px;font-size:20px;font-weight:800;color:var(--ink2);line-height:1.3}
+#dlg .hf-s .slot{flex:0 1 150px;min-width:110px;height:40px;border:0;border-bottom:3px solid var(--wood);border-radius:4px 4px 0 0;background:#f3e2bd;padding:0 8px;font:inherit;font-size:20px;color:var(--ink2);box-shadow:none}
+#dlg .hf-s .slot::placeholder{color:#9c8163;font-weight:600}
+#dlg .hf-s .slot:focus{outline:none;background:#fff;border-bottom-color:#c8442c}
+#dlg .hf-s .hf-suf{margin-left:-8px}#dlg .hf-s .hf-suf.ph{color:#9c8163}
+#dlg .hf-en{display:block;font-size:14px;color:#735a44;font-weight:500;margin:0 0 2px}#dlg .hf-en i{font-style:normal;margin-left:4px}
 #dlg .btn[aria-disabled=true]{opacity:.55}
 </style>
 <style>
@@ -1756,7 +1761,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 
 </script>
 <script>
-const EK_BUILD = '2026-12-14 04:23 · f0c16be';
+const EK_BUILD = '2026-12-14 05:12 · 92a6525';
 /* @@file app.js */
 {
 const E = EK;
@@ -2497,7 +2502,7 @@ async function mnemonic() {
 }
 
 /* ---------------- Claude plumbing ---------------- */
-const persona = () => `You are a Turkish tutor and conversation partner for an English-speaking adult ${({ new: 'who is a complete beginner on day one: use very short, very simple Turkish (2–6 words), only the most common words, and always keep English support close', some: 'at A1–A2 level: keep your Turkish short and simple, mostly present and past tense' })[game().start] || 'at A2/B1 level working toward B2'}. They want to become conversational.${game().name ? ` Their name is ${game().name}${game().from ? `, and they are from ${game().from}` : ''}.` : ''}${game().gender ? ` The learner is a ${game().gender === 'f' ? 'woman' : 'man'}: when it’s natural, address them that way (e.g. kızım/abla for a woman, oğlum/abi for a man).` : ''} They like plain, simple explanations and an English analogy before any formal rule.`;
+const persona = () => `You are a Turkish tutor and conversation partner for an English-speaking adult ${({ new: 'who is a complete beginner on day one: use very short, very simple Turkish (2–6 words), only the most common words, and always keep English support close', some: 'at A1–A2 level: keep your Turkish short and simple, mostly present and past tense' })[game().start] || 'at A2/B1 level working toward B2'}. They want to become conversational.${game().name ? ` Their name is ${game().name}${game().from ? `, and they are from ${game().from}` : ''}.` : ''}${['f', 'm'].includes(game().gender) ? ` The learner is a ${game().gender === 'f' ? 'woman' : 'man'}: when it’s natural, address them that way (e.g. kızım/abla for a woman, oğlum/abi for a man).` : game().gender === 'n' ? ' The learner asked to be called by their name: use their name or neutral words (canım, evladım), never kızım/oğlum or abla/abi.' : ''} They like plain, simple explanations and an English analogy before any formal rule.`;
 function claudeErr(e) {
   const c = e && e.code;
   /* the standalone server's limits: the day's AI budget resets at midnight UTC, the per-player limit within the hour */
@@ -3213,7 +3218,7 @@ function openNpc(n) {
   const g = game();
   if (n.cat) { DLG = { kind: 'catjoin' }; dlgRender(); sfx('meow'); return; }
   if (n.desk) { if (!g.nhouse) { g.nhouse = 1; persistGame(); nextSetup(); return; } DLG = { kind: 'desk', n }; dlgRender(); sfx('door'); return; }
-  if (needsMeet(n)) { openMeet(n); return; } // who you are + your level, asked by the first person you talk to
+  if (needsMeet(n)) { openMeet(n); return; } // before you've met Ayşe: a hello and the way to her house (game18.js)
   const ob = objective(); if (ob.travel && ob.npc === n.id) { DLG = { kind: 'ride', n, to: ob.to }; dlgRender(); say(RIDE[ob.to][0]); return; }
   const give = QUESTS.find(q => q.giver === n.id && questState(q) === 'give');
   const q = QUESTS.find(q => q.npc === n.id && ['open', 'gated'].includes(questState(q)));
@@ -3222,13 +3227,13 @@ function openNpc(n) {
   else if (q && q.stones && runeCount() < q.stones) DLG = { kind: 'gate', n, q, stones: 1 };
   else if (q && q.boss) DLG = { kind: 'bossintro', n, q };
   else if (q && q.react) DLG = { kind: 'react', n, q, order: shuffle([0, 1, 2]) };
-  else if (q) { if (q.copt) q.opts[0] = [...q.copt[g.career || 'ent'], 1]; if (q.id === 'q4') { const c = CAREER_Q4[g.career || 'ent']; q.opts[0] = [c[0], c[1], 1]; q.win = [c[2], c[3]]; } DLG = { kind: 'quest', n, q, msgs: [{ who: 'npc', tr: q.open[0], en: q.open[1] }], opts: q.opts.map(o => ({ tr: o[0], en: o[1] })), draft: '' }; }
+  else if (q) { if (q.copt) q.opts[0] = [...q.copt[g.career || 'ent'], 1]; if (q.id === 'q4') { const c = CAREER_Q4[g.career || 'ent']; q.opts[0] = [c[0], c[1], 1]; q.win = [c[2], c[3]]; } DLG = { kind: 'quest', n, q, msgs: [{ who: 'npc', tr: q.open[0], en: q.open[1] }], opts: q.opts.map(o => ({ tr: o[0], en: o[1] })), draft: '' }; if (q.id === 'q1') helloInit(DLG); else if (q.id === 'q2') breadInit(DLG); } // q1 is the onboarding talk (game18.js)
   else if (dailyFor(n.id)) { const d = dailyFor(n.id); DLG = { kind: 'quest', n, q: d, msgs: [{ who: 'npc', tr: d.open[0], en: d.open[1] }], opts: d.opts.map(o => ({ tr: o[0], en: o[1] })), draft: '' }; }
   else if (ENC[n.id] && g.enc[n.id] !== dkey()) DLG = { kind: 'enc', n, order: shuffle([0, 1, 2]) };
   else { const t = teachNext(n); DLG = t ? { kind: 'teach', n, t, then: 'menu' } : { kind: 'menu', n }; }
   sfx('talk');
   dlgRender();
-  const line = DLG.kind === 'bossintro' ? 'Mektup mu? Önce sizi biraz tanımam lazım.' : DLG.kind === 'give' ? DLG.q.give[0] : DLG.kind === 'gate' ? (DLG.stones ? (DLG.q.sgate || STONEGATE) : (DLG.q.gate || GATE))[0] : DLG.kind === 'quest' || DLG.kind === 'react' ? DLG.q.open[0] : DLG.kind === 'enc' ? ENC[n.id][1] : AMB[n.id][0];
+  const line = DLG.hello ? DLG.msgs[DLG.msgs.length - 1].tr : DLG.kind === 'bossintro' ? 'Mektup mu? Önce sizi biraz tanımam lazım.' : DLG.kind === 'give' ? DLG.q.give[0] : DLG.kind === 'gate' ? (DLG.stones ? (DLG.q.sgate || STONEGATE) : (DLG.q.gate || GATE))[0] : DLG.kind === 'quest' || DLG.kind === 'react' ? DLG.q.open[0] : DLG.kind === 'enc' ? ENC[n.id][1] : AMB[n.id][0];
   if (S.settings.auto) say(line);
 }
 const GATE = ['Biraz daha pratik yap, sonra gel!', 'Practice a bit more, then come back!'];
@@ -3245,7 +3250,7 @@ function dlgRender() {
   if (D.kind === 'intro') {
     body = dlgIntro(D);
   } else if (D.kind === 'give') {
-    body = `${head}${line(D.q.give[0], D.q.give[1], showEn)}${questWhyHtml(D.q)}<div class="opts"><button data-act="g-accept"><b>${esc(D.q.accept[0])}</b><small>${esc(D.q.accept[1])}</small></button></div>`;
+    body = `${head}${line(D.q.give[0], D.q.give[1], showEn || D.enT)}${D.flow ? "" : questWhyHtml(D.q)}<div class="opts"><button data-act="g-accept"><b>${esc(D.q.accept[0])}</b><small>${esc(D.q.accept[1])}</small></button></div>`;
   } else if (D.kind === 'gate' && fgateHtml(D)) {
     body = fgateHtml(D);
   } else if (D.kind === 'gate') {
@@ -3269,26 +3274,26 @@ function dlgRender() {
       </div>`;
   } else if (D.kind === 'quest' || D.kind === 'chat') {
     const ideas = !!(D.ideas || !produce() || D.hint || !SAMPLE || aiOff(D)), canHint = !D.busy && D.opts.length && !ideas && !D.showLog && !D.errOut; /* ideas = the numbered reply ideas are on show */
-    body = `${head}${D.kind === 'quest' ? questWhyHead(D.q) : ''}${showGoal(D) ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q, D.have) : ''}${talkMeter(D)}<div class="dlog">${exchange(D, showEn)}${D.err ? errBox(D) : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
-      ${!D.busy && !D.showLog && D.opts.length && ideas && !D.errOut ? `<div class="chs talk ${showEn || D.enT ? 'en-on' : ''}">${D.opts.map((o, i) => `<button class="ch ${D.pickI === i ? 'sel' : ''}" data-act="g-sugg" data-i="${i}"><b>${esc(o.tr)}</b><small>${esc(o.en)}</small></button>`).join('')}</div>` : ''}
-      ${D.ended ? `<div class="row end"><button class="btn co" data-act="g-bye">Görüşürüz ▶</button></div>` : D.errOut ? '' : SAMPLE && !aiOff(D) ? `<div class="inrow">${DICT ? `<button class="mic ${DSTATE === 'listening' ? 'on' : ''}" data-act="g-mic" aria-label="Speak">${MIC}</button>` : ''}<input type="text" id="gIn" value="${esc(D.draft || '')}" placeholder="${!D.busy && D.opts.length && ideas ? '…ya da kendin söyle / or your way' : 'Kendin söyle / say it your way'}" autocomplete="off" enterkeyhint="send"><button class="send" data-act="g-send" aria-label="Send" ${D.busy ? 'disabled' : ''}>${SEND}</button></div>`
+    body = `${head}${D.kind === 'quest' ? questWhyHead(D.q) : ''}${showGoal(D) && !D.hello ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q, D.have) : ''}${talkMeter(D)}<div class="dlog">${exchange(D, showEn)}${D.err ? errBox(D) : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
+      ${D.hello ? (!D.busy && !D.showLog && !D.errOut ? helloBody(D, showEn) : '') : !D.busy && !D.showLog && D.opts.length && ideas && !D.errOut ? `<div class="chs talk ${showEn || D.enT ? 'en-on' : ''}">${D.opts.map((o, i) => `<button class="ch ${D.pickI === i ? 'sel' : ''}" data-act="g-sugg" data-i="${i}"><b>${esc(o.tr)}</b><small>${esc(o.en)}</small></button>`).join('')}</div>` : ''}
+      ${D.ended ? `<div class="row end"><button class="btn co" data-act="g-bye">Görüşürüz ▶</button></div>` : D.errOut || (D.hello && !(helloTyping(D) && SAMPLE && !aiOff(D))) ? '' : SAMPLE && !aiOff(D) ? `<div class="inrow">${DICT ? `<button class="mic ${DSTATE === 'listening' ? 'on' : ''}" data-act="g-mic" aria-label="Speak">${MIC}</button>` : ''}<input type="text" id="gIn" value="${esc(D.draft || '')}" placeholder="${!D.busy && D.opts.length && ideas ? '…ya da kendin söyle / or your way' : 'Kendin söyle / say it your way'}" autocomplete="off" enterkeyhint="send"><button class="send" data-act="g-send" aria-label="Send" ${D.busy ? 'disabled' : ''}>${SEND}</button></div>`
         : `<p class="note">Tap a reply to hear it, say it out loud, then tap it again to say it.</p>`}
       ${D.ended ? '' : `<div class="dfoot"><button class="bye" data-act="g-bye" title="Leave the conversation (Esc)">Hoşça kal · Leave</button>${canHint ? `<button class="hint" data-act="g-hint" title="Show reply ideas — your next reply earns less XP">Hint</button>` : ''}</div>`}`;
   } else if (D.kind === 'reward' && !D.rshown && D.win && D.win[0]) {
     body = `${head}${line(D.win[0], D.win[1], showEn)}<div class="row end"><button class="btn co" data-act="g-rnext">Devam ▶</button></div>`;
   } else if (D.kind === 'reward') {
-    const nextAct = D.idiom ? 'g-idiom' : ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : 'g-close';
+    const nextAct = D.idiom ? 'g-idiom' : ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : D.q.id === 'q1' && !D.q.daily ? 'g-q1next' : 'g-close';
     body = `${head}<div class="qdone"><p class="qd-t">${D.q.daily ? 'Request done' : 'Quest complete'}</p><b class="qd-n">${esc(D.q.title)}</b>
-      ${talkRank(D) ? `<div class="rankrow">${rankCard(D)}</div>` : ''}${D.outcome ? `<span class="outc g-${D.grade}">${esc(D.outcome)}</span>` : ''}
-      <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.map(esc).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">${heartIcon(true, 12)} ${esc(NPC[D.q.npc].name)}</span>` : ''}</div>${D.heartNote ? `<p class="hnote"><b>Arkadaşlık</b> · Friendship — ${esc(NPC[D.q.npc].name)} likes you more</p>` : ''}</div>${bookReward(D)}
+      ${talkRank(D) && !D.slim ? `<div class="rankrow">${rankCard(D)}</div>` : ''}${D.outcome ? `<span class="outc g-${D.grade}">${esc(D.outcome)}</span>` : ''}
+      <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.map(esc).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">${heartIcon(true, 12)} ${esc(NPC[D.q.npc].name)}</span>` : ''}</div>${D.heartNote ? `<p class="hnote"><b>Arkadaşlık</b> · Friendship — ${esc(NPC[D.q.npc].name)} likes you more</p>` : ''}</div>${D.slim ? '' : bookReward(D)}
       <div class="row end"><button class="btn co" data-act="${nextAct}">Devam ▶</button></div>`;
   } else if (D.kind === 'idiom') {
-    body = `${head}${idiomCard(n, D.idiom)}<div class="row end"><button class="btn co" data-act="${D.q && ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : 'g-close'}">Devam ▶</button></div>`;
+    body = `${head}${idiomCard(n, D.idiom)}<div class="row end"><button class="btn co" data-act="${D.q && ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : D.q && D.q.id === 'q1' ? 'g-q1next' : 'g-close'}">Devam ▶</button></div>`;
   } else if (D.kind === 'chapter') {
     body = `<div class="chap"><p class="lead">Chapter 1 complete</p><h2>Çamlıköy → Limanlı</h2><p>You talked your way out of the village. Next stop: <b>Limanlı</b>, a harbor town — jobs, a ferry, and a much faster crowd.</p>
       <div class="journey">${journey()}</div><p class="note">${qDone('q8') && !dolmusOk() ? 'Walk the coast road to Limanlı: it starts at the east end of the lane, past the beehives. Erol is taking your bag.' : 'Erol’s dolmuş is waiting at the bus stop — go find him when you’re ready. You can always ride back to visit.'}</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div></div>`;
   }
-  if (!body) body = dlgMeet(D) || dlgPhr(D) || dlgFeedback(D) || dlgTeach(D) || dlgBye(D) || dlgCatTrust(D) || dlgTrain(D) || dlgDesk(D) || dlgDoor(D) || dlgWho(D) || dlgHint(D) || dlg2(D) || '';
+  if (!body) body = dlgPhr(D) || dlgFeedback(D) || dlgTeach(D) || dlgBye(D) || dlgCatTrust(D) || dlgTrain(D) || dlgDesk(D) || dlgDoor(D) || dlgWho(D) || dlgHint(D) || dlg2(D) || '';
   d.innerHTML = `<div class="dbox ${D.kind}">${body}</div>`; d.hidden = false; paintCats(); typeIn(d, D);
   if (D.enT) d.querySelectorAll('details.en').forEach(x => { x.open = true; });
   if (D.kind === 'quest' && SAMPLE) tip('talk');
@@ -3475,9 +3480,10 @@ function gameAct(a, t) {
   switch (a) {
     case 'g-close': closeDlg(); break;
     case 'g-intro': game().intro = 1; persistGame(); closeDlg(); break;
-    case 'g-meetg': meetPick('gender', t.dataset.v); break;
-    case 'g-meetl': meetPick('lv', t.dataset.v); break;
-    case 'g-meet': meetDone(); break;
+    case 'g-hello': helloPick(t.dataset.v); break;
+    case 'g-hfill': helloFillOpen(t.dataset.v); break;
+    case 'g-hsay': helloSay(); break;
+    case 'g-q1next': flowAfterQ1(); break;
     case 'g-ipage': DLG.page = (DLG.page || 0) + 1; dlgRender(); break;
     case 'g-idiom': DLG.kind = 'idiom'; dlgRender(); break;
     case 'g-log': DLG.showLog = DLG.showLog ? 0 : 1; dlgRender(); break;
@@ -3520,13 +3526,13 @@ function gameAct(a, t) {
     case 'g-bgo': bossAsk2(); break;
     case 'g-bnext': bossNext(DLG); break;
     case 'g-btype': bossType($('#gBt')?.value); break;
-    case 'g-import': { if (DLG && DLG.kind === 'meet') { meetDraft(); IMP.meet = DLG; } else IMP.meet = null; const fromIntro = DLG && DLG.kind === 'intro'; if (fromIntro) { game().intro = 1; persistGame(); } IMP.res = null; DLG = { kind: 'import', src: null, back: fromIntro ? 'intro' : null }; dlgRender(); break; }
+    case 'g-import': { IMP.meet = DLG && DLG.hello ? DLG : null; /* asked from Ayşe's "Türkçen nasıl?": come back to her */ const fromIntro = DLG && DLG.kind === 'intro'; if (fromIntro) { game().intro = 1; persistGame(); } IMP.res = null; DLG = { kind: 'import', src: null, back: fromIntro ? 'intro' : null }; dlgRender(); break; }
     case 'g-impsrc': DLG.src = t.dataset.v; dlgRender(); break;
     case 'g-impback': IMP.text = ($('#impText') || {}).value || IMP.text; DLG.src = null; dlgRender(); break;
-    case 'g-impdone': { IMP.res = null; const m = IMP.meet; IMP.meet = null; if (m && !game().gender) { closeDlg(); openMeet(m.n); Object.assign(DLG, { name: m.name, from: m.from, gender: m.gender }); dlgRender(); } else closeDlg(); break; }
+    case 'g-impdone': { IMP.res = null; const m = IMP.meet; IMP.meet = null; if (m) helloImported(m); else closeDlg(); break; }
     case 'g-tipok': tipOk(); break;
     case 'g-import-go': runImport(); break;
-    case 'g-accept': { const q = DLG.q; game().given[q.id] = 1; persistGame(); say(q.accept[0]); closeDlg(); toast(`New quest: ${q.title}`); break; }
+    case 'g-accept': { const q = DLG.q; game().given[q.id] = 1; persistGame(); say(q.accept[0]); closeDlg(); toast(`New quest: ${q.title}`); if (q.id === 'q2') setTimeout(() => tip('first'), 500); break; }
     case 'g-react': {
       const D = DLG, v = t.dataset.v, opts = D.kind === 'enc' ? ENC[D.n.id][2] : D.q.opts.map(o => o[0]), ok = v === opts[0];
       D.pick = v; sfx(ok ? 'ok' : D.kind === 'enc' ? 'select' : 'no'); say(opts[0]);
@@ -3548,7 +3554,7 @@ function gameAct(a, t) {
     case 'g-chapter': DLG.kind = DLG.q && DLG.q.id === 'l6' ? 'chapter2' : 'chapter'; dlgRender(); break;
     case 'g-travel': travel(t.dataset.v); break;
     case 'g-imap': DLG = { kind: 'imap' }; dlgRender(); break;
-    case 'g-cut': { const D = DLG; if (D.i < D.b.pages.length - 1) { D.i++; dlgRender(); const p = D.b.pages[D.i]; if (p[0] !== 'nar') say(p[1]); } else { const g2 = game(); g2.seen = g2.seen || {}; g2.seen[D.b.id] = 1; if (D.b.after) D.b.after(); persistGame(); hud(); closeDlg(); } break; }
+    case 'g-cut': { const D = DLG; if (D.i < D.b.pages.length - 1) { D.i++; dlgRender(); const p = D.b.pages[D.i]; if (p[0] !== 'nar') say(p[1]); } else { const g2 = game(); g2.seen = g2.seen || {}; g2.seen[D.b.id] = 1; if (D.b.after) D.b.after(); persistGame(); hud(); if (!cutThen(D)) closeDlg(); } break; }
     case 'g-wpick': wildPick(t.dataset.v); break;
     case 'g-widk': { const D = DLG; if (D && D.kind === 'wild' && D.phase === 'ask') { wildMiss(D, false); dlgRender(); hud(); } break; }
     case 'g-wtype': wildType($('#gWi')?.value); break;
@@ -3617,6 +3623,7 @@ const WORDS = [
   Wd('zeytin', 'olive', 'olives', 1, 'C'), Wd('deniz', 'sea', 'seas', 1, 'C'), Wd('çiçek', 'flower', 'flowers', 1, 'C', { soft: 1 }), Wd('bayrak', 'flag', 'flags', 2, 'C', { soft: 1 }),
   Wd('ışık', 'light', 'lights', 1, 'C', { soft: 1 }), Wd('çam', 'pine', 'pines', 1, 'C'), Wd('su', 'water', '', 1, 'M', { forms: ['su', 'suyum', 'suyu', 'suyumdan'] }), Wd('domates', 'tomato', 'tomatoes', 1, 'C'),
   Wd('kum', 'sand', '', 1, 'M'), Wd('kedi', 'cat', 'cats', 2, 'C'),
+  Wd('elma', 'apple', 'apples', 1, 'C'), Wd('ördek', 'duck', 'ducks', 1, 'C', { soft: 1 }), Wd('köpek', 'dog', 'dogs', 1, 'C', { soft: 1 }), Wd('ağaç', 'tree', 'trees', 1, 'C', { soft: 1 }),
   Wd('keyif', 'joy, the pleasure of the moment', '', 3, 'L', { drop: 'keyf' }), Wd('yakamoz', 'moonlight shimmering on the sea', '', 3, 'L'),
   Wd('hüzün', 'a sweet, shared melancholy', '', 3, 'L', { drop: 'hüzn' }), Wd('gönül', 'heart, soul, the seat of feeling', '', 3, 'L', { drop: 'gönl' }),
 ];
@@ -3849,7 +3856,7 @@ function nextSetup() {
   const g = game(); if (DLG || !$('#gwrap') || !g.intro || (W && W.sbk)) return;
   const sb = storyNext();
   // No setup screens: who you are and your level come from the first conversation (game18.js); your path after the first quest.
-  if (sb) { DLG = { kind: 'cut', b: sb, i: 0 }; dlgRender(); const p = sb.pages[0]; if (p[0] !== 'nar') say(p[1]); return; } else if (!g.career && qDone('q1')) DLG = { kind: 'career' }; else { tip('move'); return; }
+  if (sb) { DLG = { kind: 'cut', b: sb, i: 0 }; dlgRender(); const p = sb.pages[0]; if (p[0] !== 'nar') say(p[1]); return; } else if (!g.career && qDone('q2b')) DLG = { kind: 'career' }; /* after the bread, back at Ayşe's table: not in the middle of the first visit */ else { tip('move'); return; }
   dlgRender();
 }
 const qlv = q => game().start === 'lots' && !q.map ? Math.min(q.lv, 3) : q.lv;
@@ -4437,7 +4444,9 @@ function onTile(px, py) {
   if (energy() <= 0) { if (Math.random() < .15) toast('Çok yorgunsun… Have a tea to get your energy back.'); return false; }
   if (W.grassCD > 0) { W.grassCD--; return false; }
   const pool = (GPOOL[CURMAP] || []).filter(w => !caught(w) && !fledToday(w) && !knownImported(w));
-  if (pool.length && Math.random() < .1) { W.grassCD = 6; startWild(WDX[rnd(pool)], 'grass'); return true; }
+  /* your first words come quickly and are everyday things (duck, apple, dog); the rarer ones once you have a few */
+  const first = firstWordsLeft() > 0, easy = pool.filter(w => STARTER.includes(w));
+  if (pool.length && Math.random() < (first ? .35 : .1)) { W.grassCD = first ? 2 : 6; startWild(WDX[rnd(easy.length ? easy : pool)], 'grass'); return true; }
   return false;
 }
 function searchSpot(s) {
@@ -4497,7 +4506,7 @@ function dlgWild(D) {
   const blanks = `<div class="wcard hide r${w.r}"><div class="blk">${[...w.tr].map(c => c === ' ' ? '<i class="sp"></i>' : '<i></i>').join('')}</div></div>`;
   const reveal = `<div class="wcard r${w.r}"><div><div class="cw">${esc(w.tr)}</div><small class="cwe">${esc(w.en)} <span class="pos">noun</span></small></div>${spk(w.tr)}</div>`;
   /* a brand-new player meets a word before being asked for it: see it, hear it, then pick it out of two */
-  if (D.phase === 'ask' && D.src !== 'review' && !D.seen && typeof isNewbie === 'function' && isNewbie()) {
+  if (D.phase === 'ask' && D.src !== 'review' && !D.seen && ((typeof isNewbie === 'function' && isNewbie()) || firstWordsLeft() > 0)) {
     if (!D.two) { const others = (typeof myWords === 'function' ? myWords() : []).map(x => x.tr).filter(t => t && t !== w.tr); D.two = shuffle([w.tr, others[Math.floor(Math.random() * others.length)] || 'kapı']); setTimeout(() => say(w.tr), 80); }
     return `<div class="plate solo">${title}</div><p class="note" style="text-align:center;margin:4px 0 0">Bak! · Look — a new word.</p>${reveal}<p class="wq">Hangisi <b>“${esc(w.en)}”</b>? <span class="pos">Which one is it?</span></p><div class="opts">${D.two.map(t => `<button data-act="g-wsay" data-v="${esc(t)}"><b>${esc(t)}</b></button>`).join('')}</div>`;
   }
@@ -5752,12 +5761,24 @@ function sbkTrain(extra) {
   return Object.assign({ kind: 'train', ids: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], i: 2, right: 2, streak: 2, best: 2, xp: 8, calmed: 0, again: [], phase: 'ask', id: 'z:deniz', u: { tr: 'deniz', en: 'sea' }, mode: 'type' }, extra);
 }
 const SBK_SAID = [{ who: 'npc', tr: 'Günaydın! Buyurun, ne istersiniz?', en: 'Good morning! What would you like?' }, { who: 'me', tr: 'Ne kadar bu ekmek?', score: 2, xp: 5, fix: { better: 'Bu ekmek ne kadar?', note: 'Put “bu ekmek” first — the thing comes before the question.' } }, { who: 'npc', tr: 'Tanesi on lira.', en: 'Ten lira each.' }];
+/* Ayşe's first talk (game18.js) in a given state; the real dialog object, so the chips and the fill-in render as in play */
+function sbkHello(extra, more) {
+  const q = QMAP.q1, D = { kind: 'quest', n: NPC.ayse, q, msgs: [{ who: 'npc', tr: q._open ? q._open[0] : q.open[0], en: q._open ? q._open[1] : q.open[1] }, ...(more || [])], opts: [fillChip('who')], ideas: 1, enT: 1, draft: '', hello: { stage: 'who' } };
+  return Object.assign(D, extra);
+}
 const SBK = [
   ['Intro · the letter', () => ({ kind: 'intro', page: 0 })],
   ['Intro · the nazar', () => ({ kind: 'intro', page: 1 })],
   ['Intro · arrival', () => ({ kind: 'intro', page: 2 })],
   ['Start · who are you', () => ({ kind: 'who' })],
-  ['Start · first talk: who are you + level', () => ({ kind: 'meet', n: NPC.ayse, name: '', from: '', gender: 'f', lv: '', askLv: 1 })],
+  ['First meeting · not Ayşe: “go see her”', () => ({ kind: 'teach', n: NPC.mehmet, t: { point: 1, line: fillDeep(vline(NPC.mehmet, 'meet', MEET_HI)), to: 'ayse' }, then: 'close' })],
+  ['First talk · Ayşe: Adın ne? Nerelisin?', () => sbkHello({})],
+  ['First talk · fill in the blanks', () => sbkHello({ fill: 'who', hfFocus: 1, hf: { name: 'Elif', from: 'Berlin' } })],
+  ['First talk · fill in: exonym', () => sbkHello({ fill: 'who', hfFocus: 1, hf: { name: '', from: 'London' } })],
+  ['First talk · “Elif, değil mi?”', () => sbkHello({ hello: { stage: 'confirm', name: 'Elif', from: 'Berlin' } }, [{ who: 'me', tr: 'ben elif berlinliyim', score: 2, xp: 5, ok: 'Understood — that works.' }, { who: 'npc', tr: 'Elif, değil mi?', en: 'Elif, is that right?' }])],
+  ['First talk · English answer', () => sbkHello({ opts: [{ tr: 'Benim adım John. Ohio’dan geliyorum.', en: 'My name is John. I’m from Ohio.' }] }, [{ who: 'me', tr: 'My name is John, I am from Ohio', score: 1, xp: 2, fix: { better: 'Benim adım John. Ohio’dan geliyorum.', note: 'Here it is in Turkish: tap it below to say it.' } }, { who: 'npc', tr: 'John! Ne güzel isim. Hadi, bir de Türkçe söyle!', en: 'John! What a lovely name. Come on, now say it in Turkish!' }])],
+  ['First talk · kızım or oğlum?', () => sbkHello({ hello: { stage: 'gender' } }, [{ who: 'me', tr: 'Benim adım Elif. Berlin’den geliyorum.', score: 2, xp: 5, ok: 'Right — that’s exactly how you say it.' }, { who: 'npc', tr: 'Elif! Ne güzel isim. Berlin’den mi geldin? Hoş geldin! Sana “kızım” mı diyeyim, “oğlum” mu?', en: 'Elif! What a lovely name. All the way from Berlin? Welcome! Should I call you “kızım” (my girl) or “oğlum” (my boy)?' }])],
+  ['First talk · Türkçen nasıl?', () => sbkHello({ hello: { stage: 'level' } }, [{ who: 'me', tr: 'Bana “kızım” de.', chip: 1 }, { who: 'npc', tr: 'Tamam, kızım! Peki, Türkçen nasıl?', en: 'All right, dear girl! So, how’s your Turkish?' }])],
   ['Your name · askName()', () => ({ kind: 'name' })],
   ['Start · how much Turkish', () => ({ kind: 'start' })],
   ['Start · career', () => ({ kind: 'career' })],
@@ -5965,7 +5986,7 @@ function identityLines() {
   const g = game(), nm = String(g.name || '').trim(), fr = String(g.from || '').trim(), abl = fromAbl(fr);
   const from = abl ? [`${abl} geliyorum.`, `I’m from ${fr}.`] : ['Çok uzaktan geliyorum.', 'I come from far away.'];
   return { nm, from,
-    intro: nm ? [`Ben ${nm}. ${from[0]}`, `I’m ${nm}. ${from[1]}`] : [`Merhaba! ${from[0]}`, `Hello! ${from[1]}`],
+    intro: nm ? [`Benim adım ${nm}. ${from[0]}`, `My name is ${nm}. ${from[1]}`] : [`Merhaba! ${from[0]}`, `Hello! ${from[1]}`],
     win: nm ? [`Ne güzel! Hoş geldin ${nm}. Evimiz senin evin.`, `How lovely! Welcome, ${nm}. Our home is your home.`] : ['Ne güzel! Hoş geldin. Evimiz senin evin.', 'How lovely! Welcome. Our home is your home.'],
     name: nm ? [`Benim adım ${nm}.`, `My name is ${nm}.`] : ['Benim adım …', 'My name is …'] };
 }
@@ -5978,9 +5999,9 @@ function applyIdentity() {
 applyIdentity();
 
 /* @@file game18.js */
-/* ================= onboarding v2: a title screen, then straight into the village.
-   No setup screens. The first person you talk to asks who you are and how much Turkish you know
-   (one small card), and your path (career) comes up after your first quest. ================= */
+/* ================= onboarding v2: a title screen, Nermin's letter, then straight into the village.
+   No setup screens and no forms: Ayşe's first conversation learns who you are (below),
+   and your path (career) comes up after that first quest. ================= */
 
 /* ---- title screen: "Hazır mısın?" — one button, also unlocks audio on the first tap ---- */
 let TITLE_DONE = false;
@@ -6007,49 +6028,314 @@ function showTitle(next) {
   setTimeout(() => { const b = el.querySelector('.tt-go'); if (b && KB) b.focus(); }, 60);
 }
 
-const MEET_HI = ['Hoş geldin! Önce biraz seni tanıyayım.', 'Welcome! Let me get to know you a little first.'];
-/* ---- "who are you?" — asked by whoever you talk to first, not as a setup screen ---- */
-const MEET_LV = [['new', 'Yeni başlıyorum', 'Brand new'], ['some', 'Biraz biliyorum', 'Some basics'], ['lots', 'Epey biliyorum', 'Quite a lot']];
-const needsMeet = n => { const g = game(); return (!g.start || !g.gender) && n && !n.cat && !n.desk; };
+/* ================= the first conversation IS the onboarding: no form, no setup screen.
+   Anyone else you meet first says hello and sends you to Ayşe. Ayşe asks "Adın ne? Nerelisin?" and you answer
+   in Turkish (typed, spoken, or by writing your name into the blank of "Benim adım ___.") and the game learns your
+   name and home from what you said. Then two taps, in her voice: kızım or oğlum (or just your name), and how much
+   Turkish you know (skipped when your typing already showed it). ================= */
+const MEET_HI = ['Hoş geldin! Sen Ayşe Teyze’nin misafiri olmalısın. Evi şurada, kırmızı çatılı.', 'Welcome! You must be Ayşe Teyze’s guest. Her house is just over there, with the red roof.'];
+/* before you've met your host, each villager greets you once and points the way: no questions */
+const needsMeet = n => { try { return !!n && !n.cat && !n.desk && !!NPC.ayse && n.id !== 'ayse' && !qDone('q1') && !(game().greet || {})[n.id]; } catch (e) { return false; } };
 function openMeet(n) {
+  const g = game(); (g.greet = g.greet || {})[n.id] = 1; g.enc[n.id] = dkey(); persistGame(); // no etiquette quiz from the same person in the same breath
+  DLG = { kind: 'teach', n, t: { point: 1, line: fillDeep(vline(n, 'meet', MEET_HI)), to: 'ayse' }, then: 'close' };
+  dlgRender(); sfx('talk');
+}
+
+const HELLO = {
+  again: ['Pardon, kuzum! Adın ne? Bir daha söyle.', 'Sorry, dear! What’s your name? Say it once more.'],
+  notr: ['Anlamadım, kuzum… Türkçe söyler misin?', 'I didn’t understand, dear… Can you say it in Turkish?'],
+  back: ['Aa, geldin mi, kuzum?', 'Oh, you’re back, dear!'],
+  gender: ['Sana “kızım” mı diyeyim, “oğlum” mu?', 'Should I call you “kızım” (my girl) or “oğlum” (my boy)?'],
+  level: ['Peki, Türkçen nasıl?', 'So, how’s your Turkish?'],
+  home: ['Evimiz senin evin.', 'Our home is your home.'],
+};
+const HELLO_G = [['f', 'Bana “kızım” de.', 'Call me kızım · I’m a woman'], ['m', 'Bana “oğlum” de.', 'Call me oğlum · I’m a man'], ['n', 'Sadece adım, lütfen.', 'Just my name, please']];
+const HELLO_L = [['new', 'Hiç bilmiyorum.', 'None yet'], ['some', 'Biraz biliyorum.', 'A little'], ['lots', 'İyi sayılır.', 'Pretty good']];
+const HELLO_LR = {
+  new: ['Hiç önemli değil! Ben yardım ederim. Yavaş yavaş öğrenirsin.', 'That doesn’t matter at all! I’ll help you. You’ll learn little by little.'],
+  some: ['Aferin! Konuşa konuşa öğrenirsin.', 'Good for you! You learn by talking.'],
+  lots: ['Maşallah! O zaman bol bol konuşuruz.', 'Wonderful! Then we’ll talk lots.'],
+  imp: ['Aa, kelimelerini de getirmişsin! Maşallah.', 'Oh, you brought your words with you! Wonderful.'],
+};
+
+/* ---- reading a name and a home out of what you said (Turkish or English); the AI judge, when there is one, has the last word ---- */
+const WCH = 'A-Za-zÀ-ÖØ-öø-ÿçğıöşüÇĞİÖŞÜâîû', WRD = new RegExp(`^[${WCH}][${WCH}\\-]*$`);
+const NOT_NAME = new Set('merhaba selam selamlar ben benim adım adim ismim iyiyim iyi de da çok cok burada buradan uzaktan uzak evet hayır hayir teşekkür tesekkur teşekkürler tesekkurler sağ sag ol olun hoş hos bulduk geldim geliyorum türk turk öğrenci ogrenci yeni ve bir bu şu o nerelisin ne adın adin from a an the here fine good ok okay not so very just new learning happy glad and hello hi hey yes no thanks thank you sorry called name is am im i me my turkish english american german british french'.split(' '));
+const lowTr = s => String(s || '').replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase();
+const capW = w => String(w || '').split(/([\s-])/).map(p => p && /[a-zçğıöşü]/.test(p[0]) ? (p[0] === 'ı' ? 'I' : p[0].toUpperCase()) + p.slice(1) : p).join('');
+const nmCap = w => { w = cleanWho(w); return w ? (w[0] === 'ı' ? 'I' : w[0].toUpperCase()) + w.slice(1) : ''; };
+function parseWho(text) {
+  const raw = String(text || '').replace(/[“”"«»()]/g, ' ').replace(/\s+/g, ' ').trim();
+  const toks = raw.split(' ').filter(Boolean), bare = t => t.replace(/^[^A-Za-zÀ-ÿçğıöşüÇĞİÖŞÜ]+|[^A-Za-zÀ-ÿçğıöşüÇĞİÖŞÜ’']+$/g, '').replace(/['’]+$/, '');
+  const lo = lowTr(raw), r = { name: '', from: '', strong: false, far: /uzak|far away/i.test(raw), en: false };
+  r.en = /\b(my|name|i'm|i’m|i am|from|hello|hi|hey|called)\b/i.test(raw) && !/(ad[ıi]m|ismim|geliyorum|geldim|merhaba|benim|l[ıiuü]y[ıiuü]m\b)/i.test(lo);
+  const okName = w => !!w && WRD.test(w) && !NOT_NAME.has(lowTr(w)) && w.length <= 24;
+  const placey = w => /['’]/.test(w) || /(d|t)(e|a)n$|l[ıiuü]y[ıiuü]m$/i.test(w);
+  /* where from: "Berlin’den geliyorum", "New York’tan geldim", "Berlinliyim", "Berlin’denim", "Berlin’de yaşıyorum", "from Berlin" */
+  for (let i = 0; i < toks.length && !r.from; i++) {
+    const t = bare(toks[i]), nx = lowTr(bare(toks[i + 1] || '')); let m;
+    if (/^(geliyorum|geldim|gelmişim|yaşıyorum|yasiyorum|oturuyorum)$/.test(nx)) { if ((m = t.match(/^y|^o/.test(nx) ? /^(.+?)['’]?(?:d|t)(?:e|a)$/i : /^(.+?)['’]?(?:d|t)(?:e|a)n$/i))) r.from = m[1]; }
+    else if ((m = t.match(/^(.+?)['’]?l[ıiuü]y[ıiuü]m$/i)) && m[1].length > 1 && !/^(iyi|güzel|guzel|ev|evli)$/i.test(m[1])) r.from = m[1];
+    else if ((m = t.match(/^(.+?)['’](?:d|t)(?:e|a)n[ıi]m$/i))) r.from = m[1];
+    if (/^(çok|cok)?\s*uzak/i.test(r.from)) r.from = '';
+    if (r.from && i > 1) { const pv = bare(toks[i - 1]); if (/^[A-ZÇĞİÖŞÜ]/.test(pv) && /^[A-ZÇĞİÖŞÜ]/.test(toks[i]) && !/[.,!?]$/.test(toks[i - 1]) && WRD.test(pv) && !/^(ben|benim)$/.test(lowTr(pv)) &&!/^(ben|benim|adım|adim|ismim)$/.test(lowTr(bare(toks[i - 2])))) r.from = pv + ' ' + r.from; }
+  }
+  if (!r.from) { const m = raw.match(/\bfrom\s+(?:the\s+)?([A-Za-zÀ-ÿ][\w’'.-]*(?:\s+[A-Z][\w.-]*)?)/i); if (m) r.from = m[1]; }
+  r.from = capW(cleanWho(r.from.replace(/[.,!?]+$/, '')));
+  /* the name: "Benim adım Elif", "Adım Elif", "İsmim Elif", "Ben Elif", "My name is Elif", "I'm Elif", or just "Elif" */
+  const pats = [[/(?:^|[\s,.!])(?:benim\s+)?(?:ad[ıi]m|[iİı]smim)\s*[:,-]?\s*(\S+)/i, 1], [/\bmy name(?:'s|’s| is)\s+(\S+)/i, 1], [/\bname\s*[:=-]\s*(\S+)/i, 1], [/\bcall me\s+(\S+)/i, 1], [/(?:^|[\s,.!])ben\s+(\S+)/i, 0], [/\bi(?:'m|’m| am)\s+(\S+)/i, 0]];
+  for (const [re, strong] of pats) {
+    const m = raw.match(re); if (!m) continue;
+    const w = bare(m[1]).replace(/['’](?:y?[ıiuü]m|d[ıiuü]r)$/i, '');
+    if (!okName(w) || placey(bare(m[1]).replace(/['’](?:y?[ıiuü]m)$/i, '')) || (r.from && lowTr(w) === lowTr(r.from))) continue;
+    r.name = w; r.strong = !!strong || /^[A-ZÇĞİÖŞÜ]/.test(w); break;
+  }
+  if (!r.name && !r.from && !r.far && toks.length && toks.length <= 2 && toks.every(t => okName(bare(t)))) r.name = bare(toks[0]); // just "Elif": probably, but she'll check
+  r.name = nmCap(r.name);
+  return r;
+}
+
+/* ---- the conversation ---- */
+const helloOn = D => !!(D && D.hello && D.kind === 'quest');
+const helloTyping = D => helloOn(D) && ['who', 'from'].includes(D.hello.stage) && !D.fill;
+const fillChip = st => st === 'from' ? { tr: '… geliyorum.', en: 'I’m from … (fill in your city)', fill: 'from' } : { tr: 'Benim adım … · … geliyorum.', en: 'My name is … · I’m from … (fill in the blanks)', fill: 'who' };
+const FAR_IDEA = { tr: 'Çok uzaktan geliyorum.', en: 'I come from far away.' };
+function helloInit(D) {
   const g = game();
-  DLG = { kind: 'meet', n, name: g.name || '', from: g.from || '', gender: g.gender || '', lv: g.start || '', askLv: !g.start };
-  dlgRender(); sfx('talk'); say(storyTok(vline(n, 'meet', MEET_HI)[0]));
+  D.ideas = 1; if (!g.start) D.enT = 1; // day one: the reply ideas and the English are out from the start
+  if (g.name && !g.hiName) { // a save that filled in the old name card: Ayşe still wants to hear it in Turkish, once
+    D.hello = { stage: 'who', legacy: 1 }; D.opts = [{ tr: identityLines().intro[0], en: identityLines().intro[1] }, fillChip('who')]; return;
+  }
+  if (g.name) { // you told her before and walked off mid-chat: pick up where you left off
+    const st = !g.gender ? 'gender' : !g.start ? 'level' : 'done', ask = st === 'gender' ? HELLO.gender : st === 'level' ? HELLO.level : ['', ''];
+    D.hello = { stage: st }; D.opts = []; D.msgs = [{ who: 'npc', tr: `${HELLO.back[0]} ${ask[0]}`.trim(), en: `${HELLO.back[1]} ${ask[1]}`.trim() }];
+    if (st === 'done') D.hello = { stage: 'confirm', name: g.name, from: g.from || '', far: !g.from, resume: 1 };
+    return;
+  }
+  D.hello = { stage: 'who' }; D.opts = [fillChip('who')];
 }
-function dlgMeet(D) {
-  if (D.kind !== 'meet') return '';
-  const n = D.n, imported = !!game().imported;
-  if (KB && !D.name) setTimeout(() => { const el = $('#mName'); if (el && !el.value && document.activeElement !== el) focusEl(el); }, 80);
-  return `${dhead(n)}${(m => line(storyTok(m[0]), storyTok(m[1]), !!S.settings.showEn))(vline(n, 'meet', MEET_HI))}
-    <div class="meet">
-      <div class="mrow2"><label><b>Adın</b><small>Your name</small><input type="text" id="mName" value="${esc(D.name)}" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="next" placeholder="Adın"></label>
-      <label><b>Nerelisin?</b><small>Optional</small><input type="text" id="mFrom" value="${esc(D.from)}" maxlength="24" autocomplete="address-level2" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Örn. Berlin"></label></div>
-      <p class="mq"><b>Sen…</b><small>so people address you right: kızım / oğlum</small></p>
-      <div class="mchips">${[['f', 'Kadın', 'Woman'], ['m', 'Erkek', 'Man']].map(([v, t, en]) => `<button class="${D.gender === v ? 'on' : ''}" data-act="g-meetg" data-v="${v}" aria-pressed="${D.gender === v}"><b>${t}</b><small>${en}</small></button>`).join('')}</div>
-      ${D.askLv ? `<p class="mq"><b>Türkçen nasıl?</b><small>How much Turkish do you know?</small></p>
-      <div class="mchips three">${MEET_LV.filter(([v]) => !(imported && v === 'new')).map(([v, t, en]) => `<button class="${D.lv === v ? 'on' : ''}" data-act="g-meetl" data-v="${v}" aria-pressed="${D.lv === v}"><b>${t}</b><small>${en}</small></button>`).join('')}</div>
-      ${imported ? '' : `<button class="mimp" data-act="g-import">Kelime listem var · <small>I have a word list (Duolingo, Anki)</small></button>`}` : ''}
-    </div>
-    <div class="row end"><button class="btn co" data-act="g-meet" ${D.gender && (D.lv || !D.askLv) ? '' : 'aria-disabled="true"'}>Tamam ▶</button></div>`;
+function npcSays(D, l) { D.msgs.push({ who: 'npc', tr: l[0], en: l[1] }); if (S.settings.auto) say(l[0]); }
+const joinL = (a, b) => [`${a[0]} ${b[0]}`.trim(), `${a[1]} ${b[1]}`.trim()];
+function helloNext(D, pre) {
+  const g = game(); pre = pre || ['', ''];
+  if (!g.gender) { D.hello = { stage: 'gender' }; npcSays(D, joinL(pre, HELLO.gender)); }
+  else if (!g.start) { D.hello = { stage: 'level' }; npcSays(D, joinL(pre, HELLO.level)); }
+  else return helloFinish(D, pre[0] ? pre : null);
+  D.busy = false; D.fill = 0; D.opts = []; if (DLG === D) { dlgRender(); sfx('reply'); }
 }
-function meetDraft() { const D = DLG; if (!D || D.kind !== 'meet') return; const a = $('#mName'), b = $('#mFrom'); if (a) D.name = a.value; if (b) D.from = b.value; }
-function meetPick(k, v) { const D = DLG; if (!D || D.kind !== 'meet') return; meetDraft(); D[k] = v; sfx('select'); dlgRender(); }
-function meetDone() {
-  const D = DLG; if (!D || D.kind !== 'meet') return; meetDraft();
-  if (!D.gender || (D.askLv && !D.lv)) { sfx('no'); toast(!D.gender ? 'Kadın mı, erkek mi? · Pick one so people address you right' : 'Türkçen nasıl? · Pick your level'); return; }
-  const g = game(), n = D.n;
-  g.gender = D.gender; if (D.askLv && D.lv) setStart(D.lv);
-  if (cleanWho(D.name)) setPlayerName(D.name, D.from); else persistGame();
-  SPR.clear(); sfx('ok');
-  DLG = null; const d = $('#dlg'); if (d) { d.hidden = true; d.innerHTML = ''; }
-  hud(); openNpc(n); // straight into the real conversation, which now uses your name
+function helloFinish(D, pre) {
+  const g = game(); D.busy = false; D.fill = 0; D.hello = null; g.hiDone = 1;
+  D.grade = ownScores(D).some(s => s >= 3) ? 'great' : 'good';
+  D.outcome = `${g.name || 'My guest'}${g.from ? ` from ${g.from}` : ''} is staying with me!`;
+  questWin(pre ? joinL(pre, HELLO.home) : joinL(['Hadi bakalım!', 'Come on, then!'], HELLO.home));
+}
+/* the name is settled: something warm about it, then where from (if you didn't say), then on */
+function helloKnown(D, name, from, far, pre) {
+  const g = game(); setPlayerName(name, from || ''); g.hiName = 1; persistGame();
+  const nm = g.name, abl = from ? fromAbl(from) : '';
+  if (!from && !far) { D.hello = { stage: 'from' }; D.opts = [fillChip('from'), FAR_IDEA]; D.busy = false; D.fill = 0; npcSays(D, [`${nm}! Ne güzel isim. Peki, nerelisin?`, `${nm}! What a lovely name. And where are you from?`]); if (DLG === D) { dlgRender(); sfx('reply'); } return; }
+  helloNext(D, pre || (abl ? [`${nm}! Ne güzel isim. ${abl} mi geldin? Hoş geldin!`, `${nm}! What a lovely name. All the way from ${from}? Welcome!`] : [`${nm}! Ne güzel isim. Çok uzaktan, ha? Hoş geldin!`, `${nm}! What a lovely name. From far away, eh? Welcome!`]));
+}
+function helloPrompt(D) {
+  const n = D.n, st = D.hello.stage, tr = D.msgs.slice(-8).map(m => m.who === 'npc' ? `${n.name}: ${m.tr}` : `Learner: ${m.tr}`).join('\n');
+  return `${persona()}
+This is a role-playing game set in ${MAPS[CURMAP].desc}. You are ${n.name}, ${n.role}. Stay in character.${npcxPrompt(n)} ${npcLevel()}
+This is the learner's very first conversation in the game, on their first day.${game().start ? '' : ' You don’t know their level yet: speak as to a beginner, in very short, very simple Turkish.'} ${st === 'from' ? 'You asked where they are from.' : 'You asked their name and where they are from ("Adın ne? Nerelisin?").'}
+They speak through speech-to-text or quick typing: ignore spelling, missing Turkish letters, capitals and punctuation. Only correct grammar, word choice or meaning, and only the single most useful fix.
+Conversation:
+${tr}
+Reply with JSON only: {"name": "", "from": "", "english": true or false, "level": "", "score": 1 or 2 or 3, "reply": {"tr": "...", "en": "..."}, "fix": null or {"better": "their last line, corrected", "note": "one short plain-English line"}, "praise": "", "options": [{"tr": "...", "en": "..."}, {"tr": "...", "en": "..."}, {"tr": "...", "en": "..."}]}
+"name": the first name they gave in their last line, capitalized (e.g. "Elif"), or "" if they didn't clearly give one. Never guess a name from other words.
+"from": the city or country they said they are from, without any Turkish suffix (e.g. "Berlin" for "Berlin’den"), or "" if they didn't say.
+"english": true when their last line is mostly English (or another language) instead of an attempt at Turkish.
+"level": judged from their last line only: "lots" for fluent, natural Turkish well beyond a textbook sentence; "some" for a correct sentence they clearly built themselves; "new" for a few words or broken Turkish; "" if you can't tell.
+"score": 3 = natural, correct Turkish a local would say; 2 = clearly understood but with a slip; 1 = hard to understand, mostly English, or one or two words.
+"praise": when there is no fix, one short English line on what they did well; empty when there is a fix.
+"reply": if they gave their name, react warmly to it (and to where they're from) in one or two very short, simple sentences that use their name, and don't ask anything. If they didn't give their name, gently ask again in very simple Turkish. If "english" is true, react kindly but ask them to say it in Turkish.
+"options" are three short things they could say next.`;
+}
+async function helloTurn(text, how, known) {
+  const D = DLG; text = String(text || '').trim(); if (!helloOn(D) || D.busy || !text) return;
+  const st = D.hello.stage, legacy = D.hello.legacy;
+  if (!how) how = D.opts.some(o => !o.fill && E.loose(o.tr) === E.loose(text)) ? 'idea' : 'typed';
+  D.fill = 0; D.showLog = 0; D.err = ''; D.errOut = 0; D.msgs.push({ who: 'me', tr: text, copied: how === 'idea' }); D.draft = ''; D.opts = []; D.busy = true; dlgRender(); sfx('send');
+  const tok = D.tok = (D.tok || 0) + 1, g = game(); g.stats.talk++;
+  const loc = known || parseWho(text); let v = null, err = null;
+  if (how === 'typed' && SAMPLE && !aiOff(D)) { try { v = await askJSON(helloPrompt(D)); } catch (e) { v = null; err = e || {}; } } else await wait(450);
+  if (D.tok !== tok || DLG !== D) return;
+  const last = D.msgs[D.msgs.length - 1];
+  /* the AI failed and the line alone doesn't tell us who you are: like any chat, the line goes back in the box to resend
+     (at the daily limit: the usual notice, then you carry on with the fill-in). A passing glitch with a name in the line: she just goes on. */
+  if (err && (aiOut(err) || !(st === 'from' ? loc.from || loc.far : loc.name))) {
+    D.msgs.pop(); D.draft = text; D.err = claudeErr(err); D.errOut = aiOut(err); if (!D.errOut) D.err += ' Tekrar gönder · Send it again.';
+    D.opts = [fillChip(st === 'from' ? 'from' : 'who')]; D.busy = false; dlgRender(); return;
+  }
+  if (v && v.fix && v.fix.better && E.loose(v.fix.better) !== E.loose(text)) { last.fix = { better: str(v.fix.better), note: str(v.fix.note) }; addCustom('f:' + hash(last.fix.better), 'talk', { kind: 'sent', tr: last.fix.better, en: text, why: last.fix.note }); }
+  last.score = v ? Math.max(1, Math.min(3, Math.round(+v.score || (last.fix ? 2 : 3)))) : how === 'idea' ? 1 : 2; if (last.fix && last.score > 2) last.score = 2;
+  if (!last.fix) last.ok = v ? (str(v.praise) || 'Understood — that works.') : how === 'fill' ? 'Right — that’s exactly how you say it.' : 'Ayşe understood you.';
+  last.xp = { 3: 8, 2: 5, 1: 2 }[last.score] || 1; addXP(last.xp);
+  const english = v ? v.english === true : loc.en, rp = v && v.reply && str(v.reply.tr) ? [str(v.reply.tr), str(v.reply.en)] : null;
+  /* how much Turkish you know, read from a line you wrote yourself: the level question is skipped */
+  if (v && how === 'typed' && !english && !g.start) { const lv = str(v.level), words = text.split(/\s+/).length; if (lv === 'lots' && last.score >= 3) setStart('lots'); else if ((lv === 'some' || lv === 'lots') && last.score >= 2 && words >= 7) setStart('some'); }
+  if (st === 'from') { // any answer will do: a place, or "far away"
+    const fr = (v && capW(cleanWho(v.from))) || loc.from || (!loc.far && !english && text.split(/\s+/).length <= 2 ? capW(cleanWho(text.replace(/[.,!?]+$/, ''))) : '');
+    if (english && !fr && !loc.far) return helloRetry(D, HELLO.notr, v);
+    setPlayerName(g.name, fr); const abl = fr ? fromAbl(fr) : '';
+    return helloNext(D, rp && !english ? rp : abl ? [`${abl} mi geldin? Hoş geldin!`, `All the way from ${fr}? Welcome!`] : ['Çok uzaktan, ha? Hoş geldin!', 'From far away, eh? Welcome!']);
+  }
+  const ai = v ? { name: nmCap(v.name), from: capW(cleanWho(v.from)) } : {};
+  const name = ai.name || loc.name || (how === 'idea' && g.name) || '';
+  const from = ai.from || loc.from || (how === 'idea' && g.from) || '', far = !!loc.far && !from;
+  const same = (a, b) => E.loose(a) === E.loose(b);
+  const sure = how !== 'typed' || (ai.name && (!loc.name || same(ai.name, loc.name))) || (!v && loc.name && loc.strong);
+  if (!name) return helloRetry(D, english ? HELLO.notr : rp || QMAP.q1.nudge, v);
+  if (english) { // you told her in English: she catches the name, and hands you the Turkish to say
+    setPlayerName(name, from); g.hiName = 1; persistGame(); const L = identityLines();
+    if (!last.fix) { last.fix = { better: L.intro[0], note: 'Here it is in Turkish: tap it below to say it.' }; delete last.ok; }
+    D.hello = { stage: 'who' }; D.opts = [{ tr: L.intro[0], en: L.intro[1] }];
+    npcSays(D, [`${g.name}! Ne güzel isim. Hadi, bir de Türkçe söyle!`, `${g.name}! What a lovely name. Come on, now say it in Turkish!`]);
+    D.busy = false; dlgRender(); sfx('reply'); return;
+  }
+  if (!sure && !legacy) { D.hello = { stage: 'confirm', name, from, far }; D.busy = false; npcSays(D, [`${name}, değil mi?`, `${name}, is that right?`]); dlgRender(); sfx('reply'); return; }
+  helloKnown(D, name, from, far || (legacy && !from), rp && how === 'typed' ? rp : null);
+}
+function helloRetry(D, l, v) {
+  const st = D.hello.stage === 'from' ? 'from' : 'who'; D.hello = { stage: st, legacy: D.hello.legacy };
+  const more = (v && Array.isArray(v.options) ? v.options : []).slice(0, 2).map(o => ({ tr: str(o && o.tr), en: str(o && o.en) })).filter(o => o.tr);
+  D.opts = st === 'from' ? [fillChip('from'), FAR_IDEA] : [fillChip('who'), ...more];
+  D.busy = false; npcSays(D, l); dlgRender(); sfx('reply');
+}
+/* the taps: is that your name, kızım or oğlum, how much Turkish */
+function helloPick(v) {
+  const D = DLG; if (!helloOn(D) || D.busy) return; const h = D.hello, g = game();
+  const me = tr => D.msgs.push({ who: 'me', tr, chip: 1 });
+  if (h.stage === 'confirm') {
+    me(v === 'yes' ? 'Evet.' : 'Hayır.');
+    if (v === 'yes') { if (h.resume) return helloFinish(D, null); return helloKnown(D, h.name, h.from, h.far); }
+    D.hello = { stage: 'who' }; D.opts = [fillChip('who')]; D.fill = 'who'; D.hfFocus = 0; D.hf = { name: '', from: h.from || '' };
+    npcSays(D, HELLO.again); dlgRender(); return;
+  }
+  if (h.stage === 'gender') {
+    const c = HELLO_G.find(x => x[0] === v); if (!c) return;
+    g.gender = v; persistGame(); SPR.clear(); me(c[1]);
+    const nm = g.name;
+    return helloNext(D, v === 'f' ? ['Tamam, kızım!', 'All right, dear girl!'] : v === 'm' ? ['Tamam, oğlum!', 'All right, dear boy!'] : nm ? [`Tamam, ${nm}!`, `All right, ${nm}!`] : ['Tamam, canım!', 'All right, dear!']);
+  }
+  if (h.stage === 'level') {
+    const c = HELLO_L.find(x => x[0] === v); if (!c) return;
+    setStart(v); me(c[1]);
+    return helloFinish(D, HELLO_LR[v]);
+  }
+}
+/* back from the word-list import (the link under "Türkçen nasıl?"): the list placed you, so she moves on */
+function helloImported(D) {
+  DLG = D; if (!helloOn(D)) { dlgRender(); return; }
+  if (D.hello.stage === 'level' && game().start) { D.msgs.push({ who: 'me', tr: 'Kelime listem var.', chip: 1 }); return helloFinish(D, HELLO_LR.imp); }
+  dlgRender();
+}
+/* "Benim adım ___. ___’den geliyorum.": the sentence with blanks for a total beginner; the suffix follows the place as you type */
+function hfSuf(fr) {
+  const t = String(fr || '').trim(); if (!t) return '’den';
+  const w = trPlace(t), abl = fromAbl(capW(t)); if (!abl) return '’den';
+  return lowTr(w) === lowTr(t) && abl.startsWith(capW(w)) ? abl.slice(w.length) : ` → ${abl}`;
+}
+function helloFill(D) {
+  const who = D.fill === 'who', f = D.hf || (D.hf = { name: '', from: '' }), suf = hfSuf(f.from);
+  if (!D.hfFocus) { D.hfFocus = 1; setTimeout(() => { const el = $(who && !f.name ? '#hName' : '#hFrom'); if (el && document.activeElement !== el) focusEl(el); }, 80); }
+  return `<div class="hfill" role="group" aria-label="${who ? 'Your name and where you’re from' : 'Where you’re from'}">
+    ${who ? `<p class="hf-s"><span>Benim adım</span><input id="hName" class="slot" type="text" value="${esc(f.name)}" maxlength="24" placeholder="adın" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-label="Your first name"><span>.</span></p>` : ''}
+    <p class="hf-s"><input id="hFrom" class="slot" type="text" value="${esc(f.from)}" maxlength="24" placeholder="${who ? 'şehrin' : 'şehrin, ülken'}" autocomplete="address-level2" autocapitalize="words" spellcheck="false" enterkeyhint="send" aria-label="Your city or country (optional)"><span class="hf-suf ${f.from.trim() ? '' : 'ph'}">${esc(suf)}</span><span>geliyorum.</span></p>
+    <small class="hf-en">${who ? 'My name is … I’m from …' : 'I’m from …'} <i>No city? Leave it empty.</i></small>
+    <div class="row end"><button class="btn alt" data-act="g-hfill" data-v="">Geri</button><button class="btn co" data-act="g-hsay">Söyle ▶</button></div></div>`;
+}
+function hfDraft() { const D = DLG; if (!helloOn(D) || !D.fill) return; const a = $('#hName'), b = $('#hFrom'); D.hf = D.hf || { name: '', from: '' }; if (a) D.hf.name = a.value; if (b) D.hf.from = b.value; }
+function helloFillOpen(st) { const D = DLG; if (!helloOn(D) || D.busy) return; hfDraft(); D.fill = st || 0; D.hfFocus = 0; D.hf = D.hf || { name: '', from: '' }; if (st) sfx('pop'); dlgRender(); }
+function helloSay() {
+  const D = DLG; if (!helloOn(D) || !D.fill || D.busy) return; hfDraft();
+  const who = D.fill === 'who', nm = nmCap(D.hf.name), fr = capW(cleanWho(D.hf.from));
+  if (who && !nm) { sfx('no'); toast('Adını yaz · Write your name in the blank'); const el = $('#hName'); if (el) focusEl(el); return; }
+  const abl = fr ? fromAbl(fr) : '', from = abl ? `${abl} geliyorum.` : FAR_IDEA.tr, text = who ? `Benim adım ${nm}. ${from}` : from;
+  say(text, { who: 'me' });
+  helloTurn(text, 'fill', who ? { name: nm, from: fr, far: !fr, strong: true } : { from: fr, far: !fr });
+}
+/* everything you'd say goes through the same door: typed, spoken, or a reply idea */
+{ const nt0 = npcTurn; npcTurn = function (text) { return helloTyping(DLG) ? helloTurn(text) : breadLocal(DLG, text) ? breadTurn(text) : nt0.apply(this, arguments); }; }
+/* the chips and the fill-in, in place of the usual reply ideas */
+function helloBody(D, showEn) {
+  if (D.fill) return helloFill(D);
+  const st = D.hello.stage, ch = (act, v, tr, en, i) => `<button class="ch" data-act="${act}" ${i != null ? `data-i="${i}"` : `data-v="${esc(v)}"`}><b>${esc(tr)}</b><small>${esc(en)}</small></button>`;
+  let list = [];
+  if (st === 'who' || st === 'from') list = D.opts.map((o, i) => o.fill ? ch('g-hfill', o.fill, o.tr, o.en) : ch('g-sugg', '', o.tr, o.en, i));
+  else if (st === 'confirm') list = [ch('g-hello', 'yes', 'Evet.', 'Yes'), ch('g-hello', 'no', 'Hayır.', 'No')];
+  else if (st === 'gender') list = HELLO_G.map(([v, tr, en]) => ch('g-hello', v, tr, en));
+  else if (st === 'level') list = HELLO_L.filter(([v]) => !(game().imported && v === 'new')).map(([v, tr, en]) => ch('g-hello', v, tr, en));
+  if (!list.length) return '';
+  const enOn = showEn || D.enT || !['who', 'from'].includes(st);
+  return `<div class="chs talk hchs ${enOn ? 'en-on' : ''}">${list.join('')}</div>${st === 'level' && !game().imported ? `<button class="mimp" data-act="g-import">Kelime listem var · <small>I have a word list (Duolingo, Anki)</small></button>` : ''}`;
 }
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' || !DLG || DLG.kind !== 'meet' || !e.target) return;
-  if (e.target.id === 'mName') { e.preventDefault(); const f = $('#mFrom'); if (f) focusEl(f); }
-  else if (e.target.id === 'mFrom') { e.preventDefault(); meetDone(); }
+  if (e.key !== 'Enter' || !e.target || !helloOn(DLG) || !DLG.fill) return;
+  if (e.target.id === 'hName') { e.preventDefault(); e.stopPropagation(); const f = $('#hFrom'); if (f) focusEl(f); }
+  else if (e.target.id === 'hFrom') { e.preventDefault(); e.stopPropagation(); helloSay(); }
 }, true);
-document.addEventListener('input', e => { if (e.target && (e.target.id === 'mName' || e.target.id === 'mFrom')) meetDraft(); });
+document.addEventListener('input', e => {
+  if (!e.target || !['hName', 'hFrom'].includes(e.target.id)) return; hfDraft();
+  if (e.target.id === 'hFrom') { const s = $('#dlg .hf-suf'); if (s) { s.textContent = hfSuf(e.target.value); s.classList.toggle('ph', !e.target.value.trim()); } }
+});
+
+/* ================= the first visit is one scene: Ayşe's welcome → Nermin's pouch → "catch a few words, then get bread".
+   No closing and re-talking, no career picker in the middle (that comes after the bread, game2.js nextSetup). ================= */
+function flowAfterQ1() {
+  const sb = storyNext();
+  if (sb && sb.id === 'pouch') { DLG = { kind: 'cut', b: sb, i: 0, then: 'q2' }; dlgRender(); sfx('pop'); const p = sb.pages[0]; if (p[0] !== 'nar') say(p[1], { who: sb.n }); return; }
+  closeDlg();
+}
+/* the last page of the pouch cut hands straight over to Ayşe asking for bread (the give card, with its Accept) */
+function cutThen(D) {
+  if (!D || D.then !== 'q2' || questState(QMAP.q2) !== 'give') return false;
+  DLG = { kind: 'give', n: NPC.ayse, q: QMAP.q2, flow: 1, enT: !game().start || game().start === 'new' ? 1 : 0 }; dlgRender(); sfx('talk'); if (S.settings.auto) say(QMAP.q2.give[0], { who: 'ayse' });
+  return true;
+}
+/* q1's reward card stays small inside this scene: no rank row, no book panel; the first-heart note waits for the bread */
+{ const qw0 = questWin; questWin = function (win) { const D = DLG, q1 = D && D.q && D.q.id === 'q1'; const r = qw0.apply(this, arguments); if (q1 && DLG === D) { D.slim = 1; if (D.heartNote) { D.heartNote = 0; game().tips.friend = 0; persistGame(); } dlgRender(); } return r; }; }
+
+/* your first words: everyday things (duck, apple, dog, milk), and the objective sends you to the grass before the bakery */
+const STARTER = ['ördek', 'kuş', 'tavuk', 'köpek', 'kedi', 'elma', 'ağaç', 'çiçek', 'süt', 'peynir', 'yumurta'].filter(w => WDX[w]);
+GPOOL.village = [...STARTER, ...GPOOL.village.filter(w => !STARTER.includes(w))];
+/* "ekmek" waits in a bread basket by the bakery door, on the way to Mehmet */
+SPOTS.push({ m: 'village', k: 'basket', x: 7, y: 13, w: 'ekmek' }); MAPS.village.SOLID[13][7] = true;
+TIPS.first = ['İlk kelimeler', 'Walk through the tall grass next to Ayşe’s house: words jump out. Catch 3, then go to the bakery.'];
+const firstWordsLeft = () => Math.max(0, 3 - Object.values(game().words || {}).filter(x => x && WILD_SRC.includes(x.src)).length); // words you caught yourself, not gifts
+{ const ob0 = objective; objective = function () {
+  const o = ob0();
+  if (o.q && o.q.id === 'q2' && !o.travel && questState(o.q) === 'open' && CURMAP === 'village' && pouchCap() && firstWordsLeft()) return { q: o.q, text: `İlk kelimelerini topla · Catch your first 3 words in the tall grass by Ayşe’s house (${3 - firstWordsLeft()}/3)`, first: 1 };
+  return o;
+}; }
+
+/* ---- the bakery for a beginner: Mehmet asks what you'd like, you answer with a word ("ekmek") ---- */
+const BREAD_WORDS = [['ekmek', 'bread'], ['su', 'water'], ['peynir', 'cheese']];
+function breadInit(D) {
+  if (!(game().start === 'new' || tier() === 0)) return; // day-one players: one word is enough
+  D.words = 1; D.ideas = 1; D.opts = shuffle(BREAD_WORDS.map(([tr, en]) => ({ tr, en })));
+}
+/* "ekmek", "iki ekmek", "ekmek lütfen" all count; a short line or no AI is settled right here, a long one goes to the AI judge */
+function breadLocal(D, text) {
+  if (!D || D.kind !== 'quest' || !D.q || D.q.id !== 'q2' || D.busy || !text || qDone('q2')) return false;
+  const t = lowTr(E.loose(text)), short = t.split(/\s+/).length <= 4;
+  return /ekmek/.test(t) ? (D.words || short || !SAMPLE || aiOff(D)) : !!(D.words && short && BREAD_WORDS.some(([w]) => t.includes(w)));
+}
+async function breadTurn(text) {
+  const D = DLG, t = lowTr(E.loose(text)), copied = D.opts.some(o => E.loose(o.tr) === E.loose(text));
+  D.showLog = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; dlgRender(); sfx('send');
+  const tok = D.tok = (D.tok || 0) + 1; game().stats.talk++; await wait(450); if (D.tok !== tok || DLG !== D) return;
+  const last = D.msgs[D.msgs.length - 1], ok = /ekmek/.test(t);
+  last.score = copied ? 1 : ok && /iki|lütfen|lutfen|ne kadar/.test(t) ? 3 : 2; last.xp = { 3: 8, 2: 5, 1: 2 }[last.score]; addXP(last.xp);
+  if (ok) { if (!copied) last.ok = /iki/.test(t) ? 'Just right: “iki ekmek”, two loaves.' : 'He understood: one word is enough to shop.'; D.grade = last.score >= 3 ? 'great' : 'good'; D.outcome = 'Fresh bread for Ayşe Teyze’s table.'; return questWin(D.q.win); }
+  const w = BREAD_WORDS.find(([x]) => t.includes(x)) || ['', ''], W = w[0] ? w[0][0].toUpperCase() + w[0].slice(1) : '';
+  D.msgs.push({ who: 'npc', tr: `${W} mi? Kusura bakmayın, burası fırın. Ekmek var, sıcak sıcak!`, en: `${W ? w[1][0].toUpperCase() + w[1].slice(1) : 'That'}? Sorry, this is a bakery. There’s bread, piping hot!` });
+  D.opts = BREAD_WORDS.filter(([x]) => x !== w[0]).map(([tr, en]) => ({ tr, en })); D.busy = false; dlgRender(); sfx('reply'); if (S.settings.auto) say(D.msgs[D.msgs.length - 1].tr);
+}
 
 /* ---- voices: each villager speaks with their own neural voice (Google Chirp 3 HD names; the server allowlists them).
    Whoever you're talking to (DLG.n) voices the line; your own reply ideas use a voice that matches your gender. ---- */
@@ -6272,7 +6558,7 @@ function dlgMorning(D) {
     switch (a) {
       case 'g-morn': sfx('close'); closeDlg(); return;
       case 'g-offtrain': sfx('select'); trainStart(); return;
-      case 'g-offideas': { const D = DLG; if (!D) return; AIREST = aiResetAt().getTime(); D.offline = 1; D.err = ''; D.errOut = 0; D.ideas = 1; if (D.q && D.q.opts) D.opts = D.q.opts.map(o => ({ tr: o[0], en: o[1] })); sfx('select'); dlgRender(); return; }
+      case 'g-offideas': { const D = DLG; if (!D) return; AIREST = aiResetAt().getTime(); D.offline = 1; D.err = ''; D.errOut = 0; D.ideas = 1; if (D.hello) D.opts = [fillChip(D.hello.stage === 'from' ? 'from' : 'who')]; else if (D.q && D.q.opts) D.opts = D.q.opts.map(o => ({ tr: o[0], en: o[1] })); sfx('select'); dlgRender(); return; }
     }
     return ga0(a, t);
   };
@@ -6475,7 +6761,7 @@ function storyCheck() {
   Object.assign(Q('q1'), {
     goal: 'Ayşe Teyze asks your name and where you’re from. Tell her.',
     success: 'the learner said their name and where they are from (any place, or "far away")',
-    open: ['Hoş geldin, evladım! Ben Ayşe. Adın ne? Nerelisin?', 'Welcome, dear! I’m Ayşe. What’s your name? Where are you from?'],
+    open: ['Aa, misafirim geldi! Hoş geldin, evladım. Ben Ayşe. Adın ne? Nerelisin?', 'Oh, my guest is here! Welcome, dear. I’m Ayşe. What’s your name? Where are you from?'],
     nudge: ['Ay, ne güzel! Peki, adın ne? Nerelisin?', 'Oh, how nice! But what’s your name? Where are you from?'],
   });
   /* “Hoş bulduk” is the right answer to “Hoş geldin”, so it can't be a wrong option (C12) */
@@ -6485,10 +6771,10 @@ function storyCheck() {
   Q('q1').learn[2] = ['Evimiz senin evin.', 'Our home is your home.'];
 
   Object.assign(Q('q2'), {
-    give: ['Bu akşam sofra senin için! Ama ekmek bitti. Mehmet Usta’dan iki ekmek alır mısın?', 'Tonight the table is set for you! But we’re out of bread. Could you get two loaves from Mehmet Usta?'],
-    accept: ['Tabii, hemen!', 'Sure, right away!'],
-    goal: 'Buy two loaves at the bakery and ask how much they are.',
-    success: 'the learner asked for two loaves of bread (iki ekmek) and asked the price (ne kadar) or paid',
+    give: ['Kesen hazır! Bahçede, yolda kelimeler var. Birkaç tane topla, sonra fırına uğra: akşam sofrası için ekmek lazım.', 'Your pouch is ready! There are words in the garden and along the lane. Catch a few, then stop by the bakery: we need bread for tonight’s dinner.'],
+    accept: ['Tamam, hemen!', 'Okay, right away!'],
+    goal: 'Buy bread at the bakery for Ayşe’s dinner. Even just “ekmek” works.',
+    success: 'the learner asked for bread: just the word "ekmek" or "iki ekmek" counts (a price question is a bonus, not required)',
     open: ['Buyurun! Sıcak sıcak ekmek var. Ne istersiniz?', 'Come in! Bread, hot from the oven. What would you like?'],
     opts: [['İki ekmek, lütfen. Ne kadar?', 'Two loaves, please. How much?', 1], ['Bir çay, lütfen.', 'A tea, please.', 0], ['Merhaba!', 'Hello!', 0]],
     win: ['İki ekmek, otuz lira. Buyurun, sıcak sıcak! Ayşe Teyze’ye selam söyleyin.', 'Two loaves, thirty lira. Here you are, piping hot! My regards to Ayşe Teyze.'],
@@ -6813,7 +7099,7 @@ function storyCheck() {
     busy: ['Kusura bakma, şimdi işim var. Sonra konuşalım!', 'Sorry, I’m busy right now. Let’s talk later!'],
     bye: ['Güle güle! Yine gel.', 'Bye! Come again.'],
     gate: ['Şimdi olmaz. Biraz sonra gel, olur mu?', 'Not right now. Come back a bit later, okay?'],
-    meet: ['Hoş geldin! Önce bir tanışalım.', 'Welcome! First, let’s get to know each other.'],
+    meet: ['Hoş geldin! Sen Ayşe Teyze’nin misafiri olmalısın. Evi şurada, kırmızı çatılı.', 'Welcome! You must be Ayşe Teyze’s guest. Her house is just over there, with the red roof.'],
     point: ['Bunu {kim} bilir. Ona sor!', 'Ask {kim} — they’ll know.'],
   } });
   Object.assign(VLINES, {
@@ -6825,47 +7111,47 @@ function storyCheck() {
     muhtar: { busy: ['Kusura bakmayın, şimdi işim var. Sonra konuşalım.', 'I’m sorry, I’m busy just now. Let’s talk later.'],
       bye: ['Güle güle. Yine buyurun.', 'Goodbye. Do come again.'],
       gate: ['Henüz erken. Biraz sonra buyurun.', 'It’s a little early. Please come back later.'],
-      meet: ['Hoş geldiniz! Ben Muhtar Rıza. Kendinizi tanıtır mısınız?', 'Welcome! I’m Muhtar Rıza. Would you introduce yourself?'],
+      meet: ['Hoş geldiniz! Ben Muhtar Rıza. Siz Ayşe Hanım’ın misafiri olmalısınız. Evi şurada, kırmızı çatılı.', 'Welcome! I’m Muhtar Rıza. You must be Ayşe Hanım’s guest. Her house is just there, with the red roof.'],
       point: ['Bunu {kim} bilir. Ona sorun.', 'Ask {kim}, please. They’ll know.'] },
     erol: { busy: ['Kardeşim, geç kaldım! Sonra konuşuruz!', 'Mate, I’m late! We’ll talk later!'],
       bye: ['Hadi, görüşürüz kardeşim!', 'Right, see you, mate!'],
       gate: ['Sabır, sabır, kardeşim! Daha erken.', 'Patience, patience, mate! It’s still early.'],
-      meet: ['Hoş geldin, kardeşim! Ben Erol. Sen kimsin bakalım?', 'Welcome, mate! I’m Erol. So who are you?'],
+      meet: ['Hoş geldin, kardeşim! Ben Erol. Ayşe Teyze’nin misafiri sen misin? Hadi, seni bekliyor. Kırmızı çatılı ev!', 'Welcome, mate! I’m Erol. Are you Ayşe Teyze’s guest? Go on, she’s waiting for you. The red-roofed house!'],
       point: ['Bunu {kim} bilir, kardeşim!', '{kim} knows that one, mate!'] },
     mehmet: { busy: ['Kusura bakmayın, fırın dolu! Sonra gelin.', 'Sorry, the oven’s full! Come back later.'],
       bye: ['Güle güle! Yarın ekmek yine taze!', 'Bye! The bread’s fresh again tomorrow!'],
       gate: ['Daha erken. Ekmek bile hazır değil!', 'It’s too early. Even the bread isn’t ready!'],
-      meet: ['Buyurun! Yeni bir yüz… Önce bir tanışalım.', 'Come in! A new face… Let’s get acquainted first.'],
+      meet: ['Buyurun! Yeni bir yüz… Ayşe Teyze’nin misafiri siz misiniz? Sizi bekliyor. Kırmızı çatılı ev.', 'Come in! A new face… Are you Ayşe Teyze’s guest? She’s expecting you. The red-roofed house.'],
       point: ['Ben ekmekten anlarım. Bunu {kim} bilir.', 'I know bread. {kim} knows that one.'] },
     hasan: { busy: ['Biraz yoruldum, evlat. Sonra yine otur.', 'I’m a bit tired, kid. Come and sit again later.'],
       bye: ['Güle güle, evlat. Çay hep burada.', 'Bye, kid. The tea is always here.'],
       gate: ['Acele etme, evlat. Önce bir çay iç.', 'Don’t rush, kid. Have a tea first.'],
-      meet: ['Hoş geldin, evlat! Otur, otur. Kimsin sen?', 'Welcome, kid! Sit, sit. Who are you, then?'],
+      meet: ['Hoş geldin, evlat! Sen Ayşe’nin misafirisin, değil mi? Önce ona git, sonra çaya gel.', 'Welcome, kid! You’re Ayşe’s guest, aren’t you? Go to her first, then come for tea.'],
       point: ['Bunu {kim} bilir, evlat. Ona sor.', '{kim} knows that one, kid. Ask.'] },
     huseyin: { busy: ['Kusura bakmayın, müşteri var. Sonra konuşalım.', 'Sorry, I’ve got a customer. Let’s talk later.'],
       bye: ['Güle güle! Yine bekleriz.', 'Bye! Come again.'],
       gate: ['Bu biraz erken. Sonra uğrayın.', 'That’s a bit early. Drop by later.'],
-      meet: ['Buyurun, hoş geldiniz! Yeni misiniz? Bir tanışalım.', 'Come in, welcome! Are you new? Let’s get acquainted.'],
+      meet: ['Buyurun, hoş geldiniz! Ayşe Teyze’nin misafiri siz misiniz? Evi şurada, kırmızı çatılı.', 'Come in, welcome! Are you Ayşe Teyze’s guest? Her house is just there, with the red roof.'],
       point: ['O bende yok. {kim} bilir.', 'I don’t have that one. {kim} will know.'] },
     ali: { busy: ['Maç var, {abi}! Sonra konuşuruz!', 'There’s a match on! Talk later!'],
       bye: ['Hadi bay bay, {abi}!', 'Bye-bye!'],
       gate: ['Şimdi maç var, {abi}! Sonra gel, oynarız!', 'There’s a match on now! Come back later and we’ll play!'],
-      meet: ['Sen kimsin? Yeni misin? Adın ne?', 'Who are you? Are you new? What’s your name?'],
+      meet: ['Sen Ayşe Teyze’nin misafiri misin? Seni bekliyor! Kırmızı çatılı ev, hadi!', 'Are you Ayşe Teyze’s guest? She’s waiting for you! The red-roofed house, go on!'],
       point: ['Ben bilmem, {abi}. {kim} bilir!', 'Dunno! {kim} knows!'] },
     kemal: { busy: ['Balık geldi, balık! Sonra konuşuruz!', 'A fish is biting! Talk later!'],
       bye: ['Hadi eyvallah! Yine gel.', 'Cheers, then! Come again.'],
       gate: ['Boş ver, acele etme. Sonra gel.', 'Never mind, no rush. Come back later.'],
-      meet: ['Hayırdır? Yeni misin buralarda? Otur bakalım.', 'What’s up? New around here? Have a seat.'],
+      meet: ['Hayırdır? Ha, Ayşe Teyze’nin misafiri sensin! Önce ona uğra, kırmızı çatılı ev.', 'What’s up? Oh, you’re Ayşe Teyze’s guest! Drop by hers first: the red-roofed house.'],
       point: ['Ben balıktan anlarım. Bunu {kim} bilir.', 'I know fish. {kim} knows that one.'] },
     fadime: { busy: ['Tavuklar kaçtı, kuzum! Sonra gel.', 'The hens got out, dear! Come back later.'],
       bye: ['Güle güle, yavrum. Yine gel, aç kalma!', 'Bye, sweetheart. Come again — don’t go hungry!'],
       gate: ['Sabır, yavrum. Her şeyin bir vakti var.', 'Patience, sweetheart. Everything has its time.'],
-      meet: ['Gel yavrum, gel! Kimsin sen bakayım?', 'Come, sweetheart, come! Let me see, who are you?'],
+      meet: ['Gel yavrum, gel! Sen Ayşe’nin misafirisin, değil mi? Önce ona uğra, yavrum.', 'Come, sweetheart, come! You’re Ayşe’s guest, aren’t you? Drop by hers first, sweetheart.'],
       point: ['Bunu {kim} bilir, kuzum.', '{kim} knows that one, dear.'] },
     yusuf: { busy: ['Şey… arılar huzursuz. Sonra… gelir misiniz?', 'Um… the bees are restless. Could you… come back later?'],
       bye: ['İyi günler… Yine gelin.', 'Have a nice day… Come again.'],
       gate: ['Şey… biraz erken. Sonra… olur mu?', 'Um… it’s a bit early. Later… okay?'],
-      meet: ['Merhaba… Ben Yusuf. Siz… yeni misiniz?', 'Hi… I’m Yusuf. Are you… new here?'],
+      meet: ['Merhaba… Ben Yusuf. Siz… Ayşe Teyze’nin misafiri misiniz? Evi… şurada.', 'Hi… I’m Yusuf. Are you… Ayşe Teyze’s guest? Her house is… over there.'],
       point: ['Bilmiyorum… ama {kim} bilir.', 'I don’t know… but {kim} does.'] },
   });
   /* the shared lines today's engine reads (game.js:585–586); arrays are const but their contents aren't */
@@ -7041,12 +7327,10 @@ function storyCheck() {
     ['Seni seven babaannen, Nermin', 'With love, your grandmother, Nermin']);
   const cut = id => STORY.find(s => s.id === id);
   cut('pouch').pages = [
-    ['n', 'Bir dakika… Bu nazar… Nermin’in nazarı!', 'Wait a minute… This nazar… it’s Nermin’s!'],
-    ['n', 'Sen Nermin’in torunusun, değil mi? Gözlerin onun gözleri.', 'You’re Nermin’s grandchild, aren’t you? You have her eyes.'],
-    ['n', 'Nermin bu köyün masalcısıydı. Bana okumayı o öğretti.', 'Nermin was this village’s storyteller. She taught me to read.'],
-    ['n', 'Sevdiği her kelimeyi kitabına yazardı. Geçen yaz fırtınada sayfalar uçtu.', 'Every word she loved, she wrote in her book. Last summer, in the storm, the pages flew away.'],
-    ['n', 'Al, bu onun kesesi. Kelimeleri bununla toplardı. Artık senin.', 'Here. This is her pouch. She gathered her words in it. It’s yours now.'],
-    ['nar', 'You got <b>Nermin’s pouch</b>! It holds <b>5 wild words</b>. Words hide in tall grass, under rocks, in pots and bushes. Search them, then catch what jumps out.'] ];
+    /* one scene with q1 and the q2 hand-off (game18.js flowAfterQ1): kept to three pages */
+    ['n', 'Bir dakika… Bu nazar… Nermin’in nazarı! Sen onun torunusun, değil mi? Gözlerin onun gözleri.', 'Wait a minute… This nazar… it’s Nermin’s! You’re her grandchild, aren’t you? You have her eyes.'],
+    ['n', 'Nermin her kelimeyi kitabına yazardı. Fırtınada sayfalar uçtu. Al, bu onun kesesi. Artık senin.', 'Nermin wrote every word in her book. In the storm, the pages flew away. Here, this is her pouch. It’s yours now.'],
+    ['nar', 'You got <b>Nermin’s pouch</b>! It holds <b>5 wild words</b>. Words hide in tall grass, pots and bushes: walk through, then catch what jumps out.'] ];
   cut('tame').pages = [
     ['n', 'Demek Nermin’in torunusun… Aynı sırada otururduk.', 'So you’re Nermin’s grandchild… She and I shared a desk at school.'],
     ['n', 'Sınıfın en akıllısı oydu. En yaramazı? Ben!', 'She was the cleverest in the class. The naughtiest? Me!'],
@@ -9096,10 +9380,11 @@ function tokScan(obj, seen) {
 let TOKKEY = null;
 function storyFill(force) {
   let g; try { g = game(); } catch (e) { return; }
-  const key = [g.name, g.from, g.gender, g.career].join('|'); if (!force && key === TOKKEY) return; TOKKEY = key;
+  const key = [g.name, g.from, g.gender, g.career, g.hiName].join('|'); if (!force && key === TOKKEY) return; TOKKEY = key;
   for (const [o, k, raw] of TOKSLOTS) o[k] = storyTok(raw);
-  /* the meet card already asked your name in a form; Ayşe asks again on purpose — to hear it in Turkish */
-  const q1 = QMAP.q1; if (q1) { q1._open = q1._open || q1.open; q1.open = g.name ? ['Hoş geldin, evladım! Ben Ayşe. Şimdi bir de Türkçe söyle: Adın ne? Nerelisin?', 'Welcome, dear! I’m Ayşe. Now tell me in Turkish: what’s your name? Where are you from?'] : q1._open; }
+  /* only for saves from the old name card (a name the game didn't hear from Ayşe): she asks again, once, to hear it in Turkish.
+     Everyone else meets her in game18.js helloInit, and nothing is ever asked twice. */
+  const q1 = QMAP.q1; if (q1) { q1._open = q1._open || q1.open; q1.open = g.name && !g.hiName ? ['Hoş geldin, evladım! Ben Ayşe. Şimdi bir de Türkçe söyle: Adın ne? Nerelisin?', 'Welcome, dear! I’m Ayşe. Now tell me in Turkish: what’s your name? Where are you from?'] : q1._open; }
 }
 { const h0 = hud; hud = (...a) => { storyFill(); return h0(...a); }; } // cheap: refills only when who-you-are changed
 { const sp0 = setPlayerName; setPlayerName = (...a) => { const r = sp0(...a); storyFill(true); return r; }; }
@@ -9194,21 +9479,6 @@ dlgTeach = function (D) {
   return `${dhead(n)}${t.hook ? line(t.hook[0], t.hook[1], showEn) : ''}${label}<div class="tcard"><b class="trl">${esc(t.tr)}</b><small>${esc(t.en)}</small>${spk(t.tr.replace(/___|…/g, ''))}</div>${foot}<div class="row end"><button class="btn co" data-act="g-tnext">Devam ▶</button></div>`;
 };
 
-/* ---- after the meet card: greet by name; if this isn't Ayşe, send you to her instead of quizzing you ---- */
-{
-  const md0 = meetDone;
-  meetDone = function () {
-    const D = DLG, n = D && D.n; if (!n || n.id === 'ayse' || qDone('q1')) return md0();
-    const openNpc0 = openNpc; openNpc = () => {}; // let meetDone save everything but not open the normal talk
-    try { md0(); } finally { openNpc = openNpc0; }
-    const g = game(); if (!g.gender) return; // validation failed: meetDone left its card up
-    g.enc[n.id] = dkey(); persistGame(); // no etiquette quiz from the same person in the same breath
-    const a = NPC.ayse, siz = NPCX[n.id] && NPCX[n.id].reg === 'siz'; /* the muhtar, Yusuf, Mehmet… keep siz */
-    const ln = siz ? [storyTok('Memnun oldum, {ad-bh}. Ayşe Teyze misafir sever. Kırmızı çatılı ev, şurada.'), storyTok('Pleased to meet you, {ad}. Ayşe Teyze loves guests — the red-roofed house, over there.')]
-      : [storyTok('Memnun oldum, {ad}! Ayşe Teyze misafir sever. Kırmızı çatılı ev, şurada.'), storyTok('Nice to meet you, {ad}! Ayşe Teyze loves guests — the red-roofed house, over there.')];
-    DLG = { kind: 'teach', n, t: { point: 1, line: ln, to: a ? 'ayse' : null }, then: 'close' }; dlgRender();
-  };
-}
 
 /* @@file book.js */
 /* ================= Nermin's book engine: readable pages, page rewards, say-it-yourself moments, the ending, vouching gates, shared canon in prompts =================
