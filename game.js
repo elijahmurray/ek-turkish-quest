@@ -150,7 +150,8 @@ function objective() {
   const local = QUESTS.filter(q => (q.map || 'village') === CM && live(q) && !q.career && !q.side);
   const far = QUESTS.find(q => (q.map || 'village') !== CM && live(q) && !q.career && !q.side);
   if (!local.length && far) { const hop = nextHop(CM, far.map || 'village'); return { q: far, text: hopText(CM, hop), npc: hopNpc(CM, hop), travel: 1, to: hop }; }
-  for (const q of QUESTS) {
+  const order = [...QUESTS.filter(q => !q.career), ...QUESTS.filter(q => q.career)]; /* the main thread first; career side stories after */
+  for (const q of order) {
     const s = questState(q);
     if ((q.map || 'village') !== CM || q.side) continue;
     if (s === 'give') return { q, text: `Talk to ${NPC[q.giver].name} — ${NPC[q.giver].where}`, npc: q.giver };
@@ -631,7 +632,7 @@ function dlgRender() {
   } else if (D.kind === 'reward') {
     const nextAct = D.idiom ? 'g-idiom' : ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : 'g-close';
     body = `${head}<div class="qdone"><p class="qd-t">${D.q.daily ? 'Request done' : 'Quest complete'}</p><b class="qd-n">${esc(D.q.title)}</b>
-      ${talkRank(D) ? `<div class="rankrow">${rankCard(D)}</div>` : ''}${D.outcome ? `<span class="outc g-${D.grade}"><i>${D.grade === 'great' ? 'Great' : D.grade === 'ok' ? 'Okay' : 'Good'}</i> ${esc(D.outcome)}</span>` : ''}
+      ${talkRank(D) ? `<div class="rankrow">${rankCard(D)}</div>` : ''}${D.outcome ? `<span class="outc g-${D.grade}">${esc(D.outcome)}</span>` : ''}
       <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.map(esc).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">${heartIcon(true, 12)} ${esc(NPC[D.q.npc].name)}</span>` : ''}</div>${D.heartNote ? `<p class="hnote"><b>Arkadaşlık</b> · Friendship — ${esc(NPC[D.q.npc].name)} likes you more</p>` : ''}</div>${bookReward(D)}
       <div class="row end"><button class="btn co" data-act="${nextAct}">Devam ▶</button></div>`;
   } else if (D.kind === 'idiom') {
@@ -655,7 +656,7 @@ function journey() {
 }
 async function npcTurn(text) {
   const D = DLG; if (!D || D.busy || !text) return;
-  const seen = !produce() || D.hint || !SAMPLE, copied = seen && (D.opts.some(o => E.loose(o.tr) === E.loose(text)) || !!(D.q && D.q.opts && D.q.opts.some(o => E.loose(o[0]) === E.loose(text))));
+  const seen = !produce() || D.hint || D.ideas || aiOff(D) || !SAMPLE, copied = seen && (D.opts.some(o => E.loose(o.tr) === E.loose(text)) || !!(D.q && D.q.opts && D.q.opts.some(o => E.loose(o[0]) === E.loose(text))));
   D.showLog = 0; D.patNote = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; D.errOut = 0; dlgRender(); sfx('send');
   const tok = D.tok = (D.tok || 0) + 1; /* leaving bumps D.tok, so a reply that arrives after that is dropped */
   const g = game(); g.stats.talk++; const hinted = !!D.hintNow; D.hintNow = 0;
@@ -836,7 +837,7 @@ function gameAct(a, t) {
     case 'g-bye': byeChat(); break;
     case 'g-tgo': { const to = NPC[t.dataset.v]; closeDlg(); if (to) { toast(`${to.name}: ${to.where}`); walkToNpc(to); } break; }
     case 'g-tnext': { const D = DLG; if (D.then === 'menu') { DLG = { kind: 'menu', n: D.n }; dlgRender(); } else closeDlg(); break; }
-    case 'g-encnext': { const n2 = DLG.n, t2 = teachNext(n2); if (t2) { DLG = { kind: 'teach', n: n2, t: t2, then: 'close' }; dlgRender(); sfx('pop'); } else closeDlg(); break; }
+    case 'g-encnext': closeDlg(); break; /* one thing per visit: the reaction already taught a phrase; their lesson waits for next time */
     case 'g-gender': { const g2 = game(); g2.gender = t.dataset.v; persistGame(); sfx('select'); closeDlg(); break; }
     case 'g-name': nameSubmit(); break;
     case 'g-nap': { const g2 = game(); g2.nap = dkey(); persistGame(); restEnergy('nap', 2); toast('Biraz uyudun… +2 energy'); sfx('heal'); dlgRender(); hud(); break; }

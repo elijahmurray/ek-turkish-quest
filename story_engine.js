@@ -52,6 +52,8 @@ function storyFill(force) {
   let g; try { g = game(); } catch (e) { return; }
   const key = [g.name, g.from, g.gender, g.career].join('|'); if (!force && key === TOKKEY) return; TOKKEY = key;
   for (const [o, k, raw] of TOKSLOTS) o[k] = storyTok(raw);
+  /* the meet card already asked your name in a form; Ayşe asks again on purpose — to hear it in Turkish */
+  const q1 = QMAP.q1; if (q1) { q1._open = q1._open || q1.open; q1.open = g.name ? ['Hoş geldin, evladım! Ben Ayşe. Şimdi bir de Türkçe söyle: Adın ne? Nerelisin?', 'Welcome, dear! I’m Ayşe. Now tell me in Turkish: what’s your name? Where are you from?'] : q1._open; }
 }
 { const h0 = hud; hud = (...a) => { storyFill(); return h0(...a); }; } // cheap: refills only when who-you-are changed
 { const sp0 = setPlayerName; setPlayerName = (...a) => { const r = sp0(...a); storyFill(true); return r; }; }

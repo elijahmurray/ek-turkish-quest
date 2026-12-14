@@ -111,6 +111,7 @@ function navGo(root, [dx, dy], from) {
 function afterAct() { setTimeout(autoFocus, 30); setTimeout(autoFocus, 320); }
 function autoFocus() {
   if (!KB) return;
+  if (DLG && ['enc', 'react'].includes(DLG.kind) && !DLG.pick) return; /* no pre-picked answer: choose with 1–3 or the arrows */
   const root = navRoot(); if (!root || root.id === 'main' || curFocus(root)) return;
   const items = navItems(root); if (items.length) focusEl(navDefault(items));
 }
@@ -144,6 +145,7 @@ function navKey(e) {
     const cur = curFocus(root);
     if (cur) { sfx('select'); cur.click(); afterAct(); return true; }
     if (root.id === 'main') return false;
+    if (DLG && ['enc', 'react'].includes(DLG.kind) && !DLG.pick && !curFocus(root)) return true; /* answers take a deliberate key (1–3, arrows), never a stray Enter */
     const items = navItems(root), d = navDefault(items); if (!d) return false;
     if (d.matches('.btn.co') && !items.some(el => el.matches('.opts button, .chs .ch'))) { d.click(); afterAct(); } else focusEl(d);
     return true;
