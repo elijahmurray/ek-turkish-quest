@@ -33,6 +33,8 @@ This explains how the game is put together, so you can find things and change th
 | `game14.js` | Pixel icons (`pxIcon`, `pxIcon2`: thumbs, hearts, tea glass, book, flame, hourglass), your line in a chat (`myBadge`), the patience meter (`talkMeter`, hourglasses), the mute button. |
 | `game15.js` | Interior map for Nermin's house (`MAPS.nhouse`, custom painter), `enterMap`, `mapExit`. |
 | `game16.js` | Storybook QA tool. |
+| `story_road.js` | Content for the coast road between Çamlıköy and Limanlı: its five people (`RNPCS`), side quests `rq1`–`rq3`, pieces, pages (`rq1`, hidden `rsec`), lines, `ROAD_TXT`, and the `road1` / `rwalk` / `rsec` story beats. Loaded after `story_pages.js`, before `story_engine.js`. |
+| `road.js` | The coast road's engine (loaded after `book.js`): `MAPS.road` (48×28, tile `K` = cliff), walking between maps at the edges (`RX`, `roadGo`), `dolmusOk()` (the dolmuş is fast travel once you've walked into Limanlı), the walk objective + exit arrow + nazar “Beni götür”, road lesson pieces, goats, the hill secret, look tags, `SONGS.road`, storybook states. |
 | `game17.js` | Battle mode for boss interviews (`renderBattle`, `bossStart2`, `BOSS2`, modes, battle music) and old-save migration. |
 | `gloss.js` | Tap any Turkish word: local dictionary (`FW` + engine roots + game words), background prefetch of meanings with the quick model (`preScan`/`preRun`), the popup. |
 | `shim.js` | Standalone stand-in for `window.claude`. |
@@ -65,6 +67,7 @@ This explains how the game is put together, so you can find things and change th
 | `map`, `pos` | Current map and tile |
 | `cat`, `catT`, `catDay` | Tarçın adopted, trust (0–3), last visit day |
 | `tips`, `seen`, `nhouse` | First-time tips shown (also `sabir` / `friend`: the patience and friendship notes were explained once), story beats seen, Nermin's house found |
+| `walked`, `walkOld`, `rsec` | Walked into Limanlı on the coast road (the dolmuş is fast travel after that); had already been there by dolmuş; found the hidden page on the hill |
 
 - **Cards** (`S.cards`, spaced repetition via `record(id, unit, 'good'|'again')`). The id prefix says where a card came from:
   - `z:<word>` — a caught wild word. Its strength drives the word's mood and "evolution".
@@ -77,7 +80,7 @@ This explains how the game is put together, so you can find things and change th
 
 ## 4. The world
 
-- **Maps** live in `MAPS` (`village`, `liman`, `kadikoy`, `nhouse`). Each map has `TER` (tile codes), `SOLID`, `BLD` (buildings), `NPCS`, `DECOR` and `spawn`, plus optional `w`/`h`, `bus:false`, `parent` (interiors count as their parent for quests), `bg` and `paint` (custom painter). `useMap(id)` swaps the globals `TER/BLD/SOLID/NPCS/DECOR/MW/MH/CURMAP`.
+- **Maps** live in `MAPS` (`village`, `road`, `liman`, `kadikoy`, `nhouse`). The village lane's east end (35,7) and Limanlı's west lane (0,7) open onto the coast road (`road.js`); walking off an edge swaps maps with a fade. Each map has `TER` (tile codes), `SOLID`, `BLD` (buildings), `NPCS`, `DECOR` and `spawn`, plus optional `w`/`h`, `bus:false`, `parent` (interiors count as their parent for quests), `bg` and `paint` (custom painter). `useMap(id)` swaps the globals `TER/BLD/SOLID/NPCS/DECOR/MW/MH/CURMAP`.
 - **Tile codes:** `T` tree, `o` olive, `w` water, `g` grass, `f` flowers, `h` tall grass, `p` path, `r` road, `q` stone, `s` sand, `d` dock, `G` football field, `v` vegetable garden, `t` tea table, `F` fountain. In interiors: `k` floor, `W` wall, `X` frame, `D` door.
 - **Loop:** `loop → step(dt)` (walking, keys, camera) `→ npcWander → pillTick` (idle hint, cat placement) `→ draw()`. `paintStatic()` pre-renders the map, and dynamic things (people, spots, grass sway, water) draw each frame.
 - **Interaction:**

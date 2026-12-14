@@ -161,12 +161,13 @@
     learn: [['İstanbul’a gitmek istiyorum.', 'I want to go to Istanbul.'], ['Çünkü…', 'Because…'], ['Yolunuz açık olsun!', 'Safe travels! (lit. may your road be open)']],
   });
 
-  /* q8: the letter is an introduction, not a ticket requirement (P3) */
+  /* q8: the letter is an introduction, not a ticket requirement (P3). The dolmuş is full: Erol sends you walking down the
+     coast road (road.js / story_road.js) and takes your bag; once you've walked it, the dolmuş is fast travel. */
   Object.assign(Q('q8'), {
     goal: 'Buy a ticket to Limanlı for tomorrow morning.',
     open: ['Nereye gidiyorsun, kardeşim?', 'Where are you headed, mate?'],
     opts: [['Limanlı’ya bir bilet, lütfen. Yarın sabah.', 'One ticket to Limanlı, please. Tomorrow morning.', 1], ['İstanbul’a gidiyorum!', 'I’m going to Istanbul!', 0], ['Merhaba!', 'Hello!', 0]],
-    win: ['Muhtar mektup mu yazdı? Helal olsun! Buyur biletin. Yarın sabah dokuzda!', 'The muhtar wrote you a letter? Good for you! Here’s your ticket. Tomorrow, nine o’clock!'],
+    win: ['Bilet mi? Dolmuş bugün dolu, kardeşim! Sahil yolundan yürü, çok güzel. Çantanı ben getiririm.', 'A ticket? The dolmuş is full today, mate! Walk the coast road, it’s beautiful. I’ll bring your bag.'],
     nudge: ['İstanbul’a direkt otobüs yok. Önce Limanlı’ya gitmen lazım. Bilet ister misin?', 'There’s no direct bus to Istanbul. You have to go to Limanlı first. Want a ticket?'],
   });
 
@@ -580,7 +581,7 @@
     erol: amb('Limanlı’ya mı? Önce köyde işini bitir, kardeşim.', 'Going to Limanlı? Finish your business in the village first, mate.', [
       { tr: 'Radyoda arabesk var. Dinle, dinle!', en: 'There’s arabesk on the radio. Listen, listen!' },
       { tr: 'Yine keçiler yolu kapattı. Sabır, sabır…', en: 'The goats blocked the road again. Patience, patience…' },
-      { tr: 'Atla, kardeşim! Limanlı’ya gidiyoruz!', en: 'Hop in, mate! We’re off to Limanlı!', after: 'q8' }]),
+      { tr: 'Sahil yolu doğuda, kardeşim. Bir gün yürü, çok güzel!', en: 'The coast road is to the east, mate. Walk it one day, it’s beautiful!', after: 'q8' }]),
     mehmet: amb('Ekmeklerimiz her sabah taze. Buyurun!', 'Our bread is fresh every morning. Come in!', [
       { tr: 'Sabah dörtten beri buradayım. Sıcak sıcak!', en: 'I’ve been here since four. Piping hot!', time: 'morning' },
       { tr: 'Ayşe Teyze ekmeği beğendi mi?', en: 'Did Ayşe Teyze like the bread?', after: 'q2' },

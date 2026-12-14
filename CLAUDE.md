@@ -15,7 +15,7 @@ python3 build_standalone.py   # → dist/index.html (adds shim.js + tts-shim.js 
 ```
 
 `build.py` concatenates: `template.html` ← `core.js` (at `/*__CORE__*/`) and `app.js` (at `/*__APP__*/`), and inside `app.js` the marker `/*__GAME__*/` is replaced by, in order:
-`game.js game2.js game3.js game4.js game5.js game6.js game7.js game8.js game9.js game10.js game12.js game13.js game14.js game15.js game16.js game17.js gloss.js`.
+`game.js … game17.js game18.js loop.js feedback.js story.js story_village.js story_limanli.js story_istanbul.js story_pages.js story_road.js story_engine.js book.js road.js gloss.js` (see `build.py` for the exact list).
 **Order matters**: later files add to or wrap earlier ones. If you add a file, add it to `build.py` in the right place.
 
 Everything from `app.js` + the game files lives inside **one block scope** (`{ … }`), so top-level `function` declarations are block-scoped and visible to each other; `const`/`let` are in temporal dead zone until their line runs. Don't redeclare a function name in a later file. Patch the original or add a hook.
@@ -30,7 +30,7 @@ python3 tests/shoot38.py                       # one scenario
 
 The Playwright scripts load `index_t.html` (a copy of `index.html` with a `window.__ek = s => eval(s)` hook injected so tests can drive internals) and mock `window.claude` (see the `MOCK` string in `tests/shoot3.py`, extended in `tests/shoot12.py`). Each script prints `ERRORS []` on success. `shoot12.py` regenerates `index_t.html`, so run `build.py` first.
 
-Useful scenarios: `shoot38` (village quest chain, patience, focused practice), `shoot37` (boss battle, all difficulty modes), `shoot31` (training, doors, gender, wandering), `shoot35` (walk into Nermin's house), `shoot36` (flip through the whole storybook, screenshots to `shots/sbk-*`), `shoot25` (keyboard controls).
+Useful scenarios: `shoot44` (the coast road: walk village → road → Limanlı and back by keys, dolmuş fast travel, road people, secrets, old save), `shoot38` (village quest chain, patience, focused practice), `shoot37` (boss battle, all difficulty modes), `shoot31` (training, doors, gender, wandering), `shoot35` (walk into Nermin's house), `shoot36` (flip through the whole storybook, screenshots to `shots/sbk-*`), `shoot25` (keyboard controls).
 
 ## Ship
 
