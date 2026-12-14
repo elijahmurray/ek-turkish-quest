@@ -3,6 +3,7 @@
 <!-- Goal: Pokémon/Stardew-style endless loops + a bigger world -->
 <!-- Goal: procedural or pre-built content behind the same interfaces -->
 <!-- Goal: one engine + per-language game packs -->
+<!-- Core loop to build toward: docs/GAME_DESIGN.md (collect → train → gyms grant grammar → upgrade every word → new areas; fun daily without gyms) -->
 
 # Nazar extensibility plan (final): one engine plus game packs, sandbox loops, procedural content
 

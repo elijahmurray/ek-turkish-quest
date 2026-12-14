@@ -5,6 +5,7 @@ Ek is a cozy pixel-art RPG for learning Turkish by talking (Zelda/Pokémon/Stard
 Read these first:
 - `docs/ARCHITECTURE.md` — how the code is organized, every system, the save format.
 - `DESIGN.md` — the visual and UX rules. **Follow it for every UI change** (one font, a fixed type scale, pixel icons only, no emoji).
+- `docs/GAME_DESIGN.md` — the core loop every feature builds toward (collect words, train them, grammar gyms upgrade every word, new areas; fun daily without gyms). `docs/REFACTOR_PLAN.md` — the approved engine/game-pack plan.
 - `docs/AUDIT.md` — known problems, tech debt and the suggested audit plan.
 
 ## Build
