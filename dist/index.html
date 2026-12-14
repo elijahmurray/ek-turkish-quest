@@ -1768,7 +1768,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 
 </script>
 <script>
-const EK_BUILD = '2026-12-14 08:28 · 9ce0d59';
+const EK_BUILD = '2026-12-14 09:09 · 5b73d04';
 /* @@file app.js */
 {
 const E = EK;
@@ -2514,7 +2514,7 @@ function claudeErr(e) {
   const c = e && e.code;
   /* the standalone server's limits: the day's AI budget resets at midnight UTC, the per-player limit within the hour */
   /* both reset at the next UTC midnight: say it in the player's own clock (loop.js aiBackAt), "this evening" or "tomorrow" */
-  if (c === 'rate_limited' && (e.credits || e.daily)) { const at = aiBackAt(), who = e.credits ? ['Bugünlük kredin bitti.', 'You’ve used today’s credits'] : aiHome() ? ['Köy dinleniyor.', 'The village is resting'] : ['Herkes dinleniyor.', 'Everyone’s resting']; return `${who[0]} ${at.tr} · ${who[1]} — back ${at.en}.`; }
+  if (c === 'rate_limited' && (e.credits || e.daily)) { const at = aiBackAt(), who = e.credits ? ['Bugünlük kredin bitti.', 'You’ve used today’s credits'] : restLine(); return `${who[0]} ${at.tr} · ${who[1]} — back ${at.en}.`; }
   if (c === 'rate_limited') return e.hourly ? 'Çok fazla istek. · Too many requests from you this hour — try again within the hour.' : 'Çok fazla istek. · Too many requests just now — try again in a little while.';
   return c === 'not_granted' ? 'Claude access was turned off for this page.' : c === 'timeout' ? 'Claude took too long to answer.' : 'Claude couldn’t answer that one.';
 }
@@ -2841,22 +2841,22 @@ function questState(q) {
 /* what to do next; later files adjust it through the `objective` filter (hooks.js) */
 function objective() { return hooks.filter('objective', objectiveBase()); }
 function objectiveBase() {
-  const CM = (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP;
+  const CM = areaTop();
   const live = q => ['give', 'open', 'gated'].includes(questState(q));
-  const local = QUESTS.filter(q => (q.map || 'village') === CM && live(q) && !q.career && !q.side);
-  const far = QUESTS.find(q => (q.map || 'village') !== CM && live(q) && !q.career && !q.side);
-  if (!local.length && far) { const h = routeHint(CM, far.map || WORLD_START); if (h) return { q: far, ...h }; }
+  const local = QUESTS.filter(q => areaOf(q) === CM && live(q) && !q.career && !q.side);
+  const far = QUESTS.find(q => areaOf(q) !== CM && live(q) && !q.career && !q.side);
+  if (!local.length && far) { const h = routeHint(CM, areaOf(far)); if (h) return { q: far, ...h }; }
   const order = [...QUESTS.filter(q => !q.career), ...QUESTS.filter(q => q.career)]; /* the main thread first; career side stories after */
   for (const q of order) {
     const s = questState(q);
-    if ((q.map || 'village') !== CM || q.side) continue;
+    if (areaOf(q) !== CM || q.side) continue;
     if (s === 'give') return { q, text: `Talk to ${NPC[q.giver].name} — ${NPC[q.giver].where}`, npc: q.giver };
     if (s === 'open' && q.stones && runeCount() < q.stones) return { q, text: `Win ${q.stones} Ek stones in trials at ${trainerPlace()} (${runeCount()}/${q.stones})`, npc: trainerId(), gated: 1 };
     if (s === 'open') return { q, text: q.react ? `Bring the bread back to ${NPC[q.npc].name}` : q.goal, npc: q.npc, where: NPC[q.npc].where };
     if (s === 'gated' && level() >= qlv(q)) return fgateObj(q);
     if (s === 'gated') return { q, text: `Reach Lv ${qlv(q)} to continue — train with ${NPC[trainerId()].name} or chat with people`, npc: trainerId(), gated: 1 };
   }
-  return { text: CURMAP === 'kadikoy' ? `Kadıköy Level ${'I'.repeat(dtier('kadikoy'))} — calm more of its words, or try another district` : qDone('l6') ? 'Istanbul awaits — take the ferry' : 'Chapter complete — Limanlı is next', done: 1 };
+  return { text: chText(chapterOf(CM).doneText), done: 1 }; /* the chapter's own line (chapters.js) */
 }
 function npcMarker(id) {
   const ob = objective(); if (ob.npc === id && !ob.done) return ob.gated ? '?' : '!';
@@ -3287,12 +3287,11 @@ function openNpc(n) {
   else { const t = teachNext(n); DLG = t ? { kind: 'teach', n, t, then: 'menu' } : { kind: 'menu', n }; }
   sfx('talk');
   dlgRender();
-  const line = DLG.hello ? DLG.msgs[DLG.msgs.length - 1].tr : DLG.kind === 'bossintro' ? 'Mektup mu? Önce sizi biraz tanımam lazım.' : DLG.kind === 'give' ? DLG.q.give[0] : DLG.kind === 'gate' ? (DLG.stones ? (DLG.q.sgate || STONEGATE) : (DLG.q.gate || GATE))[0] : DLG.kind === 'quest' || DLG.kind === 'react' ? DLG.q.open[0] : DLG.kind === 'enc' ? ENC[n.id][1] : AMB[n.id][0];
+  const line = DLG.hello ? DLG.msgs[DLG.msgs.length - 1].tr : DLG.kind === 'bossintro' ? 'Mektup mu? Önce sizi biraz tanımam lazım.' : DLG.kind === 'give' ? DLG.q.give[0] : DLG.kind === 'gate' ? (DLG.stones ? stoneGateLine(DLG.q) : (DLG.q.gate || GATE))[0] : DLG.kind === 'quest' || DLG.kind === 'react' ? DLG.q.open[0] : DLG.kind === 'enc' ? ENC[n.id][1] : AMB[n.id][0];
   if (S.settings.auto) say(line);
   hooks.emit('npcOpened', n, DLG);
 }
 const GATE = ['Biraz daha pratik yap, sonra gel!', 'Practice a bit more, then come back!'];
-const STONEGATE = ['Limanlı zor bir yer, kardeşim. Önce Hasan Amca’dan birkaç Ek taşı kazan.', 'Limanlı is a tough place, brother. First win a few Ek stones from Hasan Amca.'];
 function closeDlg() { battleOff(); if (DLG && DLG.kind === 'pmenu') sfx('close'); if (DLG && DLG.timer) clearTimeout(DLG.timer); DLG = null; setTimeout(layoutTip, 0); setTimeout(nextSetup, 350); const d = $('#dlg'); if (d) { d.hidden = true; d.innerHTML = ''; } hud(); }
 function line(tr, en, showEn) { return `<div class="nl"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><b class="trl" style="flex:1">${esc(tr)}</b>${spk(tr)}</div>${showEn ? `<div class="mute ${isNewbie() ? 'late' : ''}">${esc(en)}</div>` : `<details class="en"><summary>English</summary>${esc(en)}</details>`}</div>`; }
 /* draws DLG with the renderer registered for its kind (dialog() in hooks.js); `dlg:before` / `dlg:after` run around it */
@@ -3320,7 +3319,7 @@ function dlgGive(D) {
 function dlgGate(D) {
   const gc = hooks.first('gateCard', D); if (gc) return gc; /* friend gate (loop.js), someone vouches for you (book.js) */
   const n = D.n, showEn = !!S.settings.showEn, head = dlgHeadOf(D);
-  const g = fillDeep(D.stones ? D.q.sgate || STONEGATE : D.q.gate || vline(n, 'gate', GATE));
+  const g = fillDeep(D.stones ? stoneGateLine(D.q) : D.q.gate || vline(n, 'gate', GATE));
   return `${head}${line(g[0], g[1], showEn)}${D.stones ? `<p class="note">You need <b>${D.q.stones} Ek stones</b> (you have ${runeCount()}). Win them in trials at ${trainerPlace()}.</p><div class="row"><button class="btn co" data-act="g-trials">Stone trials</button><button class="btn alt" data-act="g-close">Later</button></div>` : `<p class="note">You need <b>Lv ${qlv(D.q)}</b> for this (you’re Lv ${level()}). Train rounds, daily chats and the Talk tab all give XP.</p><div class="row"><button class="btn co" data-act="g-train">Train now</button><button class="btn alt" data-act="g-close">Later</button></div>`}`;
 }
 function dlgReact(D) {
@@ -3357,7 +3356,7 @@ function dlgReward(D) {
   if (!D.rshown && D.win && D.win[0]) {
   return `${head}${line(D.win[0], D.win[1], showEn)}<div class="row end"><button class="btn co" data-act="g-rnext">Devam ▶</button></div>`;
   }
-  const nextAct = D.idiom ? 'g-idiom' : ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : D.q.id === 'q1' && !D.q.daily ? 'g-q1next' : 'g-close';
+  const nextAct = D.idiom ? 'g-idiom' : isFinale(D.q) ? 'g-chapter' : D.q.id === 'q1' && !D.q.daily ? 'g-q1next' : 'g-close';
   return `${head}<div class="qdone"><p class="qd-t">${D.q.daily ? 'Request done' : 'Quest complete'}</p><b class="qd-n">${esc(D.q.title)}</b>
     ${talkRank(D) && !D.slim ? `<div class="rankrow">${rankCard(D)}</div>` : ''}${D.outcome ? `<span class="outc g-${D.grade}">${esc(D.outcome)}</span>` : ''}
     <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.map(esc).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">${heartIcon(true, 12)} ${esc(NPC[D.q.npc].name)}</span>` : ''}</div>${D.heartNote ? `<p class="hnote"><b>Arkadaşlık</b> · Friendship — ${esc(NPC[D.q.npc].name)} likes you more</p>` : ''}</div>${D.slim ? '' : bookReward(D)}
@@ -3365,20 +3364,11 @@ function dlgReward(D) {
 }
 function dlgIdiom(D) {
   const n = D.n, showEn = !!S.settings.showEn, head = dlgHeadOf(D);
-  return `${head}${idiomCard(n, D.idiom)}<div class="row end"><button class="btn co" data-act="${D.q && ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : D.q && D.q.id === 'q1' ? 'g-q1next' : 'g-close'}">Devam ▶</button></div>`;
-}
-function dlgChapter(D) {
-  const n = D.n, showEn = !!S.settings.showEn, head = dlgHeadOf(D);
-  return `<div class="chap"><p class="lead">Chapter 1 complete</p><h2>Çamlıköy → Limanlı</h2><p>You talked your way out of the village. Next stop: <b>Limanlı</b>, a harbor town — jobs, a ferry, and a much faster crowd.</p>
-    <div class="journey">${journey()}</div><p class="note">${qDone('q8') && !dolmusOk() ? 'Walk the coast road to Limanlı: it starts at the east end of the lane, past the beehives. Erol is taking your bag.' : 'Erol’s dolmuş is waiting at the bus stop — go find him when you’re ready. You can always ride back to visit.'}</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div></div>`;
+  return `${head}${idiomCard(n, D.idiom)}<div class="row end"><button class="btn co" data-act="${isFinale(D.q) ? 'g-chapter' : D.q && D.q.id === 'q1' ? 'g-q1next' : 'g-close'}">Devam ▶</button></div>`;
 }
 dialog('intro', D => dlgIntro(D));
 dialog('give', dlgGive); dialog('gate', dlgGate); dialog('react', dlgReact); dialog('enc', dlgReact); dialog('menu', dlgMenu);
-dialog('quest', dlgQuest); dialog('chat', dlgQuest); dialog('reward', dlgReward); dialog('idiom', dlgIdiom); dialog('chapter', dlgChapter);
-function journey() {
-  const L = level(), done = qDone('q8');
-  return [['Çamlıköy', 'village', 1, true], ['Limanlı', 'harbor town', 'after the village', done], ['İstanbul', 'districts', 'after Limanlı', qDone('l6')]].map(([t, s, lv, open], i) => `<div class="jn ${open ? 'open' : ''}"><span>${i + 1}</span><b>${t}</b><small>${open ? s : typeof lv === 'number' ? `Lv ${lv}+ · locked` : `${lv} · locked`}</small></div>`).join('<i></i>');
-}
+dialog('quest', dlgQuest); dialog('chat', dlgQuest); dialog('reward', dlgReward); dialog('idiom', dlgIdiom); /* the chapter cards ('arrive', 'chapterEnd') are in chapters.js */
 /* English, nonsense or a stuck line never costs anything: the person helps in character (VLINES help) with one line to
    say, and the reply ideas open for the rest of the talk. TALK_CAP keeps the AI cost bounded: after that many of your
    lines without the goal, they wrap up kindly and the quest stays open. */
@@ -3658,7 +3648,6 @@ function gameAct(a, t) {
     case 'g-daily': go('today'); break;
     case 'g-bag': openBag(); break;
     case 'g-quest': { const o = objective(); if (o.done) openBag(); else goObjective(o); break; }
-    case 'g-chapter': DLG.kind = DLG.q && DLG.q.id === 'l6' ? 'chapter2' : 'chapter'; dlgRender(); break;
     case 'g-travel': travel(t.dataset.v); break;
     case 'g-imap': DLG = { kind: 'imap' }; dlgRender(); break;
     case 'g-cut': { const D = DLG; if (D.i < D.b.pages.length - 1) { D.i++; dlgRender(); const p = D.b.pages[D.i]; if (p[0] !== 'nar') say(p[1]); } else { const g2 = game(); g2.seen = g2.seen || {}; g2.seen[D.b.id] = 1; if (D.b.after) D.b.after(); persistGame(); hud(); if (!cutThen(D)) closeDlg(); } break; }
@@ -3738,6 +3727,7 @@ function defineArea(a) {
 function useMap(id) { const m = MAPS[id] || MAPS[WORLD_START]; CURMAP = MAPS[id] ? id : WORLD_START; TER = m.TER; BLD = m.BLD; SOLID = m.SOLID; NPCS = m.NPCS; DECOR = m.DECOR; MW = m.w || 22; MH = m.h || 28; }
 /* an interior counts as the area it is in (Nermin's house is in the village) */
 const areaTop = (id = CURMAP) => (MAPS[id] && MAPS[id].parent) || id;
+const areaName = id => (MAPS[id] && MAPS[id].name) || id;
 const stopsOf = (id = CURMAP, kind) => ((MAPS[id] || {}).stops || []).filter(s => !kind || s.kind === kind);
 const busStopAt = (x, y) => stopsOf(CURMAP, 'bus').find(s => x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h) || null;
 
@@ -4156,7 +4146,7 @@ const LNPCS = [
 
 defineArea({
   id: 'liman', name: 'Limanlı', desc: 'Limanlı, a busy little harbor town on the Aegean', spawn: [17, 7], song: 'liman', resources: {},
-  npcs: LNPCS, seen: g => !!(g.arrived2 || g.walked || qDone('l1')),
+  npcs: LNPCS, seen: g => !!(chArrived('liman', g) || g.walked || qDone('l1')),
   grid: [
     'TTTTTTTTTTTTTTTTTrrTTT',
     'TTThhhhTghhhhToggrrgTT',
@@ -4427,6 +4417,178 @@ link({ id: 'road-e', kind: 'walk', from: 'road', to: 'liman', at: { road: [[47, 
   post: { road: { at: [45, 6], dir: 1, tr: 'Limanlı →', en: 'the harbor town' }, liman: { at: [1, 6], dir: -1, tr: '← Sahil yolu · Çamlıköy', en: 'the coast road to the village' } },
   lock: { road: ['Henüz değil', 'Not yet — Çamlıköy needs you first'] },
   fast: true, cost: 2 });
+
+/* @@file chapters.js */
+/* ================= the chapter registry (stage S3): chapters, their cards, greeters, trainers, the book's sections =================
+   A chapter is a stretch of the story: some areas (world.js), the quests that happen there, who greets you in the morning,
+   who trains you, a card when you first arrive and a card when it ends. One defineChapter() per chapter, in chapters/<id>.js
+   (they load after the story files, so they can point at the writers' card data: LIM_CARDS, K3CARD).
+
+   defineChapter({ id, n, name, sub, lockedLabel, areas: [ids], hub, unlock(),
+     quests: { prefix: 'q' | [...], finale: id | [ids], finaleBy?: 'reward' | 'story' },
+     greeter, morning: [tr, en] ({n} = ', Name'), trainer: { npc, place }, restLine?: [tr, en], stonegate?: [tr, en],
+     friendGate?: { qid: { friends, words } }, doneText: string | () => string,
+     cards: { arrive?: { plate?, p: [html…], btn? }, end?: { lead, h2, p, note?, btn?, btnEn?, act?, v?, wide?, journey? } },
+     map: { tr?, en, act? }, book: { name },
+     local: { area: { greeter?, morning?, restLine? (null = the default), book?: { name }, map?: { tr, en, open(), act? } } } })
+
+   What reads it:
+   - objective(): a quest's area is areaOf(q); when nothing is left, chapterOf(here).doneText.
+   - The reward / idiom / boss "Devam" of a finale quest (isFinale) → g-chapter → the 'chapterEnd' card of that quest's chapter;
+     a chapter whose finale ends in a story beat (finaleBy: 'story') opens it from the beat (chapterEndLater).
+   - travel:arrive → the 'arrive' card, once per chapter (g.arrived[id]; old saves' g.arrived2 is migrated: legacyArrived).
+   - journey() (the chapter strip), trainerId()/trainerPlace(), morningWho()/morningLine() (loop.js), restLine() (app.js),
+     stoneGateLine(q), FGATE (loop.js, from friendGate; its map is the hub), bookParts() (book.js), mapRows() (the bag's Harita),
+     storyProgress() (the title screen). Music is the area's song (world.js / game12.js).
+   - chapterCheck() (tests/registry_check.py). */
+const CHAPTERS = [], CHMAP = {};
+const CH_SBK_ARRIVE = [], CH_SBK_END = [];
+const REST_DEFAULT = ['Herkes dinleniyor.', 'Everyone’s resting'];
+function defineChapter(c) {
+  if (!c || !c.id) throw new Error('defineChapter: needs an id');
+  if (CHMAP[c.id]) throw new Error(`chapter "${c.id}" is already defined`);
+  const ch = Object.assign({ areas: [], local: {}, cards: {}, quests: {}, book: {}, map: {}, unlock: () => true, lockedLabel: 'later' }, c);
+  ch.hub = ch.hub || ch.areas[0];
+  CHMAP[ch.id] = ch; CHAPTERS.push(ch); CHAPTERS.sort((a, b) => a.n - b.n);
+  for (const [qid, f] of Object.entries(ch.friendGate || {})) FGATE[qid] = Object.assign({ map: ch.hub }, f);
+  if (ch.cards.arrive) CH_SBK_ARRIVE.push([`Chapter ${ch.n} · arriving in ${ch.name}`, () => ({ kind: 'arrive', ch: ch.id })]);
+  if (ch.cards.end) CH_SBK_END.push([`Chapter ${ch.n} · ${ch.name} complete`, () => ({ kind: 'chapterEnd', ch: ch.id })]);
+  return ch;
+}
+const chapterById = id => CHMAP[id] || null;
+const chText = v => typeof v === 'function' ? v() : v;
+/* the area a quest happens in (quests without a map are in the start area) */
+const areaOf = q => (q && q.map) || WORLD_START;
+/* the chapter an area belongs to (interiors count as their parent); unknown areas fall back to the start's chapter */
+function chapterOf(area = CURMAP) {
+  const a = areaTop(area);
+  return CHAPTERS.find(c => c.areas.includes(a)) || CHAPTERS.find(c => c.areas.includes(WORLD_START)) || CHAPTERS[0] || null;
+}
+const chapterOfQuest = q => chapterOf(areaOf(q));
+const chFinales = c => [].concat((c && c.quests && c.quests.finale) || []);
+/* a quest whose reward card leads to its chapter's end card */
+function isFinale(q) { const c = q && chapterOfQuest(q); return !!(c && c.cards.end && c.quests.finaleBy !== 'story' && chFinales(c).includes(q.id)); }
+
+/* ---- arriving: g.arrived[chapter] ---- */
+function migrateArrived(g) {
+  g = g || game(); const a = g.arrived && typeof g.arrived === 'object' ? g.arrived : (g.arrived = {});
+  for (const c of CHAPTERS) if (c.legacyArrived && g[c.legacyArrived]) { a[c.id] = 1; delete g[c.legacyArrived]; }
+  return a;
+}
+const chArrived = (id, g) => !!migrateArrived(g)[id];
+hooks.on('travel:arrive', (to, how) => {
+  if (how === 'door') return;
+  const c = chapterOf(to); if (!c || !c.cards.arrive || chArrived(c.id)) return;
+  migrateArrived()[c.id] = 1; persistGame(); DLG = { kind: 'arrive', ch: c.id }; setTimeout(() => dlgRender(), 300);
+}, { id: 'chapter:arrive' });
+
+/* ---- the cards ---- */
+const chCardOf = (D, k) => { const c = chapterById(D && D.ch) || (D && D.q && chapterOfQuest(D.q)) || CHAPTERS.find(x => x.cards[k]); return c && c.cards[k] ? [c, c.cards[k]] : [c, null]; };
+dialog('arrive', D => {
+  const [c, a] = chCardOf(D, 'arrive'); if (!a) return '';
+  return `<div class="plate solo">${esc(a.plate || `Chapter ${c.n} · ${c.name}`)}</div>${[].concat(chText(a.p) || []).map(t => `<p class="story">${t}</p>`).join('')}<div class="row end"><button class="btn co" data-act="g-close">${esc(a.btn || 'Hadi bakalım ▶')}</button></div>`;
+}, { sbk: CH_SBK_ARRIVE });
+dialog('chapterEnd', D => {
+  const [, e] = chCardOf(D, 'end'); if (!e) return '';
+  const v = k => chText(e[k]), note = v('note');
+  const btn = `<button class="btn co${e.wide ? ' wide' : ''}" data-act="${esc(e.act || 'g-close')}"${e.v ? ` data-v="${esc(e.v)}"` : ''}>${esc(v('btn') || 'Devam ▶')}${e.btnEn ? `<small>${esc(e.btnEn)}</small>` : ''}</button>`;
+  return `<div class="chap"><p class="lead">${esc(v('lead'))}</p><h2>${esc(v('h2'))}</h2><p>${v('p')}</p>${e.journey === false ? '' : `<div class="journey">${journey()}</div>`}${note ? `<p class="note">${note}</p>` : ''}${e.wide ? btn : `<div class="row end">${btn}</div>`}</div>`;
+}, { sbk: CH_SBK_END });
+/* g-chapter: the finale's reward (or the boss's victory) turns into its chapter's end card */
+action('g-chapter', () => { const D = DLG || {}, c = chapterOfQuest(D.q) || chapterOf(); DLG = Object.assign(D, { kind: 'chapterEnd', ch: c && c.id }); dlgRender(); });
+/* a chapter that ends in a story beat (finaleBy: 'story') opens its card from the beat's after() */
+function chapterEndLater(id, ms = 450) { setTimeout(() => { if (!DLG) { DLG = { kind: 'chapterEnd', ch: id }; dlgRender(); } }, ms); }
+/* the chapter strip on end cards and in the journal */
+function journey() {
+  return CHAPTERS.map((c, i) => { const open = !!c.unlock(); return `<div class="jn ${open ? 'open' : ''}"><span>${i + 1}</span><b>${c.name}</b><small>${open ? c.sub : `${c.lockedLabel} · locked`}</small></div>`; }).join('<i></i>');
+}
+
+/* ---- who is where: trainer, morning greeter, rest line, stone gate ---- */
+const chLocal = (a = areaTop()) => (chapterOf(a).local || {})[areaTop(a)] || {};
+const trainerId = () => chapterOf().trainer.npc;
+const trainerPlace = () => chapterOf().trainer.place;
+function morningWho() { const c = chapterOf(), who = chLocal().greeter || c.greeter; return NPC[who] ? who : chapterOf(WORLD_START).greeter; }
+function morningLine(who) {
+  for (const c of CHAPTERS) {
+    if (c.greeter === who && c.morning) return c.morning;
+    for (const l of Object.values(c.local)) if (l.greeter === who && l.morning) return l.morning;
+  }
+  return chapterOf(WORLD_START).morning;
+}
+/* what the AI-is-resting note says here (app.js claudeErr) */
+function restLine() {
+  try { const l = chLocal(); return ('restLine' in l ? l.restLine : chapterOf().restLine) || REST_DEFAULT; }
+  catch (e) { return chapterOf(WORLD_START).restLine || REST_DEFAULT; }
+}
+const stoneGateLine = q => (q && q.sgate) || chapterOfQuest(q).stonegate || (CHAPTERS.find(c => c.stonegate) || {}).stonegate || ['', ''];
+
+/* ---- the book's sections: each chapter, plus areas with their own (the coast road) ---- */
+function bookParts() {
+  const out = [];
+  for (const c of CHAPTERS) {
+    const own = Object.keys(c.local).filter(a => c.local[a].book);
+    out.push({ key: c.hub, name: c.book.name || c.name, areas: c.areas.filter(a => !own.includes(a)) });
+    own.forEach(a => out.push({ key: a, name: c.local[a].book.name, areas: [a] }));
+  }
+  return out;
+}
+const bookPartOf = area => { const a = areaTop(area), p = bookParts().find(p => p.areas.includes(a)); return p ? p.key : a; };
+const bookPartName = key => { const p = bookParts().find(p => p.key === key); return p ? p.name : areaName(key); };
+/* the bag's Harita rows: each chapter's hub, then its areas with a row of their own */
+function mapRows() {
+  const out = [];
+  for (const c of CHAPTERS) {
+    out.push({ area: c.hub, tr: c.map.tr || c.name, en: c.map.en || c.sub, open: () => !!c.unlock(), act: c.map.act });
+    for (const [a, l] of Object.entries(c.local)) if (l.map) out.push({ area: a, tr: l.map.tr, en: l.map.en, open: l.map.open || (() => !!c.unlock()), act: l.map.act });
+  }
+  return out.filter(r => MAPS[r.area]);
+}
+/* how much of the main story is done (the title screen) */
+function storyProgress() {
+  const main = QUESTS.filter(q => !q.side && !q.daily && !q.career && CHAPTERS.includes(chapterOfQuest(q)));
+  return { done: main.filter(q => qDone(q.id)).length, total: main.length };
+}
+
+/* ---- chapterCheck(): the registry is consistent (tests/registry_check.py) ---- */
+const CH_QPFX_ANY = ['qf', 'qc_', 'dly', 'g:'];
+function chapterCheck() {
+  const P = [], ok = (c, m) => { if (!c) P.push(m); };
+  const pair = v => Array.isArray(v) && typeof v[0] === 'string' && v[0].trim() && typeof v[1] === 'string';
+  ok(CHAPTERS.length, 'no chapters defined');
+  ok(CHAPTERS.some(c => c.areas.includes(WORLD_START)), `no chapter holds the start area ${WORLD_START}`);
+  const owner = {};
+  for (const c of CHAPTERS) {
+    const t = `chapter ${c.id}`;
+    ok(typeof c.n === 'number', `${t}: n is not a number`); ok(c.name && c.sub, `${t}: name/sub missing`);
+    ok(typeof c.unlock === 'function', `${t}: unlock is not a function`);
+    ok(c.areas.length, `${t}: no areas`); ok(c.areas.includes(c.hub), `${t}: hub ${c.hub} is not one of its areas`);
+    for (const a of c.areas) { ok(MAPS[a], `${t}: area ${a} does not exist`); ok(!owner[a], `${t}: area ${a} is also in ${owner[a]}`); owner[a] = c.id; }
+    for (const [a, l] of Object.entries(c.local)) {
+      ok(c.areas.includes(a), `${t}: local.${a} is not one of its areas`);
+      if (l.greeter) { ok(NPC[l.greeter], `${t}: local.${a} greeter ${l.greeter} is not a person`); ok(pair(l.morning), `${t}: local.${a} has a greeter but no morning line`); }
+      if (l.book) ok(l.book.name, `${t}: local.${a}.book has no name`);
+      if (l.map) ok(l.map.tr && l.map.en, `${t}: local.${a}.map needs tr and en`);
+    }
+    ok(NPC[c.greeter], `${t}: greeter ${c.greeter} is not a person`); ok(pair(c.morning), `${t}: morning line missing`);
+    ok(c.trainer && NPC[c.trainer.npc] && c.trainer.place, `${t}: trainer missing or not a person`);
+    ok(c.doneText && typeof chText(c.doneText) === 'string', `${t}: doneText missing`);
+    if (c.restLine) ok(pair(c.restLine), `${t}: restLine is not [tr, en]`);
+    if (c.stonegate) ok(pair(c.stonegate), `${t}: stonegate is not [tr, en]`);
+    for (const id of chFinales(c)) ok(QMAP[id] && chapterOfQuest(QMAP[id]) === c, `${t}: finale ${id} is not one of its quests`);
+    for (const id of Object.keys(c.friendGate || {})) ok(QMAP[id] && chapterOfQuest(QMAP[id]) === c, `${t}: friendGate ${id} is not one of its quests`);
+    const a = c.cards.arrive, e = c.cards.end;
+    if (a) ok([].concat(chText(a.p) || []).filter(s => typeof s === 'string' && s.trim()).length, `${t}: arrive card has no text`);
+    if (e) ok(['lead', 'h2', 'p'].every(k => typeof chText(e[k]) === 'string' && chText(e[k]).trim()), `${t}: end card needs lead, h2 and p`);
+    if (chFinales(c).length) ok(e, `${t}: has a finale but no end card`);
+  }
+  for (const id of Object.keys(MAPS)) if (!MAPS[id].stub && !MAPS[id].parent) ok(owner[id], `area ${id} is in no chapter`);
+  for (const q of QUESTS) {
+    const c = chapterOfQuest(q); if (!c) continue;
+    const pf = [].concat(c.quests.prefix || []);
+    ok(!pf.length || pf.some(p => q.id.startsWith(p)) || CH_QPFX_ANY.some(p => q.id.startsWith(p)), `quest ${q.id} (${areaOf(q)}) does not match chapter ${c.id}'s prefix ${pf.join('/')}`);
+  }
+  return P;
+}
 
 /* @@file game2.js */
 /* ================= v4: careers, words, Ek stones, Tarçın, boss ================= */
@@ -4761,17 +4923,12 @@ function seenList() { const g = game(), s = Object.keys(g.seenW || {}).filter(tr
 /* ================= Chapter 2: Limanlı ================= */
 /* MAPS, useMap and travel are in world.js; Limanlı's map and people (LNPCS) are in world/areas/liman.js */
 LNPCS.forEach(n => { NPC[n.id] = n; });
-const trainerId = () => CURMAP === 'liman' ? 'nuri' : CURMAP === 'kadikoy' ? 'selim' : 'desk';
-const trainerPlace = () => CURMAP === 'liman' ? 'Nuri Hoca’s kıraathane' : CURMAP === 'kadikoy' ? 'Selim Bey’s bench on the quay' : 'Nermin’s old house' || 'Hasan Amca’s tea garden';
+/* trainerId / trainerPlace (who trains you where) are the chapter's trainer: chapters.js */
 const TRIALS2 = ['past', 'future', 'abil', 'dik', 'conditional', 'causative'];
 const trialList = () => qDone('q8') ? [...TRIALS, ...TRIALS2] : TRIALS;
 const RIDE = { liman: ['Limanlı’ya mı? Atla, kalkıyoruz!', 'To Limanlı? Hop in, we’re leaving!'], village: ['Köye mi dönüyoruz? Atla bakalım!', 'Back to the village? Hop in!'] };
 
-/* the first time you reach Limanlı (by dolmuş, on foot or by fast travel): the chapter 2 card */
-hooks.on('travel:arrive', (to, how) => {
-  const g = game(); if (to !== 'liman' || g.arrived2 || how === 'door') return;
-  g.arrived2 = 1; persistGame(); DLG = { kind: 'arrive' }; setTimeout(() => dlgRender(), 300);
-}, { id: 'liman:arrive' });
+/* the chapter 2 arrival card and its end card come from the chapter registry (chapters.js, chapters/liman.js) */
 
 /* chapter 2 quests (B1) */
 const LQ = [
@@ -4925,13 +5082,11 @@ function dailyFor(id) {
 function markDaily(q) { const g = game(); if (!g.daily || g.daily.k !== dkey()) g.daily = { k: dkey(), done: [] }; if (!g.daily.done.includes(q.id)) g.daily.done.push(q.id); }
 
 /* dialogs for chapter 2 */
-/* the ride, Limanlı's arrival card and the end of chapter 2 (dialog() in hooks.js) */
+/* the ride (dialog() in hooks.js) */
 dialog('ride', D => {
   const showEn = !!S.settings.showEn, n = D.n;
   const L = rideLine(D.link ? LINKS.find(l => l.id === D.link) : linkBetween(areaTop(), D.to), D.to); return `${dhead(n)}${line(L[0], L[1], showEn)}<div class="chs"><button class="ch" data-act="g-travel" data-v="${D.to}"><b>${esc(L[2])}</b><small>Go to ${esc(MAPS[D.to].name)}</small></button><button class="ch" data-act="g-close"><b>Biraz sonra.</b><small>In a bit.</small></button></div>`;
 });
-dialog('arrive', () => `<div class="plate solo">Chapter 2 · Limanlı</div><p class="story">Gulls, ferry horns, fishmongers shouting prices. Nobody here slows down for you. From this harbor, the ferry sails to Istanbul… if you can talk your way on.</p><p class="story">First: a room at Zeynep’s pansiyon. Later, look for <b class="mk y">★</b> daily requests around town.</p><div class="row end"><button class="btn co" data-act="g-close">Hadi bakalım ▶</button></div>`);
-dialog('chapter2', () => `<div class="chap"><p class="lead">Chapter 2 complete</p><h2>Limanlı → İstanbul</h2><p>You talked your way onto the Istanbul ferry. Tomorrow at seven, the Bosphorus.</p><div class="journey">${journey()}</div><p class="note">Selim, Nermin’s brother, is waiting in Kadıköy.</p><button class="btn co wide" data-act="g-travel" data-v="kadikoy">Board the ferry ▶</button></div>`);
 DECOR_PAINT.fishbox = DECOR_PAINT.ferry = DECOR_PAINT.parasol = decor2;
 function decor2(x, R, d, X, Y) {
   if (d.k === 'fishbox') { x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(X + 1, Y + 13, 14, 2); R(X + 1, Y + 7, 14, 7, '#a8774a'); R(X + 1, Y + 10, 14, 1, '#7c5333'); R(X + 2, Y + 5, 12, 3, '#e6f6ff');
@@ -5144,7 +5299,7 @@ const STORY = [
     ['n', 'Bir şey daha… Nermin Hanım’ın kardeşi İstanbul’da yaşıyor. Adı Selim.', 'One more thing… Nermin Hanım’s brother lives in Istanbul. His name is Selim.'],
     ['n', 'Fırtınadan beri o kitabın haberini bekliyor. Kelimeleri toplarsan, kitabı ona götür.', 'Ever since the storm he’s been waiting for news of that book. If you gather the words, take the book to him.'],
     ['nar', 'New goal: restore <b>Nermin’s Book of Words</b> and bring it to <b>Selim</b> in Istanbul.'] ] },
-  { id: 'necati', n: 'necati', when: () => qDone('l6') && CURMAP === 'liman', after: () => setTimeout(() => { if (!DLG) { DLG = { kind: 'chapter2' }; dlgRender(); } }, 450), pages: [
+  { id: 'necati', n: 'necati', when: () => qDone('l6') && CURMAP === 'liman', after: () => chapterEndLater('liman'), pages: [
     ['n', 'Nermin… Gençken bu vapurla İstanbul’a giderdi. Elinde hep o kitap.', 'Nermin… When she was young, she rode this ferry to Istanbul. Always with that book in her hands.'],
     ['n', 'Selim Bey’e selamımı söyle. Yarın sabah yedide, unutma!', 'Give Selim Bey my regards. Tomorrow at seven, don’t forget!'] ] },
 ];
@@ -6083,7 +6238,7 @@ function musicTick() {
   const ac = AC; if (!ac) return;
   if (!musicOn()) { MUS.bus.gain.setTargetAtTime(0, ac.currentTime, .3); return; }
   MUS.bus.gain.setTargetAtTime(.5 * (S.settings.musicVol ?? 1), ac.currentTime, .4);
-  const song = SONGS[MUSX || CURMAP] || SONGS.village, beat = 60 / song.bpm / 2;
+  const song = SONGS[MUSX || (MAPS[CURMAP] && MAPS[CURMAP].song) || CURMAP] || SONGS[(MAPS[WORLD_START] || {}).song] || SONGS.village, beat = 60 / song.bpm / 2;
   /* after a pause (hidden tab, mic, another view) pick up from now instead of playing every missed beat at once */
   if (MUS.next < ac.currentTime) MUS.next = ac.currentTime + .05;
   while (MUS.next < ac.currentTime + .35) {
@@ -6680,7 +6835,10 @@ SONGS.battle = { bpm: 132, root: 57, prog: [[0, 3, 7], [-4, 0, 3], [-2, 2, 5], [
 
 /* old saves: the bread hand-off and the bus ticket are part of the quests they follow now.
    Runs on the local save at load and again after a cloud save is merged in (app.js afterMerge). */
-function migrateSave() { const g = game(); if (g.q && !g.m2b) { g.m2b = 1; if (g.q.q2 === 'done') g.q.q2b = 'done'; if (g.q.q7 === 'done') g.q.q8 = 'done'; } } /* only saves from before these scenes came back skip them */
+function migrateSave() {
+  const g = game(); if (g.q && !g.m2b) { g.m2b = 1; if (g.q.q2 === 'done') g.q.q2b = 'done'; if (g.q.q7 === 'done') g.q.q8 = 'done'; } /* only saves from before these scenes came back skip them */
+  migrateArrived(g); /* g.arrived2 → g.arrived.liman (chapters.js; also runs on every read, since the chapters load after this file) */
+}
 migrateSave();
 
 /* the player's own name and home in the lines they practise: Ayşe's welcome (q1) and the muhtar's first questions.
@@ -6721,9 +6879,8 @@ const titleWanted = () => !TITLE_DONE && (!navigator.webdriver || /[?&]title\b/.
 /* where a save is: name · Lv · words · area · how much of the story is done */
 function titleProgress() {
   const g = game(), words = Object.keys(g.words || {}).filter(tr => WDX[tr]).length;
-  const main = QUESTS.filter(q => !q.side && !q.daily && !q.career), done = main.filter(q => qDone(q.id)).length;
-  const m = g.map || 'village', top = (MAPS[m] && MAPS[m].parent) || m;
-  return { name: g.name || '', lv: level(), words, area: chName(top), pct: main.length ? Math.round(100 * done / main.length) : 0 };
+  const p = storyProgress(), top = areaTop(g.map || WORLD_START); /* chapters.js */
+  return { name: g.name || '', lv: level(), words, area: areaName(top), pct: p.total ? Math.round(100 * p.done / p.total) : 0 };
 }
 /* opt.demo ('new' | 'back') and opt.card are for the storybook: nothing real happens there */
 function showTitle(next, opt) {
@@ -7212,7 +7369,6 @@ function trainCount(D) {
 const aiOut = e => !!(e && e.code === 'rate_limited' && (e.credits || e.daily));
 let AIREST = 0; /* after "Fikirlerle devam": reply ideas instead of the AI until it comes back */
 const aiOff = D => !!(D && D.offline) || Date.now() < AIREST;
-const aiHome = () => { try { return ((MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP) === 'village'; } catch (e) { return true; } };
 function aiResetAt() { const at = new Date(); at.setUTCHours(24, 0, 0, 0); return at; }
 /* Turkish locative after a clock time follows the last number you'd say: 19:00 → on dokuzda, 03:00 → üçte */
 function trTimeSuf(h, m) {
@@ -7234,8 +7390,9 @@ function errBox(D) {
     <div class="opts aiopts"><button data-act="g-offtrain"><b>Çalış</b><small>Train — practice works offline</small></button>${canIdeas(D) ? '<button data-act="g-offideas"><b>Fikirlerle devam</b><small>Continue with reply ideas</small></button>' : ''}</div>`;
 }
 
-/* ---- the muhtar wants to know you first (q7): 2 friends in the village, or 6 words you calmed ---- */
-const FGATE = { q7: { friends: 2, words: 6, map: 'village' } };
+/* ---- friend gates: someone wants to know you first (village q7: 2 friends in the village, or 6 words you calmed).
+   Filled from each chapter's friendGate (chapters.js); map = the chapter's hub ---- */
+const FGATE = {};
 const friendsIn = (map, not) => ((MAPS[map] || {}).NPCS || []).filter(n => n.id !== not && hearts(n.id) >= 1);
 function fgateOk(q) { const f = FGATE[q.id]; return !f || friendsIn(f.map, q.npc).length >= f.friends || calmCount() >= f.words; }
 function fgateNpc(q) {
@@ -7302,14 +7459,8 @@ setInterval(() => {
 }, 250);
 
 /* ---- the morning card: a short "welcome back" on the first load of a new day ---- */
-const MORNWHO = { village: 'ayse', liman: 'zeynep', kadikoy: 'selim' };
-const MORNLINE = {
-  ayse: ['Günaydın{n}! Kahvaltı hazır, otur biraz.', 'Good morning{n}! Breakfast is ready — sit a moment.'],
-  zeynep: ['Günaydın{n}! İyi uyudun mu?', 'Good morning{n}! Did you sleep well?'],
-  selim: ['Günaydın{n}! Hadi, bugün ne yapıyoruz?', 'Good morning{n}! So, what are we doing today?'],
-};
+/* who greets you and what they say: the chapter's greeter / morning line (chapters.js: morningWho, morningLine) */
 let MORN_CHECKED = false;
-function morningWho() { const m = (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP; return NPC[MORNWHO[m]] ? MORNWHO[m] : 'ayse'; }
 function morningRows() {
   const rows = [], r = restlessWords().length, o = objective();
   if (r) rows.push(['words', `${r} kelimen huzursuz`, `${r} of your word${r > 1 ? 's' : ''} got restless — calm them for +XP`]);
@@ -7326,11 +7477,11 @@ function morningMaybe() {
   if (!back || !g.start || !g.gender || g.mornDay === today) return false; /* never on the very first session, nor before you've met someone */
   g.mornDay = today; persistGame();
   DLG = { kind: 'morning', who: morningWho(), rows: morningRows() }; dlgRender(); sfx('calm');
-  const l = MORNLINE[DLG.who] || MORNLINE.ayse; if (S.settings.auto) say(l[0].replace('{n}', g.name ? ', ' + g.name : ''));
+  const l = morningLine(DLG.who); if (S.settings.auto) say(l[0].replace('{n}', g.name ? ', ' + g.name : ''));
   return true;
 }
 function dlgMorning(D) {
-  const n = NPC[D.who], g = game(), l = MORNLINE[D.who] || MORNLINE.ayse, nm = g.name ? ', ' + g.name : '';
+  const n = NPC[D.who], g = game(), l = morningLine(D.who), nm = g.name ? ', ' + g.name : '';
   const ic = r => r[0] === 'npc' ? `<canvas class="pt" width="16" height="20" data-npc="${esc(r[3])}"></canvas>` : r[0] === 'tea' ? teaGlass(true) : bookIcon(18);
   return `${dhead(n)}${line(l[0].replace('{n}', nm), l[1].replace('{n}', nm), !!S.settings.showEn)}
     <div class="morn">${D.rows.map(r => `<div class="mrow"><span class="mic2">${ic(r)}</span><div><b>${esc(r[1])}</b><small>${esc(r[2])}</small></div></div>`).join('')}</div>
@@ -8083,7 +8234,7 @@ function storyCheck() {
   });
   /* the shared lines today's engine reads (game.js:585–586); arrays are const but their contents aren't */
   GATE[0] = VLINES._default.gate[0]; GATE[1] = VLINES._default.gate[1];
-  STONEGATE[0] = 'Limanlı zor bir yer, kardeşim. Önce birkaç Ek taşı kazan.'; STONEGATE[1] = 'Limanlı is a tough place, mate. Win a few Ek stones first.';
+  /* the stone-gate fallback line is the chapter's stonegate (chapters/liman.js) */
 
   /* =====================================================================
      7. ENCPOOL — quick reactions from each villager's own life (≥4 each)
@@ -8324,8 +8475,7 @@ function storyCheck() {
    5. Tokens: fill them in the English too (VLINES.point uses {kim} in both). Used here: {ad-bh} in the l1 win,
       {kim} in every VLINES.point.
    6. NPCX: put reg + knows into the AI prompt (game.js:671).
-   7. Arrival card (game3.js:220, audit L13): render LIM_CARDS.arrive instead of the inline text ("Nobody here slows
-      down for you" is a promise the adaptive tier doesn't keep).
+   7. (done, S3) Arrival card (audit L13): the Limanlı chapter's arrive card renders LIM_CARDS.arrive (chapters/liman.js).
    8. Cem shares the voice Iapetus with the male player (A9): please give him his own.
    9. dly6 (Necati's story): the AI path should accept any trip from {memleket}; the scripted model is now place-neutral.
    10. NUDGE.l1–l6 are added here (townHelp reads them); a `give`-state nudge for l2 shouldn't spoil the errand, so
@@ -8907,7 +9057,7 @@ Object.assign(BLOCK, {
   bus: ['Önce köyde işini bitir kardeşim, sonra biletini keserim!', 'Finish your business in the village first, mate. Then I’ll write your ticket!'],
   ferry: ['Vapur dolu evlat. Beni ikna etmeden binemezsin!', 'The ferry’s full, kid. You’re not getting on unless you convince me!'],
 });
-/* engine request 7: the arrival card's text, as data */
+/* engine request 7: the arrival card's text, as data (the chapter's cards.arrive, chapters/liman.js) */
 const LIM_CARDS = {
   arrive: ['Gulls, ferry horns, fishmongers shouting prices. Things move faster here. From this harbor the ferry sails to Istanbul… if you can talk your way on.', 'First: a room at Zeynep’s pansiyon. Later, look for daily requests around town.'],
 };
@@ -8922,13 +9072,15 @@ const LIM_CARDS = {
    1. TOKENS. k4 (Emre) and k7 (Hatice) now use {abi} / {oğlum} in open/win/nudge, as do some VLINES, ENCPOOL and
       PIECES hooks. Until the engine fills tokens at render + before TTS, these print literally. Fill them in
       quest lines, ENC/ENCPOOL lines, VLINES (both tr and en: VLINES.point uses {kim} in the English too) and hooks.
-   2. HAND-OFF CARD (game3.js:221, kind 'chapter2') is hard-coded HTML. Please render it from K3CARD below:
-      lead, h2, p, note, and the button (btn tr, small btnEn). Copy is ready.
+   2. (done, S3) The hand-off card is the Limanlı chapter's end card (chapters/liman.js, dialog 'chapterEnd'), rendered
+      from K3CARD below: lead, h2, p, note, and the button (btn tr, small btnEn).
    3. END OF CURRENT CONTENT. New STORY entry 'k_sofra' (below). It triggers by itself through storyNext() once k9 is
       done and you're in Kadıköy (when: qDone('k9') && CURMAP === 'kadikoy'), so the k9 win line no longer announces
       the chapter itself. Please also (a) show the objective text K3CARD.endObj instead of game.js:161's
       "calm more of its words, or try another district" once seen.k_sofra is set, and (b) optionally follow the cut
       with a chapter card like 'chapter2' using K3CARD.end (lead/h2/p/note), button "Tamam ▶" closes.
+      (S3: K3CARD.end is the İstanbul chapter's end card, chapters/istanbul.js; it's in the storybook, nothing opens it
+      in play yet. (a) endObj is not shown yet: after the ending the pill says the book's END_OBJ.)
    4. (done) The ferry's objective lines both ways are the ferry link's `hint` (world/links.js), set below.
    5. AMBIENT POOLS. AMB keeps its one-pair shape (current engine). K3AMB[id] = [{ tr, en, after?, time? }] holds 3–4
       rotating lines per NPC, some gated on progress (after: quest id) or time of day ('morning' | 'evening').
@@ -10193,8 +10345,7 @@ Object.assign(MYCHATS, {
   elif: ['Ask how many figs she sold today', 'Ask what she wants to be when she grows up', 'Tell her which fruit you like best'],
 });
 Object.assign(NPC_VOICE, { sukriye: 'Gacrux', davut: 'Orus', lena: 'Autonoe', ismail: 'Charon', elif: 'Despina' });
-Object.assign(MORNWHO, { road: 'sukriye' });
-Object.assign(MORNLINE, { sukriye: ['Günaydın{n}! Çay hazır, kuzum.', 'Good morning{n}! The tea’s ready, dear.'] });
+/* Şükriye's morning greeting on the road is in chapters/village.js (local.road) */
 
 /* ---------- lines the road engine (road.js) uses ---------- */
 const ROAD_TXT = {
@@ -10236,6 +10387,68 @@ STORY.push(
   const r0 = NPC.erol2.role; if (typeof r0 === 'string') swap(NPC.erol2, 'role', r0.replace('and drove you here himself', 'and took your bag to Limanlı in his dolmuş while you walked the coast road'));
   const x = NPCX.erol2; if (x && typeof x.knows === 'string') swap(x, 'knows', x.knows.replace('He drove you to Limanlı.', 'You walked the coast road to Limanlı; he took your bag in his dolmuş.'));
 }
+
+/* @@file chapters/village.js */
+/* Chapter 1 · Çamlıköy: the village, Nermin's house and the coast road (a transit area with its own morning greeter
+   and its own section of Nermin's book). The registry is chapters.js. */
+defineChapter({
+  id: 'village', n: 1, name: 'Çamlıköy', sub: 'village', lockedLabel: 'Lv 1+', unlock: () => true,
+  areas: ['village', 'nhouse', 'road'], hub: 'village',
+  quests: { prefix: ['q', 'rq'], finale: ['q7', 'q8'] },
+  greeter: 'ayse', morning: ['Günaydın{n}! Kahvaltı hazır, otur biraz.', 'Good morning{n}! Breakfast is ready — sit a moment.'],
+  trainer: { npc: 'desk', place: 'Nermin’s old house' },
+  restLine: ['Köy dinleniyor.', 'The village is resting'],
+  /* the muhtar wants to know you first (q7): 2 friends in the village, or 6 words you calmed (FGATE, loop.js) */
+  friendGate: { q7: { friends: 2, words: 6 } },
+  doneText: () => qDone('l6') ? 'Istanbul awaits — take the ferry' : 'Chapter complete — Limanlı is next',
+  cards: {
+    end: { lead: 'Chapter 1 complete', h2: 'Çamlıköy → Limanlı',
+      p: 'You talked your way out of the village. Next stop: <b>Limanlı</b>, a harbor town — jobs, a ferry, and a much faster crowd.',
+      note: () => qDone('q8') && !dolmusOk() ? 'Walk the coast road to Limanlı: it starts at the east end of the lane, past the beehives. Erol is taking your bag.' : 'Erol’s dolmuş is waiting at the bus stop — go find him when you’re ready. You can always ride back to visit.',
+      btn: 'Devam ▶' },
+  },
+  map: { en: 'a small Aegean village' }, book: { name: 'Çamlıköy' },
+  local: {
+    road: { greeter: 'sukriye', morning: ['Günaydın{n}! Çay hazır, kuzum.', 'Good morning{n}! The tea’s ready, dear.'], restLine: null,
+      book: { name: 'Sahil yolu' }, map: { tr: 'Sahil yolu', en: 'the coast road', open: () => areaTop() === 'road' || qDone('q8') } },
+  },
+});
+
+/* @@file chapters/liman.js */
+/* Chapter 2 · Limanlı: the harbor town. Its cards are the writers' data: LIM_CARDS.arrive (story_limanli.js) and the
+   hand-off card K3CARD (story_istanbul.js). The chapter ends in Kaptan Necati's beat (STORY 'necati', game4.js), which
+   opens the end card (finaleBy: 'story'). The registry is chapters.js. */
+defineChapter({
+  id: 'liman', n: 2, name: 'Limanlı', sub: 'harbor town', lockedLabel: 'after the village', unlock: () => qDone('q8'),
+  areas: ['liman'], hub: 'liman',
+  quests: { prefix: 'l', finale: 'l6', finaleBy: 'story' },
+  greeter: 'zeynep', morning: ['Günaydın{n}! İyi uyudun mu?', 'Good morning{n}! Did you sleep well?'],
+  trainer: { npc: 'nuri', place: 'Nuri Hoca’s kıraathane' },
+  /* l6 brings its own sgate; this is the fallback for a stones quest without one */
+  stonegate: ['Limanlı zor bir yer, kardeşim. Önce birkaç Ek taşı kazan.', 'Limanlı is a tough place, mate. Win a few Ek stones first.'],
+  doneText: () => qDone('l6') ? 'Istanbul awaits — take the ferry' : 'Chapter complete — Limanlı is next',
+  legacyArrived: 'arrived2', /* saves from before S3 kept the arrival card here */
+  cards: {
+    arrive: { plate: 'Chapter 2 · Limanlı', p: LIM_CARDS.arrive, btn: 'Hadi bakalım ▶' },
+    end: { lead: K3CARD.lead, h2: K3CARD.h2, p: K3CARD.p, note: K3CARD.note, btn: K3CARD.btn, btnEn: K3CARD.btnEn, act: 'g-travel', v: 'kadikoy', wide: 1 },
+  },
+  map: { en: 'a harbor town · after the village' }, book: { name: 'Limanlı' },
+});
+
+/* @@file chapters/istanbul.js */
+/* Chapter 3 · İstanbul: the districts (Kadıköy so far). Its end card is the writers' K3CARD.end (story_istanbul.js);
+   nothing opens it in play yet (the sofra beat leads to the book's ending), so for now it is a storybook state.
+   The registry is chapters.js. */
+defineChapter({
+  id: 'istanbul', n: 3, name: 'İstanbul', sub: 'districts', lockedLabel: 'after Limanlı', unlock: () => qDone('l6'),
+  areas: ['kadikoy'], hub: 'kadikoy',
+  quests: { prefix: 'k' },
+  greeter: 'selim', morning: ['Günaydın{n}! Hadi, bugün ne yapıyoruz?', 'Good morning{n}! So, what are we doing today?'],
+  trainer: { npc: 'selim', place: 'Selim Bey’s bench on the quay' },
+  doneText: () => `Kadıköy Level ${'I'.repeat(dtier('kadikoy'))} — calm more of its words, or try another district`,
+  cards: { end: { lead: K3CARD.end.lead, h2: K3CARD.end.h2, p: K3CARD.end.p, note: K3CARD.end.note, btn: 'Tamam ▶' } },
+  map: { en: 'the city · after Limanlı', act: 'g-imap' }, book: { name: 'Kadıköy' },
+});
 
 /* @@file story_engine.js */
 /* ================= story engine: makes the chapter files (story_*.js) live. Loaded after them.
@@ -10480,13 +10693,13 @@ function pageData(id) {
   return title && lines.length ? { id, by: p.by, title, lines } : null;
 }
 const giftIds = () => new Set(Object.values(MOMENTS).map(m => m && m.gift).filter(Boolean));
-const bkMap = id => { const q = QMAP[id]; return (q && q.map) || 'village'; };
-const BK_CH = ['village', 'liman', 'kadikoy'];
+/* a page's section of the book: its quest's area → the chapter's section (chapters.js bookParts: Çamlıköy, Sahil yolu, Limanlı, Kadıköy) */
+const bkMap = id => bookPartOf(areaOf(QMAP[id]));
 /* every readable page, in story order: quests first (in QUESTS order), then any extra page (moment gifts …) after its chapter */
 function pageIds() {
   const ids = QUESTS.map(q => q.id).filter(id => pageData(id));
   for (const id of Object.keys(PAGES)) if (!ids.includes(id) && pageData(id)) ids.push(id);
-  const chi = id => { const i = BK_CH.indexOf(bkMap(id)); return i < 0 ? 9 : i; };
+  const keys = bookParts().map(p => p.key), chi = id => { const i = keys.indexOf(bkMap(id)); return i < 0 ? 9 : i; };
   return ids.map((id, i) => [id, i]).sort((a, b) => chi(a[0]) - chi(b[0]) || a[1] - b[1]).map(x => x[0]);
 }
 const myPages = () => { const g = game(); return Array.isArray(g.pages) ? g.pages : (g.pages = []); };
@@ -10534,11 +10747,10 @@ function bkChapters() {
   for (const id of ids) { const m = bkMap(id); let c = chs.find(x => x.m === m); if (!c) chs.push(c = { m, ids: [] }); c.ids.push(id); }
   return chs;
 }
-const chName = m => (MAPS[m] && MAPS[m].name) || ({ village: 'Çamlıköy', liman: 'Limanlı', kadikoy: 'Kadıköy' })[m] || m;
 function openBook(opt) {
   const sh = $('#sheet'); if (sh) sh.hidden = true;
   syncPages();
-  const chs = bkChapters(), here = (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP;
+  const chs = bkChapters(), here = bookPartOf(areaTop());
   let ch = chs.findIndex(c => c.m === here); if (ch < 0) ch = 0;
   DLG = Object.assign({ kind: 'book', ch, qid: null }, opt || {});
   if (DLG.qid) { const i = chs.findIndex(c => c.ids.includes(DLG.qid)); if (i >= 0) DLG.ch = i; }
@@ -10560,7 +10772,7 @@ function dlgBook(D) {
   const foot = `<div class="bk-foot">${game().endSeen && (bkPair((LETTER2 || {}).pages && LETTER2.pages[0]) || epiList().length) ? `<button class="btn alt" data-act="g-bkend">Son mektup · The last letter</button>` : ''}<button class="bk-link" data-act="g-grammar">Dilbilgisi notları · Grammar notes</button></div>`;
   if (!c) return `${top('Sayfalar · Pages', 'g-bkback')}<div class="bk-paper"><p class="bk-empty"><b>Sayfalar hâlâ rüzgârda.</b><small>The pages are still out in the world. People who knew Nermin kept them.</small></p></div>${foot}`;
   return `${top(`${have.length}/${total} sayfa · pages`, 'g-bkback')}
-    <div class="bk-ch"><button class="btn alt" data-act="g-bkch" data-v="-1" aria-label="Previous chapter" ${D.ch > 0 ? '' : 'disabled'}>‹</button><b>Bölüm ${chs.indexOf(c) + 1} · ${esc(chName(c.m))}</b><button class="btn alt" data-act="g-bkch" data-v="1" aria-label="Next chapter" ${D.ch < chs.length - 1 ? '' : 'disabled'}>›</button></div>
+    <div class="bk-ch"><button class="btn alt" data-act="g-bkch" data-v="-1" aria-label="Previous chapter" ${D.ch > 0 ? '' : 'disabled'}>‹</button><b>Bölüm ${chs.indexOf(c) + 1} · ${esc(bookPartName(c.m))}</b><button class="btn alt" data-act="g-bkch" data-v="1" aria-label="Next chapter" ${D.ch < chs.length - 1 ? '' : 'disabled'}>›</button></div>
     <div class="bk-paper bk-list">${c.ids.map((id, i) => { const p = pageData(id); return own(id) ? `<button class="bk-row" data-act="g-bkpage" data-v="${esc(id)}"><span class="bk-n">${i + 1}</span><b>${esc(p.title[0])}</b><small>${esc(p.title[1])}</small></button>` : `<div class="bk-row un" aria-label="A page you haven’t found yet"><span class="bk-n">${i + 1}</span><b>?</b></div>`; }).join('')}</div>${foot}`;
 }
 function bkBack() {
@@ -10948,14 +11160,14 @@ GPOOL.road = ['yol', 'tepe', 'rüzgâr', 'keçi', 'zeytin'];
   SPOTS.push(...RS); RS.forEach(s => { if (s.k !== 'glow') MAPS.road.SOLID[s.y][s.x] = true; });
   ORBS.push({ w: 'sıla', x: 21, y: 16, m: 'road', hint: 'in the far corner of the cove on the coast road' }, { w: 'ufuk', x: 32, y: 3, m: 'road', hint: 'on top of the hill above the coast road' });
 }
-BK_CH.splice(1, 0, 'road'); /* the book: Çamlıköy, the coast road, Limanlı, Kadıköy */
+/* the road has its own section of Nermin's book and its own morning greeter: chapters/village.js (local.road) */
 
 /* ---- walking: the dolmuş is fast travel once you've walked into Limanlı (or reached it before the road existed) ---- */
-function dolmusOk() { const g = game(); return !!(g.walked || g.arrived2 || qDone('l1')); }
-/* walking into Limanlı for the first time (before its chapter card, liman:arrive in game3.js, sets arrived2) */
+function dolmusOk() { const g = game(); return !!(g.walked || chArrived('liman', g) || qDone('l1')); }
+/* walking into Limanlı for the first time (before its chapter card, chapter:arrive in chapters.js, sets g.arrived.liman) */
 hooks.on('travel:arrive', (to, how, from) => {
   const g = game(); if (to !== 'liman' || from !== 'road' || how !== 'walk' || g.walked) return;
-  g.walked = 1; g.walkOld = g.arrived2 ? 1 : 0; persistGame();
+  g.walked = 1; g.walkOld = chArrived('liman', g) ? 1 : 0; persistGame();
 }, { order: -10, id: 'road:walked' });
 /* where to go is routeTo() over the links (world.js): the dolmuş link is closed until you've walked, so the objective,
    the nazar hint and the exit arrow send you along the road */
@@ -11215,7 +11427,7 @@ function wordWhere(tr) {
   const src = ((game().words || {})[tr] || {}).src, q = typeof QMAP !== 'undefined' && QMAP[src];
   const enc = src === 'enc' && Object.keys(ENCW).find(id => ENCW[id] === tr);
   const who = q && NPC[q.npc] ? NPC[q.npc].name : enc && NPC[enc] ? NPC[enc].name : SRC_TR[src] || '';
-  return [chName(wordArea(tr)), who].filter(Boolean).join(' · ');
+  return [areaName(wordArea(tr)), who].filter(Boolean).join(' · ');
 }
 
 /* ---- the words you own, in the order that wants you: restless, then new, then by level ---- */
@@ -11269,7 +11481,7 @@ function wordsBody(D) {
   const L = wordsShown(D), per = wordsPer(D), items = more ? [...L, null] : L, pages = Math.max(1, Math.ceil(items.length / per));
   const p = Math.min(D.page, pages - 1), list = items.slice(p * per, p * per + per);
   const cap = pouchCap(), nw = D.demo ? 2 : pouchWords().length;
-  const step = `<div class="bg-area"><button class="btn alt" data-act="g-bag-area" data-v="-1" aria-label="Önceki bölge · Previous area" ${ai > 0 ? '' : 'disabled'}>‹</button><b>${D.area === 'all' ? 'Hepsi' : esc(chName(D.area))} · ${cnt.found} / ${cnt.total}</b><button class="btn alt" data-act="g-bag-area" data-v="1" aria-label="Sonraki bölge · Next area" ${ai < areas.length - 1 ? '' : 'disabled'}>›</button>${cap || D.demo ? `<span class="bg-new ${nw >= (cap || 5) ? 'full' : ''}" title="New words you haven’t practised yet take a slot">Yeni ${nw}/${cap || 5}</span>` : ''}</div>`;
+  const step = `<div class="bg-area"><button class="btn alt" data-act="g-bag-area" data-v="-1" aria-label="Önceki bölge · Previous area" ${ai > 0 ? '' : 'disabled'}>‹</button><b>${D.area === 'all' ? 'Hepsi' : esc(areaName(D.area))} · ${cnt.found} / ${cnt.total}</b><button class="btn alt" data-act="g-bag-area" data-v="1" aria-label="Sonraki bölge · Next area" ${ai < areas.length - 1 ? '' : 'disabled'}>›</button>${cap || D.demo ? `<span class="bg-new ${nw >= (cap || 5) ? 'full' : ''}" title="New words you haven’t practised yet take a slot">Yeni ${nw}/${cap || 5}</span>` : ''}</div>`;
   const tiles = list.map((x, i) => x ? wordTile(x, i) : `<button class="bg-t more" data-act="g-bag-more" data-i="${i}"><b>+${more} daha</b><span class="bg-lv">${more} more</span></button>`).join('');
   return { html: `${step}<div class="bg-grid" data-cols="${bagCols()}" style="--c:${bagCols()}">${tiles}</div>`, pages };
 }
@@ -11291,7 +11503,7 @@ function wordCard(D) {
       }).join('')}</div>`;
   const L = wordsShown(D), i = L.findIndex(y => y.tr === tr);
   const html = `<div class="bg-wc r${w.r || 1}"><div class="bg-wtop"><b class="bg-w">${esc(tr)}</b>${spk(tr)}</div>
-    <div class="bg-meta"><span>${esc(w.en)} <i class="bg-tag">${w.r === 3 ? 'EFSANEVİ' : w.r === 2 ? 'NADİR' : 'İSİM'}</i></span><span>${esc(D.demo ? chName(x.area) : wordWhere(tr))}</span></div>
+    <div class="bg-meta"><span>${esc(w.en)} <i class="bg-tag">${w.r === 3 ? 'EFSANEVİ' : w.r === 2 ? 'NADİR' : 'İSİM'}</i></span><span>${esc(D.demo ? areaName(x.area) : wordWhere(tr))}</span></div>
     <div class="bg-lvrow">${x.isNew ? '<b>Yeni</b>' : `<b>Lv ${x.lv}</b>`}<span class="bg-xp bg-xpl"><i style="width:${Math.round(100 * (x.isNew ? 0 : x.xp))}%"></i></span><span class="bg-due ${x.restless ? 'rs' : ''}" title="${esc(due[1])}">${esc(due[0])}<small class="bg-en">${esc(due[1])}</small></span></div></div>${body}`;
   const foot = `<div class="bg-pg"><button class="btn alt" data-act="g-bag-step" data-v="-1" aria-label="Önceki kelime · Previous word" ${i > 0 ? '' : 'disabled'}>‹</button><button class="btn alt" data-act="g-bag-step" data-v="1" aria-label="Sonraki kelime · Next word" ${i >= 0 && i < L.length - 1 ? '' : 'disabled'}>›</button></div>
     <button class="btn alt" data-act="g-bag-mn" ${SAMPLE || mn || D.card.mn ? '' : 'disabled'}>${D.card.mn ? 'Şekiller<span class="bg-dk"> · Forms</span>' : 'İpucu<span class="bg-dk"> · Memory trick</span>'}</button><button class="btn co" data-act="g-bag-train1" data-v="${esc(tr)}">Çalış ▶</button>`;
@@ -11360,8 +11572,8 @@ definePocket({
 definePocket({
   id: 'map', name: ['Harita', 'Map'], icon: () => mapIcon(18), order: 50,
   render: () => {
-    const here = hereArea(), A = [['village', 'Çamlıköy', 'a small Aegean village', true], ['road', 'Sahil yolu', 'the coast road', !!MAPS.road && (here === 'road' || qDone('q8'))], ['liman', 'Limanlı', 'a harbor town · after the village', qDone('q8')], ['kadikoy', 'İstanbul', 'the city · after Limanlı', qDone('l6')]].filter(a => MAPS[a[0]]);
-    const rows = A.map(([m, tr, en, open]) => [qDone('l6') && m === 'kadikoy' ? 'g-imap' : '', open ? (here === m ? pxIcon(SPARK_PX, '#c8352a', 14) : mapIcon(14)) : lockIcon(14), `${tr}${here === m ? ' · Buradasın' : ''}`, `${en}${open ? ` · ${areaCount(m).found}/${areaCount(m).total} kelime` : ' · kilitli · locked'}`]);
+    const here = hereArea(), A = mapRows().map(r => [r.area, r.tr, r.en, !!r.open(), r.act]); /* chapters.js */
+    const rows = A.map(([m, tr, en, open, act]) => [open && act ? act : '', open ? (here === m ? pxIcon(SPARK_PX, '#c8352a', 14) : mapIcon(14)) : lockIcon(14), `${tr}${here === m ? ' · Buradasın' : ''}`, `${en}${open ? ` · ${areaCount(m).found}/${areaCount(m).total} kelime` : ' · kilitli · locked'}`]);
     const ft = fastTargets(); /* fast travel (world.js): places you've been, over open links */
     if (ft.length) rows.push(['g-fast', mapIcon(14), 'Yolculuk · Travel', ft.map(t => MAPS[t.a].name).join(' · ')]);
     return { html: bagRows(rows), pages: 1 };
