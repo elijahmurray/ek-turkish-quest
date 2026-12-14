@@ -37,7 +37,13 @@ const tts = require('./tts')({ tryReserve, settle, ipOf });
 // Commit Railway is serving (shown in Ayarlar next to the build stamp), so it's clear what's live.
 const DEPLOY = (process.env.RAILWAY_GIT_COMMIT_SHA || '').slice(0, 7);
 const page = () => fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace('<head>', `<head><script>window.EK_PROXY="/api/sample"${tts.enabled ? ';window.EK_TTS="/api/tts"' : ''}${acc ? ';window.EK_ACCOUNTS=1' : ''}${DEPLOY ? `;window.EK_DEPLOY=${JSON.stringify(DEPLOY)}` : ''}</script>`);
+const STATIC = { '/og.png': ['og.png', 'image/png'], '/icon-192.png': ['icon-192.png', 'image/png'], '/icon-512.png': ['icon-512.png', 'image/png'], '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'], '/favicon.ico': ['icon-192.png', 'image/png'], '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'] };
+// absolute URLs for the share tags: link previews need https://host/og.png, so fill __ORIGIN__ from the request
+const originOf = req => { const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost').split(',')[0].trim().replace(/[^\w.:-]/g, ''); const proto = String(req.headers['x-forwarded-proto'] || (host.startsWith('localhost') ? 'http' : 'https')).split(',')[0].trim() === 'http' ? 'http' : 'https'; return proto + '://' + host; };
 const server = http.createServer(async (req, res) => {
+  // share card, icons and manifest (dist/public); everything else that isn't /api/ gets the game page
+  const pub = STATIC[req.url.split('?')[0]];
+  if (req.method === 'GET' && pub) { try { const b = fs.readFileSync(path.join(__dirname, '..', 'public', pub[0])); res.writeHead(200, { 'content-type': pub[1], 'cache-control': 'public, max-age=86400' }); return res.end(b); } catch (e) { res.writeHead(404); return res.end(); } }
   if (req.method === 'GET' && req.url === '/api/budget') {
     let b; try { b = acc ? await acc.budget() : (roll(), { day, spentUsd: +spent.toFixed(6), budgetUsd: BUDGET }); } catch (e) { res.writeHead(500); return res.end('{}'); }
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -71,7 +77,7 @@ const server = http.createServer(async (req, res) => {
     });
     return;
   }
-  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(page());
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(page().split("__ORIGIN__").join(originOf(req)));
 });
 const listen = () => server.listen(process.env.PORT || 3000);
 if (acc) acc.init().then(listen, e => { console.error('database setup failed:', e.message); process.exit(1); });

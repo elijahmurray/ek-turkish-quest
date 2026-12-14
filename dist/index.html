@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Ek Turkish trainer</title>
+<meta name="description" content="A cozy pixel-art village where you learn Turkish by talking to the people who live there. Free to play."><meta property="og:type" content="website"><meta property="og:site_name" content="Nazar"><meta property="og:title" content="Nazar · Learn Turkish by talking"><meta property="og:description" content="A cozy pixel-art village where you learn Turkish by talking to the people who live there. Free to play."><meta property="og:url" content="__ORIGIN__/"><meta property="og:image" content="__ORIGIN__/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Nazar: a pixel-art Turkish village with the evil-eye bead logo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Nazar · Learn Turkish by talking"><meta name="twitter:description" content="A cozy pixel-art village where you learn Turkish by talking. Free to play."><meta name="twitter:image" content="__ORIGIN__/og.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1222"><meta name="apple-mobile-web-app-title" content="Nazar"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Nazar · Türkçe konuşarak öğren</title>
 <meta name="claude:search" content="A Turkish speaking and conversation trainer. You explore a pixel-art Turkish village, level up a character and finish quests by talking to villagers in Turkish, role-play conversations with an AI partner, drill by listening, tapping and speaking instead of typing, follow a daily three-step path with XP and streaks, run a hands-free Pimsleur-style audio lesson, and look up plain-English grammar rules and a suffix-building lab. Mobile-first app in Iznik-tile blue, coral and turquoise. Like Duolingo, Pimsleur or Anki, but conversation-focused.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -840,7 +840,7 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
 #title.out{opacity:0;pointer-events:none}
 #title .tt-in{text-align:center;color:#fdf3dc;padding:24px;max-width:420px}
 #title .tt-nz svg{width:56px;height:56px;image-rendering:pixelated;animation:ttbob 2.4s ease-in-out infinite}
-#title .tt-logo{font-family:var(--px);font-size:88px;line-height:1;margin:8px 0 6px;color:#fdf3dc;text-shadow:0 5px 0 #c8442c,0 9px 0 rgba(0,0,0,.35);letter-spacing:.02em}
+#title .tt-logo{font-family:var(--px);font-size:clamp(64px,19vw,88px);line-height:1;margin:8px 0 6px;color:#fdf3dc;text-shadow:0 5px 0 #c8442c,0 9px 0 rgba(0,0,0,.35);letter-spacing:.02em}
 #title .tt-sub{margin:0 0 26px;font-size:16px;font-weight:800;color:#f3e2bd}#title .tt-sub small{display:block;font-size:14px;font-weight:500;color:#cdb892;margin-top:2px}
 #title .tt-go{min-width:200px;min-height:54px;font-size:20px;border:3px solid #5b3a24;box-shadow:0 4px 0 rgba(0,0,0,.45);background:#c8442c;color:#fff;animation:ttpulse 1.8s ease-in-out infinite}
 #title .tt-hint{margin:16px 0 0;font-size:14px;font-weight:800;color:#e0c896}#title .tt-hint small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8a7a62;margin-top:4px}
@@ -1745,7 +1745,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 
 </script>
 <script>
-const EK_BUILD = '2026-12-14 01:20 · cd7fca9*';
+const EK_BUILD = '2026-12-14 01:33 · eeebd22*';
 {
 const E = EK;
 const $ = s => document.querySelector(s);
@@ -5929,8 +5929,8 @@ const titleWanted = () => !TITLE_DONE && (!navigator.webdriver || /[?&]title\b/.
 function showTitle(next) {
   const wrap = $('#gwrap'); if (!wrap) { next(); return; }
   const g = game(), back = !!g.intro, el = document.createElement('div');
-  el.id = 'title'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Ek');
-  el.innerHTML = `<div class="tt-in"><div class="tt-nz">${NAZAR}</div><h1 class="tt-logo">Ek</h1>
+  el.id = 'title'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Nazar');
+  el.innerHTML = `<div class="tt-in"><div class="tt-nz">${NAZAR}</div><h1 class="tt-logo">Nazar</h1>
     <p class="tt-sub">Türkçe konuşarak öğren<small>Learn Turkish by talking</small></p>
     <button class="btn co tt-go" data-tt="go">${back ? 'Devam ▶' : 'Başla ▶'}</button>
     <p class="tt-hint">${back ? `${g.name ? esc(g.name) + ' · ' : ''}Lv ${level()}` : 'Hazır mısın? · Ready?'}<small>Enter</small></p></div>`;
@@ -6035,6 +6035,73 @@ function dlgPhr(D) {
     ${list.length ? `<ul class="phl">${list.map(tr => `<li><div><b>${esc(tr)}</b><small>${esc(phrEn(tr))}</small></div>${spk(tr.replace(/…/g, ''))}</li>`).join('')}</ul>` : '<p class="note">Villagers will teach you phrases — they land here. · Henüz yok.</p>'}
     ${pages > 1 ? `<div class="row end"><button class="btn" data-act="g-phrpg" data-v="-1" ${p ? '' : 'disabled'}>‹</button><span class="note">${p + 1} / ${pages}</span><button class="btn" data-act="g-phrpg" data-v="1" ${p < pages - 1 ? '' : 'disabled'}>›</button></div>` : ''}`;
 }
+
+/* ================= the return loop: morning greeting, pouch and review pacing, credits copy (see docs/AUDIT and journey audits) ================= */
+
+/* ================= story layer: the data shapes the chapter files (story_village.js, story_limanli.js,
+   story_istanbul.js) fill in, and the checker they run. Canon: docs/STORY_BIBLE.md. Engine reads these in game18/story code.
+
+   Chapter files may ALSO patch existing data in place when the shape is unchanged, e.g.
+     Object.assign(QMAP.q2, { give: [...], accept: [...], opts: [...], win: [...], learn: [...] });
+     Object.assign(NPC.mehmet, { role: '…', sub: '…' });   AMB.mehmet = [...];   MYCHATS.mehmet = [...];
+   Never redeclare a top-level name (everything lives in one block scope). Only touch your own chapter's ids.
+
+   New shapes (all keyed by quest id or NPC id):
+
+   PIECES[qid] = [ { tr, en, by: ['hasan', 'ayse'], hook: { hasan: [tr, en], ayse: [tr, en] } }, … ]
+     The lines the PLAYER will say in quest qid, taught one per visit. Only NPCs in `by` may teach a piece, each with a
+     ≤8-word hook in their own voice that says why they're telling you ("Ben balıkçıyım. Sen? Şöyle de:").
+     Never the NPC's own lines. Use tokens instead of ___ (see TOKENS).
+   TRADE[npcId] = [ { tr, en, hook: [tr, en] }, … ]
+     Words of the day from that NPC's own life/trade (Mehmet: taze, Tanesi on lira). Given when no piece fits them.
+   VLINES[npcId] = { busy: [tr, en], bye: [tr, en], gate: [tr, en], meet: [tr, en], point: [tr, en] }
+     Per-character versions of the shared lines: out of patience, goodbye, level gate, the first-talk greeting, and
+     "point": what they say to send you to whoever can help (may use {kim} = that person's name, {nerede} = where).
+   ENCPOOL[npcId] = [ { sit: 'English situation', line: [tr, en], opts: [right, wrong1, wrong2], gloss: 'English of right',
+                         tip: 'one-line tip', once: 1?, after: 'q3'? }, … ]   ≥4 moments; picked one per day, no repeats.
+     Distractors must be real formulas that are WRONG here (bible §7 formula canon).
+   NPCX[npcId] = { reg: 'sen' | 'siz' | 'siz→sen', knows: 'what they know about Nermin, one line' }   (goes into the AI prompt)
+
+   TOKENS (filled at render and before speech): {ad} {ad-bh} {nereden} {memleket} {abi} {oğlum} {mesleğim}; in VLINES.point
+   also {kim} {nerede}. Unknown gender: {abi}→canım, {oğlum}→evladım. No name: {ad} and the space/comma before it vanish. */
+const PIECES = {}, TRADE = {}, VLINES = {}, ENCPOOL = {}, NPCX = {};
+const STORY_TOKENS = ['ad', 'ad-bh', 'nereden', 'memleket', 'abi', 'oğlum', 'mesleğim', 'kim', 'nerede'];
+
+/* checker: storyCheck() → list of problems (empty = fine). Writers: run it in the browser via the test hook. */
+function storyCheck() {
+  const out = [], isPair = p => Array.isArray(p) && p.length >= 2 && typeof p[0] === 'string' && typeof p[1] === 'string' && p[0].trim() && p[1].trim();
+  const toks = s => [...String(s).matchAll(/\{([^}]+)\}/g)].map(m => m[1]);
+  const tokOk = (s, where) => { for (const t of toks(s)) if (!STORY_TOKENS.includes(t)) out.push(`${where}: unknown token {${t}}`); if (/___/.test(s)) out.push(`${where}: uses ___ (use a token)`); };
+  const npc = id => !!NPC[id];
+  for (const [qid, list] of Object.entries(PIECES)) {
+    if (!QMAP[qid]) out.push(`PIECES.${qid}: no such quest`);
+    (list || []).forEach((p, i) => {
+      const w = `PIECES.${qid}[${i}]`;
+      if (!p || typeof p.tr !== 'string' || typeof p.en !== 'string') { out.push(`${w}: needs tr and en`); return; }
+      tokOk(p.tr, w);
+      if (!Array.isArray(p.by) || !p.by.length) out.push(`${w}: needs by: [npc ids]`);
+      for (const id of p.by || []) { if (!npc(id)) out.push(`${w}: unknown NPC ${id}`); if (!p.hook || !isPair(p.hook[id])) out.push(`${w}: no hook for ${id}`); else tokOk(p.hook[id][0], `${w}.hook.${id}`); }
+      if (QMAP[qid] && QMAP[qid].npc && (p.by || []).includes(QMAP[qid].npc)) out.push(`${w}: ${QMAP[qid].npc} is who you say it TO — they can't teach it`);
+    });
+  }
+  for (const [id, list] of Object.entries(TRADE)) { if (!npc(id)) out.push(`TRADE.${id}: unknown NPC`); (list || []).forEach((t, i) => { if (!t || !t.tr || !t.en) out.push(`TRADE.${id}[${i}]: needs tr, en`); if (t && t.hook && !isPair(t.hook)) out.push(`TRADE.${id}[${i}]: hook must be [tr, en]`); }); }
+  for (const [id, v] of Object.entries(VLINES)) { if (!npc(id)) out.push(`VLINES.${id}: unknown NPC`); for (const [k, p] of Object.entries(v || {})) { if (!['busy', 'bye', 'gate', 'meet', 'point'].includes(k)) out.push(`VLINES.${id}.${k}: unknown key`); else if (!isPair(p)) out.push(`VLINES.${id}.${k}: must be [tr, en]`); else tokOk(p[0], `VLINES.${id}.${k}`); } }
+  for (const [id, list] of Object.entries(ENCPOOL)) {
+    if (!npc(id)) out.push(`ENCPOOL.${id}: unknown NPC`);
+    if ((list || []).length < 4) out.push(`ENCPOOL.${id}: needs ≥4 moments (has ${(list || []).length})`);
+    (list || []).forEach((m, i) => { const w = `ENCPOOL.${id}[${i}]`; if (!m || !m.sit || !isPair(m.line) || !Array.isArray(m.opts) || m.opts.length !== 3 || !m.gloss) out.push(`${w}: needs sit, line [tr,en], opts [right, wrong, wrong], gloss`); else { tokOk(m.line[0], w); if (new Set(m.opts).size !== 3) out.push(`${w}: duplicate options`); } if (m && m.after && !QMAP[m.after]) out.push(`${w}: after ${m.after} is not a quest`); });
+  }
+  for (const [id, x] of Object.entries(NPCX)) { if (!npc(id)) out.push(`NPCX.${id}: unknown NPC`); if (!x || !['sen', 'siz', 'siz→sen'].includes(x.reg)) out.push(`NPCX.${id}: reg must be sen | siz | siz→sen`); }
+  /* static lines in quests and NPCs: tokens only from the list, no stray slashes like "kızım/oğlum" */
+  for (const q of QUESTS) for (const k of ['give', 'accept', 'open', 'win']) { const v = q[k]; if (isPair(v)) { tokOk(v[0], `${q.id}.${k}`); if (/\w\/\w/.test(v[0])) out.push(`${q.id}.${k}: slash in a spoken line`); } }
+  return out;
+}
+
+/* chapter story layer — see story.js for shapes and docs/STORY_BIBLE.md for canon */
+
+/* chapter story layer — see story.js for shapes and docs/STORY_BIBLE.md for canon */
+
+/* chapter story layer — see story.js for shapes and docs/STORY_BIBLE.md for canon */
 
 /* ================= tap any Turkish word for English ================= */
 const FW = { ve: 'and', ama: 'but', fakat: 'but', veya: 'or', ya: 'or / well', bir: 'a, one', çok: 'very, a lot', bu: 'this', şu: 'that', o: 'he, she, it, that', ben: 'I', sen: 'you', biz: 'we', siz: 'you (plural/polite)', onlar: 'they',

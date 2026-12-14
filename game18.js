@@ -9,8 +9,8 @@ const titleWanted = () => !TITLE_DONE && (!navigator.webdriver || /[?&]title\b/.
 function showTitle(next) {
   const wrap = $('#gwrap'); if (!wrap) { next(); return; }
   const g = game(), back = !!g.intro, el = document.createElement('div');
-  el.id = 'title'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Ek');
-  el.innerHTML = `<div class="tt-in"><div class="tt-nz">${NAZAR}</div><h1 class="tt-logo">Ek</h1>
+  el.id = 'title'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Nazar');
+  el.innerHTML = `<div class="tt-in"><div class="tt-nz">${NAZAR}</div><h1 class="tt-logo">Nazar</h1>
     <p class="tt-sub">Türkçe konuşarak öğren<small>Learn Turkish by talking</small></p>
     <button class="btn co tt-go" data-tt="go">${back ? 'Devam ▶' : 'Başla ▶'}</button>
     <p class="tt-hint">${back ? `${g.name ? esc(g.name) + ' · ' : ''}Lv ${level()}` : 'Hazır mısın? · Ready?'}<small>Enter</small></p></div>`;
