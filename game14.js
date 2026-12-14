@@ -27,12 +27,16 @@ const SPK_PX = ['...#.....', '..##..#..', '####.#.#.', '####.#.#.', '####.#.#.',
 const MUTE_PX = ['...#.....', '..##.#.#.', '####..#..', '####.#.#.', '####.....', '..##.....', '...#.....'];
 const thumbUp = (s = 14) => pxIcon(THUMB_PX, '#2a7a4f', s);
 const thumbDown = (s = 14) => pxIcon(THUMB_PX, '#c8352a', s, true);
-const THUMBS = s => s === 3 ? thumbUp() + thumbUp() : s === 2 ? thumbUp() : s === 1 ? thumbDown() : '';
+/* a little seedling: "you're growing" — what a beginner sees instead of a thumbs-down (there is no thumbs-down) */
+const SPROUT_PX = ['.##...##.', '####.####', '.###.###.', '...#.#...', '....#....', '....#....', '...###...'];
+const sproutIcon = (s = 14) => pxIcon(SPROUT_PX, '#4f9a3a', s);
+const THUMBS = s => s === 3 ? thumbUp() + thumbUp() : s === 2 ? thumbUp() : s === 1 ? sproutIcon() : '';
+const SCORE_TIP = ['', 'Keep going — every try counts', 'Understood, with a small slip', 'Natural and correct'];
 /* one tidy line for what you said: your words (mistakes in red), and on the right a thumb and the XP it earned */
 function myBadge(me) {
   if (!me.score) return '';
-  const tip = ['', 'Hard to follow, or copied', 'Understood, with a slip', 'Natural and correct'][me.score];
-  return `<span class="mbadge" title="${tip}">${THUMBS(me.score)}${me.xp != null ? `<small>+${me.xp} XP${me.hinted ? ' · hint' : ''}</small>` : ''}</span>`;
+  const tip = me.copied ? 'Said from the ideas — try your own words next' : SCORE_TIP[me.score];
+  return `<span class="mbadge" title="${tip}">${me.copied ? '' : THUMBS(me.score)}${me.xp != null ? `<small>+${me.xp} XP${me.hinted ? ' · hint' : ''}</small>` : ''}</span>`;
 }
 /* patience (sabır): little hourglasses, not hearts, so they never get mixed up with friendship.
    It runs in the background and only shows once it has dropped; the very first drop gets a one-line note. */

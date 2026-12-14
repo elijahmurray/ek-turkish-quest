@@ -169,7 +169,7 @@ function npcMarker(id) {
 function learnPhrases(list) {
   const g = game(); let n = 0;
   for (const [tr, en] of list) { const id = 'p:' + hash(tr); if (addCustom(id, 'world', { kind: 'sent', tr, en, why: `Learned in ${MAPS[CURMAP].name}.` })) n++; if (!g.phr.includes(tr)) g.phr.push(tr); }
-  persistGame(); return n;
+  persistGame(); if (n) learnFx(list.slice(-n)); return n;
 }
 
 /* ---------- pixel art (cozy) ---------- */
@@ -545,7 +545,7 @@ function hud() {
   const h = $('#hud'); if (!h) return;
   const g = game(), L = level(), a = lvXP(L), b = lvXP(L + 1), pct = Math.round(100 * (g.xp - a) / (b - a)), o = objective(), st = steps().filter(x => x.done).length;
   h.innerHTML = `<div class="lv"><b>Lv ${L}</b><span class="xpw" title="Experience: ${g.xp - a} of ${b - a} XP to Lv ${L + 1}"><span class="xpl">XP</span><span class="xpb"><i style="width:${pct}%"></i></span></span><span class="en" title="Energy (${energy()}/${EMAX}): searching a spot or a wrong guess costs one glass of tea. Drink tea, eat, or nap to refill — it's full again every morning." aria-label="Energy ${energy()} of ${EMAX}">${[...Array(EMAX)].map((_, i) => teaGlass(i < energy())).join('')}</span></div>
-    <div class="hb"><button data-act="g-mute" class="mute" aria-label="${audioOn() ? 'Turn sound off' : 'Turn sound on'}" title="${audioOn() ? 'Sound on — click to mute' : 'Sound off — click to unmute'}">${pxIcon(audioOn() ? SPK_PX : MUTE_PX, '#5b3a24', 18)}</button>${pouchCap() ? `<button data-act="g-sozdex" class="${pouchFull() ? 'full' : ''}">Kese ${wildWords().length}/${pouchCap()}</button>` : ''}<button data-act="g-pmenu" aria-label="Menu">☰</button></div>`;
+    <div class="hb"><button data-act="g-mute" class="mute" aria-label="${audioOn() ? 'Turn sound off' : 'Turn sound on'}" title="${audioOn() ? 'Sound on — click to mute' : 'Sound off — click to unmute'}">${pxIcon(audioOn() ? SPK_PX : MUTE_PX, '#5b3a24', 18)}</button>${pouchCap() ? `<button data-act="g-sozdex" class="${pouchFull() ? 'full' : ''}">Kese ${wildWords().length}/${pouchCap()}</button>` : ''}<button data-act="g-pmenu" aria-label="Menu">☰${g.newPhr ? `<i class="newb">+${Math.min(99, g.newPhr)}</i>` : ''}</button></div>`;
   const q = $('#gq'); if (q) { q.textContent = o.text; q.classList.toggle('gated', !!o.gated); q.hidden = true; }
   hintBtn();
 }
@@ -637,7 +637,7 @@ function dlgRender() {
     body = `<div class="chap"><p class="lead">Chapter 1 complete</p><h2>Çamlıköy → Limanlı</h2><p>You talked your way out of the village. Next stop: <b>Limanlı</b>, a harbor town — jobs, a ferry, and a much faster crowd.</p>
       <div class="journey">${journey()}</div><p class="note">Erol’s dolmuş is waiting at the bus stop — go find him when you’re ready. You can always ride back to visit.</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div></div>`;
   }
-  if (!body) body = dlgMeet(D) || dlgTeach(D) || dlgBye(D) || dlgCatTrust(D) || dlgTrain(D) || dlgDesk(D) || dlgDoor(D) || dlgWho(D) || dlgHint(D) || dlg2(D) || '';
+  if (!body) body = dlgMeet(D) || dlgPhr(D) || dlgTeach(D) || dlgBye(D) || dlgCatTrust(D) || dlgTrain(D) || dlgDesk(D) || dlgDoor(D) || dlgWho(D) || dlgHint(D) || dlg2(D) || '';
   d.innerHTML = `<div class="dbox ${D.kind}">${body}</div>`; d.hidden = false; paintCats(); typeIn(d, D);
   if (D.enT) d.querySelectorAll('details.en').forEach(x => { x.open = true; });
   if (D.kind === 'quest' && SAMPLE) tip('talk');
@@ -691,7 +691,7 @@ Reply with JSON only: {"goal_met": ${q ? 'true or false' : 'false'}, "english": 
     const rp = v.reply || {};
     if (!last.fix) last.ok = str(v.praise) || 'Understood — that works.';
     last.score = Math.max(1, Math.min(3, Math.round(+v.score || (last.fix ? 2 : 3)))); if (last.fix && last.score > 2) last.score = 2; if (last.copied) last.score = 1; payTurn(last);
-    if (v.english === true || (last.score <= 1 && !last.copied)) { D.pat = (D.pat == null ? 3 : D.pat) - 1; last.lost = 1; sfx('flee'); g.tips = g.tips || {}; if (!g.tips.sabir) { g.tips.sabir = 1; D.patNote = 1; persistGame(); setTimeout(() => sfx('pop'), 450); } }
+    if (v.english === true || (last.score <= 1 && !last.copied && tier() > 0)) { /* a brand-new player trying in Turkish never loses patience for a clumsy line */ D.pat = (D.pat == null ? 3 : D.pat) - 1; last.lost = 1; sfx('flee'); g.tips = g.tips || {}; if (!g.tips.sabir) { g.tips.sabir = 1; D.patNote = 1; persistGame(); setTimeout(() => sfx('pop'), 450); } }
     const id1 = bumpRel(n.id, Math.max(-1, Math.min(2, Math.round(+v.mood || 0)))); if (id1) D.idiom = id1;
     if (str(v.remember)) relNote(n.id, str(v.remember));
     if (q && v.goal_met === true && v.english !== true) { D.grade = ['great', 'good', 'ok'].includes(v.grade) ? v.grade : 'good'; D.outcome = str(v.outcome); if (D.outcome) relNote(n.id, D.outcome); return questWin([str(rp.tr), str(rp.en)]); }
@@ -852,6 +852,8 @@ function gameAct(a, t) {
     case 'g-career': { const g2 = game(); g2.career = t.dataset.v; persistGame(); SPR.clear(); closeDlg(); toast(`You’re ${/^[aeiou]/i.test(CAREERS[g2.career].en) ? 'an' : 'a'} ${CAREERS[g2.career].en.toLowerCase()} now. Bol şans!`); break; }
     case 'g-catjoin': { const g2 = game(); g2.cat = 1; persistGame(); W.cat = null; const w = catchWord('kedi', 'cat'); DLG = w ? { kind: 'catch', w } : null; if (DLG) dlgRender(); else closeDlg(); break; }
     case 'g-sozdex': closeDlg(); openSozdex(); break;
+    case 'g-phr': DLG = { kind: 'phr', page: 0 }; dlgRender(); sfx('menu'); break;
+    case 'g-phrpg': DLG.page = Math.max(0, DLG.page + +t.dataset.v); dlgRender(); sfx('nav'); break;
     case 'g-stones': closeDlg(); openStones(); break;
     case 'g-trials': closeDlg(); openTrials(); break;
     case 'g-trial': $('#sheet') && ($('#sheet').hidden = true); startTrial(t.dataset.id); break;

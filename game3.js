@@ -388,7 +388,7 @@ function wdiff(a, b) {
   while (i < n && j < m) { if (la[i] && la[i] === lb[j]) { ka[i] = kb[j] = 1; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
   return { a: A.map((w, k) => ka[k] ? esc(w) : `<mark class="wx">${esc(w)}</mark>`).join(' '), b: B.map((w, k) => kb[k] ? esc(w) : `<mark class="wn">${esc(w)}</mark>`).join(' ') };
 }
-const starsHtml = (s, xp) => s ? `<i class="stars s${s}" title="${['', 'Hard to follow, or copied', 'Understood, with a slip', 'Natural and correct'][s]}">${THUMBS(s)}${xp != null ? `<b>${xp ? '+' + xp + ' XP' : 'hint · 0 XP'}</b>` : ''}</i>` : '';
+const starsHtml = (s, xp) => s ? `<i class="stars s${s}" title="${SCORE_TIP[s]}">${THUMBS(s)}${xp != null ? `<b>${xp ? '+' + xp + ' XP' : 'hint · 0 XP'}</b>` : ''}</i>` : '';
 function meLine(me) {
   const d = me.fix ? wdiff(me.tr, me.fix.better) : null;
   return `<div class="me1"><span>Sen</span><em>${d ? d.a : esc(me.tr)}</em>${myBadge(me)}</div>${me.fix ? `<div class="fix1"><span>✎</span><div><b class="trl">${d.b}</b>${me.fix.note ? `<small>${nt(me.fix.note)}</small>` : ''}</div>${spk(me.fix.better)}</div>` : me.ok ? `<div class="ok1">✓ ${esc(me.ok)}</div>` : ''}`;

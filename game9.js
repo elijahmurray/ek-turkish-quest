@@ -1,16 +1,20 @@
 /* ================= conversation rank: every reply you write earns 1–3 stars; the whole chat gets a letter ================= */
 const myScores = D => (D.msgs || []).filter(m => m.who === 'me' && m.score).map(m => m.score);
+/* lines you said from the reply ideas don't count against you: the rank is only about lines in your own words */
+const ownScores = D => (D.msgs || []).filter(m => m.who === 'me' && m.score && !m.copied).map(m => m.score);
 /* simple and readable: two thumbs up great, one up good, one down shaky, two down rough (pixel icons, never emoji) */
-const THUMB = { uu: ['👍👍', 'Great — like a local'], u: ['👍', 'Good'], d: ['👎', 'Shaky'], dd: ['👎👎', 'Rough — keep at it'] };
+/* never a thumbs-down: a beginner who's trying is doing it right. Low scores read as growth, echoed lines as a nudge. */
+const THUMB = { uu: ['Harika!', 'Like a local'], u: ['Güzel!', 'Good — they understood you'], grow: ['Gelişiyorsun', 'You’re getting there — every try counts'], echo: ['İlk adım', 'Next time, try one line in your own words — even one word counts'] };
 function talkRank(D) {
-  const s = myScores(D); if (!s.length) return '';
+  const s = ownScores(D); if (!s.length) return myScores(D).length ? 'echo' : '';
   const a = s.reduce((x, y) => x + y, 0) / s.length;
-  return a >= 2.7 ? 'uu' : a >= 2 ? 'u' : a >= 1.4 ? 'd' : 'dd';
+  return a >= 2.7 ? 'uu' : a >= 2 ? 'u' : 'grow';
 }
 const rankXP = D => ({ uu: 25, u: 10 })[talkRank(D)] || 0;
 function rankCard(D) {
   const r = talkRank(D); if (!r) return '';
-  return `<div class="rank r${r}"><b>${({ uu: thumbUp(22) + thumbUp(22), u: thumbUp(22), d: thumbDown(22), dd: thumbDown(22) + thumbDown(22) })[r]}</b><div><span>${THUMB[r][1]}</span><small>${myScores(D).length} repl${myScores(D).length > 1 ? 'ies' : 'y'}${rankXP(D) ? ` · +${rankXP(D)} XP bonus` : ''}</small></div></div>`;
+  const icon = ({ uu: thumbUp(22) + thumbUp(22), u: thumbUp(22), grow: sproutIcon(22), echo: sproutIcon(22) })[r], n = ownScores(D).length;
+  return `<div class="rank r${r}"><b>${icon}</b><div><span>${THUMB[r][0]} <small class="en">${THUMB[r][1]}</small></span><small>${n ? `${n} repl${n > 1 ? 'ies' : 'y'} in your own words` : ''}${rankXP(D) ? `${n ? ' · ' : ''}+${rankXP(D)} XP bonus` : ''}</small></div></div>`;
 }
 function byeChat() {
   const D = DLG; if (!D) return;

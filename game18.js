@@ -83,3 +83,35 @@ function voiceFor(who) {
   const n = who && NPC[who] ? NPC[who] : DLG && DLG.n; // the person you're talking to; narration and drills keep the default voice
   return n && NPC_VOICE[n.id] || undefined;
 }
+
+/* ---- the learn moment: whenever a phrase becomes yours, a chime, the phrase pops up and flies into the bag ---- */
+Object.assign(JINGLES, { learn: [[79, .05, 'triangle'], [84, .05, 'triangle'], [88, .05, 'triangle'], [91, .18, 'triangle']] });
+let LFX_Q = [], LFX_ON = false;
+function learnFx(list) {
+  const g = game(); g.newPhr = (g.newPhr || 0) + list.length; persistGame();
+  LFX_Q.push(...list.map(([tr, en]) => [String(tr), String(en || '')])); if (!LFX_ON) setTimeout(lfxNext, 450); // after the line that taught it
+  LFX_ON = true;
+}
+function lfxNext() {
+  const it = LFX_Q.shift(); if (!it) { LFX_ON = false; return; }
+  const more = LFX_Q.length; if (more > 1) { LFX_Q = []; } // a quest that hands out three phrases: show one card that says so
+  const el = document.createElement('div'); el.className = 'learnfx'; el.setAttribute('aria-live', 'polite');
+  el.innerHTML = `<p>YENİ · NEW</p><b>${esc(it[0])}</b>${it[1] ? `<small>${esc(it[1])}</small>` : ''}${more > 1 ? `<small>+${more} more in your bag</small>` : ''}`;
+  document.body.append(el); try { sfx('learn'); } catch (e) {}
+  requestAnimationFrame(() => el.classList.add('in'));
+  setTimeout(() => {
+    const b = $('#hud [data-act="g-pmenu"]'), r = b && b.getBoundingClientRect();
+    if (r && r.width) { el.style.left = (r.left + r.width / 2) + 'px'; el.style.top = (r.top + r.height / 2) + 'px'; }
+    el.classList.add('fly');
+    setTimeout(() => { el.remove(); hud(); const b2 = $('#hud [data-act="g-pmenu"]'); if (b2) { b2.classList.add('bump'); setTimeout(() => b2.classList.remove('bump'), 400); } lfxNext(); }, 560);
+  }, 1300);
+}
+/* Sözlerim: every phrase you've learned, newest first, with its English and a listen button; pages of 6, no scrolling */
+function phrEn(tr) { const c = S.cards['p:' + hash(tr)]; return (c && c.d && c.d.en) || ''; }
+function dlgPhr(D) {
+  if (D.kind !== 'phr') return '';
+  const all = [...(game().phr || [])].reverse(), per = 6, pages = Math.max(1, Math.ceil(all.length / per)), p = Math.min(D.page || 0, pages - 1), list = all.slice(p * per, p * per + per);
+  return `<div class="dh"><div class="plate">Sözlerim<small>${all.length} phrases · My phrases</small></div><button class="x" data-act="g-pmenu" aria-label="Back">×</button></div>
+    ${list.length ? `<ul class="phl">${list.map(tr => `<li><div><b>${esc(tr)}</b><small>${esc(phrEn(tr))}</small></div>${spk(tr.replace(/…/g, ''))}</li>`).join('')}</ul>` : '<p class="note">Villagers will teach you phrases — they land here. · Henüz yok.</p>'}
+    ${pages > 1 ? `<div class="row end"><button class="btn" data-act="g-phrpg" data-v="-1" ${p ? '' : 'disabled'}>‹</button><span class="note">${p + 1} / ${pages}</span><button class="btn" data-act="g-phrpg" data-v="1" ${p < pages - 1 ? '' : 'disabled'}>›</button></div>` : ''}`;
+}

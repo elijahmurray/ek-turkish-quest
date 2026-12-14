@@ -24,6 +24,23 @@ mark{background:none;color:var(--co);font-weight:700}
 .n,.fx code,.chip b{font-family:"IBM Plex Sans",Verdana,Tahoma,sans-serif;font-weight:700}
 .n{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* learn moment: the new phrase pops up, then flies into the bag; the bag shows +N until opened */
+.learnfx{position:fixed;z-index:60;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);opacity:0;background:var(--paper,#fdf3dc);border:3px solid var(--wood,#5b3a24);border-radius:10px;box-shadow:0 4px 0 var(--wood,#5b3a24);padding:8px 14px;text-align:center;pointer-events:none;transition:transform .28s cubic-bezier(.2,1.4,.4,1),opacity .2s,left .55s ease-in,top .55s ease-in;max-width:80vw}
+.learnfx.in{transform:translate(-50%,-50%) scale(1);opacity:1}
+.learnfx.fly{transform:translate(-50%,-50%) scale(.15);opacity:.2}
+.learnfx p{margin:0;font-family:var(--px);font-weight:700;font-size:12px;color:#4f9a3a;letter-spacing:1px}
+.learnfx b{display:block;font-size:18px;color:var(--ink2,#3a2414)}
+.learnfx small{display:block;font-size:13px;color:var(--mute2,#735a44)}
+#hud [data-act=g-pmenu]{position:relative}
+#hud .newb{position:absolute;top:-6px;right:-8px;background:#4f9a3a;color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:1;padding:3px 5px;border-radius:9px;border:2px solid #fff}
+#hud .bump{animation:bump .35s}
+@keyframes bump{40%{transform:scale(1.25)}}
+#dlg .phl{list-style:none;margin:6px 0;padding:0}
+#dlg .phl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #e3cfa6}
+#dlg .phl li div{flex:1}
+#dlg .phl b{display:block;font-size:16px}
+#dlg .phl small{color:var(--mute2,#735a44);font-size:13px}
+@media (prefers-reduced-motion:reduce){.learnfx{transition:opacity .2s}}
 </style>
 </head>
 <body>
@@ -1728,7 +1745,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 
 </script>
 <script>
-const EK_BUILD = '2026-12-14 01:14 · 1e696c0*';
+const EK_BUILD = '2026-12-14 01:20 · cd7fca9*';
 {
 const E = EK;
 const $ = s => document.querySelector(s);
@@ -2784,7 +2801,7 @@ function npcMarker(id) {
 function learnPhrases(list) {
   const g = game(); let n = 0;
   for (const [tr, en] of list) { const id = 'p:' + hash(tr); if (addCustom(id, 'world', { kind: 'sent', tr, en, why: `Learned in ${MAPS[CURMAP].name}.` })) n++; if (!g.phr.includes(tr)) g.phr.push(tr); }
-  persistGame(); return n;
+  persistGame(); if (n) learnFx(list.slice(-n)); return n;
 }
 
 /* ---------- pixel art (cozy) ---------- */
@@ -3160,7 +3177,7 @@ function hud() {
   const h = $('#hud'); if (!h) return;
   const g = game(), L = level(), a = lvXP(L), b = lvXP(L + 1), pct = Math.round(100 * (g.xp - a) / (b - a)), o = objective(), st = steps().filter(x => x.done).length;
   h.innerHTML = `<div class="lv"><b>Lv ${L}</b><span class="xpw" title="Experience: ${g.xp - a} of ${b - a} XP to Lv ${L + 1}"><span class="xpl">XP</span><span class="xpb"><i style="width:${pct}%"></i></span></span><span class="en" title="Energy (${energy()}/${EMAX}): searching a spot or a wrong guess costs one glass of tea. Drink tea, eat, or nap to refill — it's full again every morning." aria-label="Energy ${energy()} of ${EMAX}">${[...Array(EMAX)].map((_, i) => teaGlass(i < energy())).join('')}</span></div>
-    <div class="hb"><button data-act="g-mute" class="mute" aria-label="${audioOn() ? 'Turn sound off' : 'Turn sound on'}" title="${audioOn() ? 'Sound on — click to mute' : 'Sound off — click to unmute'}">${pxIcon(audioOn() ? SPK_PX : MUTE_PX, '#5b3a24', 18)}</button>${pouchCap() ? `<button data-act="g-sozdex" class="${pouchFull() ? 'full' : ''}">Kese ${wildWords().length}/${pouchCap()}</button>` : ''}<button data-act="g-pmenu" aria-label="Menu">☰</button></div>`;
+    <div class="hb"><button data-act="g-mute" class="mute" aria-label="${audioOn() ? 'Turn sound off' : 'Turn sound on'}" title="${audioOn() ? 'Sound on — click to mute' : 'Sound off — click to unmute'}">${pxIcon(audioOn() ? SPK_PX : MUTE_PX, '#5b3a24', 18)}</button>${pouchCap() ? `<button data-act="g-sozdex" class="${pouchFull() ? 'full' : ''}">Kese ${wildWords().length}/${pouchCap()}</button>` : ''}<button data-act="g-pmenu" aria-label="Menu">☰${g.newPhr ? `<i class="newb">+${Math.min(99, g.newPhr)}</i>` : ''}</button></div>`;
   const q = $('#gq'); if (q) { q.textContent = o.text; q.classList.toggle('gated', !!o.gated); q.hidden = true; }
   hintBtn();
 }
@@ -3252,7 +3269,7 @@ function dlgRender() {
     body = `<div class="chap"><p class="lead">Chapter 1 complete</p><h2>Çamlıköy → Limanlı</h2><p>You talked your way out of the village. Next stop: <b>Limanlı</b>, a harbor town — jobs, a ferry, and a much faster crowd.</p>
       <div class="journey">${journey()}</div><p class="note">Erol’s dolmuş is waiting at the bus stop — go find him when you’re ready. You can always ride back to visit.</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div></div>`;
   }
-  if (!body) body = dlgMeet(D) || dlgTeach(D) || dlgBye(D) || dlgCatTrust(D) || dlgTrain(D) || dlgDesk(D) || dlgDoor(D) || dlgWho(D) || dlgHint(D) || dlg2(D) || '';
+  if (!body) body = dlgMeet(D) || dlgPhr(D) || dlgTeach(D) || dlgBye(D) || dlgCatTrust(D) || dlgTrain(D) || dlgDesk(D) || dlgDoor(D) || dlgWho(D) || dlgHint(D) || dlg2(D) || '';
   d.innerHTML = `<div class="dbox ${D.kind}">${body}</div>`; d.hidden = false; paintCats(); typeIn(d, D);
   if (D.enT) d.querySelectorAll('details.en').forEach(x => { x.open = true; });
   if (D.kind === 'quest' && SAMPLE) tip('talk');
@@ -3306,7 +3323,7 @@ Reply with JSON only: {"goal_met": ${q ? 'true or false' : 'false'}, "english": 
     const rp = v.reply || {};
     if (!last.fix) last.ok = str(v.praise) || 'Understood — that works.';
     last.score = Math.max(1, Math.min(3, Math.round(+v.score || (last.fix ? 2 : 3)))); if (last.fix && last.score > 2) last.score = 2; if (last.copied) last.score = 1; payTurn(last);
-    if (v.english === true || (last.score <= 1 && !last.copied && tier() > 0)) { // a brand-new player trying in Turkish never loses patience for a clumsy line D.pat = (D.pat == null ? 3 : D.pat) - 1; last.lost = 1; sfx('flee'); g.tips = g.tips || {}; if (!g.tips.sabir) { g.tips.sabir = 1; D.patNote = 1; persistGame(); setTimeout(() => sfx('pop'), 450); } }
+    if (v.english === true || (last.score <= 1 && !last.copied && tier() > 0)) { /* a brand-new player trying in Turkish never loses patience for a clumsy line */ D.pat = (D.pat == null ? 3 : D.pat) - 1; last.lost = 1; sfx('flee'); g.tips = g.tips || {}; if (!g.tips.sabir) { g.tips.sabir = 1; D.patNote = 1; persistGame(); setTimeout(() => sfx('pop'), 450); } }
     const id1 = bumpRel(n.id, Math.max(-1, Math.min(2, Math.round(+v.mood || 0)))); if (id1) D.idiom = id1;
     if (str(v.remember)) relNote(n.id, str(v.remember));
     if (q && v.goal_met === true && v.english !== true) { D.grade = ['great', 'good', 'ok'].includes(v.grade) ? v.grade : 'good'; D.outcome = str(v.outcome); if (D.outcome) relNote(n.id, D.outcome); return questWin([str(rp.tr), str(rp.en)]); }
@@ -3467,6 +3484,8 @@ function gameAct(a, t) {
     case 'g-career': { const g2 = game(); g2.career = t.dataset.v; persistGame(); SPR.clear(); closeDlg(); toast(`You’re ${/^[aeiou]/i.test(CAREERS[g2.career].en) ? 'an' : 'a'} ${CAREERS[g2.career].en.toLowerCase()} now. Bol şans!`); break; }
     case 'g-catjoin': { const g2 = game(); g2.cat = 1; persistGame(); W.cat = null; const w = catchWord('kedi', 'cat'); DLG = w ? { kind: 'catch', w } : null; if (DLG) dlgRender(); else closeDlg(); break; }
     case 'g-sozdex': closeDlg(); openSozdex(); break;
+    case 'g-phr': DLG = { kind: 'phr', page: 0 }; dlgRender(); sfx('menu'); break;
+    case 'g-phrpg': DLG.page = Math.max(0, DLG.page + +t.dataset.v); dlgRender(); sfx('nav'); break;
     case 'g-stones': closeDlg(); openStones(); break;
     case 'g-trials': closeDlg(); openTrials(); break;
     case 'g-trial': $('#sheet') && ($('#sheet').hidden = true); startTrial(t.dataset.id); break;
@@ -4476,6 +4495,7 @@ function trainDone() { const t = SES.opt.train || (SES.ids || []).filter(id => i
 function dlgPMenu() {
   const g = game(), tiles = [
     ['g-sozdex', 'Kese', `${wildWords().length}/${pouchCap()} wild or restless · ${Object.keys(g.words || {}).length} found`],
+    ['g-phr', 'Sözlerim', `${(g.phr || []).length} phrases you’ve learned`],
     ['g-book', 'Nermin’in Kitabı', 'Grammar, chapter by chapter'],
     ['g-stones', 'Ek Taşları', `${runeCount()} stones`],
     ['g-bag', 'Günlük', 'Quests, people, level'],
@@ -4484,6 +4504,7 @@ function dlgPMenu() {
     ['g-music', 'Müzik', S.settings.music === 0 ? 'Off · press N' : 'On · press N'],
     ['g-settings', 'Ayarlar', 'Settings & backup'],
   ];
+  if (g.newPhr) { g.newPhr = 0; persistGame(); setTimeout(hud, 0); } // opening the bag clears the +N badge
   return `<div class="dh"><div class="plate">Çanta<small>Lv ${level()} · ${energy()}/${EMAX} energy</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div><div class="pm">${tiles.map(([a, t, s]) => `<button data-act="${a}"><b>${esc(t)}</b><small>${esc(s)}</small></button>`).join('')}</div>`;
 }
 function bookHtml() { const all = myWords().length, n = myWords().filter(w => caught(w.tr)).length; return `<h3 class="bh">Nermin’s Book of Words</h3><div class="pcard" style="padding:12px 14px"><b>${n} of ${all} words restored</b><span class="xpb lvlb"><i style="width:${Math.round(100 * n / all)}%"></i></span></div>`; }
@@ -5981,6 +6002,38 @@ function voiceFor(who) {
   if (who === 'me') { const g = game(); return g.gender === 'm' ? 'Iapetus' : g.gender === 'f' ? 'Leda' : undefined; }
   const n = who && NPC[who] ? NPC[who] : DLG && DLG.n; // the person you're talking to; narration and drills keep the default voice
   return n && NPC_VOICE[n.id] || undefined;
+}
+
+/* ---- the learn moment: whenever a phrase becomes yours, a chime, the phrase pops up and flies into the bag ---- */
+Object.assign(JINGLES, { learn: [[79, .05, 'triangle'], [84, .05, 'triangle'], [88, .05, 'triangle'], [91, .18, 'triangle']] });
+let LFX_Q = [], LFX_ON = false;
+function learnFx(list) {
+  const g = game(); g.newPhr = (g.newPhr || 0) + list.length; persistGame();
+  LFX_Q.push(...list.map(([tr, en]) => [String(tr), String(en || '')])); if (!LFX_ON) setTimeout(lfxNext, 450); // after the line that taught it
+  LFX_ON = true;
+}
+function lfxNext() {
+  const it = LFX_Q.shift(); if (!it) { LFX_ON = false; return; }
+  const more = LFX_Q.length; if (more > 1) { LFX_Q = []; } // a quest that hands out three phrases: show one card that says so
+  const el = document.createElement('div'); el.className = 'learnfx'; el.setAttribute('aria-live', 'polite');
+  el.innerHTML = `<p>YENİ · NEW</p><b>${esc(it[0])}</b>${it[1] ? `<small>${esc(it[1])}</small>` : ''}${more > 1 ? `<small>+${more} more in your bag</small>` : ''}`;
+  document.body.append(el); try { sfx('learn'); } catch (e) {}
+  requestAnimationFrame(() => el.classList.add('in'));
+  setTimeout(() => {
+    const b = $('#hud [data-act="g-pmenu"]'), r = b && b.getBoundingClientRect();
+    if (r && r.width) { el.style.left = (r.left + r.width / 2) + 'px'; el.style.top = (r.top + r.height / 2) + 'px'; }
+    el.classList.add('fly');
+    setTimeout(() => { el.remove(); hud(); const b2 = $('#hud [data-act="g-pmenu"]'); if (b2) { b2.classList.add('bump'); setTimeout(() => b2.classList.remove('bump'), 400); } lfxNext(); }, 560);
+  }, 1300);
+}
+/* Sözlerim: every phrase you've learned, newest first, with its English and a listen button; pages of 6, no scrolling */
+function phrEn(tr) { const c = S.cards['p:' + hash(tr)]; return (c && c.d && c.d.en) || ''; }
+function dlgPhr(D) {
+  if (D.kind !== 'phr') return '';
+  const all = [...(game().phr || [])].reverse(), per = 6, pages = Math.max(1, Math.ceil(all.length / per)), p = Math.min(D.page || 0, pages - 1), list = all.slice(p * per, p * per + per);
+  return `<div class="dh"><div class="plate">Sözlerim<small>${all.length} phrases · My phrases</small></div><button class="x" data-act="g-pmenu" aria-label="Back">×</button></div>
+    ${list.length ? `<ul class="phl">${list.map(tr => `<li><div><b>${esc(tr)}</b><small>${esc(phrEn(tr))}</small></div>${spk(tr.replace(/…/g, ''))}</li>`).join('')}</ul>` : '<p class="note">Villagers will teach you phrases — they land here. · Henüz yok.</p>'}
+    ${pages > 1 ? `<div class="row end"><button class="btn" data-act="g-phrpg" data-v="-1" ${p ? '' : 'disabled'}>‹</button><span class="note">${p + 1} / ${pages}</span><button class="btn" data-act="g-phrpg" data-v="1" ${p < pages - 1 ? '' : 'disabled'}>›</button></div>` : ''}`;
 }
 
 /* ================= tap any Turkish word for English ================= */

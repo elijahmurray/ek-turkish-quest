@@ -24,6 +24,23 @@ mark{background:none;color:var(--co);font-weight:700}
 .n,.fx code,.chip b{font-family:"IBM Plex Sans",Verdana,Tahoma,sans-serif;font-weight:700}
 .n{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* learn moment: the new phrase pops up, then flies into the bag; the bag shows +N until opened */
+.learnfx{position:fixed;z-index:60;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);opacity:0;background:var(--paper,#fdf3dc);border:3px solid var(--wood,#5b3a24);border-radius:10px;box-shadow:0 4px 0 var(--wood,#5b3a24);padding:8px 14px;text-align:center;pointer-events:none;transition:transform .28s cubic-bezier(.2,1.4,.4,1),opacity .2s,left .55s ease-in,top .55s ease-in;max-width:80vw}
+.learnfx.in{transform:translate(-50%,-50%) scale(1);opacity:1}
+.learnfx.fly{transform:translate(-50%,-50%) scale(.15);opacity:.2}
+.learnfx p{margin:0;font-family:var(--px);font-weight:700;font-size:12px;color:#4f9a3a;letter-spacing:1px}
+.learnfx b{display:block;font-size:18px;color:var(--ink2,#3a2414)}
+.learnfx small{display:block;font-size:13px;color:var(--mute2,#735a44)}
+#hud [data-act=g-pmenu]{position:relative}
+#hud .newb{position:absolute;top:-6px;right:-8px;background:#4f9a3a;color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:1;padding:3px 5px;border-radius:9px;border:2px solid #fff}
+#hud .bump{animation:bump .35s}
+@keyframes bump{40%{transform:scale(1.25)}}
+#dlg .phl{list-style:none;margin:6px 0;padding:0}
+#dlg .phl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #e3cfa6}
+#dlg .phl li div{flex:1}
+#dlg .phl b{display:block;font-size:16px}
+#dlg .phl small{color:var(--mute2,#735a44);font-size:13px}
+@media (prefers-reduced-motion:reduce){.learnfx{transition:opacity .2s}}
 </style>
 </head>
 <body>
@@ -614,7 +631,7 @@ body.inworld #sheet .sh .xpb,body.inworld #sheet .sh [class*=bar]{background:#ef
 .stars{display:inline-flex;align-items:center;gap:6px;font-size:14px;letter-spacing:0}.stars b{font-family:Figtree,system-ui,sans-serif;font-size:11px;font-weight:800;color:#2a8f7a}
 .stars.s1 b{color:var(--mute2)}
 .rank>b{font-size:24px;width:auto;min-width:52px;padding:0 8px}
-.ruu>b{background:#ffd84a}.ru>b{background:#bfe3a8}.rd>b{background:#efe2cf}.rdd>b{background:#efe2cf}
+.ruu>b{background:#ffd84a}.ru>b{background:#bfe3a8}.rd>b{background:#efe2cf}.rdd>b{background:#efe2cf}.rgrow>b,.recho>b{background:#dcefc9}.rank span small.en{display:block;font-family:var(--ui,inherit);font-weight:600}
 /* wild words */
 .wcard.hide .blk{display:flex;gap:7px;justify-content:center;align-items:flex-end;height:38px}.wcard.hide .blk i{display:block;width:20px;height:4px;background:var(--wood);border-radius:2px}.wcard.hide .blk i.sp{background:none;width:10px}
 .wcard .cwe{display:block;text-align:center;font-size:15px;color:var(--mute2);margin-top:-2px}

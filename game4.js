@@ -197,6 +197,7 @@ function trainDone() { const t = SES.opt.train || (SES.ids || []).filter(id => i
 function dlgPMenu() {
   const g = game(), tiles = [
     ['g-sozdex', 'Kese', `${wildWords().length}/${pouchCap()} wild or restless · ${Object.keys(g.words || {}).length} found`],
+    ['g-phr', 'Sözlerim', `${(g.phr || []).length} phrases you’ve learned`],
     ['g-book', 'Nermin’in Kitabı', 'Grammar, chapter by chapter'],
     ['g-stones', 'Ek Taşları', `${runeCount()} stones`],
     ['g-bag', 'Günlük', 'Quests, people, level'],
@@ -205,6 +206,7 @@ function dlgPMenu() {
     ['g-music', 'Müzik', S.settings.music === 0 ? 'Off · press N' : 'On · press N'],
     ['g-settings', 'Ayarlar', 'Settings & backup'],
   ];
+  if (g.newPhr) { g.newPhr = 0; persistGame(); setTimeout(hud, 0); } // opening the bag clears the +N badge
   return `<div class="dh"><div class="plate">Çanta<small>Lv ${level()} · ${energy()}/${EMAX} energy</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div><div class="pm">${tiles.map(([a, t, s]) => `<button data-act="${a}"><b>${esc(t)}</b><small>${esc(s)}</small></button>`).join('')}</div>`;
 }
 function bookHtml() { const all = myWords().length, n = myWords().filter(w => caught(w.tr)).length; return `<h3 class="bh">Nermin’s Book of Words</h3><div class="pcard" style="padding:12px 14px"><b>${n} of ${all} words restored</b><span class="xpb lvlb"><i style="width:${Math.round(100 * n / all)}%"></i></span></div>`; }
