@@ -881,6 +881,7 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
 .boot .bootc .btn small{font-weight:500;color:#8a6e55;margin-left:4px}
 </style>
 <script>
+/* @@file shim.js */
 /* Standalone runtime: stands in for the Claude artifact runtime outside claude.ai.
    AI calls go straight from the browser to the Anthropic API with the player's own key,
    or to a proxy URL if one is configured. Saves stay in this browser. */
@@ -949,6 +950,7 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
   });
 })();
 
+/* @@file tts-shim.js */
 /* Standalone neural voice: when the server offers /api/tts (it sets window.EK_TTS), give the game the same
    `tts` capability the Claude app provides — speak(text, {language, rate, voice}) and stop(). Any failure (offline,
    credits used up, autoplay blocked) rejects, and the game falls back to the browser's own voice. */
@@ -989,6 +991,7 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
   window.claude.use = async name => name === 'tts' ? tts : use(name);
 })();
 
+/* @@file account-shim.js */
 /* Standalone accounts: when the server has a database (it sets window.EK_ACCOUNTS), give the game the same
    `user` and `db` capabilities the Claude app provides, backed by /api/save, so app.js's cloud sync (initCloud,
    push/drain) saves to and loads from our server with no changes. The player is anonymous: an httpOnly cookie
@@ -1070,6 +1073,7 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
 
 </script>
 <script>
+/* @@file core.js */
 /* Ek core: Turkish morphology engine, curriculum and drill bank */
 const EK = (() => {
 const VOW = 'aeıioöuü', FRONT = 'eiöü', ROUND = 'oöuü', HARD = 'fstkçşhp';
@@ -1752,7 +1756,8 @@ if (typeof module !== 'undefined') module.exports = EK;
 
 </script>
 <script>
-const EK_BUILD = '2026-12-14 04:07 · 2dced85';
+const EK_BUILD = '2026-12-14 04:23 · f0c16be';
+/* @@file app.js */
 {
 const E = EK;
 const $ = s => document.querySelector(s);
@@ -2639,6 +2644,7 @@ function vMe() {
     <p class="note" style="margin:14px 0 0">Sürüm · Build ${esc(typeof EK_BUILD === 'string' ? EK_BUILD : 'dev')}${window.EK_DEPLOY ? ` · live ${esc(window.EK_DEPLOY)}` : ''}</p></div>`;
 }
 
+/* @@file game.js */
 /* ================= World: Çamlıköy (chapter 1) ================= */
 let MW = 22, MH = 28;
 let TER = [...Array(MH)].map(() => Array(MW).fill('g'));
@@ -3566,6 +3572,7 @@ function worldKey(e) {
   return worldKeys(e);
 }
 
+/* @@file game2.js */
 /* ================= v4: careers, words, Ek stones, Tarçın, boss ================= */
 const CAREERS = {
   ent: { t: 'Girişimci', en: 'Entrepreneur', blurb: 'Start a company and pitch investors in Istanbul.', goal: 'Pitch investors in Istanbul', look: { shirt: '#3b78d8', pack: '#e8833f' } },
@@ -3887,6 +3894,7 @@ function dlgSetup(D) {
 
 function seenList() { const g = game(), s = Object.keys(g.seenW || {}).filter(tr => !caught(tr) && WDX[tr]); return s.length ? `<p class="lead" style="margin:8px 0 4px">Seen — catch these next time</p><div class="wildl">${s.map(tr => `<span>${esc(tr)} <i>${esc(WDX[tr].en)}</i></span>`).join('')}</div>` : ''; }
 
+/* @@file game3.js */
 /* ================= Chapter 2: Limanlı ================= */
 const MAPS = { village: { TER, BLD, SOLID, NPCS, DECOR, name: 'Çamlıköy', desc: 'Çamlıköy, a small Aegean village', spawn: [17, 7] } };
 let CURMAP = 'village';
@@ -4315,6 +4323,7 @@ function openLog() {
   sheet(`<h2 style="font-size:24px">Conversation</h2><div class="logl">${D.msgs.map(m => m.who === 'npc' ? `<div class="lgn"><b>${esc(D.n.name)}</b><div class="row" style="flex-wrap:nowrap"><span class="trl" style="flex:1">${esc(m.tr)}</span>${spk(m.tr)}</div><small class="mute">${esc(m.en || '')}</small></div>` : `<div class="lgm"><b>Sen</b><span>${esc(m.tr)}</span>${m.fix ? `<small>✎ ${esc(m.fix.better)}</small>` : ''}</div>`).join('')}</div>`);
 }
 
+/* @@file game4.js */
 /* ================= v6: a real game — story, pouch, energy, wild words, no tabs ================= */
 /* ---- story ---- */
 const STORY = [
@@ -4570,6 +4579,7 @@ function chatTopic(id) {
 }
 const chatDone = id => { const g = game(); return !!(g.daily && g.daily.k === dkey() && g.daily.done.includes('chat:' + id)); };
 
+/* @@file game5.js */
 /* ================= Chapter 3: Istanbul — districts you choose, each with levels ================= */
 /* Themes follow what a learner needs most, in this order. */
 const DISTRICTS = [
@@ -4781,6 +4791,7 @@ function decor3(x, R, d, X, Y) {
   if (d.k === 'bunting') { const cols = ['#e0533a', '#f1c40f', '#2f9fd0', '#2fa05a', '#ffffff']; for (let k = 0; k < 20 * 16; k += 2) R(X + k, Y - 10 + Math.round(Math.sin(k / 26) * 3), 2, 1, '#5b3a24'); for (let k = 4, c = 0; k < 20 * 16; k += 10, c++) { const yy = Y - 9 + Math.round(Math.sin(k / 26) * 3); R(X + k, yy, 5, 2, cols[c % 5]); R(X + k + 1, yy + 2, 3, 2, cols[c % 5]); R(X + k + 2, yy + 4, 1, 1, cols[c % 5]); } }
 }
 
+/* @@file game6.js */
 /* ================= onboarding: a real opening, and tips the first time things happen ================= */
 const LETTER = [
   ['Sevgili torunum,', 'My dear grandchild,'],
@@ -4853,6 +4864,7 @@ function layoutTip() {
   wrap.classList.toggle('tipping', on);
 }
 
+/* @@file game7.js */
 /* ================= a bigger Çamlıköy: the east side — Nermin’s old house, the olive grove, the farm ================= */
 (function growVillage() {
   const V = MAPS.village, T = V.TER, S = V.SOLID, W0 = 22, W1 = 36;
@@ -4934,6 +4946,7 @@ function decor4(x, R, d, X, Y) {
   if (d.k === 'fence2') { for (let k = 0; k < 6 * 16; k += 6) R(X + k, Y + 4, 2, 10, '#c9a36a'); R(X, Y + 6, 5 * 16, 2, '#a07850'); R(X, Y + 11, 5 * 16, 2, '#a07850'); }
 }
 
+/* @@file game8.js */
 /* ================= keyboard: hold arrows/WASD to walk, Space/Enter to act, arrows + Enter in every dialog ================= */
 const KB = (() => { try { return matchMedia('(hover: hover) and (pointer: fine)').matches; } catch (e) { return false; } })();
 if (KB) Object.assign(TIPS, {
@@ -5091,6 +5104,7 @@ function navKey(e) {
 /* a dialog that pops up on its own (tall grass, a story beat) gets a highlighted default too */
 if (KB) { let qd = 0; new MutationObserver(() => { if (qd) return; qd = requestAnimationFrame(() => { qd = 0; if (DLG || sheetOpen()) autoFocus(); }); }).observe(document.body, { childList: true, subtree: true }); }
 
+/* @@file game9.js */
 /* ================= conversation rank: every reply you write earns 1–3 stars; the whole chat gets a letter ================= */
 const myScores = D => (D.msgs || []).filter(m => m.who === 'me' && m.score).map(m => m.score);
 /* lines you said from the reply ideas don't count against you: the rank is only about lines in your own words */
@@ -5124,6 +5138,7 @@ function dlgBye(D) {
   return `${dhead(D.n)}${(b => line(storyTok(b[0]), storyTok(b[1]), true))(vline(D.n, 'bye', ['Güle güle! Yine bekleriz.', 'Bye! Come again.']))}<div class="qdone"><p class="qd-t">Conversation</p>${rankCard(D)}<div class="qd-r">${D.rbonus ? `<span>+${D.rbonus} XP</span>` : ''}${open ? '<span>Quest still open — come back anytime</span>' : ''}</div></div><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`;
 }
 
+/* @@file game10.js */
 /* ================= less hand-holding: learn from the town, hidden goals, a shy cat, typed reactions ================= */
 /* what each villager can teach you for a quest — short pieces you can build your answer from */
 const TEACH = {
@@ -5280,6 +5295,7 @@ document.addEventListener('keydown', e => {
   const act = e.target.dataset.go; if (act === 'g-catsay') catSay(v); else typedReact(v);
 }, true);
 
+/* @@file game12.js */
 /* ================= chiptune: little sound effects and quiet 8-bit music, all made live with Web Audio ================= */
 const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
 let MUS = null;
@@ -5365,6 +5381,7 @@ function musicToggle() {
 ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { audio(); musicStart(); }, { once: false, passive: true }));
 document.addEventListener('keydown', e => { if (e.key === 'n' && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|TEXTAREA/.test(e.target.tagName) && VIEW === 'world') musicToggle(); });
 
+/* @@file game13.js */
 /* ================= training in the world: one card at a time, at Nermin's desk (or your town's teacher) ================= */
 NPC.desk = { id: 'desk', desk: 1, x: 27, y: 5, name: 'Nermin’s desk', sub: 'her old house', where: 'in Nermin’s old house — east along the lane, past the beehives' };
 function trainIds(max = 8) {
@@ -5603,6 +5620,7 @@ function nextCheck(id, calmed) {
   return `${calmed ? 'Tamed — it no longer counts as wild in your pouch. ' : ''}You’ll see it again in ${days} day${days > 1 ? 's' : ''}.`;
 }
 
+/* @@file game14.js */
 /* ================= pixel icons, a calmer chat line, the "how it's going" meter, a mute button ================= */
 function pxIcon(rows, color, size = 14, flip = false) {
   const h = rows.length, w = rows[0].length; let r = '';
@@ -5663,6 +5681,7 @@ const audioOn = () => !!S.settings.sfx || S.settings.music !== 0;
 /* every tap on a dialog button gets a tiny click (keyboard presses already make their own) */
 document.addEventListener('click', e => { if (e.detail > 0 && e.target.closest && e.target.closest('#dlg button, #sheet button, #hud button, #gnz') && !e.target.closest('.spk, [data-act=g-mute]')) sfx('select'); }, true);
 
+/* @@file game15.js */
 /* ================= inside Nermin's house: a small room you walk into, with her desk ================= */
 (function buildNermin() {
   const T = ['XXXXXXXXXXXX', 'XWWWWWWWWWWX', 'XWWWWWWWWWWX', 'Xkkkkkkkkkkx', 'Xkkkkkkkkkkx', 'Xkkkkkkkkkkx', 'Xkkkkkkkkkkx', 'Xkkkkkkkkkkx', 'XXXXXDXXXXXX'].map(r => [...r.replace(/x/g, 'X')]);
@@ -5723,6 +5742,7 @@ function mapExit(x, y) {
   return false;
 }
 
+/* @@file game16.js */
 /* ================= storybook: flip through every dialog and card type for QA (Ayarlar → UI storybook, or the ` key) ================= */
 const SBK_W = () => WDX.deniz || WORDS[0];
 function sbkTeach(n, who, tr, en, k, total) {
@@ -5809,6 +5829,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeStorybook(); }
 }, true);
 
+/* @@file game17.js */
 /* ================= battle mode: boss interviews get their own Pokémon-style screen and music ================= */
 /* the muhtar only asks what the village taught you: name and home (Ayşe), Nermin (Hasan), work (Ali), tea, the village and Istanbul (asking around) */
 const BOSS2 = [
@@ -5956,6 +5977,7 @@ function applyIdentity() {
 }
 applyIdentity();
 
+/* @@file game18.js */
 /* ================= onboarding v2: a title screen, then straight into the village.
    No setup screens. The first person you talk to asks who you are and how much Turkish you know
    (one small card), and your path (career) comes up after your first quest. ================= */
@@ -6075,6 +6097,7 @@ function dlgPhr(D) {
     ${pages > 1 ? `<div class="row end"><button class="btn" data-act="g-phrpg" data-v="-1" ${p ? '' : 'disabled'}>‹</button><span class="note">${p + 1} / ${pages}</span><button class="btn" data-act="g-phrpg" data-v="1" ${p < pages - 1 ? '' : 'disabled'}>›</button></div>` : ''}`;
 }
 
+/* @@file loop.js */
 /* ================= the return loop: morning greeting, pouch and review pacing, credits copy (see docs/AUDIT and journey audits) ================= */
 /* What lives here:
    - the morning card (kind 'morning'): the first world load of a new local day, for someone who has played before
@@ -6275,6 +6298,7 @@ function dlgMorning(D) {
   document.head.append(st);
 })();
 
+/* @@file feedback.js */
 /* ================= feedback: players tell the maker what's working and what isn't. One card, from the bag.
    Sends the text, an optional email, and a little context (build, map, quest, level, device) to POST /api/feedback.
    Only on the standalone server (window.EK_PROXY); the claude.ai artifact has nowhere to send it. ================= */
@@ -6318,6 +6342,7 @@ async function fbSend() {
 document.addEventListener('input', e => { if (e.target && (e.target.id === 'fbText' || e.target.id === 'fbMail')) { fbDraft(); const x = $('.fb-e'); if (x && DLG && DLG.err) { DLG.err = ''; x.remove(); } } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && DLG && DLG.kind === 'fb') { e.preventDefault(); fbSend(); } }, true);
 
+/* @@file story.js */
 /* ================= story layer: the data shapes the chapter files (story_village.js, story_limanli.js,
    story_istanbul.js) fill in, and the checker they run. Canon: docs/STORY_BIBLE.md. Engine reads these in game18/story code.
 
@@ -6377,6 +6402,7 @@ function storyCheck() {
   return out;
 }
 
+/* @@file story_village.js */
 /* chapter story layer — see story.js for shapes and docs/STORY_BIBLE.md for canon */
 /* ================= Chapter 1 · Çamlıköy (Writer 1) =================
    Everything here patches data in place (same shapes as the originals) or fills the new story.js shapes.
@@ -7063,6 +7089,7 @@ function storyCheck() {
   });
 })();
 
+/* @@file story_limanli.js */
 /* chapter story layer — see story.js for shapes and docs/STORY_BIBLE.md for canon */
 /* ================= Chapter 2 · Limanlı (Writer 2) =================
    Cast: erol2, zeynep, selin, nuri, cem, fatma, burak, necati. Quests l1–l6 (l5e/l5m/l5c), DAILY dly0–dly7.
@@ -7674,6 +7701,7 @@ const LIM_CARDS = {
   arrive: ['Gulls, ferry horns, fishmongers shouting prices. Things move faster here. From this harbor the ferry sails to Istanbul… if you can talk your way on.', 'First: a room at Zeynep’s pansiyon. Later, look for daily requests around town.'],
 };
 
+/* @@file story_istanbul.js */
 /* chapter story layer — see story.js for shapes and docs/STORY_BIBLE.md for canon */
 /* ================= Chapter 3 · İstanbul / Kadıköy (Writer 3) =================
    Cast: selim, gul, can, mert, nur, hatice, emre, kenan. Quests k1–k9. Chapter 3 is about SPEED, not new grammar:
@@ -8148,6 +8176,7 @@ Object.assign(RIDE, {
 });
 Object.assign(HOPTXT, { kadikoy: 'Take the ferry to Istanbul. Kaptan Necati is at the pier.', back: 'Take the ferry back. Kenan is at the pier.' });
 
+/* @@file story_pages.js */
 /* ================= Nermin's book: the pages, the say-it-yourself moments, quest reasons, the second letter, the epilogue.
    Canon: docs/STORY_BIBLE.md · craft: docs/STORY_DESIGN_RESEARCH.md. Engine that reads this: book.js. Tokens as in story.js.
 
@@ -8682,6 +8711,7 @@ CANON.push(
   'Never invent anything else about Nermin: no other relatives, no husband’s name, no new dates, places or memories.',
 );
 
+/* @@file story_road.js */
 /* chapter story layer — see story.js for shapes and docs/STORY_BIBLE.md for canon */
 /* ================= The coast road · Sahil yolu (between Çamlıköy and Limanlı) =================
    The walk from the village to the harbor town: A1–A2, warm, slow. Everything that is CONTENT lives here; the map,
@@ -9013,6 +9043,7 @@ STORY.push(
   const x = NPCX.erol2; if (x && typeof x.knows === 'string') swap(x, 'knows', x.knows.replace('He drove you to Limanlı.', 'You walked the coast road to Limanlı; he took your bag in his dolmuş.'));
 }
 
+/* @@file story_engine.js */
 /* ================= story engine: makes the chapter files (story_*.js) live. Loaded after them.
    - tokens ({ad} {abi} {oğlum} {nereden} …) filled into the data itself, refilled when name/gender/home/career change
    - teaching: only the people listed for a piece teach it, with their own hook line; nothing before a quest is offered;
@@ -9179,6 +9210,7 @@ dlgTeach = function (D) {
   };
 }
 
+/* @@file book.js */
 /* ================= Nermin's book engine: readable pages, page rewards, say-it-yourself moments, the ending, vouching gates, shared canon in prompts =================
    Reads the data in story_pages.js (PAGES, MOMENTS, QUEST_WHY, GATE_VOUCH, LETTER2, EPILOGUE, CANON). Every entry is optional:
    a missing or half-written entry is skipped, never an error.
@@ -9653,6 +9685,7 @@ new MutationObserver(() => { if (!KB || !DLG || DLG.kind !== 'moment' || DLG.til
   document.head.append(st);
 })();
 
+/* @@file road.js */
 /* ================= the coast road (Sahil yolu): a walkable route between Çamlıköy and Limanlı =================
    Content (people, quests, pages, lines) is in story_road.js; this is the engine side. Loaded after book.js, so every
    wrapper here sits on top of the final versions of objective / teachNext / openThing / paintStatic / drawSpots.
@@ -10051,6 +10084,7 @@ SBK.push(
   ['Road · nazar: walk to Limanlı', () => ({ kind: 'nhint', o: { text: 'Limanlı’ya yürü · Walk the coast road to Limanlı (east, past the beehives)', exit: [35, 7], walk: 1 } })],
 );
 
+/* @@file gloss.js */
 /* ================= tap any Turkish word for English ================= */
 const FW = { ve: 'and', ama: 'but', fakat: 'but', veya: 'or', ya: 'or / well', bir: 'a, one', çok: 'very, a lot', bu: 'this', şu: 'that', o: 'he, she, it, that', ben: 'I', sen: 'you', biz: 'we', siz: 'you (plural/polite)', onlar: 'they',
   de: 'too, also', da: 'too, also', mi: '(question)', mı: '(question)', mu: '(question)', mü: '(question)', ne: 'what', nasıl: 'how', neden: 'why', niye: 'why', nerede: 'where', nereye: 'where to', kim: 'who', kaç: 'how many', hangi: 'which',
@@ -10184,6 +10218,7 @@ document.addEventListener('click', e => {
 }, true);
 window.addEventListener('scroll', closeGloss, true);
 
+/* @@file app.js:888 */
 /* ---------------- events ---------------- */
 document.addEventListener('click', e => {
   const sp = e.target.closest('[data-say]'); if (sp) { say(sp.dataset.say, { lang: sp.dataset.lang, who: sp.closest('.opts') ? 'me' : undefined }); return; }
