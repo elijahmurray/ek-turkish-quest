@@ -56,8 +56,7 @@ function interact() {
   const p = W.pl; if (p.path.length) return;
   const [fx, fy] = FACEV[p.face] || [0, 1], tx = p.x + fx, ty = p.y + fy;
   const ro = roomObjAt(tx, ty); if (ro) { if (ro.k === 'desk') { openNpc(NPC.desk); return afterAct(); } showLook(ro.k, tx, ty); return; }
-  const c = game().cat && W.cat;
-  if (c && Math.round(c.x) === tx && Math.round(c.y) === ty) { DLG = { kind: 'cat' }; dlgRender(); say('Miyav?'); return afterAct(); }
+  if (hooks.first('poke', tx, ty, 'face')) return afterAct();
   const n = npcAt(tx, ty); if (n) { openNpc(n); return afterAct(); }
   if (glowHere(p)) return afterAct();
   const s = spotAt(tx, ty); if (s) { searchSpot(s); return afterAct(); }
@@ -67,7 +66,7 @@ function interact() {
   if (th) { showLook(th, tx, ty); return; }
   const near = NPCS.find(m => adj(m, p.x, p.y));
   if (near) { p.face = faceOf([near.x - p.x, near.y - p.y]); openNpc(near); return afterAct(); }
-  if (c && Math.abs(Math.round(c.x) - p.x) + Math.abs(Math.round(c.y) - p.y) === 1) { DLG = { kind: 'cat' }; dlgRender(); say('Miyav?'); return afterAct(); }
+  if (hooks.first('poke', p.x, p.y, 'near')) return afterAct();
 }
 
 /* dialogs, menus and pages: arrows move a highlight, Space/Enter picks, 1–9 picks an answer, Esc backs out */

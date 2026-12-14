@@ -1,13 +1,4 @@
-/* ================= onboarding: a real opening, and tips the first time things happen ================= */
-const LETTER = [
-  ['Sevgili torunum,', 'My dear grandchild,'],
-  ['Ben Çamlıköy’de doğdum. Orada bir kitap yazdım: Kelimeler Kitabı.', 'I was born in Çamlıköy. There I wrote a book: the Book of Words.'],
-  ['Bir gün büyük bir fırtına çıktı. Kitabın sayfaları uçtu, kelimeler her yere dağıldı.', 'One day a great storm came. The pages flew away, and the words scattered everywhere.'],
-  ['Sana nazar boncuğumu bırakıyorum. Kelimeleri bulmana yardım edecek.', 'I’m leaving you my nazar bead. It will help you find the words.'],
-  ['Çamlıköy’e git. Kelimelerimi bul.', 'Go to Çamlıköy. Find my words.'],
-  ['Seni seven babaannen, Nermin', 'With love, your grandmother, Nermin'],
-];
-const NAZAR = `<svg class="nazar" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1f4fa8"/><circle cx="20" cy="20" r="13.5" fill="#fff"/><circle cx="20" cy="20" r="9" fill="#7cc4ff"/><circle cx="20" cy="20" r="4.6" fill="#111"/><circle cx="16" cy="15" r="2.4" fill="#fff" opacity=".85"/></svg>`;
+/* ================= onboarding: a real opening, and tips the first time things happen (the letter and the logo: games/<id>/branding/) ================= */
 function dlgIntro(D) {
   const p = D.page || 0;
   if (p === 0) return `<div class="plate solo">Bir mektup · A letter</div><div class="letter"><div class="ll lh"><span>Türkçe</span><small>English</small></div>${LETTER.map(([tr, en], i) => `<div class="ll ${i === LETTER.length - 1 ? 'sig' : ''}"><span class="trl">${esc(tr)}</span><small>${esc(en)}</small></div>`).join('')}</div><div class="row end">${spk(LETTER.map(l => l[0]).join(' '))}<button class="btn co" data-act="g-ipage">Devam ▶</button></div>`;

@@ -19,12 +19,12 @@ function showTitle(next, opt) {
   const wrap = $('#gwrap'); if (!wrap) { next(); return; }
   const old = $('#title'); if (old) old.remove();
   const g = game(), back = opt.demo ? opt.demo === 'back' : !!g.intro, acct = opt.demo ? true : !!ACCT(), el = document.createElement('div');
-  el.id = 'title'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Nazar'); if (opt.demo) el.classList.add('demo');
+  el.id = 'title'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', BRAND.name); if (opt.demo) el.classList.add('demo');
   const T = { card: opt.card || '', err: opt.err ? codeErrText(opt.err) : '', input: opt.input || '', busy: 0, ok: 0, code: '', saved: opt.demo ? false : null };
   const home = () => {
     const p = back ? (opt.demo ? { name: 'Elif', lv: 4, words: 37, area: 'Limanlı', pct: 42 } : titleProgress()) : null;
-    return `<div class="tt-nz">${NAZAR}</div><h1 class="tt-logo">Nazar</h1>
-    <p class="tt-sub">Türkçe konuşarak öğren<small>Learn Turkish by talking</small></p>
+    return `<div class="tt-nz">${NAZAR}</div><h1 class="tt-logo">${esc(BRAND.name)}</h1>
+    <p class="tt-sub">${esc(BRAND.tagline[0])}<small>${esc(BRAND.tagline[1])}</small></p>
     ${back ? `<button class="btn co tt-go" data-tt="go">Continue ▶<small>Devam</small></button>
     <div class="tt-prog"><b>${p.name ? esc(p.name) + ' · ' : ''}Lv ${p.lv}</b><span>${p.words} word${p.words === 1 ? '' : 's'} · ${esc(p.area)} · ${p.pct}% of the story</span><i class="tt-bar"><i style="width:${Math.max(2, p.pct)}%"></i></i></div>`
       : `<button class="btn co tt-go" data-tt="go">Başla ▶<small>Start</small></button><p class="tt-hint">Hazır mısın? · Ready?</p>`}

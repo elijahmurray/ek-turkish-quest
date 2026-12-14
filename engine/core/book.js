@@ -80,7 +80,7 @@ function openBook(opt) {
 const bookTileSub = () => { const all = pageIds().length; return all ? `${myPages().filter(id => pageData(id)).length}/${all} sayfa · Nermin’s pages` : 'Nermin’s pages'; };
 function dlgBook(D) {
   const own = id => !!D.all || hasPage(id), chs = bkChapters(), have = pageIds().filter(own), total = pageIds().length;
-  const top = (sub, act) => `<div class="dh"><span class="bk-pt">${bookIcon(32)}</span><div class="plate">Nermin’in Kitabı<small>${sub}</small></div><button class="x" data-act="${act}" aria-label="Back">×</button></div>`;
+  const top = (sub, act) => `<div class="dh"><span class="bk-pt">${bookIcon(32)}</span><div class="plate">${esc(BRAND.book[0])}<small>${sub}</small></div><button class="x" data-act="${act}" aria-label="Back">×</button></div>`;
   if (D.qid && pageData(D.qid)) {
     const p = pageData(D.qid), k = have.indexOf(D.qid), keep = keeperOf(D.qid), last = D.back ? 'Devam ▶' : 'Sayfalar';
     return `${top(`Sayfa ${k + 1} / ${have.length} · Page`, 'g-bkback')}
@@ -118,7 +118,7 @@ function bookReward(D) {
 /* the journal sheet: the book instead of a word counter */
 function bookHtml() {
   const all = pageIds().length, n = pageIds().filter(hasPage).length;
-  return `<h3 class="bh">Nermin’in Kitabı</h3><div class="pcard" style="padding:12px 14px"><b>${n} / ${all} sayfa · pages</b><span class="xpb lvlb"><i style="width:${all ? Math.round(100 * n / all) : 0}%"></i></span><button class="btn alt sm" style="margin-top:8px" data-act="g-book">Kitabı aç · Open the book</button></div>`;
+  return `<h3 class="bh">${esc(BRAND.book[0])}</h3><div class="pcard" style="padding:12px 14px"><b>${n} / ${all} sayfa · pages</b><span class="xpb lvlb"><i style="width:${all ? Math.round(100 * n / all) : 0}%"></i></span><button class="btn alt sm" style="margin-top:8px" data-act="g-book">Kitabı aç · Open the book</button></div>`;
 }
 
 /* ---- why this quest: need / why you / what changes ---- */
@@ -248,8 +248,8 @@ function dlgEpi(D) {
     return `${dhead(n)}${i === 0 && bkPair(EPILOGUE.title) ? `<p class="bk-lead">${esc(bkPair(EPILOGUE.title)[0])} · ${esc(bkPair(EPILOGUE.title)[1])}</p>` : ''}${line(l[0], l[1], true)}<p class="bk-count">${i + 1} / ${L.length}</p><div class="row end"><button class="btn co" data-act="g-epi">Devam ▶</button></div>`;
   }
   const cl = EPILOGUE && bkPair(EPILOGUE.close);
-  if (i === L.length && cl) return `<div class="plate solo">${sparkIcon()} ${esc(bkPair(EPILOGUE.title) ? bkPair(EPILOGUE.title)[0] : 'Nermin’in Kitabı')}</div><div class="bk-paper bk-close"><b>${esc(cl[0])}</b>${spk(cl[0])}<small>${esc(cl[1])}</small></div><div class="row end"><button class="btn co" data-act="g-epi">Devam ▶</button></div>`;
-  return `<div class="plate solo">${sparkIcon()} Nermin’in Kitabı</div><div class="bk-paper bk-blank"><b>Kitabın boş sayfaları senin.</b><small>The blank pages are yours.</small><p>Herkesle konuşmaya devam et. Her sohbet yeni bir satır. <span>Keep talking to everyone. Every conversation is a new line.</span></p></div>
+  if (i === L.length && cl) return `<div class="plate solo">${sparkIcon()} ${esc(bkPair(EPILOGUE.title) ? bkPair(EPILOGUE.title)[0] : BRAND.book[0])}</div><div class="bk-paper bk-close"><b>${esc(cl[0])}</b>${spk(cl[0])}<small>${esc(cl[1])}</small></div><div class="row end"><button class="btn co" data-act="g-epi">Devam ▶</button></div>`;
+  return `<div class="plate solo">${sparkIcon()} ${esc(BRAND.book[0])}</div><div class="bk-paper bk-blank"><b>Kitabın boş sayfaları senin.</b><small>The blank pages are yours.</small><p>Herkesle konuşmaya devam et. Her sohbet yeni bir satır. <span>Keep talking to everyone. Every conversation is a new line.</span></p></div>
     <div class="row end"><button class="btn co" data-act="g-epiend">Tamam ▶</button></div>`;
 }
 function epiNext() {

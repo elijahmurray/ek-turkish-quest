@@ -219,7 +219,7 @@ definePocket({
   },
 });
 definePocket({
-  id: 'book', name: ['Nermin’in Kitabı', 'Nermin’s book'], icon: () => bookIcon(18), order: 30,
+  id: 'book', name: BRAND.book, icon: () => bookIcon(18), order: 30,
   render: () => ({ html: bagRows([['g-book', bookIcon(18), 'Kitabı aç', bookTileSub()]]), pages: 1 }),
 });
 definePocket({

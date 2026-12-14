@@ -85,22 +85,11 @@ function fgateHtml(D) {
     <div class="row"><button class="btn co" data-act="g-offtrain">Çalış · Train</button><button class="btn alt" data-act="g-close">Sonra · Later</button></div>`;
 }
 
-/* ---- the cat: where she'll be tomorrow (her spot is picked from the day, so we know it) ---- */
-function catSpot(dk) {
-  const V = MAPS.village, ok = CATSPOTS.filter(([x, y]) => x < (V.w || 22) && !V.SOLID[y][x] && 'gfp'.includes(V.TER[y][x]) && !V.NPCS.some(n => n.x === x && n.y === y));
-  return ok[hash(dk) % ok.length] || [6, 14];
-}
 /* genitive for a name: Mehmet Usta’nın, Ali’nin, Kemal’in, Yusuf’un */
 function trGen(name) {
   const w = name.split(' ').pop(), v = ((w.match(/[aeıioöuü]/gi) || ['e']).pop()).toLowerCase(), end = /[aeıioöuü]$/i.test(w);
   const s = { a: 'ın', ı: 'ın', e: 'in', i: 'in', o: 'un', u: 'un', ö: 'ün', ü: 'ün' }[v];
   return `${name}’${end ? 'n' : ''}${s}`;
-}
-function catTomorrow() {
-  if (game().cat) return '';
-  const d = new Date(); d.setDate(d.getDate() + 1);
-  const [x, y] = catSpot(dkey(d)), near = (MAPS.village.NPCS || []).filter(n => NPC[n.id]).sort((a, b) => (Math.abs(a.x - x) + Math.abs(a.y - y)) - (Math.abs(b.x - x) + Math.abs(b.y - y)))[0];
-  return near ? `<p class="note">Yarın ${esc(trGen(near.name))} yanında olur · Tomorrow she’ll be near ${esc(near.name)}.</p>` : '';
 }
 
 /* ---- the import: Duolingo meanings come in junky ("doll's, folks', houses", "(the/a) candidate") ---- */

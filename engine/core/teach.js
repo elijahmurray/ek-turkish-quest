@@ -1,4 +1,4 @@
-/* ================= less hand-holding: learn from the town, hidden goals, a shy cat, typed reactions ================= */
+/* ================= less hand-holding: learn from the town, hidden goals, typed reactions ================= */
 /* what each villager can teach you for a quest — short pieces you can build your answer from */
 const TEACH = {
   q1: [['Merhaba!', 'Hello!'], ['Benim adım ___.', 'My name is ___.'], ['___’dan geliyorum.', 'I’m from ___. (lit. “I come from”)']],
@@ -65,52 +65,16 @@ function notesFor(q, have = taughtOf(q)) {
 const showGoal = D => D.kind === 'quest' && (qStuck(D.q) || D.hint || (D.msgs || []).filter(m => m.who === 'me').length >= 2 || D.q.chat || D.q.daily);
 
 /* the quest pill only shows up when you’ve been wandering a while */
-let OBJK = '', IDLE = 0, PT = 0, CATD = '';
+let OBJK = '', IDLE = 0, PT = 0;
 function pillTick(dt) {
   if (!DLG) IDLE += dt;
   PT += dt; if (PT < 1) return; PT = 0;
   const o = objective(), k = (o.q && o.q.id) || o.text;
   if (k !== OBJK) { OBJK = k; IDLE = 0; hud(); }
   if (IDLE >= 75 && IDLE < 76.2) hud();
-  if (CATD !== dkey()) catPlace();
 }
 const pillOn = () => IDLE >= 75;
 
-/* Tarçın: a different spot each day, and she takes three days to trust you */
-const CATSPOTS = [[6, 14], [12, 20], [9, 9], [20, 16], [24, 8], [32, 16], [3, 19]];
-function catPlace() {
-  CATD = dkey(); if (game().cat) return;
-  const V = MAPS.village, ok = CATSPOTS.filter(([x, y]) => x < (V.w || 22) && !V.SOLID[y][x] && 'gfp'.includes(V.TER[y][x]) && !V.NPCS.some(n => n.x === x && n.y === y));
-  const [x, y] = ok[hash(CATD) % ok.length] || [6, 14]; CATHOME.x = x; CATHOME.y = y; CATNPC.x = x; CATNPC.y = y;
-}
-const CATSAY = [['Pisi pisi, gel!', 'Here kitty, come!'], ['Merhaba, güzel kedi!', 'Hello, pretty cat!'], ['Korkma, gel buraya.', 'Don’t be scared — come here.']];
-const CATBAD = [['Git buradan!', 'Go away!'], ['Bir çay, lütfen.', 'A tea, please.'], ['Ne kadar?', 'How much?']];
-/* winning the cat over; once she trusts you, her welcome card (game2.js) */
-dialog('catjoin', D => dlgCatTrust(D) || dlgCatJoin(D));
-function dlgCatTrust(D) {
-  if (D.kind !== 'catjoin') return '';
-  const g = game(), t = g.catT || 0; if (t >= 3 && !D.res) return '';
-  const head = `<div class="dh"><canvas class="pt cat" width="18" height="12" data-cat="1"></canvas><div><b>Kedi</b><small>a ginger street cat · trust ${[0, 1, 2].map(i => heartIcon(i < t)).join('')}</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>`;
-  if (D.res) return `${head}${D.res}<div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
-  if (g.catDay === dkey()) return `${head}${line('Uyuyor. Yarın gel.', 'She’s curled up asleep in the sun. Come back tomorrow.', true)}${catTomorrow()}<div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
-  const situ = ['A ginger cat watches you from a safe distance. Her tail twitches.', 'The ginger cat is back. She remembers you — and doesn’t run.', 'The cat trots over and sniffs your shoes.'][t];
-  const good = CATSAY[t], opts = D.order || (D.order = shuffle([good, CATBAD[t]]));
-  const typed = S.settings.typeReact && SAMPLE;
-  return `${head}<p class="story">${situ}</p><p class="lead">What do you say?</p>${typed ? typedBox(D, 'g-catsay') : `<div class="opts">${opts.map(o => `<button data-act="g-catsay" data-v="${esc(o[0])}"><b>${esc(o[0])}</b></button>`).join('')}</div>`}`;
-}
-async function catSay(text) {
-  const D = DLG, g = game(), t = g.catT || 0, good = CATSAY[t];
-  let ok = E.loose(text) === E.loose(good[0]);
-  if (!ok && S.settings.typeReact && SAMPLE) { D.busy = 1; dlgRender(); ok = (await judgeReply(`You meet a shy street cat and want her to come closer.`, '', good[0], text)).ok; D.busy = 0; }
-  else if (!ok && !CATBAD.some(b => E.loose(b[0]) === E.loose(text))) ok = E.sim ? E.sim(text, good[0]) > .7 : false;
-  g.catDay = dkey(); sfx(ok ? 'ok' : 'no');
-  if (ok) { g.catT = t + 1; say(good[0]); }
-  persistGame();
-  if (ok && g.catT >= 3) { DLG = { kind: 'catjoin' }; dlgRender(); say('Miyav!'); return; }
-  D.res = ok ? `${line('Sana yavaşça göz kırpıyor. Yarın gel!', `She blinks at you slowly — cat for “I like you” — then pads away. Trust ${g.catT}/3. Come back tomorrow.`, true)}${catTomorrow()}`
-    : `${line('Kaçtı! Yarın tekrar dene.', `She flattens her ears and bolts. “${good[0]}” would have worked better. Try again tomorrow.`, true)}${catTomorrow()}`;
-  dlgRender();
-}
 
 /* typed quick reactions (setting): say it your way, Claude judges whether it fits */
 function typedBox(D, act) {
@@ -149,5 +113,5 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target && e.target.id === 'gWi') { e.preventDefault(); wildType(e.target.value); return; }
   if (e.key !== 'Enter' || !e.target || e.target.id !== 'gRe') return;
   e.preventDefault(); const v = e.target.value.trim(); if (!v) return;
-  const act = e.target.dataset.go; if (act === 'g-catsay') catSay(v); else typedReact(v);
+  gameAct(e.target.dataset.go, e.target); /* g-retyped (typedReact) or an action, e.g. g-catsay (activities/cat.js) */
 }, true);

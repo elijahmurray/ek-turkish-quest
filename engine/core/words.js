@@ -1,29 +1,4 @@
-/* ================= v4: careers, words, Ek stones, Tarçın, boss ================= */
-const CAREERS = {
-  ent: { t: 'Girişimci', en: 'Entrepreneur', blurb: 'Start a company and pitch investors in Istanbul.', goal: 'Pitch investors in Istanbul', look: { shirt: '#3b78d8', pack: '#e8833f' } },
-  mus: { t: 'Müzisyen', en: 'Musician', blurb: 'Play your way from village weddings to a stage in Kadıköy.', goal: 'Play a concert in Kadıköy', look: { shirt: '#8e44ad', pack: '#9a6b42', hair: '#3a2418' } },
-  chef: { t: 'Aşçı', en: 'Chef', blurb: 'Learn the recipes and open your own meyhane in Istanbul.', goal: 'Open a meyhane in Karaköy', look: { shirt: '#f4f1ea', apron: '#e05a47', pants: '#2f3546' } },
-};
-const careerLook = c => { const [k, gd] = String(c).split(':'), f = (gd || game().gender) === 'f'; return { ...PLAYER, ...(CAREERS[k] || CAREERS.ent).look, ...(k === 'chef' ? { pack: null } : {}), ...(f ? { long: 1, stache: null } : {}) }; };
-// The bag on your back is Nermin's pouch, so only wear it once Ayşe has given it to you.
-const myLook = () => { const l = careerLook(game().career || 'ent'); return game().pouch ? l : { ...l, pack: null }; };
-const myId = () => 'me-' + (game().career || 'ent') + (game().gender === 'f' ? ':f' : '');
-const CAREER_Q4 = { ent: ['Bir teknoloji şirketim var. Yazılım yapıyoruz.', 'I have a tech company. We make software.', 'Vay be! Ben de büyüyünce yazılımcı olmak istiyorum!', 'Wow! I want to be a programmer when I grow up!'],
-  mus: ['Müzisyenim! Bağlama ve gitar çalıyorum.', 'I’m a musician! I play bağlama and guitar.', 'Vay be! Bana bir şarkı çalar mısın?', 'Wow! Will you play me a song?'],
-  chef: ['Aşçıyım. Türk mutfağını öğreniyorum.', 'I’m a chef. I’m learning Turkish cooking.', 'Vay be! Bana bir şey pişirir misin?', 'Wow! Will you cook me something?'] };
-QUESTS.splice(QUESTS.findIndex(q => q.id === 'q6'), 0,
-  { id: 'qc_ent', career: 'ent', npc: 'huseyin', after: ['q5'], lv: 2, xp: 100, title: 'İşler nasıl?', goal: 'Ask Hüseyin how business is going, and suggest an idea.', success: 'the learner asked about his business (e.g. İşler nasıl?) and suggested something',
-    open: ['Ah, işler bu ara biraz yavaş…', 'Ah, business is a bit slow these days…'], opts: [['İşler nasıl? İnternetten de satabilirsiniz!', 'How’s business? You could sell online too!', 1], ['Geçmiş olsun.', 'Sorry to hear that.', 0], ['Ekmek var mı?', 'Is there bread?', 0]],
-    win: ['Vay, iyi fikir! Bana yardım eder misin?', 'Wow, good idea! Will you help me?'], nudge: ['Hıh… Peki sen ne düşünüyorsun?', 'Hmm… So what do you think?'],
-    learn: [['İşler nasıl?', 'How’s business?'], ['İnternetten satabilirsiniz.', 'You could sell online.']], words: ['şirket'] },
-  { id: 'qc_mus', career: 'mus', npc: 'ali', after: ['q4'], lv: 2, xp: 100, title: 'Doğum günü', goal: 'It’s Ali’s birthday. Wish him a happy birthday and offer to play a song.', success: 'the learner wished him a happy birthday (İyi ki doğdun) and offered a song',
-    open: ['Abi, bugün benim doğum günüm!', 'Hey, today’s my birthday!'], opts: [['İyi ki doğdun Ali! Sana bir şarkı çalayım mı?', 'Happy birthday, Ali! Shall I play you a song?', 1], ['Geçmiş olsun!', 'Get well soon!', 0], ['Kaç yaşındasın?', 'How old are you?', 0]],
-    win: ['Evet evet! Çal abi!', 'Yes, yes! Play!'], nudge: ['Hadi abi, bir şey söyle!', 'Come on, say something!'],
-    learn: [['İyi ki doğdun!', 'Happy birthday! (glad you were born)'], ['Şarkı çalayım mı?', 'Shall I play a song?']], words: ['şarkı'] },
-  { id: 'qc_chef', career: 'chef', npc: 'mehmet', after: ['q2'], lv: 2, xp: 100, title: 'Gizli tarif', goal: 'Ask Mehmet Usta for his secret recipe.', success: 'the learner politely asked for his recipe (tarif)',
-    open: ['Bu börek köyün en iyisi, biliyor musun?', 'This börek is the best in the village, you know?'], opts: [['Tarifinizi öğrenebilir miyim?', 'May I learn your recipe?', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Ne kadar?', 'How much?', 0]],
-    win: ['Hmm… Sana söyleyeyim ama kimseye söyleme!', 'Hmm… I’ll tell you, but don’t tell anyone!'], nudge: ['Bir şey mi istiyorsun, evladım?', 'Do you want something, son?'],
-    learn: [['Tarifinizi öğrenebilir miyim?', 'May I learn your recipe?'], ['Kimseye söyleme!', 'Don’t tell anyone!']], words: ['tarif'] });
+/* ================= v4: words, Ek stones, boss (Tarçın: games/nazar-tr/activities/cat.js) (careers: games/nazar-tr/activities/careers.js) ================= */
 
 /* words */
 const Wd = (tr, en, pl, r, ch, o = {}) => ({ tr, en, pl, r, ch, ...o });
@@ -113,47 +88,12 @@ function checkOrb(px, py) {
   DLG = { kind: 'catch', w }; dlgRender(); say(w.tr); return true;
 }
 
-/* Tarçın the cat */
-const CATROWS = ['...........o..o.', '...........oooo.', '.o.........oeoeo', '.o.........ooWoo', '..o.....ooooooo.', '..oooooooooWWo..', '..oDoooDoooWWo..', '..oooooooooooo..'];
-const CATLEG = ['...o.o....o.o...', '....o.o..o.o....'];
-const CATC = new Map();
-function catSprite(dir, f, sleep) {
-  const key = dir + f + (sleep ? 'z' : ''); if (CATC.has(key)) return CATC.get(key);
-  const pal = { o: '#e8913a', D: '#c06a22', W: '#fff3e3', e: sleep ? '#c06a22' : '#2b2230' };
-  let rows = [...CATROWS, CATLEG[f % 2]]; if (dir === 'left') rows = rows.map(r => [...r].reverse().join(''));
-  const G = [...Array(12)].map(() => Array(18).fill(null));
-  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') G[j + 2][i + 1] = pal[ch]; }));
-  const cv = document.createElement('canvas'); cv.width = 18; cv.height = 12; const x = cv.getContext('2d');
-  for (let y = 0; y < 12; y++) for (let i = 0; i < 18; i++) { let c = G[y][i]; if (!c) { const n = (G[y + 1] || [])[i] || G[y][i - 1] || G[y][i + 1] || (G[y - 1] || [])[i]; if (n) c = shade(n, .45); } if (c) { x.fillStyle = c; x.fillRect(i, y, 1, 1); } }
-  CATC.set(key, cv); return cv;
-}
-const CATHOME = { x: 6, y: 14 };
-function catStep(dt) {
-  const g = game(); if (!g.cat || !W) return;
-  const c = W.cat || (W.cat = { px: W.pl.px, py: W.pl.py, x: W.pl.x, y: W.pl.y, dir: 'right', anim: 0, trail: [] });
-  const tgt = c.trail.length > 1 ? c.trail[0] : null;
-  if (tgt) {
-    const gx = tgt[0] * 16, gy = tgt[1] * 16, dx = gx - c.px, dy = gy - c.py, d = Math.hypot(dx, dy), sp = 80 * dt;
-    if (d <= sp) { c.px = gx; c.py = gy; c.x = tgt[0]; c.y = tgt[1]; c.trail.shift(); } else { c.px += dx / d * sp; c.py += dy / d * sp; if (Math.abs(dx) > .5) c.dir = dx < 0 ? 'left' : 'right'; }
-    c.anim += dt; c.moving = true;
-  } else c.moving = false;
-}
-function catTrail(x, y) { if (!W || !W.cat) return; const t = W.cat.trail, l = t[t.length - 1]; if (!l || l[0] !== x || l[1] !== y) t.push([x, y]); if (t.length > 4) t.shift(); }
-function drawCat(x, cx, cy) {
-  const g = game();
-  if (!g.cat) { if (CURMAP !== 'village') return; const X = CATHOME.x * 16 - cx, Y = CATHOME.y * 16 - cy; x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(X + 3, Y + 13, 11, 2); x.drawImage(catSprite('right', 0, true), X - 1, Y + 3); if ((W.t * 1.5 | 0) % 3 === 0) { x.fillStyle = '#ffffff'; x.fillRect(X + 13, Y - 2, 2, 1); x.fillRect(X + 15, Y - 5, 3, 1); } return; }
-  const c = W.cat; if (!c) return;
-  const X = Math.round(c.px) - cx, Y = Math.round(c.py) - cy;
-  x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(X + 3, Y + 13, 11, 2);
-  x.drawImage(catSprite(c.dir, c.moving ? (c.anim * 8 | 0) % CATLEG.length : 0), X - 1, Y + 3);
-}
 function nearestOrbHint() {
   const p = W.pl, open = SPOTS.filter(s => s.m === CURMAP && spotLive(s)); if (!open.length) return null;
   const o = open.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0], dx = o.x - p.x, dy = o.y - p.y;
   const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? ['doğuda', 'to the east'] : ['batıda', 'to the west']) : (dy > 0 ? ['güneyde', 'to the south'] : ['kuzeyde', 'to the north']);
   return [`Nazarın titriyor… ${dir[0]} bir kelime var!`, `Your nazar is trembling… there’s a word ${dir[1]}!`];
 }
-const CAT_LINES = [['Miyav. Sıkıldım. Hadi bir şey yapalım.', 'Meow. I’m bored. Let’s do something.'], ['Hasan Amca’nın çayı güzel ama ben süt isterim.', 'Hasan Amca’s tea is nice, but I’d prefer milk.'], ['Köpekler mi? Onlardan korkmam. Pek.', 'Dogs? I’m not afraid of them. Much.'], ['Bir taş daha bulursan sana bir sır söylerim.', 'Find one more stone and I’ll tell you a secret.']];
 
 /* boss: the muhtar's interview */
 const BOSS = [
@@ -201,17 +141,6 @@ dialog('career', D => {
   return `<p class="lead">Choose your path</p><h2 style="font-size:26px;margin:2px 0 8px">Who are you in Turkey?</h2><p class="note" style="margin:0 0 10px">Hikâyeni biraz değiştirir · It changes some quests and the words you find.</p>
     <div class="careers">${Object.entries(CAREERS).map(([k, c]) => `<button data-act="g-career" data-v="${k}"><canvas class="pt" width="16" height="20" data-npc="me-${k}"></canvas><b>${esc(c.t)}</b><small>${esc(c.en)}</small><span>${esc(c.blurb)}</span></button>`).join('')}</div>`;
 });
-function dlgCatJoin(D) {
-  const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
-  return `<div class="dh"><canvas class="pt cat" width="18" height="12" data-cat="1"></canvas><div><b>Tarçın</b><small>a ginger street cat</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
-    <p class="story">The cat opens one eye. Your nazar glows — and somehow you understand her.</p>${line('Miyav! Nazarın parlıyor… Seninle geliyorum. Ben Tarçın.', 'Meow! Your nazar is glowing… I’m coming with you. I’m Tarçın.', showEn)}
-    <div class="opts"><button data-act="g-catjoin"><b>Hoş geldin, Tarçın!</b><small>Welcome, Tarçın!</small></button></div>`;
-}
-dialog('cat', D => {
-  const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
-  const h = nearestOrbHint(), l = rnd(CAT_LINES); return `<div class="dh"><canvas class="pt cat" width="18" height="12" data-cat="1"></canvas><div><b>Tarçın</b><small>your guide</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
-    ${line(...(h || l), showEn)}<p class="note">Next: ${esc(objective().text)}</p><div class="opts"><button data-act="g-sozdex"><b>Kelimelerim · My words</b><small>${Object.keys(game().words || {}).length}/${myWords().length} caught</small></button><button data-act="g-stones"><b>Ek stones</b><small>${runeCount()} grammar stones</small></button><button data-act="g-close"><b>Hadi gidelim</b><small>Let’s go</small></button></div>`;
-});
 dialog('catch', D => {
   const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
   const w = D.w; return `<div class="catch r${w.r}"><p class="lead">${['', 'Your nazar glows', 'A rare word!', 'A legendary word!'][w.r]}</p><div class="cw">${esc(w.tr)}</div>${spk(w.tr)}<p style="margin:6px 0">${esc(w.en)}</p>
@@ -233,7 +162,6 @@ dialog('rune', D => {
   const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
   const id = D.id; return `<div class="catch r3">${gem(id, 64)}<p class="lead">Ek stone earned</p><div class="cw" style="font-size:26px">${esc(RUNES[id])}</div><p style="margin:6px 0">${esc(ruleName(id))}</p><p class="note">${esc(E.RULE[id].a)}</p><button class="btn co wide" data-act="g-close">Harika!</button></div>`;
 });
-function paintCats() { document.querySelectorAll('canvas[data-cat]').forEach(c => { const x = c.getContext('2d'); x.clearRect(0, 0, 18, 12); x.drawImage(catSprite('right', 0), 0, 0); }); }
 
 /* sheets: word index and stones */
 function sheet(html) { let s = $('#sheet'); if (!s) { s = document.createElement('div'); s.id = 'sheet'; document.body.append(s); } s.innerHTML = `<div class="sh-bg" data-act="peek-close"></div><div class="sh" role="dialog" aria-modal="true">${html}<button class="btn line wide" style="margin-top:16px" data-act="peek-close">Close</button></div>`; s.hidden = false; paintPortraits(); if (VIEW === 'world') sfx('menu'); }

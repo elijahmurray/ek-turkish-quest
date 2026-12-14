@@ -319,11 +319,11 @@ function sizeWorld() {
 function loop(now) {
   if (!W || !W.cv || !W.cv.isConnected) { if (W) W.raf = null; return; }
   const dt = Math.min(.05, (now - W.last) / 1000); W.last = now; W.t += dt;
-  step(dt); npcWander(dt); pillTick(dt); draw();
+  step(dt); npcWander(dt); pillTick(dt); hooks.emit('frame', dt); draw();
   W.raf = requestAnimationFrame(loop);
 }
-const CATNPC = { id: 'tarcin', x: 6, y: 14, cat: 1, name: 'Tarçın' };
-const npcAt = (x, y) => NPCS.find(n => n.x === x && n.y === y) || (CURMAP === 'village' && !game().cat && x === CATHOME.x && y === CATHOME.y ? CATNPC : null);
+/* someone at a tile: the map's people, else whoever a pack adds there (`npcAt` hook, e.g. the cat) */
+const npcAt = (x, y) => NPCS.find(n => n.x === x && n.y === y) || hooks.first('npcAt', x, y) || null;
 const blocked = (x, y) => x < 0 || y < 0 || x >= MW || y >= MH || SOLID[y][x] || !!npcAt(x, y);
 function pathTo(sx, sy, goal) {
   const key = (x, y) => y * MW + x, prev = new Map([[key(sx, sy), -1]]), q = [[sx, sy]];
@@ -356,7 +356,7 @@ function tapWorld(e) {
   const r = W.cv.getBoundingClientRect();
   const ax = (e.clientX - r.left) * W.dpr / W.U + W.cam.x, ay = (e.clientY - r.top) * W.dpr / W.U + W.cam.y;
   const tx = Math.floor(ax / 16), ty = Math.floor((ay + 4) / 16);
-  if (game().cat && W.cat && Math.abs(W.cat.x - tx) + Math.abs(W.cat.y - ty) <= 0) { DLG = { kind: 'cat' }; dlgRender(); say('Miyav?'); return; }
+  if (hooks.first('poke', tx, ty, 'tap')) return;
   hideLook(); W.spotGo = null;
   const n = npcAt(tx, ty) || npcAt(tx, ty + 1) || npcAt(tx, ty + 2);
   if (n) return walkToNpc(n);
@@ -378,7 +378,7 @@ function step(dt) {
   if (p.path.length) {
     const [tx, ty] = p.path[0], gx = tx * 16, gy = ty * 16, dx = gx - p.px, dy = gy - p.py, d = Math.hypot(dx, dy), sp = 94 * dt;
     if (d <= sp) {
-      catTrail(p.x, p.y); p.px = gx; p.py = gy; p.x = tx; p.y = ty; p.path.shift(); stepSound(tx, ty);
+      hooks.emit('walked', p.x, p.y); p.px = gx; p.py = gy; p.x = tx; p.y = ty; p.path.shift(); stepSound(tx, ty);
       if (!DLG && mapExit(p.x, p.y)) { p.path = []; p.pend = null; return; }
       if (!DLG && atDoorstep(p.x, p.y)) { p.path = []; p.pend = null; }
       else if (!DLG && onTile(p.x, p.y)) { p.path = []; p.pend = null; }
@@ -388,7 +388,6 @@ function step(dt) {
     } else { p.px += dx / d * sp; p.py += dy / d * sp; p.face = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); }
     p.anim += dt; p.moving = true;
   } else p.moving = false;
-  catStep(dt);
   const mx = MW * 16 - W.vw, my = MH * 16 - W.vh, cl = (v, m) => m < 0 ? m / 2 : Math.min(m, Math.max(0, v));
   let tx = cl(p.px + 8 - W.vw / 2, mx), ty = cl(p.py + 8 - W.vh / 2, my);
   // Dialogs: keep the camera still. Only nudge it once, and only if the dialog actually covers
@@ -429,7 +428,7 @@ function draw() {
   const p = W.pl;
   const people = [...NPCS.map((n, k) => ({ y: npcPx(n)[1], draw: () => { const [nx0, ny0] = npcPx(n), ox = Math.round(nx0) - cx, oy = Math.round(ny0) - cy; let face = npcWalking(n) ? n.wface : n.wface && n.x !== n.hx ? n.wface : 'down'; if (DLG && DLG.n === n) { const dx = p.x - n.x, dy = p.y - n.y; face = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); } const bob = npcWalking(n) ? 0 : Math.sin(W.t * 2.2 + k * 1.7) > .55 ? -1 : 0; drawPerson(x, ox, oy, n.id, n.look, face, npcWalking(n) ? ((n.anim || 0) * 6 | 0) % 4 : 0, bob); drawMarker(x, ox, oy, npcMarker(n.id), W.t + n.x); } })),
     { y: p.py, draw: () => { const fr = p.moving ? (p.anim * 8 | 0) % 4 : 0; drawPerson(x, Math.round(p.px) - cx, Math.round(p.py) - cy - (p.moving && fr % 2 ? 1 : 0), myId(), myLook(), p.face || 'down', fr); } },
-    { y: game().cat && W.cat ? W.cat.py - 1 : CATHOME.y * 16 - 1, draw: () => drawCat(x, cx, cy) }, ...drawSpots(x, cx, cy), { y: p.py + .5, draw: () => drawTallGrass(x, cx, cy) }];
+    ...drawSpots(x, cx, cy), { y: p.py + .5, draw: () => drawTallGrass(x, cx, cy) }];
   // Tree canopies reach up into the row above the trunk; redraw that strip in depth order so people standing there go behind the leaves.
   if (W.trSrc !== W.st) { W.tr = paintStatic('trees'); W.trSrc = W.st; }
   for (let j = Math.max(0, cy / 16 | 0); j < Math.min(MH, (cy + W.vh) / 16 + 2); j++) for (let i = Math.max(0, (cx / 16 | 0) - 1); i < Math.min(MW, (cx + W.vw) / 16 + 1); i++) {
@@ -478,7 +477,7 @@ function openNpc(n) {
   else if (q && q.stones && runeCount() < q.stones) DLG = { kind: 'gate', n, q, stones: 1 };
   else if (q && q.boss) DLG = { kind: 'bossintro', n, q };
   else if (q && q.react) DLG = { kind: 'react', n, q, order: shuffle([0, 1, 2]) };
-  else if (q) { if (q.copt) q.opts[0] = [...q.copt[g.career || 'ent'], 1]; if (q.id === 'q4') { const c = CAREER_Q4[g.career || 'ent']; q.opts[0] = [c[0], c[1], 1]; q.win = [c[2], c[3]]; } DLG = { kind: 'quest', n, q, msgs: [{ who: 'npc', tr: q.open[0], en: q.open[1] }], opts: q.opts.map(o => ({ tr: o[0], en: o[1] })), draft: '' }; if (q.id === 'q1') helloInit(DLG); else if (q.id === 'q2') breadInit(DLG); } // q1 is the onboarding talk (game18.js)
+  else if (q) { if (q.copt) q.opts[0] = [...q.copt[g.career || 'ent'], 1]; hooks.emit('questPrep', q, g); DLG = { kind: 'quest', n, q, msgs: [{ who: 'npc', tr: q.open[0], en: q.open[1] }], opts: q.opts.map(o => ({ tr: o[0], en: o[1] })), draft: '' }; if (q.id === 'q1') helloInit(DLG); else if (q.id === 'q2') breadInit(DLG); } // q1 is the onboarding talk (game18.js)
   else if (dailyFor(n.id)) { const d = dailyFor(n.id); DLG = { kind: 'quest', n, q: d, msgs: [{ who: 'npc', tr: d.open[0], en: d.open[1] }], opts: d.opts.map(o => ({ tr: o[0], en: o[1] })), draft: '' }; }
   else if (ENC[n.id] && g.enc[n.id] !== dkey()) DLG = { kind: 'enc', n, order: shuffle([0, 1, 2]) };
   else { const t = teachNext(n); DLG = t ? { kind: 'teach', n, t, then: 'menu' } : { kind: 'menu', n }; }
@@ -499,7 +498,7 @@ function dlgDraw() {
   if ($('#battle') && !$('#battle').hidden) battleOff();
   const D = DLG, R = DIALOGS[D.kind];
   const body = (R && R.render(D)) || '';
-  d.innerHTML = `<div class="dbox ${D.kind}">${body}</div>`; d.hidden = false; paintCats(); typeIn(d, D);
+  d.innerHTML = `<div class="dbox ${D.kind}">${body}</div>`; d.hidden = false; hooks.emit('dlg:shown', d, D); typeIn(d, D);
   if (D.enT) d.querySelectorAll('details.en').forEach(x => { x.open = true; });
   if (D.kind === 'quest' && SAMPLE) tip('talk');
   layoutTip();
@@ -797,13 +796,11 @@ function gameAct(a, t) {
     case 'g-sub': DLG.sub = t.dataset.v || ''; dlgRender(); break;
     case 'g-music': musicToggle(); dlgRender(); break;
     case 'g-rnext': DLG.rshown = 1; dlgRender(); break;
-    case 'g-catsay': catSay(t.dataset.v || ($('#gRe')?.value || '').trim()); break;
     case 'g-retyped': typedReact(($('#gRe')?.value || '').trim()); break;
     case 'g-look': say(t.dataset.w); break;
     case 'g-start': setStart(t.dataset.v); DLG = t.dataset.v === 'lots' ? { kind: 'place' } : null; if (DLG) dlgRender(); else closeDlg(); break;
     case 'g-place-test': startPlacement(); break;
     case 'g-career': { const g2 = game(); g2.career = t.dataset.v; persistGame(); SPR.clear(); closeDlg(); toast(`You’re ${/^[aeiou]/i.test(CAREERS[g2.career].en) ? 'an' : 'a'} ${CAREERS[g2.career].en.toLowerCase()} now. Bol şans!`); break; }
-    case 'g-catjoin': { const g2 = game(); g2.cat = 1; persistGame(); W.cat = null; const w = catchWord('kedi', 'cat'); DLG = w ? { kind: 'catch', w } : null; if (DLG) dlgRender(); else closeDlg(); break; }
     case 'g-fb': openFeedback(); break;
     case 'g-fbmood': fbDraft(); DLG.mood = DLG.mood === t.dataset.v ? '' : t.dataset.v; dlgRender(); sfx('select'); break;
     case 'g-fbsend': fbSend(); break;

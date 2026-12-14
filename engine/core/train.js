@@ -1,5 +1,4 @@
-/* ================= training in the world: one card at a time, at Nermin's desk (or your town's teacher) ================= */
-NPC.desk = { id: 'desk', desk: 1, x: 27, y: 5, name: 'Nermin’s desk', sub: 'her old house', where: 'in Nermin’s old house — east along the lane, past the beehives' };
+/* ================= training in the world: one card at a time, at the chapter's trainer (Nazar: Nermin's desk, activities/desk.js) ================= */
 function trainIds(max = 8) {
   const out = [], add = id => { if (out.length < max && !out.includes(id) && unitOf(id)) out.push(id); };
   (game().trCarry || []).forEach(add); /* last round's misses come first */
@@ -68,7 +67,7 @@ function trainSaid(text) {
   if (sim < .45 && a.length < 2) { toast('Didn’t catch that — try again.'); return; }
   D.phase = 'res'; D.res = { ok: sim >= .7, v: text, close: sim >= .55 }; trainGrade(sim >= .7);
 }
-dialog('train', dlgTrain); dialog('desk', dlgDesk); dialog('door', dlgDoor); dialog('who', dlgWho); dialog('name', dlgWho); dialog('nhint', dlgHint);
+dialog('train', dlgTrain); dialog('door', dlgDoor); dialog('who', dlgWho); dialog('name', dlgWho); dialog('nhint', dlgHint);
 function dlgTrain(D) {
   if (D.kind !== 'train') return '';
   const u = D.u, n = D.ids.length, pct = Math.round(100 * Math.min(D.i + (D.phase === 'ask' ? 0 : 1), n) / n);
@@ -102,15 +101,6 @@ function trainAct(a, t) {
   return false;
 }
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'gTr') { e.preventDefault(); trainAnswer(e.target.value); } }, true);
-
-/* Nermin's desk: the village's place to practice */
-function dlgDesk(D) {
-  if (D.kind !== 'desk') return '';
-  const have = Object.keys(game().words || {}).length, all = myWords().length, w = wildWords().length;
-  return `<div class="dh"><span class="deskic">${bookIcon()}</span><div class="plate">Nermin’in masası<small>her old house</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
-    <p class="story">Dust everywhere, but her desk is just as she left it. Her Book of Words lies open — <b>${have} of ${all}</b> words written back in.</p>
-    <div class="opts"><button data-act="g-trstart"><b>Çalış</b><small>${pouchWords().length ? `${pouchWords().length} new word${pouchWords().length > 1 ? 's' : ''} to calm · ` : restlessWords().length ? `Kelimelerin seni özledi · +XP · ` : ''}8 cards</small></button>${qDone('q3') ? `<button data-act="g-trials"><b>Ek taşları</b><small>Stone trials · ${runeCount()} so far</small></button>` : ''}<button data-act="g-hands"><b>Dinle ve tekrarla</b><small>Hands-free: listen and repeat</small></button></div>`;
-}
 
 /* buildings: every door does something — even if it’s just “locked” */
 /* what each door says is the area's `doors` (world/areas/*.js); a door that leads somewhere is a link (world/links.js) */
@@ -196,7 +186,7 @@ function npcWander(dt) {
     n.wt -= dt; if (n.wt > 0) continue; n.wt = 2 + Math.random() * 6;
     if (Math.random() < .4) continue;
     const far = Math.abs(n.x - n.hx) + Math.abs(n.y - n.hy);
-    const dirs = shuffle([[1, 0], [-1, 0], [0, 1], [0, -1]]).filter(([dx, dy]) => { const nx = n.x + dx, ny = n.y + dy, f2 = Math.abs(nx - n.hx) + Math.abs(ny - n.hy); return f2 <= 2 && (far < 2 || f2 < far) && !blocked(nx, ny) && !spotAt(nx, ny) && !(nx === p.x && ny === p.y) && !(nextP && nx === nextP[0] && ny === nextP[1]) && TER[ny][nx] !== 'h' && !(CURMAP === 'village' && nx === CATHOME.x && ny === CATHOME.y); });
+    const dirs = shuffle([[1, 0], [-1, 0], [0, 1], [0, -1]]).filter(([dx, dy]) => { const nx = n.x + dx, ny = n.y + dy, f2 = Math.abs(nx - n.hx) + Math.abs(ny - n.hy); return f2 <= 2 && (far < 2 || f2 < far) && !blocked(nx, ny) && !spotAt(nx, ny) && !(nx === p.x && ny === p.y) && !(nextP && nx === nextP[0] && ny === nextP[1]) && TER[ny][nx] !== 'h'; });
     const pick = far && Math.random() < .5 ? dirs.find(([dx, dy]) => Math.abs(n.x + dx - n.hx) + Math.abs(n.y + dy - n.hy) < far) || dirs[0] : dirs[0];
     if (pick) { n.x += pick[0]; n.y += pick[1]; n.tx = n.x; n.ty = n.y; n.wface = faceOf(pick); }
   }

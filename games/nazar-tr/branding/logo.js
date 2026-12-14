@@ -1,0 +1,2 @@
+/* ================= the logo: the pixel nazar bead (title screen, letter, hint button). Loaded right after branding/copy.js ================= */
+const NAZAR = `<svg class="nazar" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1f4fa8"/><circle cx="20" cy="20" r="13.5" fill="#fff"/><circle cx="20" cy="20" r="9" fill="#7cc4ff"/><circle cx="20" cy="20" r="4.6" fill="#111"/><circle cx="16" cy="15" r="2.4" fill="#fff" opacity=".85"/></svg>`;

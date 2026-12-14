@@ -200,7 +200,7 @@ function dlgPMenu() {
   const g = game(), tiles = [
     ['g-sozdex', 'Kese', `${pouchWords().length}/${pouchCap()} wild${restlessWords().length ? ` · ${restlessWords().length} missed you` : ''} · ${Object.keys(g.words || {}).length} found`],
     ['g-phr', 'Sözlerim', `${(g.phr || []).length} phrases you’ve learned`],
-    ['g-book', 'Nermin’in Kitabı', bookTileSub()],
+    ['g-book', BRAND.book[0], bookTileSub()],
     ['g-stones', 'Ek Taşları', `${runeCount()} stones`],
     ['g-bag', 'Günlük', 'Quests, people, level'],
     ['g-nazar', 'Nazar', 'Review what’s due'],

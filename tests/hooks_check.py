@@ -35,9 +35,15 @@ HOOKS = {
     'teach': ['road:pieces'],
     'look': ['world:posts', 'road:look'],
     'paint': ['world:paint', 'road:paint'],
-    'drawSpots': ['world:gates', 'road:goats'],
+    'drawSpots': ['world:gates', 'road:goats', 'cat:draw'],
     'npcMenu': ['world:links'],
     'travel:arrive': ['road:walked', 'chapter:arrive'],
+    'questPrep': ['careers:q4'],
+    'npcAt': ['cat:home'],
+    'frame': ['cat:step'],
+    'walked': ['cat:trail'],
+    'poke': ['cat:poke'],
+    'dlg:shown': ['cat:portrait'],
 }
 # hook points with no handler yet (call sites for later stages): they must still be reached
 EMPTY = ['npcMarker', 'bagTiles', 'morningRows', 'day', 'thing']
@@ -47,7 +53,7 @@ KINDS = ['intro', 'give', 'gate', 'react', 'enc', 'menu', 'quest', 'chat', 'rewa
          'book', 'moment', 'letter2', 'epi', 'bag', 'savenudge', 'fast']
 ACTIONS = ['g-chapter', 'g-morn', 'g-offtrain', 'g-offideas', 'g-book', 'g-grammar', 'g-bkpage', 'g-bkflip', 'g-bkch', 'g-bkback', 'g-bkread',
            'g-bkend', 'g-l2', 'g-epi', 'g-epiend', 'g-mtile', 'g-mundo', 'g-msend', 'g-mtiles', 'g-mnext', 'g-hintexit', 'g-pmenu',
-           'g-sozdex', 'g-phr', 'g-nazar', 'g-music', 'g-settings', 'g-svn-code', 'g-close', 'g-fast']
+           'g-sozdex', 'g-phr', 'g-nazar', 'g-music', 'g-settings', 'g-svn-code', 'g-close', 'g-fast', 'g-catsay', 'g-catjoin']
 PREFIXES = ['g-tr', 'g-bag-', 'g-set-', 'g-sv-']
 
 SPY = r"""(() => {
@@ -74,6 +80,9 @@ STEPS = [
     ('identity', "setPlayerName(game().name || 'Elif', game().from || ''); ''"),
     ('nextSetup', "closeDlg(); nextSetup(); closeDlg(); ''"),
     ('paint + drawSpots + look', "paintStatic(); drawSpots(W.fx, 0, 0); objAt(0, 0); ''"),
+    ('questPrep (q4 takes the career line)', "closeDlg(); const g = game(), xp = g.xp; g.xp = 2400; g.career = 'mus'; ['q1', 'q2', 'q2b', 'q3'].forEach(k => { g.q[k] = 'done'; }); g.given.q4 = 1; delete g.q.q4; openNpc(NPC.ali); const D = DLG, ok = D && D.kind === 'quest' && D.q.id === 'q4' && D.q.win[0] === CAREER_Q4.mus[2]; closeDlg(); g.xp = xp; g.career = 'ent'; persistGame(); ok ? '' : 'q4 did not open with the musician line: ' + (D && D.kind)"),
+    ('walked (one step along a path)', "closeDlg(); Object.assign(W.pl, { path: [[W.pl.x, W.pl.y]], pend: null }); step(0.016); ''"),
+    ('poke (Space next to the cat opens her card)', "closeDlg(); const g = game(), had = g.cat; g.cat = 1; Object.assign(W.pl, { path: [], face: 'up' }); W.cat = { x: W.pl.x + 1, y: W.pl.y, px: (W.pl.x + 1) * 16, py: W.pl.y * 16, dir: 'left', anim: 0, trail: [] }; interact(); const k = DLG && DLG.kind; closeDlg(); g.cat = had; W.cat = null; k === 'cat' ? '' : 'interact next to the cat opened ' + k"),
     ('thing (bus)', "closeDlg(); openThing('bus'); const k = DLG && DLG.kind; closeDlg(); k ? '' : 'the bus opened nothing'"),
     ('travel:arrive', "travel('liman'); closeDlg(); travel('village'); closeDlg(); ''"),
     ('road: walk objective, look tags, teach card', r"""
