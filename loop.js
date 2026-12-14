@@ -79,7 +79,7 @@ function fgateObj(q) {
 function fgateHtml(D) {
   const q = D.q, f = q && FGATE[q.id]; if (!f || D.stones || level() < qlv(q) || fgateOk(q)) return '';
   const fr = friendsIn(f.map, q.npc), cw = calmCount();
-  return `${dhead(D.n)}${line('Muhtar Bey seni tanımıyor daha. Önce köyde biraz arkadaş edin.', 'The muhtar doesn’t know you yet — make a couple of friends in the village first.', !!S.settings.showEn)}
+  return `${dhead(D.n)}${line('Sizi henüz tanımıyorum. Önce köyde biraz arkadaş edinin.', 'I don’t know you yet — make a few friends in the village first.', !!S.settings.showEn)}
     <div class="qd-r fgate"><span>${heartIcon(fr.length > 0, 12)} ${fr.length}/${f.friends} arkadaş</span><span>${cw}/${f.words} sakin kelime</span></div>
     <p class="note">Biri yeter · Either one is enough. Chat with villagers or answer their greetings to earn a heart, or calm your words at ${esc(trainerPlace())}.</p>
     <div class="row"><button class="btn co" data-act="g-offtrain">Çalış · Train</button><button class="btn alt" data-act="g-close">Sonra · Later</button></div>`;

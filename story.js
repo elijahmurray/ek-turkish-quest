@@ -25,7 +25,7 @@
    TOKENS (filled at render and before speech): {ad} {ad-bh} {nereden} {memleket} {abi} {oğlum} {mesleğim}; in VLINES.point
    also {kim} {nerede}. Unknown gender: {abi}→canım, {oğlum}→evladım. No name: {ad} and the space/comma before it vanish. */
 const PIECES = {}, TRADE = {}, VLINES = {}, ENCPOOL = {}, NPCX = {};
-const STORY_TOKENS = ['ad', 'ad-bh', 'nereden', 'memleket', 'abi', 'oğlum', 'mesleğim', 'kim', 'nerede'];
+const STORY_TOKENS = ['ad', 'ad-bh', 'nereden', 'memleket', 'abi', 'oğlum', 'mesleğim', 'kim', 'nerede', 'bro'];
 
 /* checker: storyCheck() → list of problems (empty = fine). Writers: run it in the browser via the test hook. */
 function storyCheck() {
@@ -49,7 +49,7 @@ function storyCheck() {
   for (const [id, list] of Object.entries(ENCPOOL)) {
     if (!npc(id)) out.push(`ENCPOOL.${id}: unknown NPC`);
     if ((list || []).length < 4) out.push(`ENCPOOL.${id}: needs ≥4 moments (has ${(list || []).length})`);
-    (list || []).forEach((m, i) => { const w = `ENCPOOL.${id}[${i}]`; if (!m || !m.sit || !isPair(m.line) || !Array.isArray(m.opts) || m.opts.length !== 3 || !m.gloss) out.push(`${w}: needs sit, line [tr,en], opts [right, wrong, wrong], gloss`); else { tokOk(m.line[0], w); if (new Set(m.opts).size !== 3) out.push(`${w}: duplicate options`); } if (m && m.after && !QMAP[m.after]) out.push(`${w}: after ${m.after} is not a quest`); });
+    (list || []).forEach((m, i) => { const w = `ENCPOOL.${id}[${i}]`; if (!m || !m.sit || !isPair(m.line) || !Array.isArray(m.opts) || m.opts.length !== 3 || !m.gloss) out.push(`${w}: needs sit, line [tr,en], opts [right, wrong, wrong], gloss`); else { tokOk(m.line[0], w); if (new Set(m.opts).size !== 3) out.push(`${w}: duplicate options`); } if (m && m.after && !QMAP[m.after]) out.push(`${w}: after ${m.after} is not a quest`); if (m && m.until && !QMAP[m.until]) out.push(`${w}: until ${m.until} is not a quest`); });
   }
   for (const [id, x] of Object.entries(NPCX)) { if (!npc(id)) out.push(`NPCX.${id}: unknown NPC`); if (!x || !['sen', 'siz', 'siz→sen'].includes(x.reg)) out.push(`NPCX.${id}: reg must be sen | siz | siz→sen`); }
   /* static lines in quests and NPCs: tokens only from the list, no stray slashes like "kızım/oğlum" */

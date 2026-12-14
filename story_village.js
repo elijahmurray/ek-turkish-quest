@@ -116,7 +116,7 @@
   Object.assign(Q('q4'), {
     goal: 'Ali wants to know what you do. Tell him.',
     success: 'the learner said what they do (their job or what they are working on) in at least one sentence',
-    open: ['{abi}! Muhtar Bey seni arıyor. Ama önce söyle: ne iş yapıyorsun?', 'Hey! The muhtar is looking for you. But first, tell me: what do you do?'],
+    open: ['{abi}! Muhtar Bey seni arıyor. Ama önce söyle: ne iş yapıyorsun?', 'Hey, {bro}! The muhtar is looking for you. But first, tell me: what do you do?'],
     opts: [[CAREER_Q4.ent[0], CAREER_Q4.ent[1], 1], ['Muhtar Bey nerede?', 'Where is the muhtar?', 0], ['Bilmiyorum.', 'I don’t know.', 0]],
     win: [CAREER_Q4.ent[2], CAREER_Q4.ent[3]],
     nudge: ['Hadi {abi}, söyle! Ne iş yapıyorsun?', 'Come on, tell me! What do you do?'],
@@ -127,7 +127,7 @@
   Object.assign(Q('q5'), {
     goal: 'Your father wants a photo of Nermin’s house, and your phone is nearly dead. Ask Hüseyin for a charger.',
     open: ['Buyurun, ne lazım? Her şey var!', 'Come in, what do you need? I’ve got everything!'],
-    opts: [['Bana bir şarj aleti lazım. Var mı?', 'I need a phone charger. Do you have one?', 1], ['Ekmek var mı?', 'Do you have bread?', 0], ['Ne kadar?', 'How much?', 0]],
+    opts: [['Bana bir şarj aleti lazım. Var mı?', 'I need a phone charger. Do you have one?', 1], ['Geçmiş olsun.', 'Get well soon.', 0], ['Ne kadar?', 'How much?', 0]],
     win: ['Var tabii! Şu rafta, buyurun. İki yüz lira.', 'Of course! On that shelf, here you go. Two hundred lira.'],
     nudge: ['Ne lazım? Söyleyin, bulurum.', 'What do you need? Tell me, I’ll find it.'],
     learn: [['Bana bir şarj aleti lazım.', 'I need a phone charger.'], ['Var mı?', 'Do you have one?'], ['Şu rafta.', 'On that shelf.']],
@@ -173,7 +173,7 @@
   /* ---------- career side quests ---------- */
   Object.assign(Q('qc_ent'), {
     open: ['Ah, işler bu ara biraz yavaş…', 'Ah, business is a bit slow these days…'],
-    opts: [['İşler nasıl? İnternetten de satabilirsiniz!', 'How’s business? You could sell online too!', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Ekmek var mı?', 'Is there bread?', 0]],
+    opts: [['İşler nasıl? İnternetten de satabilirsiniz!', 'How’s business? You could sell online too!', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Geçmiş olsun.', 'Get well soon.', 0]],
     win: ['Vay, iyi fikir! Bana yardım eder misiniz?', 'Oh, good idea! Will you help me?'],
     nudge: ['Hıh… Siz ne düşünüyorsunuz?', 'Hmm… What do you think?'],
   });
@@ -486,7 +486,7 @@
       M('The muhtar greets you outside the muhtarlık.', 'Hoş geldiniz!', 'Welcome!', ['Hoş bulduk!', 'Hoş geldiniz!', 'Rica ederim.'], 'Glad to be here (the answer to “Hoş geldiniz”)', 'The fixed reply to “Hoş geldin(iz)” is “Hoş bulduk.”'),
       M('The muhtar proudly shows you his brand-new stamp.', 'Yeni mührüm! Nasıl, güzel mi?', 'My new stamp! What do you think, nice?', ['Hayırlı olsun!', 'Geçmiş olsun.', 'Afiyet olsun!'], G.hayirli, TIP.hayirli, { once: 1 }),
       M('The muhtar has a cold. His voice is a croak.', 'Biraz hastayım. Önemli değil.', 'I’m a bit ill. It’s nothing.', ['Geçmiş olsun.', 'Hayırlı olsun!', 'Kolay gelsin!'], G.gecmis, TIP.gecmis, { once: 1 }),
-      M('The muhtar holds out his hand, very formally.', 'Ben Muhtar Rıza. Memnun oldum.', 'I’m Muhtar Rıza. Pleased to meet you.', ['Ben de memnun oldum.', 'Afiyet olsun.', 'Güle güle.'], 'Pleased to meet you too.', 'Answer “Memnun oldum” with “Ben de memnun oldum.”', { once: 1 }),
+      M('The muhtar holds out his hand, very formally.', 'Ben Muhtar Rıza. Memnun oldum.', 'I’m Muhtar Rıza. Pleased to meet you.', ['Ben de memnun oldum.', 'Afiyet olsun.', 'Güle güle.'], 'Pleased to meet you too.', 'Answer “Memnun oldum” with “Ben de memnun oldum.”', { once: 1, until: 'q7' }),
     ],
     erol: [
       M('You help Erol lift a heavy box into the minibus.', 'Sağ ol kardeşim!', 'Thanks, mate!', ['Rica ederim.', 'Afiyet olsun!', 'Çok yaşa!'], G.rica, TIP.rica),
@@ -507,7 +507,6 @@
       M('Hasan Amca sneezes like a cannon. The tea glasses rattle.', 'Hapşu!', 'Achoo!', ['Çok yaşa!', 'Afiyet olsun!', 'Geçmiş olsun.'], 'Bless you! (lit. live long)', 'After a sneeze: “Çok yaşa!” He’ll answer “Sen de gör!”', { once: 1 }),
       M('Hasan Amca is wiping tables, humming. The tea garden is full today.', 'Bugün herkes burada!', 'Everyone’s here today!', ['Kolay gelsin!', 'Afiyet olsun!', 'Çok yaşa!'], G.kolay, TIP.kolay),
       M('Hasan Amca starts his favorite story again: the winter the sea froze.', 'Bizim zamanımızda deniz dondu, evlat!', 'In our day, the sea froze, kid!', ['Yok artık!', 'Geçmiş olsun.', 'Afiyet olsun.'], 'No way!', '“Yok artık!” — no way! — the perfect answer to a tall tale.'),
-      M('Hasan Amca puts his tea glass down. He looks at the empty chair beside him.', 'Şu sandalyeye kimse oturmuyor. Nermin’in yeri. Başın sağ olsun, evlat.', 'Nobody sits in that chair. It’s Nermin’s place. I’m sorry for your loss, kid.', ['Dostlar sağ olsun.', 'Afiyet olsun.', 'Hoş bulduk.'], 'Thank you (the answer to condolences; lit. may friends be well)', 'To “Başın sağ olsun” — my condolences — the answer is “Dostlar sağ olsun.”', { once: 1, after: 'q3' }),
     ],
     huseyin: [
       M('Hüseyin is stacking boxes of tomatoes. A big delivery just came.', 'Of, bu kutular çok ağır!', 'Ugh, these boxes are so heavy!', ['Kolay gelsin!', 'Afiyet olsun!', 'Çok yaşa!'], G.kolay, TIP.kolay),
@@ -521,7 +520,7 @@
       M('Ali trips over the ball and scrapes his knee. He is trying very hard not to cry.', 'Ay, dizim!', 'Ow, my knee!', ['Geçmiş olsun!', 'Maşallah!', 'Kolay gelsin!'], G.gecmis, TIP.gecmis),
       M('Ali scores against three bigger kids.', 'Goool! Gördün mü {abi}?', 'Goooal! Did you see that?', ['Helal olsun!', 'Geçmiş olsun!', 'Afiyet olsun!'], 'Respect! Well earned!', '“Helal olsun” shows respect for something someone achieved.'),
       M('Ali is eating a huge slice of watermelon. There is juice everywhere.', 'Çok tatlı! İster misin?', 'So sweet! Want some?', ['Afiyet olsun!', 'Kolay gelsin!', 'Çok yaşa!'], G.afiyet, TIP.afiyet),
-      M('Ali runs up, out of breath, with the village news.', '{abi}! Kemal Amca kocaman bir balık tuttu!', 'Hey! Kemal Amca caught a huge fish!', ['Vay be!', 'Geçmiş olsun.', 'Rica ederim.'], 'Wow!', '“Vay be!” — wow — for big news, big fish and big goals.'),
+      M('Ali runs up, out of breath, with the village news.', '{abi}! Kemal Amca kocaman bir balık tuttu!', 'Hey, {bro}! Kemal Amca caught a huge fish!', ['Vay be!', 'Geçmiş olsun.', 'Rica ederim.'], 'Wow!', '“Vay be!” — wow — for big news, big fish and big goals.'),
     ],
     kemal: [
       M('Kemal tells a long, fast story. You caught about three words.', '…ve o balık var ya, böyle kocaman…', '…and that fish, I tell you, this big…', ['Tekrar eder misin?', 'Afiyet olsun!', 'Hoş bulduk!'], 'Could you say that again?', 'When you’re lost, ask: “Tekrar eder misin?”'),
@@ -650,7 +649,7 @@
     ['nar', 'Hasan Amca’s tea restores your <b>energy</b>. To practise and calm wild words, study at <b>Nermin’s desk</b> in her old house, east along the lane.'] ];
   cut('selim').pages = [
     ['n', 'Bir şey daha… Nermin Hanım’ın kardeşi İstanbul’da yaşıyor. Adı Selim Bey.', 'One more thing… Nermin Hanım’s brother lives in Istanbul. His name is Selim Bey.'],
-    ['n', 'Yıllardır o kitabı bekliyor. Kelimeleri toplayın, kitabı ona götürün.', 'He’s been waiting for that book for years. Gather the words and take the book to him.'],
+    ['n', 'Fırtınadan beri o kitabın haberini bekliyor. Kelimeleri toplayın, kitabı ona götürün.', 'Ever since the storm he’s been waiting for news of that book. Gather the words and take the book to him.'],
     ['n', 'Bu mektup sizi tanıtır. Kaptan Necati de, Selim Bey de size güvenir.', 'This letter introduces you. Captain Necati and Selim Bey will both trust you.'],
     ['nar', 'You got <b>the muhtar’s letter</b>, stamped and signed. New goal: gather Nermin’s words and bring the <b>Kelimeler Kitabı</b> to <b>Selim Bey</b> in Istanbul.'] ];
   cut('nhouse').pages = [

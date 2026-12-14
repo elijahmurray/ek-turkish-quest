@@ -443,6 +443,8 @@ function listenOpts(u) {
   const nw = s => String(s).trim().split(/\s+/).length, n = nw(u.en), lt = E.loose(u.tr);
   const ok = x => x && x !== u.en && !E.loose(x).includes(lt) && !/[“"«]/.test(x) && Math.abs(nw(x) - n) <= Math.max(1, Math.round(n * .35));
   let p = [...new Set(poolOf(u.rule).map(unitOf).filter(x => x && x.en).map(x => x.en))].filter(ok);
+  /* next: lines the player has already met in the world (a beginner shouldn't face “moonlight on the sea” as a distractor) */
+  if (p.length < 3 && typeof phrEn === 'function' && typeof game === 'function') { try { p = p.concat(shuffle([...new Set((game().phr || []).map(phrEn))].filter(ok)).slice(0, 8)); } catch (e) {} }
   if (p.length < 3) { const all = [...E.UNITS.values()].filter(x => x.kind === 'sent').map(x => x.en); if (typeof WORDS !== 'undefined') all.push(...WORDS.map(w => w.en)); p = p.concat(shuffle([...new Set(all)].filter(ok)).slice(0, 8)); }
   return shuffle([...new Set(p)]).slice(0, 3);
 }

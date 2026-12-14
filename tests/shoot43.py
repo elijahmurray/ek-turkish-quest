@@ -142,7 +142,7 @@ async def main():
         for wi in range(n): await pg.click(f'#dlg .mo-tiles button[data-i="{wi}"]'); await pg.wait_for_timeout(80)
         await pg.wait_for_timeout(400)
         t = await text(); print('moment done |', t.replace('\n', ' | '))
-        if await ev("DLG.phase") != 'done' or 'Aferin' not in t: errs.append('tiles moment did not finish: ' + t)
+        if await ev("DLG.phase") != 'done' or (await ev("MOMENTS.village.reply[0]")) not in t: errs.append('tiles moment did not finish: ' + t)
         if not await ev("!!game().moments.village") or await ev("rel('hasan').p") < 3: errs.append('moment not saved or no relationship bump')
         if not await ev("game().phr.includes(MOMENTS.village.say[0])"): errs.append('the moment line not added to your phrases')
         await shot('moment-done')

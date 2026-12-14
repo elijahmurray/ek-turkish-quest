@@ -4,10 +4,10 @@ const BOSS2 = [
   ['Adınız ne?', 'What’s your name?', ['Benim adım …', 'My name is …'], ['Ben iyiyim.', 'Adınız güzel.']],
   ['Nerelisiniz?', 'Where are you from?', ['Çok uzaktan geliyorum.', 'I come from far away.'], ['Ekmek, lütfen.', 'İstanbul’a gidiyorum.']],
   ['Ne iş yapıyorsunuz?', 'What do you do?', { ent: ['Ben girişimciyim. Bir şirket kuruyorum.', 'I’m an entrepreneur. I’m starting a company.'], mus: ['Ben müzisyenim. Bağlama çalıyorum.', 'I’m a musician. I play the bağlama.'], chef: ['Ben aşçıyım. Türk yemekleri yapıyorum.', 'I’m a chef. I cook Turkish food.'] }, ['Ne iş yapıyorsun?', 'Çay içiyorum.']],
-  ['Nermin’i tanıyor musunuz?', 'Did you know Nermin?', ['O benim babaannem.', 'She’s my grandmother.'], ['Teşekkürler!', 'Bir çay, lütfen.']],
+  ['Nermin Hanım sizin neyiniz olur?', 'How are you related to Nermin Hanım?', ['O benim babaannem.', 'She’s my grandmother.'], ['Teşekkürler!', 'Bir çay, lütfen.']],
   ['Çay ister misiniz?', 'Would you like some tea?', ['Çay, lütfen. Şekersiz.', 'Tea, please. No sugar.'], ['Benim adım çay.', 'Ne kadar?']],
   ['Köyümüzü sevdiniz mi?', 'Do you like our village?', ['Köyünüz çok güzel.', 'Your village is very beautiful.'], ['Hayır, teşekkürler.', 'İki ekmek, lütfen.']],
-  ['Neden İstanbul’a gitmek istiyorsunuz?', 'Why do you want to go to Istanbul?', ['İstanbul’a gitmek istiyorum. Nermin’in sayfaları orada.', 'I want to go to Istanbul. Nermin’s pages are there.'], ['İstanbul’dan geldim.', 'Ne kadar?']],
+  ['Neden İstanbul’a gitmek istiyorsunuz?', 'Why do you want to go to Istanbul?', ['Çünkü Nermin’in sayfaları orada.', 'Because Nermin’s pages are there.'], ['İstanbul’dan geldim.', 'Ne kadar?']],
 ];
 const bossRight = b => { const car = game().career || 'ent'; return Array.isArray(b[2]) ? b[2] : b[2][car] || b[2].ent; };
 /* “Adınız ne?” only once the game knows your name */
@@ -117,14 +117,16 @@ SONGS.battle = { bpm: 132, root: 57, prog: [[0, 3, 7], [-4, 0, 3], [-2, 2, 5], [
 
 /* old saves: the bread hand-off and the bus ticket are part of the quests they follow now.
    Runs on the local save at load and again after a cloud save is merged in (app.js afterMerge). */
-function migrateSave() { const g = game(); if (g.q) { if (g.q.q2 === 'done') g.q.q2b = 'done'; if (g.q.q7 === 'done') g.q.q8 = 'done'; } }
+function migrateSave() { const g = game(); if (g.q && !g.m2b) { g.m2b = 1; if (g.q.q2 === 'done') g.q.q2b = 'done'; if (g.q.q7 === 'done') g.q.q8 = 'done'; } } /* only saves from before these scenes came back skip them */
 migrateSave();
 
 /* the player's own name and home in the lines they practise: Ayşe's welcome (q1) and the muhtar's first questions.
    “Where from” uses the engine's ablative on a proper noun: Berlin’den, Paris’ten, New York’tan.
    With no place given, “Çok uzaktan geliyorum” needs no suffix at all. */
+const EXONYM = { london: 'Londra', england: 'İngiltere', uk: 'İngiltere', 'united kingdom': 'İngiltere', germany: 'Almanya', deutschland: 'Almanya', france: 'Fransa', spain: 'İspanya', italy: 'İtalya', rome: 'Roma', vienna: 'Viyana', wien: 'Viyana', munich: 'Münih', münchen: 'Münih', cologne: 'Köln', athens: 'Atina', moscow: 'Moskova', warsaw: 'Varşova', prague: 'Prag', brussels: 'Brüksel', lisbon: 'Lizbon', copenhagen: 'Kopenhag', stockholm: 'Stokholm', netherlands: 'Hollanda', holland: 'Hollanda', belgium: 'Belçika', switzerland: 'İsviçre', austria: 'Avusturya', greece: 'Yunanistan', russia: 'Rusya', usa: 'Amerika', 'united states': 'Amerika', america: 'Amerika', us: 'Amerika', canada: 'Kanada', mexico: 'Meksika', brazil: 'Brezilya', japan: 'Japonya', china: 'Çin', india: 'Hindistan', egypt: 'Mısır', ireland: 'İrlanda', scotland: 'İskoçya', wales: 'Galler', poland: 'Polonya', sweden: 'İsveç', norway: 'Norveç', denmark: 'Danimarka', finland: 'Finlandiya', portugal: 'Portekiz', australia: 'Avustralya', 'new zealand': 'Yeni Zelanda', korea: 'Kore', 'south korea': 'Güney Kore', iran: 'İran', israel: 'İsrail', lebanon: 'Lübnan', syria: 'Suriye', iraq: 'Irak', ukraine: 'Ukrayna', hungary: 'Macaristan', romania: 'Romanya', bulgaria: 'Bulgaristan', serbia: 'Sırbistan', croatia: 'Hırvatistan', 'new york city': 'New York', nyc: 'New York' };
+const trPlace = p => EXONYM[String(p || '').trim().toLowerCase()] || String(p || '').trim();
 function fromAbl(place) {
-  const w = String(place || '').trim(); if (!w) return '';
+  const w = trPlace(place); if (!w) return '';
   try { return E.build({ w, en: w, kind: 'noun', proper: 1 }, ['abl']).w.replace(/'/g, '’'); } catch (e) { return ''; }
 }
 function identityLines() {

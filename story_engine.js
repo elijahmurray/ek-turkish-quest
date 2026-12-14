@@ -19,6 +19,7 @@ function storyTok(s, extra) {
     else if (k === 'nereden') v = from ? fromAbl(from) : 'çok uzaktan';
     else if (k === 'memleket') v = from || 'memleketin';
     else if (k === 'abi') v = f === 'f' ? 'abla' : f === 'm' ? 'abi' : 'canım';
+    else if (k === 'bro') v = f === 'f' ? 'sis' : f === 'm' ? 'bro' : 'friend'; // English gloss of {abi}
     else if (k === 'oğlum') v = f === 'f' ? 'kızım' : f === 'm' ? 'oğlum' : 'evladım';
     else if (k === 'mesleğim') v = CAREER_TR[g.career] || CAREER_TR.ent;
     else if (k in x) v = x[k];
@@ -37,7 +38,7 @@ function tokScan(obj, seen) {
     const d = Object.getOwnPropertyDescriptor(obj, k); if (!d) continue;
     if (d.get) { if (d.configurable) { const get = d.get; Object.defineProperty(obj, k, { configurable: true, enumerable: d.enumerable, get: () => fillDeep(get()) }); } continue; }
     const v = d.value;
-    if (typeof v === 'string') { if (/\{(ad|ad-bh|nereden|memleket|abi|oğlum|mesleğim)\}/.test(v)) TOKSLOTS.push([obj, k, v]); }
+    if (typeof v === 'string') { if (/\{(ad|ad-bh|nereden|memleket|abi|oğlum|mesleğim|bro)\}/.test(v)) TOKSLOTS.push([obj, k, v]); }
     else if (v && typeof v === 'object' && typeof v !== 'function') tokScan(v, seen);
   }
 }
@@ -71,7 +72,7 @@ function encToday(id) {
   const g = game(), today = dkey(), P = g.encPick || (g.encPick = {}), U = g.encUsed || (g.encUsed = {}), Dn = g.encDone || (g.encDone = {});
   let c = P[id];
   if (!c || c.d !== today || !pool[c.i]) {
-    const live = pool.map((_, i) => i).filter(i => (!pool[i].after || qDone(pool[i].after)) && !(pool[i].once && Dn[id + ':' + i]));
+    const live = pool.map((_, i) => i).filter(i => (!pool[i].after || qDone(pool[i].after)) && (!pool[i].until || !qDone(pool[i].until)) && !(pool[i].once && Dn[id + ':' + i]));
     if (!live.length) return null;
     const order = live.slice().sort((a, b) => sHash(id + a) - sHash(id + b));
     let used = (U[id] || []).filter(i => live.includes(i)), fresh = order.filter(i => !used.includes(i));
@@ -154,7 +155,9 @@ dlgTeach = function (D) {
     try { md0(); } finally { openNpc = openNpc0; }
     const g = game(); if (!g.gender) return; // validation failed: meetDone left its card up
     g.enc[n.id] = dkey(); persistGame(); // no etiquette quiz from the same person in the same breath
-    const a = NPC.ayse, ln = [storyTok('Memnun oldum, {ad}! Ayşe Teyze seni bekliyor. Kırmızı çatılı ev, şurada.'), storyTok('Nice to meet you, {ad}! Ayşe Teyze is expecting you — the red-roofed house, over there.')];
+    const a = NPC.ayse, siz = NPCX[n.id] && NPCX[n.id].reg === 'siz'; /* the muhtar, Yusuf, Mehmet… keep siz */
+    const ln = siz ? [storyTok('Memnun oldum, {ad-bh}. Ayşe Teyze misafir sever. Kırmızı çatılı ev, şurada.'), storyTok('Pleased to meet you, {ad}. Ayşe Teyze loves guests — the red-roofed house, over there.')]
+      : [storyTok('Memnun oldum, {ad}! Ayşe Teyze misafir sever. Kırmızı çatılı ev, şurada.'), storyTok('Nice to meet you, {ad}! Ayşe Teyze loves guests — the red-roofed house, over there.')];
     DLG = { kind: 'teach', n, t: { point: 1, line: ln, to: a ? 'ayse' : null }, then: 'close' }; dlgRender();
   };
 }

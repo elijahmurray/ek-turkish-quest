@@ -1752,7 +1752,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 
 </script>
 <script>
-const EK_BUILD = '2026-12-14 01:57 · e3f5f8d';
+const EK_BUILD = '2026-12-14 02:56 · d744d85*';
 {
 const E = EK;
 const $ = s => document.querySelector(s);
@@ -2198,6 +2198,8 @@ function listenOpts(u) {
   const nw = s => String(s).trim().split(/\s+/).length, n = nw(u.en), lt = E.loose(u.tr);
   const ok = x => x && x !== u.en && !E.loose(x).includes(lt) && !/[“"«]/.test(x) && Math.abs(nw(x) - n) <= Math.max(1, Math.round(n * .35));
   let p = [...new Set(poolOf(u.rule).map(unitOf).filter(x => x && x.en).map(x => x.en))].filter(ok);
+  /* next: lines the player has already met in the world (a beginner shouldn't face “moonlight on the sea” as a distractor) */
+  if (p.length < 3 && typeof phrEn === 'function' && typeof game === 'function') { try { p = p.concat(shuffle([...new Set((game().phr || []).map(phrEn))].filter(ok)).slice(0, 8)); } catch (e) {} }
   if (p.length < 3) { const all = [...E.UNITS.values()].filter(x => x.kind === 'sent').map(x => x.en); if (typeof WORDS !== 'undefined') all.push(...WORDS.map(w => w.en)); p = p.concat(shuffle([...new Set(all)].filter(ok)).slice(0, 8)); }
   return shuffle([...new Set(p)]).slice(0, 3);
 }
@@ -3236,7 +3238,7 @@ function dlgRender() {
   if (D.kind === 'intro') {
     body = dlgIntro(D);
   } else if (D.kind === 'give') {
-    body = `${head}${line(D.q.give[0], D.q.give[1], showEn)}<div class="opts"><button data-act="g-accept"><b>${esc(D.q.accept[0])}</b><small>${esc(D.q.accept[1])}</small></button></div>`;
+    body = `${head}${line(D.q.give[0], D.q.give[1], showEn)}${questWhyHtml(D.q)}<div class="opts"><button data-act="g-accept"><b>${esc(D.q.accept[0])}</b><small>${esc(D.q.accept[1])}</small></button></div>`;
   } else if (D.kind === 'gate' && fgateHtml(D)) {
     body = fgateHtml(D);
   } else if (D.kind === 'gate') {
@@ -3260,7 +3262,7 @@ function dlgRender() {
       </div>`;
   } else if (D.kind === 'quest' || D.kind === 'chat') {
     const ideas = !!(D.ideas || !produce() || D.hint || !SAMPLE || aiOff(D)), canHint = !D.busy && D.opts.length && !ideas && !D.showLog && !D.errOut; /* ideas = the numbered reply ideas are on show */
-    body = `${head}${showGoal(D) ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q, D.have) : ''}${talkMeter(D)}<div class="dlog">${exchange(D, showEn)}${D.err ? errBox(D) : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
+    body = `${head}${D.kind === 'quest' ? questWhyHead(D.q) : ''}${showGoal(D) ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q, D.have) : ''}${talkMeter(D)}<div class="dlog">${exchange(D, showEn)}${D.err ? errBox(D) : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
       ${!D.busy && !D.showLog && D.opts.length && ideas && !D.errOut ? `<div class="chs talk ${showEn || D.enT ? 'en-on' : ''}">${D.opts.map((o, i) => `<button class="ch ${D.pickI === i ? 'sel' : ''}" data-act="g-sugg" data-i="${i}"><b>${esc(o.tr)}</b><small>${esc(o.en)}</small></button>`).join('')}</div>` : ''}
       ${D.ended ? `<div class="row end"><button class="btn co" data-act="g-bye">Görüşürüz ▶</button></div>` : D.errOut ? '' : SAMPLE && !aiOff(D) ? `<div class="inrow">${DICT ? `<button class="mic ${DSTATE === 'listening' ? 'on' : ''}" data-act="g-mic" aria-label="Speak">${MIC}</button>` : ''}<input type="text" id="gIn" value="${esc(D.draft || '')}" placeholder="${!D.busy && D.opts.length && ideas ? '…ya da kendin söyle / or your way' : 'Kendin söyle / say it your way'}" autocomplete="off" enterkeyhint="send"><button class="send" data-act="g-send" aria-label="Send" ${D.busy ? 'disabled' : ''}>${SEND}</button></div>`
         : `<p class="note">Tap a reply to hear it, say it out loud, then tap it again to say it.</p>`}
@@ -3271,7 +3273,7 @@ function dlgRender() {
     const nextAct = D.idiom ? 'g-idiom' : ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : 'g-close';
     body = `${head}<div class="qdone"><p class="qd-t">${D.q.daily ? 'Request done' : 'Quest complete'}</p><b class="qd-n">${esc(D.q.title)}</b>
       ${talkRank(D) ? `<div class="rankrow">${rankCard(D)}</div>` : ''}${D.outcome ? `<span class="outc g-${D.grade}"><i>${D.grade === 'great' ? 'Great' : D.grade === 'ok' ? 'Okay' : 'Good'}</i> ${esc(D.outcome)}</span>` : ''}
-      <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.map(esc).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">${heartIcon(true, 12)} ${esc(NPC[D.q.npc].name)}</span>` : ''}</div>${D.heartNote ? `<p class="hnote"><b>Arkadaşlık</b> · Friendship — ${esc(NPC[D.q.npc].name)} likes you more</p>` : ''}</div>
+      <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.map(esc).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">${heartIcon(true, 12)} ${esc(NPC[D.q.npc].name)}</span>` : ''}</div>${D.heartNote ? `<p class="hnote"><b>Arkadaşlık</b> · Friendship — ${esc(NPC[D.q.npc].name)} likes you more</p>` : ''}</div>${bookReward(D)}
       <div class="row end"><button class="btn co" data-act="${nextAct}">Devam ▶</button></div>`;
   } else if (D.kind === 'idiom') {
     body = `${head}${idiomCard(n, D.idiom)}<div class="row end"><button class="btn co" data-act="${D.q && ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : 'g-close'}">Devam ▶</button></div>`;
@@ -3311,7 +3313,7 @@ async function npcTurn(text) {
   const tr = D.msgs.slice(-14).map(m => m.who === 'npc' ? `${n.name}: ${m.tr}` : `Learner: ${m.tr}`).join('\n');
   const prompt = `${persona()}
 This is a role-playing game set in ${MAPS[CURMAP].desc}. You are ${n.name}, ${n.role}. Stay in character.${npcxPrompt(n)} ${npcLevel()}
-${relPrompt(n)}
+${relPrompt(n)}${bookPrompt(n)}
 ${q && q.tier === 2 ? 'This is a Level II scene: speak naturally at B1+, a little faster, with everyday expressions.\n' : ''}React like a real person: warmth and effort make you warmer; rudeness, nonsense or zero effort make you cooler. In a negotiation or a request, a weak attempt gets a worse result. The goal can be met with a mediocre result: grade it honestly.
 ${q ? `The learner's goal in this scene (they see it in English): ${q.goal}\nThe goal is met when: ${q.success}.\nHelp them get there naturally, but don't do it for them; if they're stuck, nudge with a simpler question.${stuck ? ' They have been trying for a while: make your nudge very direct, almost telling them what to say.' : ''}${wrap ? ' This is the last turn of this chat: if the goal is not met yet, wrap up warmly in one sentence (you have to get back to work) and set goal_met false.' : ''}` : ''}
 They speak through speech-to-text or quick typing: ignore spelling, missing Turkish letters, capitals and punctuation. Only correct grammar, word choice or meaning, and only the single most useful fix.
@@ -3354,7 +3356,6 @@ function addXPday(n) { const L = day(); L.xp = (L.xp || 0) + n; persistLog(); }
 function questWin(win) {
   const D = DLG, q = D.q, g = game();
   if (q.daily) markDaily(q); else g.q[q.id] = 'done'; addXP(q.xp);
-  if (q.id === 'q2') g.q.q2b = 'done'; if (q.id === 'q7') g.q.q8 = 'done';
   D.solo = D.kind === 'quest' && produce() && !D.usedHint && SAMPLE; if (D.solo) addXP(15);
   D.gbonus = D.grade === 'great' ? 40 : D.grade === 'good' ? 15 : 0; if (D.gbonus) addXP(D.gbonus);
   D.rbonus = rankXP(D); if (D.rbonus) addXP(D.rbonus);
@@ -3544,6 +3545,7 @@ function gameAct(a, t) {
     case 'g-wpick': wildPick(t.dataset.v); break;
     case 'g-widk': { const D = DLG; if (D && D.kind === 'wild' && D.phase === 'ask') { wildMiss(D, false); dlgRender(); hud(); } break; }
     case 'g-wtype': wildType($('#gWi')?.value); break;
+    case 'g-wsay': wildType(t.dataset.v); break;
     case 'g-wpick2': wildPick2(t.dataset.v); break;
     case 'g-tame': startTraining(); break;
     case 'g-rest': { const n2 = DLG.n; if (restEnergy(n2.id, REST[n2.id][2])) { toast(`${REST[n2.id][0]}… +${REST[n2.id][2]} energy`); sfx('heal'); } dlgRender(); break; }
@@ -3773,7 +3775,7 @@ function dlg2(D) {
   const su = dlgSetup(D); if (su) return su;
   const n = D.n, showEn = !!S.settings.showEn;
   const head = n ? `<div class="dh">${portrait(n)}<div><b>${esc(n.name)}</b><small>${esc(n.sub)}</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>` : '';
-  if (D.kind === 'career') return `<p class="lead">Choose your path</p><h2 style="font-size:26px;margin:2px 0 8px">Who are you in Turkey?</h2><p class="note" style="margin:0 0 10px">It changes your story, some quests, the words you can catch — and how your journey ends in Istanbul.</p>
+  if (D.kind === 'career') return `<p class="lead">Choose your path</p><h2 style="font-size:26px;margin:2px 0 8px">Who are you in Turkey?</h2><p class="note" style="margin:0 0 10px">Hikâyeni biraz değiştirir · It changes some quests and the words you find.</p>
     <div class="careers">${Object.entries(CAREERS).map(([k, c]) => `<button data-act="g-career" data-v="${k}"><canvas class="pt" width="16" height="20" data-npc="me-${k}"></canvas><b>${esc(c.t)}</b><small>${esc(c.en)}</small><span>${esc(c.blurb)}</span></button>`).join('')}</div>`;
   if (D.kind === 'catjoin') return `<div class="dh"><canvas class="pt cat" width="18" height="12" data-cat="1"></canvas><div><b>Tarçın</b><small>a ginger street cat</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
     <p class="story">The cat opens one eye. Your nazar glows — and somehow you understand her.</p>${line('Miyav! Nazarın parlıyor… Seninle geliyorum. Ben Tarçın.', 'Meow! Your nazar is glowing… I’m coming with you. I’m Tarçın.', showEn)}
@@ -3783,7 +3785,7 @@ function dlg2(D) {
   if (D.kind === 'catch') { const w = D.w; return `<div class="catch r${w.r}"><p class="lead">${['', 'Your nazar glows', 'A rare word!', 'A legendary word!'][w.r]}</p><div class="cw">${esc(w.tr)}</div>${spk(w.tr)}<p style="margin:6px 0">${esc(w.en)}</p>
     <p class="note">+${[0, 10, 25, 60][w.r]} XP · it joins your drills. Practice it to tame it, and win Ek stones to make it evolve.</p><div class="row"><button class="btn co" data-act="g-close">Harika!</button><button class="btn alt" data-act="g-sozdex">Word index</button></div></div>`; }
   if (D.kind === 'bossintro') return `${head}${line('Mektup mu? Önce sizi biraz tanımam lazım. Hazır mısınız?', 'A letter? First I need to get to know you a little. Are you ready?', showEn)}
-    <p class="note">He’ll ask about you — your name, where you’re from, your work, Nermin, and why Istanbul: everything the village taught you. Wrong answers cost a heart. Bring his doubt to zero and he writes your letter.</p><div class="row"><button class="btn co" data-act="g-boss">Hazırım!</button><button class="btn alt" data-act="g-close">Not yet</button></div>`;
+    <p class="note">He’ll ask about you — your name, where you’re from, your work, Nermin, and why Istanbul: everything the village taught you. Wrong answers cost a heart. Win him over — fill his İKNA bar — and he writes your letter.</p><div class="row"><button class="btn co" data-act="g-boss">Hazırım!</button><button class="btn alt" data-act="g-close">Henüz değil <small>Not yet</small></button></div>`;
   if (D.kind === 'boss') {
     const c = D.cur, bar = `<div class="bossbar"><span>Şüphe</span><i>${[...Array(6)].map((_, i) => `<b class="${i < D.hp ? 'on' : ''}"></b>`).join('')}</i></div><div class="hearts">${[...Array(3)].map((_, i) => `<b class="${i < D.hearts ? 'on' : ''}"></b>`).join('')}</div>`;
     if (D.phase === 'lost') return `${head}${bar}${line('Hmm… Henüz ikna olmadım. Biraz daha çalışın, sonra gelin.', 'Hmm… I’m not convinced yet. Study a bit more, then come back.', showEn)}<div class="row"><button class="btn co" data-act="g-boss">Try again</button><button class="btn alt" data-act="g-train">Train first</button></div>`;
@@ -4330,7 +4332,7 @@ const STORY = [
     ['nar', 'Train with Hasan Amca to <b>tame</b> wild words and free up pouch space. His tea also restores your <b>energy</b>.'] ] },
   { id: 'selim', n: 'muhtar', when: () => qDone('q7'), pages: [
     ['n', 'Bir şey daha… Nermin Hanım’ın kardeşi İstanbul’da yaşıyor. Adı Selim.', 'One more thing… Nermin Hanım’s brother lives in Istanbul. His name is Selim.'],
-    ['n', 'Yıllardır o kitabı bekliyor. Kelimeleri toplarsan, kitabı ona götür.', 'He’s been waiting for that book for years. If you gather the words, take the book to him.'],
+    ['n', 'Fırtınadan beri o kitabın haberini bekliyor. Kelimeleri toplarsan, kitabı ona götür.', 'Ever since the storm he’s been waiting for news of that book. If you gather the words, take the book to him.'],
     ['nar', 'New goal: restore <b>Nermin’s Book of Words</b> and bring it to <b>Selim</b> in Istanbul.'] ] },
   { id: 'necati', n: 'necati', when: () => qDone('l6') && CURMAP === 'liman', after: () => setTimeout(() => { if (!DLG) { DLG = { kind: 'chapter2' }; dlgRender(); } }, 450), pages: [
     ['n', 'Nermin… Gençken bu vapurla İstanbul’a giderdi. Elinde hep o kitap.', 'Nermin… When she was young, she rode this ferry to Istanbul. Always with that book in her hands.'],
@@ -4484,6 +4486,11 @@ function dlgWild(D) {
   if (D.phase === 'full') return `<div class="plate solo">Kesen dolu!</div>${card}<p class="story">Your pouch is full of wild words (${pouchWords().length}/${pouchCap()}). Calm them by practicing at ${esc(trainerPlace())} — or open your bag (☰) → Nazar — to make room. This one will still be here.</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
   const blanks = `<div class="wcard hide r${w.r}"><div class="blk">${[...w.tr].map(c => c === ' ' ? '<i class="sp"></i>' : '<i></i>').join('')}</div></div>`;
   const reveal = `<div class="wcard r${w.r}"><div><div class="cw">${esc(w.tr)}</div><small class="cwe">${esc(w.en)} <span class="pos">noun</span></small></div>${spk(w.tr)}</div>`;
+  /* a brand-new player meets a word before being asked for it: see it, hear it, then pick it out of two */
+  if (D.phase === 'ask' && D.src !== 'review' && !D.seen && typeof isNewbie === 'function' && isNewbie()) {
+    if (!D.two) { const others = (typeof myWords === 'function' ? myWords() : []).map(x => x.tr).filter(t => t && t !== w.tr); D.two = shuffle([w.tr, others[Math.floor(Math.random() * others.length)] || 'kapı']); setTimeout(() => say(w.tr), 80); }
+    return `<div class="plate solo">${title}</div><p class="note" style="text-align:center;margin:4px 0 0">Bak! · Look — a new word.</p>${reveal}<p class="wq">Hangisi <b>“${esc(w.en)}”</b>? <span class="pos">Which one is it?</span></p><div class="opts">${D.two.map(t => `<button data-act="g-wsay" data-v="${esc(t)}"><b>${esc(t)}</b></button>`).join('')}</div>`;
+  }
   if (D.phase === 'ask') return `<div class="plate solo">${title}</div>${D.src === 'review' ? '<p class="note" style="text-align:center;margin:4px 0 0">Seni özledi · One of yours missed you — calm it for +8 XP.</p>' : ''}${blanks}<p class="wq">How do you say <b>“${esc(w.en)}”</b>? <span class="pos">noun</span></p>${D.seen ? '<p class="note" style="text-align:center;margin:0 0 4px">You’ve seen this one before.</p>' : ''}<div class="inrow"><input type="text" id="gWi" placeholder="Type it in Turkish" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button class="send" data-act="g-wtype" aria-label="Catch">${SEND}</button></div><div class="row wrow"><button class="btn alt" data-act="g-widk">Bilmiyorum</button><button class="btn alt" data-act="g-close">Kaç</button></div>`;
   if (D.phase === 'caught' && D.knew) return `<div class="wtop"><div class="plate solo">Zaten biliyorsun!</div><div class="wgain"><span>+${KNOWN_XP} XP</span></div></div>${reveal}<p class="note" style="text-align:center;margin:4px 0 0">You already know this one — it goes straight in as calm, no pouch slot.</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`;
   if (D.phase === 'caught') return `<div class="wtop"><div class="plate solo">Yakaladın!</div><div class="wgain"><span>+1 kelime</span><span>+${[0, 10, 25, 60][w.r]} XP</span></div></div>${reveal}${D.typo ? `<p class="note" style="text-align:center;margin:4px 0 0">Close enough — it’s spelled <b>${esc(w.tr)}</b>.</p>` : ''}<div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`;
@@ -4516,7 +4523,7 @@ function dlgPMenu() {
   const g = game(), tiles = [
     ['g-sozdex', 'Kese', `${pouchWords().length}/${pouchCap()} wild${restlessWords().length ? ` · ${restlessWords().length} missed you` : ''} · ${Object.keys(g.words || {}).length} found`],
     ['g-phr', 'Sözlerim', `${(g.phr || []).length} phrases you’ve learned`],
-    ['g-book', 'Nermin’in Kitabı', 'Grammar, chapter by chapter'],
+    ['g-book', 'Nermin’in Kitabı', bookTileSub()],
     ['g-stones', 'Ek Taşları', `${runeCount()} stones`],
     ['g-bag', 'Günlük', 'Quests, people, level'],
     ['g-nazar', 'Nazar', 'Review what’s due'],
@@ -5805,10 +5812,10 @@ const BOSS2 = [
   ['Adınız ne?', 'What’s your name?', ['Benim adım …', 'My name is …'], ['Ben iyiyim.', 'Adınız güzel.']],
   ['Nerelisiniz?', 'Where are you from?', ['Çok uzaktan geliyorum.', 'I come from far away.'], ['Ekmek, lütfen.', 'İstanbul’a gidiyorum.']],
   ['Ne iş yapıyorsunuz?', 'What do you do?', { ent: ['Ben girişimciyim. Bir şirket kuruyorum.', 'I’m an entrepreneur. I’m starting a company.'], mus: ['Ben müzisyenim. Bağlama çalıyorum.', 'I’m a musician. I play the bağlama.'], chef: ['Ben aşçıyım. Türk yemekleri yapıyorum.', 'I’m a chef. I cook Turkish food.'] }, ['Ne iş yapıyorsun?', 'Çay içiyorum.']],
-  ['Nermin’i tanıyor musunuz?', 'Did you know Nermin?', ['O benim babaannem.', 'She’s my grandmother.'], ['Teşekkürler!', 'Bir çay, lütfen.']],
+  ['Nermin Hanım sizin neyiniz olur?', 'How are you related to Nermin Hanım?', ['O benim babaannem.', 'She’s my grandmother.'], ['Teşekkürler!', 'Bir çay, lütfen.']],
   ['Çay ister misiniz?', 'Would you like some tea?', ['Çay, lütfen. Şekersiz.', 'Tea, please. No sugar.'], ['Benim adım çay.', 'Ne kadar?']],
   ['Köyümüzü sevdiniz mi?', 'Do you like our village?', ['Köyünüz çok güzel.', 'Your village is very beautiful.'], ['Hayır, teşekkürler.', 'İki ekmek, lütfen.']],
-  ['Neden İstanbul’a gitmek istiyorsunuz?', 'Why do you want to go to Istanbul?', ['İstanbul’a gitmek istiyorum. Nermin’in sayfaları orada.', 'I want to go to Istanbul. Nermin’s pages are there.'], ['İstanbul’dan geldim.', 'Ne kadar?']],
+  ['Neden İstanbul’a gitmek istiyorsunuz?', 'Why do you want to go to Istanbul?', ['Çünkü Nermin’in sayfaları orada.', 'Because Nermin’s pages are there.'], ['İstanbul’dan geldim.', 'Ne kadar?']],
 ];
 const bossRight = b => { const car = game().career || 'ent'; return Array.isArray(b[2]) ? b[2] : b[2][car] || b[2].ent; };
 /* “Adınız ne?” only once the game knows your name */
@@ -5918,14 +5925,16 @@ SONGS.battle = { bpm: 132, root: 57, prog: [[0, 3, 7], [-4, 0, 3], [-2, 2, 5], [
 
 /* old saves: the bread hand-off and the bus ticket are part of the quests they follow now.
    Runs on the local save at load and again after a cloud save is merged in (app.js afterMerge). */
-function migrateSave() { const g = game(); if (g.q) { if (g.q.q2 === 'done') g.q.q2b = 'done'; if (g.q.q7 === 'done') g.q.q8 = 'done'; } }
+function migrateSave() { const g = game(); if (g.q && !g.m2b) { g.m2b = 1; if (g.q.q2 === 'done') g.q.q2b = 'done'; if (g.q.q7 === 'done') g.q.q8 = 'done'; } } /* only saves from before these scenes came back skip them */
 migrateSave();
 
 /* the player's own name and home in the lines they practise: Ayşe's welcome (q1) and the muhtar's first questions.
    “Where from” uses the engine's ablative on a proper noun: Berlin’den, Paris’ten, New York’tan.
    With no place given, “Çok uzaktan geliyorum” needs no suffix at all. */
+const EXONYM = { london: 'Londra', england: 'İngiltere', uk: 'İngiltere', 'united kingdom': 'İngiltere', germany: 'Almanya', deutschland: 'Almanya', france: 'Fransa', spain: 'İspanya', italy: 'İtalya', rome: 'Roma', vienna: 'Viyana', wien: 'Viyana', munich: 'Münih', münchen: 'Münih', cologne: 'Köln', athens: 'Atina', moscow: 'Moskova', warsaw: 'Varşova', prague: 'Prag', brussels: 'Brüksel', lisbon: 'Lizbon', copenhagen: 'Kopenhag', stockholm: 'Stokholm', netherlands: 'Hollanda', holland: 'Hollanda', belgium: 'Belçika', switzerland: 'İsviçre', austria: 'Avusturya', greece: 'Yunanistan', russia: 'Rusya', usa: 'Amerika', 'united states': 'Amerika', america: 'Amerika', us: 'Amerika', canada: 'Kanada', mexico: 'Meksika', brazil: 'Brezilya', japan: 'Japonya', china: 'Çin', india: 'Hindistan', egypt: 'Mısır', ireland: 'İrlanda', scotland: 'İskoçya', wales: 'Galler', poland: 'Polonya', sweden: 'İsveç', norway: 'Norveç', denmark: 'Danimarka', finland: 'Finlandiya', portugal: 'Portekiz', australia: 'Avustralya', 'new zealand': 'Yeni Zelanda', korea: 'Kore', 'south korea': 'Güney Kore', iran: 'İran', israel: 'İsrail', lebanon: 'Lübnan', syria: 'Suriye', iraq: 'Irak', ukraine: 'Ukrayna', hungary: 'Macaristan', romania: 'Romanya', bulgaria: 'Bulgaristan', serbia: 'Sırbistan', croatia: 'Hırvatistan', 'new york city': 'New York', nyc: 'New York' };
+const trPlace = p => EXONYM[String(p || '').trim().toLowerCase()] || String(p || '').trim();
 function fromAbl(place) {
-  const w = String(place || '').trim(); if (!w) return '';
+  const w = trPlace(place); if (!w) return '';
   try { return E.build({ w, en: w, kind: 'noun', proper: 1 }, ['abl']).w.replace(/'/g, '’'); } catch (e) { return ''; }
 }
 function identityLines() {
@@ -6144,7 +6153,7 @@ function fgateObj(q) {
 function fgateHtml(D) {
   const q = D.q, f = q && FGATE[q.id]; if (!f || D.stones || level() < qlv(q) || fgateOk(q)) return '';
   const fr = friendsIn(f.map, q.npc), cw = calmCount();
-  return `${dhead(D.n)}${line('Muhtar Bey seni tanımıyor daha. Önce köyde biraz arkadaş edin.', 'The muhtar doesn’t know you yet — make a couple of friends in the village first.', !!S.settings.showEn)}
+  return `${dhead(D.n)}${line('Sizi henüz tanımıyorum. Önce köyde biraz arkadaş edinin.', 'I don’t know you yet — make a few friends in the village first.', !!S.settings.showEn)}
     <div class="qd-r fgate"><span>${heartIcon(fr.length > 0, 12)} ${fr.length}/${f.friends} arkadaş</span><span>${cw}/${f.words} sakin kelime</span></div>
     <p class="note">Biri yeter · Either one is enough. Chat with villagers or answer their greetings to earn a heart, or calm your words at ${esc(trainerPlace())}.</p>
     <div class="row"><button class="btn co" data-act="g-offtrain">Çalış · Train</button><button class="btn alt" data-act="g-close">Sonra · Later</button></div>`;
@@ -6333,7 +6342,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey 
    TOKENS (filled at render and before speech): {ad} {ad-bh} {nereden} {memleket} {abi} {oğlum} {mesleğim}; in VLINES.point
    also {kim} {nerede}. Unknown gender: {abi}→canım, {oğlum}→evladım. No name: {ad} and the space/comma before it vanish. */
 const PIECES = {}, TRADE = {}, VLINES = {}, ENCPOOL = {}, NPCX = {};
-const STORY_TOKENS = ['ad', 'ad-bh', 'nereden', 'memleket', 'abi', 'oğlum', 'mesleğim', 'kim', 'nerede'];
+const STORY_TOKENS = ['ad', 'ad-bh', 'nereden', 'memleket', 'abi', 'oğlum', 'mesleğim', 'kim', 'nerede', 'bro'];
 
 /* checker: storyCheck() → list of problems (empty = fine). Writers: run it in the browser via the test hook. */
 function storyCheck() {
@@ -6357,7 +6366,7 @@ function storyCheck() {
   for (const [id, list] of Object.entries(ENCPOOL)) {
     if (!npc(id)) out.push(`ENCPOOL.${id}: unknown NPC`);
     if ((list || []).length < 4) out.push(`ENCPOOL.${id}: needs ≥4 moments (has ${(list || []).length})`);
-    (list || []).forEach((m, i) => { const w = `ENCPOOL.${id}[${i}]`; if (!m || !m.sit || !isPair(m.line) || !Array.isArray(m.opts) || m.opts.length !== 3 || !m.gloss) out.push(`${w}: needs sit, line [tr,en], opts [right, wrong, wrong], gloss`); else { tokOk(m.line[0], w); if (new Set(m.opts).size !== 3) out.push(`${w}: duplicate options`); } if (m && m.after && !QMAP[m.after]) out.push(`${w}: after ${m.after} is not a quest`); });
+    (list || []).forEach((m, i) => { const w = `ENCPOOL.${id}[${i}]`; if (!m || !m.sit || !isPair(m.line) || !Array.isArray(m.opts) || m.opts.length !== 3 || !m.gloss) out.push(`${w}: needs sit, line [tr,en], opts [right, wrong, wrong], gloss`); else { tokOk(m.line[0], w); if (new Set(m.opts).size !== 3) out.push(`${w}: duplicate options`); } if (m && m.after && !QMAP[m.after]) out.push(`${w}: after ${m.after} is not a quest`); if (m && m.until && !QMAP[m.until]) out.push(`${w}: until ${m.until} is not a quest`); });
   }
   for (const [id, x] of Object.entries(NPCX)) { if (!npc(id)) out.push(`NPCX.${id}: unknown NPC`); if (!x || !['sen', 'siz', 'siz→sen'].includes(x.reg)) out.push(`NPCX.${id}: reg must be sen | siz | siz→sen`); }
   /* static lines in quests and NPCs: tokens only from the list, no stray slashes like "kızım/oğlum" */
@@ -6437,8 +6446,8 @@ function storyCheck() {
   Object.assign(Q('q1'), {
     goal: 'Ayşe Teyze asks your name and where you’re from. Tell her.',
     success: 'the learner said their name and where they are from (any place, or "far away")',
-    open: ['Hoş geldin evladım! Ben Ayşe. Adın ne? Nerelisin?', 'Welcome, dear! I’m Ayşe. What’s your name? Where are you from?'],
-    nudge: ['Ay, ne güzel! Peki adın ne? Nerelisin?', 'Aww, lovely! So what’s your name? Where are you from?'],
+    open: ['Hoş geldin, evladım! Ben Ayşe. Adın ne? Nerelisin?', 'Welcome, dear! I’m Ayşe. What’s your name? Where are you from?'],
+    nudge: ['Ay, ne güzel! Peki, adın ne? Nerelisin?', 'Oh, how nice! But what’s your name? Where are you from?'],
   });
   /* “Hoş bulduk” is the right answer to “Hoş geldin”, so it can't be a wrong option (C12) */
   Q('q1').opts[1] = ['Teşekkür ederim.', 'Thank you.', 0];
@@ -6447,19 +6456,19 @@ function storyCheck() {
   Q('q1').learn[2] = ['Evimiz senin evin.', 'Our home is your home.'];
 
   Object.assign(Q('q2'), {
-    give: ['Aa, ekmek bitti! Mehmet Usta’dan iki ekmek alır mısın?', 'Oh, the bread’s run out! Could you get two loaves from Mehmet Usta?'],
+    give: ['Bu akşam sofra senin için! Ama ekmek bitti. Mehmet Usta’dan iki ekmek alır mısın?', 'Tonight the table is set for you! But we’re out of bread. Could you get two loaves from Mehmet Usta?'],
     accept: ['Tabii, hemen!', 'Sure, right away!'],
     goal: 'Buy two loaves at the bakery and ask how much they are.',
     success: 'the learner asked for two loaves of bread (iki ekmek) and asked the price (ne kadar) or paid',
-    open: ['Buyurun! Sıcak sıcak ekmek var. Ne istersiniz?', 'Come in! Hot bread, fresh out. What would you like?'],
+    open: ['Buyurun! Sıcak sıcak ekmek var. Ne istersiniz?', 'Come in! Bread, hot from the oven. What would you like?'],
     opts: [['İki ekmek, lütfen. Ne kadar?', 'Two loaves, please. How much?', 1], ['Bir çay, lütfen.', 'A tea, please.', 0], ['Merhaba!', 'Hello!', 0]],
-    win: ['İki ekmek otuz lira. Buyurun, sıcak sıcak! Ayşe Teyze’ye selam söyleyin.', 'Two loaves, thirty lira. Here you go, piping hot! Say hi to Ayşe Teyze.'],
+    win: ['İki ekmek, otuz lira. Buyurun, sıcak sıcak! Ayşe Teyze’ye selam söyleyin.', 'Two loaves, thirty lira. Here you are, piping hot! My regards to Ayşe Teyze.'],
     nudge: ['Ekmek mi? Kaç tane?', 'Bread? How many?'],
     learn: [['Buyurun.', 'Here you go / come in.'], ['İki ekmek, lütfen.', 'Two loaves, please.'], ['Ne kadar?', 'How much is it?']],
   });
 
   Object.assign(Q('q2b'), {
-    open: ['Aa, ekmekler geldi! Sağ ol, evladım.', 'Oh, the bread’s here! Thank you, dear.'],
+    open: ['Aa, ekmekler geldi! Hâlâ sıcak. Sağ ol, evladım.', 'Oh, the bread’s here! Still warm. Thank you, dear.'],
     opts: [['Rica ederim!', 'You’re welcome!', 1], ['Hoş bulduk!', 'Glad to be here!', 0], ['Geçmiş olsun.', 'Get well soon.', 0]],
     why: '“Rica ederim” is how you answer “thank you”.',
   });
@@ -6467,9 +6476,9 @@ function storyCheck() {
   Object.assign(Q('q3'), {
     goal: 'Order a tea, then ask Hasan Amca if he knew Nermin.',
     success: 'the learner ordered tea in Turkish AND asked whether he knew Nermin (e.g. Nermin’i tanıyor musunuz?)',
-    open: ['Hoş geldin evlat! Otur, otur. Ne içersin?', 'Welcome, kid! Sit, sit. What’ll you have?'],
+    open: ['Hoş geldin, evlat! Otur, otur. Ne içersin?', 'Welcome, kid! Sit, sit. What’ll you have?'],
     opts: [['Bir çay, lütfen. Nermin’i tanıyor musunuz? O benim babaannem.', 'A tea, please. Do you know Nermin? She’s my grandmother.', 1], ['Bir çay, lütfen.', 'A tea, please.', 0], ['İyiyim, teşekkürler.', 'I’m fine, thanks.', 0]],
-    win: ['Nermin mi? Tabii tanırım! Okul arkadaşımdı. Otur, anlatayım.', 'Nermin? Of course I know her! We were at school together. Sit, I’ll tell you.'],
+    win: ['Nermin mi?… Tabii tanırım. Okul arkadaşımdı. Otur evlat, anlatayım.', 'Nermin?… Of course I know her. We were at school together. Sit down, kid. Let me tell you.'],
     nudge: ['Çayın geliyor, evlat. Başka bir şey?', 'Your tea’s coming, kid. Anything else?'],
     learn: [['Bir çay, lütfen.', 'A tea, please.'], ['Nermin’i tanıyor musunuz?', 'Do you know Nermin?'], ['O benim babaannem.', 'She’s my grandmother.']],
   });
@@ -6483,7 +6492,7 @@ function storyCheck() {
   Object.assign(Q('q4'), {
     goal: 'Ali wants to know what you do. Tell him.',
     success: 'the learner said what they do (their job or what they are working on) in at least one sentence',
-    open: ['{abi}! Muhtar Bey seni arıyor. Ama önce söyle: ne iş yapıyorsun?', 'Hey! The muhtar is looking for you. But first, tell me: what do you do?'],
+    open: ['{abi}! Muhtar Bey seni arıyor. Ama önce söyle: ne iş yapıyorsun?', 'Hey, {bro}! The muhtar is looking for you. But first, tell me: what do you do?'],
     opts: [[CAREER_Q4.ent[0], CAREER_Q4.ent[1], 1], ['Muhtar Bey nerede?', 'Where is the muhtar?', 0], ['Bilmiyorum.', 'I don’t know.', 0]],
     win: [CAREER_Q4.ent[2], CAREER_Q4.ent[3]],
     nudge: ['Hadi {abi}, söyle! Ne iş yapıyorsun?', 'Come on, tell me! What do you do?'],
@@ -6492,9 +6501,9 @@ function storyCheck() {
   });
 
   Object.assign(Q('q5'), {
-    goal: 'Your phone is nearly dead. Ask Hüseyin for a charger.',
+    goal: 'Your father wants a photo of Nermin’s house, and your phone is nearly dead. Ask Hüseyin for a charger.',
     open: ['Buyurun, ne lazım? Her şey var!', 'Come in, what do you need? I’ve got everything!'],
-    opts: [['Bana bir şarj aleti lazım. Var mı?', 'I need a phone charger. Do you have one?', 1], ['Ekmek var mı?', 'Do you have bread?', 0], ['Ne kadar?', 'How much?', 0]],
+    opts: [['Bana bir şarj aleti lazım. Var mı?', 'I need a phone charger. Do you have one?', 1], ['Geçmiş olsun.', 'Get well soon.', 0], ['Ne kadar?', 'How much?', 0]],
     win: ['Var tabii! Şu rafta, buyurun. İki yüz lira.', 'Of course! On that shelf, here you go. Two hundred lira.'],
     nudge: ['Ne lazım? Söyleyin, bulurum.', 'What do you need? Tell me, I’ll find it.'],
     learn: [['Bana bir şarj aleti lazım.', 'I need a phone charger.'], ['Var mı?', 'Do you have one?'], ['Şu rafta.', 'On that shelf.']],
@@ -6540,7 +6549,7 @@ function storyCheck() {
   /* ---------- career side quests ---------- */
   Object.assign(Q('qc_ent'), {
     open: ['Ah, işler bu ara biraz yavaş…', 'Ah, business is a bit slow these days…'],
-    opts: [['İşler nasıl? İnternetten de satabilirsiniz!', 'How’s business? You could sell online too!', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Ekmek var mı?', 'Is there bread?', 0]],
+    opts: [['İşler nasıl? İnternetten de satabilirsiniz!', 'How’s business? You could sell online too!', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Geçmiş olsun.', 'Get well soon.', 0]],
     win: ['Vay, iyi fikir! Bana yardım eder misiniz?', 'Oh, good idea! Will you help me?'],
     nudge: ['Hıh… Siz ne düşünüyorsunuz?', 'Hmm… What do you think?'],
   });
@@ -6774,14 +6783,14 @@ function storyCheck() {
     busy: ['Kusura bakma, şimdi işim var. Sonra konuşalım!', 'Sorry, I’m busy right now. Let’s talk later!'],
     bye: ['Güle güle! Yine gel.', 'Bye! Come again.'],
     gate: ['Şimdi olmaz. Biraz sonra gel, olur mu?', 'Not right now. Come back a bit later, okay?'],
-    meet: ['Hoş geldin! Önce biraz seni tanıyayım.', 'Welcome! Let me get to know you a little first.'],
+    meet: ['Hoş geldin! Önce bir tanışalım.', 'Welcome! First, let’s get to know each other.'],
     point: ['Bunu {kim} bilir. Ona sor!', 'Ask {kim} — they’ll know.'],
   } });
   Object.assign(VLINES, {
     ayse: { busy: ['Ay, ocakta yemek var! Sonra konuşalım, kuzum.', 'Oh, I’ve got food on the stove! Let’s talk later, dear.'],
       bye: ['Güle güle, evladım! Akşam yemeğe gel!', 'Bye, dear! Come for dinner tonight!'],
       gate: ['Daha erken, kuzum. Biraz gez, sonra gel.', 'It’s still early, dear. Look around a bit, then come back.'],
-      meet: ['Hoş geldin, evladım! Gel, seni bir tanıyayım.', 'Welcome, dear! Come, let me get to know you.'],
+      meet: ['Aa, misafirim geldi! Gel evladım, gel.', 'Oh, my guest is here! Come in, dear, come in.'],
       point: ['Bunu {kim} bilir, kuzum. Ona sor!', '{kim} knows that one, dear. Ask!'] },
     muhtar: { busy: ['Kusura bakmayın, şimdi işim var. Sonra konuşalım.', 'I’m sorry, I’m busy just now. Let’s talk later.'],
       bye: ['Güle güle. Yine buyurun.', 'Goodbye. Do come again.'],
@@ -6796,7 +6805,7 @@ function storyCheck() {
     mehmet: { busy: ['Kusura bakmayın, fırın dolu! Sonra gelin.', 'Sorry, the oven’s full! Come back later.'],
       bye: ['Güle güle! Yarın ekmek yine taze!', 'Bye! The bread’s fresh again tomorrow!'],
       gate: ['Daha erken. Ekmek bile hazır değil!', 'It’s too early. Even the bread isn’t ready!'],
-      meet: ['Buyurun! Yeni bir yüz! Önce bir tanışalım.', 'Come in! A new face! Let’s get acquainted first.'],
+      meet: ['Buyurun! Yeni bir yüz… Önce bir tanışalım.', 'Come in! A new face… Let’s get acquainted first.'],
       point: ['Ben ekmekten anlarım. Bunu {kim} bilir.', 'I know bread. {kim} knows that one.'] },
     hasan: { busy: ['Biraz yoruldum, evlat. Sonra yine otur.', 'I’m a bit tired, kid. Come and sit again later.'],
       bye: ['Güle güle, evlat. Çay hep burada.', 'Bye, kid. The tea is always here.'],
@@ -6853,7 +6862,7 @@ function storyCheck() {
       M('The muhtar greets you outside the muhtarlık.', 'Hoş geldiniz!', 'Welcome!', ['Hoş bulduk!', 'Hoş geldiniz!', 'Rica ederim.'], 'Glad to be here (the answer to “Hoş geldiniz”)', 'The fixed reply to “Hoş geldin(iz)” is “Hoş bulduk.”'),
       M('The muhtar proudly shows you his brand-new stamp.', 'Yeni mührüm! Nasıl, güzel mi?', 'My new stamp! What do you think, nice?', ['Hayırlı olsun!', 'Geçmiş olsun.', 'Afiyet olsun!'], G.hayirli, TIP.hayirli, { once: 1 }),
       M('The muhtar has a cold. His voice is a croak.', 'Biraz hastayım. Önemli değil.', 'I’m a bit ill. It’s nothing.', ['Geçmiş olsun.', 'Hayırlı olsun!', 'Kolay gelsin!'], G.gecmis, TIP.gecmis, { once: 1 }),
-      M('The muhtar holds out his hand, very formally.', 'Ben Muhtar Rıza. Memnun oldum.', 'I’m Muhtar Rıza. Pleased to meet you.', ['Ben de memnun oldum.', 'Afiyet olsun.', 'Güle güle.'], 'Pleased to meet you too.', 'Answer “Memnun oldum” with “Ben de memnun oldum.”', { once: 1 }),
+      M('The muhtar holds out his hand, very formally.', 'Ben Muhtar Rıza. Memnun oldum.', 'I’m Muhtar Rıza. Pleased to meet you.', ['Ben de memnun oldum.', 'Afiyet olsun.', 'Güle güle.'], 'Pleased to meet you too.', 'Answer “Memnun oldum” with “Ben de memnun oldum.”', { once: 1, until: 'q7' }),
     ],
     erol: [
       M('You help Erol lift a heavy box into the minibus.', 'Sağ ol kardeşim!', 'Thanks, mate!', ['Rica ederim.', 'Afiyet olsun!', 'Çok yaşa!'], G.rica, TIP.rica),
@@ -6874,7 +6883,6 @@ function storyCheck() {
       M('Hasan Amca sneezes like a cannon. The tea glasses rattle.', 'Hapşu!', 'Achoo!', ['Çok yaşa!', 'Afiyet olsun!', 'Geçmiş olsun.'], 'Bless you! (lit. live long)', 'After a sneeze: “Çok yaşa!” He’ll answer “Sen de gör!”', { once: 1 }),
       M('Hasan Amca is wiping tables, humming. The tea garden is full today.', 'Bugün herkes burada!', 'Everyone’s here today!', ['Kolay gelsin!', 'Afiyet olsun!', 'Çok yaşa!'], G.kolay, TIP.kolay),
       M('Hasan Amca starts his favorite story again: the winter the sea froze.', 'Bizim zamanımızda deniz dondu, evlat!', 'In our day, the sea froze, kid!', ['Yok artık!', 'Geçmiş olsun.', 'Afiyet olsun.'], 'No way!', '“Yok artık!” — no way! — the perfect answer to a tall tale.'),
-      M('Hasan Amca puts his tea glass down. He is quiet for a moment.', 'Nermin’i çok severdim. Başın sağ olsun, evlat.', 'I loved Nermin dearly. I’m sorry for your loss, kid.', ['Dostlar sağ olsun.', 'Afiyet olsun.', 'Hoş bulduk.'], 'Thank you (the answer to condolences; lit. may friends be well)', 'To “Başın sağ olsun” — my condolences — the answer is “Dostlar sağ olsun.”', { once: 1, after: 'q3' }),
     ],
     huseyin: [
       M('Hüseyin is stacking boxes of tomatoes. A big delivery just came.', 'Of, bu kutular çok ağır!', 'Ugh, these boxes are so heavy!', ['Kolay gelsin!', 'Afiyet olsun!', 'Çok yaşa!'], G.kolay, TIP.kolay),
@@ -6888,7 +6896,7 @@ function storyCheck() {
       M('Ali trips over the ball and scrapes his knee. He is trying very hard not to cry.', 'Ay, dizim!', 'Ow, my knee!', ['Geçmiş olsun!', 'Maşallah!', 'Kolay gelsin!'], G.gecmis, TIP.gecmis),
       M('Ali scores against three bigger kids.', 'Goool! Gördün mü {abi}?', 'Goooal! Did you see that?', ['Helal olsun!', 'Geçmiş olsun!', 'Afiyet olsun!'], 'Respect! Well earned!', '“Helal olsun” shows respect for something someone achieved.'),
       M('Ali is eating a huge slice of watermelon. There is juice everywhere.', 'Çok tatlı! İster misin?', 'So sweet! Want some?', ['Afiyet olsun!', 'Kolay gelsin!', 'Çok yaşa!'], G.afiyet, TIP.afiyet),
-      M('Ali runs up, out of breath, with the village news.', '{abi}! Kemal Amca kocaman bir balık tuttu!', 'Hey! Kemal Amca caught a huge fish!', ['Vay be!', 'Geçmiş olsun.', 'Rica ederim.'], 'Wow!', '“Vay be!” — wow — for big news, big fish and big goals.'),
+      M('Ali runs up, out of breath, with the village news.', '{abi}! Kemal Amca kocaman bir balık tuttu!', 'Hey, {bro}! Kemal Amca caught a huge fish!', ['Vay be!', 'Geçmiş olsun.', 'Rica ederim.'], 'Wow!', '“Vay be!” — wow — for big news, big fish and big goals.'),
     ],
     kemal: [
       M('Kemal tells a long, fast story. You caught about three words.', '…ve o balık var ya, böyle kocaman…', '…and that fish, I tell you, this big…', ['Tekrar eder misin?', 'Afiyet olsun!', 'Hoş bulduk!'], 'Could you say that again?', 'When you’re lost, ask: “Tekrar eder misin?”'),
@@ -6990,25 +6998,34 @@ function storyCheck() {
   });
 
   /* =====================================================================
-     10. Story cuts: pouch, tame, selim, nhouse
+     10. The opening letter, and the story cuts: pouch, tame, selim, nhouse
      ===================================================================== */
+  /* Nermin's first letter (game6.js LETTER, patched in place: same six rows, the last one is the signature).
+     “I have so much to tell you” is the setup; LETTER2 in story_pages.js (“At last, we’re talking”) is the payoff. */
+  LETTER.splice(0, LETTER.length,
+    ['Sevgili torunum,', 'My dear grandchild,'],
+    ['Ben Çamlıköy’de doğdum. Bütün kelimelerimi bir kitaba yazdım: Kelimeler Kitabı.', 'I was born in Çamlıköy. I wrote all my words in one book: the Book of Words.'],
+    ['Bir gün büyük bir fırtına çıktı. Sayfalar uçtu, kelimeler dağıldı.', 'One day a great storm came. The pages flew away, and the words scattered.'],
+    ['Sana anlatacak çok şeyim var. Hepsi o sayfalarda.', 'I have so much to tell you. It’s all in those pages.'],
+    ['Nazar boncuğum artık senin. Çamlıköy’e git. Kelimelerimi bul.', 'My nazar bead is yours now. Go to Çamlıköy. Find my words.'],
+    ['Seni seven babaannen, Nermin', 'With love, your grandmother, Nermin']);
   const cut = id => STORY.find(s => s.id === id);
   cut('pouch').pages = [
     ['n', 'Bir dakika… Bu nazar… Nermin’in nazarı!', 'Wait a minute… This nazar… it’s Nermin’s!'],
-    ['n', 'Sen Nermin’in torunusun, değil mi? Gözlerin aynı.', 'You’re Nermin’s grandchild, aren’t you? Same eyes.'],
-    ['n', 'Nermin bu köyün masalcısıydı. Bana okumayı o öğretti.', 'Nermin was this village’s storyteller. She’s the one who taught me to read.'],
-    ['n', 'Her kelimeyi Kelimeler Kitabı’na yazardı. Geçen yaz fırtınada sayfalar uçtu.', 'She wrote every word in her Book of Words. Last summer, in the storm, the pages flew away.'],
-    ['n', 'Al, bu onun kesesi. Kelimeleri bununla toplardı. Artık senin.', 'Here, this is her pouch. She gathered words with it. Now it’s yours.'],
+    ['n', 'Sen Nermin’in torunusun, değil mi? Gözlerin onun gözleri.', 'You’re Nermin’s grandchild, aren’t you? You have her eyes.'],
+    ['n', 'Nermin bu köyün masalcısıydı. Bana okumayı o öğretti.', 'Nermin was this village’s storyteller. She taught me to read.'],
+    ['n', 'Sevdiği her kelimeyi kitabına yazardı. Geçen yaz fırtınada sayfalar uçtu.', 'Every word she loved, she wrote in her book. Last summer, in the storm, the pages flew away.'],
+    ['n', 'Al, bu onun kesesi. Kelimeleri bununla toplardı. Artık senin.', 'Here. This is her pouch. She gathered her words in it. It’s yours now.'],
     ['nar', 'You got <b>Nermin’s pouch</b>! It holds <b>5 wild words</b>. Words hide in tall grass, under rocks, in pots and bushes. Search them, then catch what jumps out.'] ];
   cut('tame').pages = [
-    ['n', 'Nermin’in torunu ha? Biz onunla aynı okula giderdik.', 'Nermin’s grandchild, eh? She and I went to the same school.'],
-    ['n', 'Sınıfın en akıllısıydı. En yaramaz kimdi? Bendim!', 'She was the cleverest in class. The naughtiest? That was me!'],
-    ['n', 'Fırtınada bazı sayfalar İstanbul’a kadar uçtu, derler.', 'They say that in the storm some pages flew all the way to Istanbul.'],
-    ['n', 'Muhtar Bey’e söylerim. Sana bir mektup yazar. Mühürlü!', 'I’ll tell the muhtar. He’ll write you a letter. With his stamp!'],
+    ['n', 'Demek Nermin’in torunusun… Aynı sırada otururduk.', 'So you’re Nermin’s grandchild… She and I shared a desk at school.'],
+    ['n', 'Sınıfın en akıllısı oydu. En yaramazı? Ben!', 'She was the cleverest in the class. The naughtiest? Me!'],
+    ['n', 'Derler ki bazı sayfalar İstanbul’a kadar uçtu.', 'They say some of the pages flew all the way to Istanbul.'],
+    ['n', 'Muhtar Bey’e söylerim. Sana bir mektup yazar. Mühürlü!', 'I’ll have a word with the muhtar. He’ll write you a letter. Stamp and all!'],
     ['nar', 'Hasan Amca’s tea restores your <b>energy</b>. To practise and calm wild words, study at <b>Nermin’s desk</b> in her old house, east along the lane.'] ];
   cut('selim').pages = [
     ['n', 'Bir şey daha… Nermin Hanım’ın kardeşi İstanbul’da yaşıyor. Adı Selim Bey.', 'One more thing… Nermin Hanım’s brother lives in Istanbul. His name is Selim Bey.'],
-    ['n', 'Yıllardır o kitabı bekliyor. Kelimeleri toplayın, kitabı ona götürün.', 'He’s been waiting for that book for years. Gather the words and take the book to him.'],
+    ['n', 'Fırtınadan beri o kitabın haberini bekliyor. Kelimeleri toplayın, kitabı ona götürün.', 'Ever since the storm he’s been waiting for news of that book. Gather the words and take the book to him.'],
     ['n', 'Bu mektup sizi tanıtır. Kaptan Necati de, Selim Bey de size güvenir.', 'This letter introduces you. Captain Necati and Selim Bey will both trust you.'],
     ['nar', 'You got <b>the muhtar’s letter</b>, stamped and signed. New goal: gather Nermin’s words and bring the <b>Kelimeler Kitabı</b> to <b>Selim Bey</b> in Istanbul.'] ];
   cut('nhouse').pages = [
@@ -7033,7 +7050,9 @@ function storyCheck() {
     ['Köpekler mi? Onlardan korkmam. Pek.', 'Dogs? I’m not afraid of them. Much.'],
     ['Kelimeler nerede mi? Çalılara bak. Ben her şeyi bilirim.', 'Where are the words? Check the bushes. I know everything.'],
     ['Kemal bana balık verir. Kemal iyi insan.', 'Kemal gives me fish. Kemal is a good person.'],
-    ['Nermin bana hep peynir verirdi. Sen de verebilirsin.', 'Nermin always gave me cheese. You could too.']);
+    ['Nermin bana hep peynir verirdi. Sen de verebilirsin.', 'Nermin always gave me cheese. You could too.'],
+    /* the secret pays off: Kemal hands over the q6 page, the one where Nermin names her */
+    ['Bir sırrım var. Kemal’in teknesinde, bir sayfanın üstünde uyudum. Sor bakalım.', 'I have a secret. I slept on a page in Kemal’s boat. Go on, ask him.']);
   Object.assign(TIPS, {
     energy: ['Enerji', 'Low energy. Hasan Amca’s tea or Ayşe Teyze’s börek restores it, and it refills every morning.'],
     catch: ['Yabani', 'New words are wild. Answer them again later — or study at Nermin’s desk — to calm them.'],
@@ -7682,8 +7701,8 @@ const LIM_CARDS = {
       and Emre's TRADE (words of the day). The bible §6 row for k5 should be updated to match.
    9. "Başın sağ olsun" → "Dostlar sağ olsun" is Selim's once-only ENCPOOL moment (bible §7 allows Hasan or Selim).
       Story editor: make sure Writer 1 doesn't also give it to Hasan.
-  10. CANON ADDITION for the editor to confirm: Hatice Teyze (78) faintly remembers young Nermin buying white cheese at
-      this market and asking the name of everything (NPCX.hatice.knows, one MYCHATS topic). No quest depends on it.
+  10. CANON (confirmed in story_pages.js): Hatice Teyze (78) sold Nermin cheese for fifty years and keeps the k7 page;
+      Nur Hanım was Nermin's pupil and keeps the k5 and k8 pages; Mert keeps the k6 page (see CANON and NPCX).
   11. VOICE: Kenan shares Algieba with Kemal (game18.js NPC_VOICE). Every Chirp 3 HD male voice is already taken, so
       this needs a pitch/rate offset or a different voice family.
   12. TESTS: none assert the old Kadıköy copy (checked with run_all). Shared UI strings still say "ask around the
@@ -8074,9 +8093,9 @@ Object.assign(NPCX, {
   selim: { reg: 'sen', knows: 'She is his big sister (abla). She came to Kadıköy at nineteen on the Limanlı ferry, lived here, raised a son, set tables for everyone and always carried her book of words. He hasn’t seen the book in years; Necati sent word that her grandchild was coming.' },
   gul: { reg: 'sen', knows: 'Only what Selim Hoca tells her: his big sister loved this market and wrote words in a book.' },
   can: { reg: 'sen', knows: 'Nothing about Nermin. Selim Hoca is a regular who drinks Turkish coffee and recites poems.' },
-  mert: { reg: 'siz', knows: 'Nothing about Nermin. Selim Bey is a customer who always buys too much bread.' },
-  nur: { reg: 'siz', knows: 'Only through Selim Bey, a Thursday regular who talks about his sister and the tables she set.' },
-  hatice: { reg: 'sen', knows: 'Faintly, from decades ago: a young woman from the Aegean, Selim’s sister, who bought white cheese here and asked the name of everything.' },
+  mert: { reg: 'siz', knows: 'Not her name: an old lady who gave him a different answer at the till every day and once made him laugh; he found her page under his till after the storm. Selim Bey is a customer who always buys too much bread.' },
+  nur: { reg: 'siz', knows: 'Nermin Hanım was her primary-school teacher; as a girl Nur did her homework at Nermin’s table in her mother’s lokanta. She keeps two of Nermin’s pages and tells the player only at k8. Selim Bey is a Thursday regular.' },
+  hatice: { reg: 'sen', knows: 'Nermin, Selim’s sister from the Aegean, bought cheese at her stall for fifty years: always Ezine, always arguing for it, asking the name of everything. A page of hers blew onto the stall in the storm.' },
   emre: { reg: 'sen', knows: 'Nothing about Nermin. Selim Hoca always asks for extra parsley.' },
   kenan: { reg: 'siz→sen', knows: 'Only that Selim Hoca’s sister came to Istanbul long ago on the Limanlı ferry.' },
 });
@@ -8084,6 +8103,7 @@ Object.assign(NPCX, {
 /* ---------- story: arrival, Level II, and the end of the current content ---------- */
 Object.assign(STORY.find(s => s.id === 'selim1'), { pages: [
   ['n', 'Sen Nermin’in torunusun! Necati haber verdi. Gel buraya, sarılayım!', 'You’re Nermin’s grandchild! Necati sent word. Come here, let me hug you!'],
+  ['n', 'Muhtarın mektubu mu? “Nermin Hanım’ın torunu, iyi bir insan.” Biliyorum, biliyorum!', 'The muhtar’s letter? “Nermin Hanım’s grandchild, a good person.” I know, I know!'],
   ['n', 'Ben Selim, Nermin’in küçük kardeşi. Bu günü yıllardır bekliyordum.', 'I’m Selim, Nermin’s little brother. I’ve waited years for this day.'],
   ['n', 'Ablam gençken burada, Kadıköy’de yaşadı. Kitabın son sayfaları İstanbul’a uçtu.', 'My sister lived here in Kadıköy when she was young. The book’s last pages flew to Istanbul.'],
   ['n', 'Önce Kadıköy. Burada herkes yemekten konuşur, hem de hızlı! Sen de konuşacaksın.', 'Kadıköy first. Everyone here talks about food, and fast! And so will you.'],
@@ -8092,15 +8112,13 @@ Object.assign(STORY.find(s => s.id === 'kadikoy2'), { pages: [
   ['n', 'Kadıköy seni sevdi! Esnaf artık seninle gerçekten konuşacak, yavaşlamadan.', 'Kadıköy has taken to you! The shopkeepers will talk to you for real now, no slowing down.'],
   ['n', 'Hatice Teyze bile “Bu çocuk Türkçeyi kaptı” diyor. Ondan iltifat zor çıkar!', 'Even Hatice Teyze says “That one’s got the hang of Turkish.” She doesn’t give compliments easily!'],
   ['nar', '<b>Kadıköy is now Level II.</b> New quests: tasting, complaining politely, planning a dinner. People use idioms now and expect longer answers.'] ] });
+/* the sofra: this cut sets the table and ends with Selim handing you the Sofra page. Then MOMENTS.kadikoy (you read
+   its first line aloud), the page itself (PAGES.k9), LETTER2 and the EPILOGUE, all in story_pages.js. */
 STORY.push({ id: 'k_sofra', n: 'selim', when: () => qDone('k9') && CURMAP === 'kadikoy', pages: [
-  ['nar', 'Saturday night. Selim’s table is full: Gül brought tomatoes, Hatice Teyze cheese, Nur Hanım bread. Emre came late, with döner for everyone.'],
-  ['n', 'Bir dakika, herkes sussun. Nermin’in bir sayfasını okuyacağım.', 'One moment, quiet, everyone. I’m going to read one of Nermin’s pages.'],
-  ['n', '“Sofra” diye yazmış: “Bir sofra kur, kapını aç. Kelimeler kendiliğinden gelir.”', '“Sofra,” she wrote: “Set a table, open your door. The words will come on their own.”'],
-  ['n', 'Ablam bu masada otururdu. Şimdi sen oturuyorsun… Of, yine ağladım. Afiyet olsun!', 'My sister used to sit at this table. Now you’re sitting here… Oh, I’m crying again. Enjoy your meal!'],
-  ['n', 'Nermin hep “Kelimeler insanı insana bağlar” derdi. Bak, işte bu sofra.', 'Nermin always said “Words connect people to people.” Look: this table is exactly that.'],
-  ['n', 'Ama kitap daha bitmedi. Son sayfalar İstanbul’un başka semtlerinde.', 'But the book isn’t finished. The last pages are in other parts of Istanbul.'],
-  ['n', 'Kenan vapurları bilir. Yakında Beyoğlu, Moda… Hepsini birlikte gezeceğiz.', 'Kenan knows the ferries. Soon, Beyoğlu, Moda… We’ll explore them all together.'],
-  ['nar', '<b>The Sofra chapter of Nermin’s book is restored.</b> That’s the story so far. More districts of Istanbul are coming soon. Until then, Kadıköy is yours: its people, its words and Selim’s bench.'] ] });
+  ['nar', 'Saturday night. Selim’s table is full: Gül brought tomatoes, Hatice Teyze cheese, Nur Hanım bread.'],
+  ['nar', 'Can brought coffee, Mert a spare bag, Kenan came from the pier. Emre came late, with döner for all.'],
+  ['n', 'Bir dakika, herkes sussun. Bende Nermin’in bir sayfası var: “Sofra.”', 'One moment, quiet, everyone. I have one of Nermin’s pages: “Sofra.”'],
+  ['n', 'Bu sayfayı ben okumayacağım. Al, yeğenim. Sen oku, yüksek sesle.', 'I won’t be the one to read it. Here, dear. You read it, out loud.'] ] });
 
 /* ---------- the chapter-2 → 3 hand-off card and the end card (ENGINE REQUESTS 2, 3) ---------- */
 const K3CARD = {
@@ -8108,8 +8126,8 @@ const K3CARD = {
   p: 'You talked your way onto Kaptan Necati’s ferry. Tomorrow at seven: the Bosphorus, and Turkish at full speed.',
   note: 'Selim Bey, Nermin’s little brother, is waiting in Kadıköy. He has never met you.',
   btn: 'Vapura bin ▶', btnEn: 'Board the ferry',
-  endObj: 'Kadıköy is yours. More districts of Istanbul are coming soon.',
-  end: { lead: 'The story so far', h2: 'Sofra', p: 'You crossed the sea with your grandmother’s words and sat at her table in Kadıköy.', note: 'Beyoğlu, Moda and the other districts are coming soon.' },
+  endObj: 'Kadıköy is yours. The blank pages of Nermin’s book are yours to fill.',
+  end: { lead: 'The story so far', h2: 'Sofra', p: 'You crossed the sea with your grandmother’s words and sat at her table in Kadıköy.', note: 'The book’s last pages are blank. They’re yours.' },
 };
 
 /* ---------- districts, ferries, travel hints ---------- */
@@ -8125,6 +8143,540 @@ Object.assign(RIDE, {
   liman2: ['Limanlı’ya mı? Buyurun, vapur birazdan kalkıyor.', 'To Limanlı? Go ahead, the ferry leaves shortly.', 'Limanlı’ya dönelim.'],
 });
 Object.assign(HOPTXT, { kadikoy: 'Take the ferry to Istanbul. Kaptan Necati is at the pier.', back: 'Take the ferry back. Kenan is at the pier.' });
+
+/* ================= Nermin's book: the pages, the say-it-yourself moments, quest reasons, the second letter, the epilogue.
+   Canon: docs/STORY_BIBLE.md · craft: docs/STORY_DESIGN_RESEARCH.md. Engine that reads this: book.js. Tokens as in story.js.
+
+   PAGES[qid] = { by: npcId, title: [tr, en], lines: [[tr, en], …] }
+     One of Nermin's own pages, handed to you when you win main quest qid, by the person who kept it since the storm.
+     2–4 short lines in Nermin's voice (warm, wry, a teacher), A1–A2 Turkish that contains the quest's key phrase.
+   MOMENTS[id] = { npc, after: qid, open: [tr, en], say: [tr, en], accept: ['variant', …], reply: [tr, en], gift?: qid-of-page }
+     One emotional beat per chapter that the PLAYER says in Turkish (typed, or built from word tiles for beginners).
+   QUEST_WHY[qid] = { need: [tr, en], why: [tr, en], change: [tr, en] }
+     The three-line spine of a quest: who needs it, why you, what changes. Shown when the quest is offered.
+   GATE_VOUCH[qid] = { by: npcId, line: [tr, en], hint: [tr, en] }   a person vouches for you instead of a counter.
+   LETTER2 = { by: 'selim', pages: [[tr, en], …] }   Nermin's second letter, after the sofra (k9 / k_sofra).
+   EPILOGUE = { title: [tr, en], lines: { npcId: [tr, en], … }, close: [tr, en] }   everyone you met says your name.
+   CANON = ['fact', …]   short shared facts every AI villager may rely on (and nothing else about Nermin). */
+const PAGES = {}, MOMENTS = {}, QUEST_WHY = {}, GATE_VOUCH = {}, CANON = [];
+let LETTER2 = null, EPILOGUE = null;
+
+/* Extra field on a page (optional for the engine): found: [tr, en] — the keeper's one hand-off line, ≤ 90 characters,
+   saying where they found it after the storm. Where a page is a MOMENTS gift (q3, l6, k9), hand it over after the moment.
+   The pages tell Nermin's life in order: village = childhood, summers and the day she left at nineteen; Limanlı = the
+   night and the ferry; Kadıköy = arriving, teaching, Selim, fifty years of the market, the sofra. LETTER2 comes after. */
+
+/* ================= PAGES · Chapter 1 · Çamlıköy (A1: present tense, short lines) ================= */
+const CAREER_PAGE = {
+  title: ['Hayaller', 'Dreams'],
+  lines: [
+    ['Bu köyde herkesin bir hayali var. Fırında, bakkalda, sahada.', 'Everyone in this village has a dream. At the bakery, at the shop, on the pitch.'],
+    ['Benim hayalim küçük: torunum bir gün bu kitabı okuyabilir mi?', 'My dream is a small one: will my grandchild be able to read this book one day?'],
+    ['Okuyabilir. Öğrenebilir. Benim torunum o. Bizde inat çoktur.', 'They can. They can learn. That’s my grandchild. We’re a stubborn family.'],
+  ],
+};
+Object.assign(PAGES, {
+  q1: {
+    by: 'ayse', found: ['Fırtınadan sonra bahçemde buldum. Bu ilk sayfa, evladım. Onun yazısı.', 'After the storm I found it in my garden. This is the first page, dear. Her handwriting.'],
+    title: ['İlk sayfa', 'The first page'],
+    lines: [
+      ['Benim adım Nermin. Sekiz yaşındayım. Çamlıköy’denim.', 'My name is Nermin. I’m eight. I’m from Çamlıköy.'],
+      ['Bu benim kelime defterim. Her gün bir kelime yazıyorum.', 'This is my word notebook. Every day I write one word.'],
+      ['Bugünün kelimesi: “Hoş geldin.” Cevabı daha da güzel: “Hoş bulduk.”', 'Today’s word: “Welcome.” The answer is even nicer: “Glad to be here.”'],
+      ['Bir gün uzaktan biri gelir. Ben de ona “Hoş geldin” derim.', 'One day someone will come from far away. And I’ll be the one to say “Welcome.”'],
+    ],
+  },
+  q2: {
+    by: 'mehmet', found: ['Fırının çatısında buldum. Bakın, “fırıncı amca” yazıyor. O benim dedem!', 'I found it on the bakery roof. Look, it says “the baker”. That’s my grandfather!'],
+    title: ['Sıcak ekmek', 'Warm bread'],
+    lines: [
+      ['Annem diyor: “Nermin, fırından iki ekmek al.”', 'Mum says: “Nermin, get two loaves from the bakery.”'],
+      ['“İki ekmek, lütfen. Ne kadar?” Fırıncı amca gülüyor: “Sana bir de simit!”', '“Two loaves, please. How much?” The baker laughs: “And a simit for you!”'],
+      ['Eve iki ekmek götürüyorum. Yani… bir buçuk. Yol uzun, ekmek sıcak.', 'I carry two loaves home. Well… one and a half. It’s a long road, and the bread is warm.'],
+    ],
+  },
+  q3: {
+    by: 'hasan', found: ['Çay bahçesinde buldum, bir masanın altında. İçinde ben varım! Oku bakalım.', 'I found it in the tea garden, under a table. I’m in it! Go on, read it.'],
+    title: ['Okul arkadaşım', 'My schoolmate'],
+    lines: [
+      ['Okulda Hasan yanımda oturuyor. O hep konuşuyor, ben hep yazıyorum.', 'At school Hasan sits next to me. He’s always talking. I’m always writing.'],
+      ['Öğretmen soruyor: “Nermin, Hasan’ı tanıyor musun?” Ben: “Hayır, öğretmenim!”', 'The teacher asks: “Nermin, do you know Hasan?” Me: “No, teacher!”'],
+      ['Elli yıl sonra Hasan’ın çay bahçesindeyim. “Bir çay, lütfen.” O hâlâ konuşuyor, ben hâlâ yazıyorum.', 'Fifty years later I’m in Hasan’s tea garden. “A tea, please.” He’s still talking. I’m still writing.'],
+    ],
+  },
+  q4: {
+    by: 'ali', found: ['{abi}, bak! Kalenin ağında buldum. Nermin Teyze’nin yazısı bu, biliyorum!', 'Look! I found it in the goal net. That’s Nermin Teyze’s writing, I know it!'],
+    title: ['Ne iş yapıyorsun?', 'What do you do?'],
+    lines: [
+      ['Köyün çocukları soruyor: “Nermin Teyze, ne iş yapıyorsun?”', 'The village children ask: “Nermin Teyze, what do you do?”'],
+      ['“Ben öğretmenim. Bir de kelime topluyorum.” “Kelime mi? Para eder mi?”', '“I’m a teacher. And I collect words.” “Words? Are they worth anything?”'],
+      ['Etmez. Ama ben çok zenginim.', 'Not a kuruş. But I’m very rich.'],
+    ],
+  },
+  /* the career side quests share one page (you only ever play one of them); each keeper found it somewhere of their own */
+  qc_ent: { by: 'huseyin', found: ['Rafların arasında buldum, bir paket çayın arkasında. Sizin olmalı.', 'I found it between the shelves, behind a packet of tea. It must be yours.'], ...CAREER_PAGE },
+  qc_mus: { by: 'ali', found: ['Doğum günü benim ama hediye sana, {abi}! Ağaçta buldum.', 'It’s my birthday, but the present is for you! I found it up a tree.'], ...CAREER_PAGE },
+  qc_chef: { by: 'mehmet', found: ['Tarifi verdim, bunu da vereyim. Un çuvalının içindeydi. Ayşe’ye söylemeyin!', 'I gave you the recipe, so have this too. It was in a flour sack. Don’t tell Ayşe!'], ...CAREER_PAGE },
+  q5: {
+    by: 'huseyin', found: ['Fırtınadan sonra dükkânın önündeydi. Nermin Hanım’ın yazısı, değil mi?', 'After the storm it was outside the shop. That’s Nermin Hanım’s writing, isn’t it?'],
+    title: ['Bir şey lazım mı?', 'Do you need anything?'],
+    lines: [
+      ['Hüseyin’in bakkalında her şey var. “Var mı?” diyorsun, “Var tabii!” diyor.', 'Hüseyin’s shop has everything. You say “Have you got…?”, he says “Of course!”'],
+      ['Oğlum her pazar arıyor: “Anne, bir şey lazım mı?”', 'My son calls every Sunday: “Mum, do you need anything?”'],
+      ['Bana bir şey lazım değil, oğlum. Sen lazımsın. Bir de torunum.', 'I don’t need anything, son. I need you. And my grandchild.'],
+    ],
+  },
+  /* Tarçın's secret (CAT_LINES in story_village.js) pays off here: Nermin named her */
+  q6: {
+    by: 'kemal', found: ['Teknemde buldum. Tarçın üstünde uyuyordu. Kedi vermedi, zor aldım!', 'Found it in my boat. Tarçın was asleep on it. The cat wouldn’t give it up!'],
+    title: ['Tarçın', 'Tarçın'],
+    lines: [
+      ['Sabah dokuzda iskeledeyim. Turuncu bir kedi peynirimi çalıyor.', 'Nine in the morning, I’m on the dock. A ginger cat is stealing my cheese.'],
+      ['Adını Tarçın koyuyorum. Rengi tarçın, huyu biber.', 'I’m calling her Tarçın (cinnamon). Cinnamon for her colour. Her temper is pure pepper.'],
+      ['Yarın saat kaçta gelir? Dokuzda. Hırsızlar hep dakiktir.', 'What time will she come tomorrow? At nine. Thieves are always punctual.'],
+    ],
+  },
+  q7: {
+    by: 'muhtar', found: ['Fırtınadan sonra bayrak direğindeydi. Muhtarlıkta sakladım. Buyurun.', 'After the storm it was on the flagpole. I kept it safe at the muhtarlık. Here you are.'],
+    title: ['Neden İstanbul?', 'Why Istanbul?'],
+    lines: [
+      ['On dokuz yaşındayım. Babam soruyor: “Neden İstanbul?”', 'I’m nineteen. My father asks: “Why Istanbul?”'],
+      ['“Çünkü okumak istiyorum. Çünkü köy küçük, kelimeler çok.”', '“Because I want to study. Because the village is small, and there are so many words.”'],
+      ['Babam bir hafta konuşmuyor. Sonra bana bir kalem veriyor.', 'My father doesn’t speak for a week. Then he gives me a pen.'],
+    ],
+  },
+  q8: {
+    by: 'erol', found: ['Fırtınada dolmuşun camına yapıştı. Sakladım, kardeşim. Al bakalım!', 'In the storm it stuck to the dolmuş windscreen. I kept it, mate. Here you go!'],
+    title: ['Tek bilet', 'One ticket'],
+    lines: [
+      ['“Limanlı’ya bir bilet, lütfen.” Tek gidiş.', '“One ticket to Limanlı, please.” One way.'],
+      ['Annem ağlıyor, küçük Selim ağlıyor. Ben ağlamıyorum.', 'Mum is crying, little Selim is crying. I’m not crying.'],
+      ['Otobüs kalkıyor. Şimdi ağlıyorum.', 'The bus pulls out. Now I’m crying.'],
+    ],
+  },
+  qf1: {
+    by: 'fadime', found: ['Kümeste buldum, kuzum. Tavuklar okudu, bir şey anlamadı!', 'Found it in the hen house, dear. The hens read it and understood nothing!'],
+    title: ['Fadime', 'Fadime'],
+    lines: [
+      ['Fadime’yle bahçedeyiz. Ben yazıyorum: yumurta, tavuk, ayran.', 'Fadime and I are in the garden. I’m writing: egg, hen, ayran.'],
+      ['Fadime gülüyor: “Yumurtayı yazma, ye!”', 'Fadime laughs: “Don’t write the egg, eat it!”'],
+      ['Bir gün biri sorar: “Nermin çocukken nasıl biriydi?” Fadime hemen söyler: “İnatçı!”', 'One day someone will ask: “What was Nermin like as a child?” Fadime won’t even stop to think: “Stubborn!”'],
+    ],
+  },
+  qf2: {
+    by: 'yusuf', found: ['Şey… bir kovanın üstündeydi. Arılar… ona hiç dokunmadı.', 'Um… it was on top of a hive. The bees… never touched it.'],
+    title: ['Bal', 'Honey'],
+    lines: [
+      ['Arıcının küçük oğlu her yaz bana bal getiriyor. Hiç konuşmuyor.', 'The beekeeper’s little boy brings me honey every summer. He never says a word.'],
+      ['Bugün soruyorum: “Hangisi en iyisi?” Kızarıyor. “Kekik balı…” diyor.', 'Today I ask: “Which one is best?” He blushes. “Thyme honey…” he says.'],
+      ['Bana ilk sözü bu. İki kelime! İkisini de yazıyorum.', 'The first thing he has ever said to me. Two words! I write them both down.'],
+    ],
+  },
+});
+
+/* ================= PAGES · Chapter 2 · Limanlı (A2: future, past, -DAn beri, -sA, promises) =================
+   Nobody here knew Nermin except Necati. They found a page after the storm and kept it without knowing whose it was. */
+const CEM_PAGE = {
+  by: 'cem', found: ['Fırtınadan sonra kapımda buldum. Kasada sakladım: içinde bir söz var. Al, senin.', 'After the storm I found it at my door. I kept it in the till: there’s a promise in it. Here, it’s yours.'],
+  title: ['Ne yapacaksın?', 'What will you do?'],
+  lines: [
+    ['Vapurda bir adam soruyor: “İstanbul’da ne yapacaksın, kızım?”', 'On the ferry a man asks: “What will you do in Istanbul, dear?”'],
+    ['“Çocuklara okumayı öğreteceğim. Onlar için kitaplar yazacağım.”', '“I’m going to teach children to read. I’m going to write books for them.”'],
+    ['Adam gülüyor. Ben gülmüyorum. Defterime yazıyorum: “Söz.”', 'The man laughs. I don’t. I write one word in my notebook: “Promise.”'],
+  ],
+};
+Object.assign(PAGES, {
+  l1: {
+    by: 'zeynep', found: ['Fırtınadan sonra terasta, çamaşır ipinde buldum. Kimindi, bilmiyordum.', 'After the storm I found it on the terrace, on the washing line. I never knew whose it was.'],
+    title: ['Limanlı’da bir gece', 'One night in Limanlı'],
+    lines: [
+      ['Limanlı’da küçük bir pansiyondayım. Kadın soruyor: “Kaç gece kalacaksın?”', 'I’m in a little pansiyon in Limanlı. The woman asks: “How many nights will you stay?”'],
+      ['“Bir gece kalacağım. Yarın vapura bineceğim.” Sesim cesur, dizlerim titriyor.', '“One night. Tomorrow I’m taking the ferry.” My voice is brave. My knees are shaking.'],
+      ['İstanbul’da okuyacağım, öğretmen olacağım. Bu gece hiç uyumayacağım.', 'In Istanbul I’ll study. I’ll be a teacher. Tonight I won’t sleep a wink.'],
+    ],
+  },
+  l2: {
+    by: 'fatma', found: ['Tezgâhın altındaydı, canım. Biraz balık kokuyor, kusura bakma!', 'It was under my stall, dear. It smells a bit fishy, sorry!'],
+    title: ['İlk pazarlık', 'My first haggle'],
+    lines: [
+      ['Vapur için simit lazım. Simitçi fiyatı söylüyor. Biraz pahalı!', 'I need simit for the ferry. The seller names his price. A bit expensive!'],
+      ['“İki tane alacağım. Biraz indirim olur mu?” Adam gülüyor: “Köylü ama akıllı!”', '“I’ll take two. Can you knock a bit off?” He laughs: “A village girl, but a sharp one!”'],
+      ['İlk pazarlığım. Kazancım: beş kuruş ve bir gülümseme.', 'My first haggle. My winnings: five kuruş and a smile.'],
+    ],
+  },
+  l3: {
+    by: 'burak', found: ['Kanka, bunu iskelede denizden çıkardım. Kuruttum, valla bak, okunuyor!', 'Mate, I fished this out of the sea at the pier. I dried it, look, you can read it!'],
+    title: ['Dün', 'Yesterday'],
+    lines: [
+      ['Dün ne yaptım? Önce annemi öptüm. Sonra otobüse bindim.', 'What did I do yesterday? First I kissed my mother. Then I got on the bus.'],
+      ['Sonra çok ağladım. Sonra bir simit yedim. Geçti.', 'Then I cried and cried. Then I ate a simit. That helped.'],
+      ['Bugün vapurdayım. Deniz büyük, ben küçüğüm. Defterim yanımda.', 'Today I’m on the ferry. The sea is big and I am small. I have my notebook.'],
+    ],
+  },
+  l4: {
+    by: 'selin', found: ['Fırtınadan sonra eczanenin kapısındaydı. Okudum, gülümsedim.', 'After the storm it was at the pharmacy door. I read it, and I smiled.'],
+    title: ['Deniz tuttu', 'Seasick'],
+    lines: [
+      ['Sabahtan beri başım dönüyor. Deniz beni sevmedi galiba.', 'My head’s been spinning since morning. I don’t think the sea likes me.'],
+      ['Dün gece hiç uyuyamadım. Bugün hiçbir şey yiyemiyorum. Simit bile!', 'Last night I couldn’t sleep at all. Today I can’t eat a thing. Not even simit!'],
+      ['Bir teyze limon veriyor: “Kokla, kızım.” Ne almam lazım? Bir limon ve biraz sabır.', 'An older lady hands me a lemon: “Smell it, dear.” What should I take? A lemon and a little patience.'],
+    ],
+  },
+  l5e: CEM_PAGE, l5m: CEM_PAGE, l5c: CEM_PAGE,
+  /* handed over after MOMENTS.limanli; the little boy on the page is Necati */
+  l6: {
+    by: 'necati', found: ['Fırtınada güverteme düştü. Oku… O küçük çocuk bendim, evlat.', 'It landed on my deck in the storm. Read it… That little boy was me, kid.'],
+    title: ['Kaptanın oğlu', 'The captain’s son'],
+    lines: [
+      ['Kaptanın küçük oğlu yanıma geliyor: “Abla, ne yazıyorsun?”', 'The captain’s little boy comes over: “What are you writing, miss?”'],
+      ['“Kelimeler. Sana da bir kelime yazayım mı?” Başını sallıyor. Yazıyorum: “cesaret.”', '“Words. Shall I write one for you?” He nods. I write: “courage.”'],
+      ['“İstanbul’u sevmezsen ne yapacaksın?” diye soruyor. “Seveceğim. Söz veriyorum.”', '“What will you do if you don’t like Istanbul?” he asks. “I’ll like it. I promise.”'],
+    ],
+  },
+});
+
+/* ================= PAGES · Chapter 3 · Kadıköy (A2 at speed → B1) =================
+   Ki (k2–k4) Selim sends you round her market · shō (k5–k6) you order for yourself · ten (k6–k8) the twist: Mert,
+   Hatice and Nur knew her · ketsu (k9) the sofra, and the page you read aloud. */
+Object.assign(PAGES, {
+  k1: {
+    by: 'selim', found: ['Kenan iskelede buldu, bana getirdi. Senin için sakladım, yeğenim.', 'Kenan found it at the pier and brought it to me. I kept it for you, dear.'],
+    title: ['Kadıköy iskelesi', 'Kadıköy pier'],
+    lines: [
+      ['Önce Limanlı’ya gittim, sonra vapurla geldim. İşte Kadıköy!', 'First I went to Limanlı, then I came by ferry. Here’s Kadıköy!'],
+      ['İskelede kimseyi tanımıyorum. Herkes çok hızlı konuşuyor, çok hızlı yürüyor.', 'I don’t know a soul on the pier. Everyone talks so fast, walks so fast.'],
+      ['Bir simitçi “Hoş geldin abla” diyor. Ben “Hoş bulduk” diyorum. Artık buralıyım.', 'A simit seller says “Welcome, miss.” I say “Glad to be here.” Now I’m from here.'],
+    ],
+  },
+  k2: {
+    by: 'gul', found: ['Domateslerin arasındaydı! Selim Hoca “Ablamın yazısı” dedi. Benim domatesim güzeldir ama!', 'It was in with the tomatoes! Selim Hoca said “My sister’s handwriting.” My tomatoes are good, mind you!'],
+    title: ['Pazar', 'The market'],
+    lines: [
+      ['Köyde her şey bahçeden geliyor. Burada her şey kiloyla.', 'In the village everything comes from the garden. Here everything is by the kilo.'],
+      ['“Ne vereyim abla?” “Yarım kilo domates, iki tane salatalık, bir demet maydanoz.”', '“What can I get you, miss?” “Half a kilo of tomatoes, two cucumbers, a bunch of parsley.”'],
+      ['Domatesler köydekiler kadar güzel değil. Manava söylemiyorum.', 'The tomatoes aren’t as good as the ones back home. I don’t tell the grocer.'],
+    ],
+  },
+  k3: {
+    by: 'can', found: ['Fırtınadan sonra camıma yapıştı. Çerçeveletip duvara astım, harbiden. Al, senin.', 'After the storm it stuck to my window. I framed it for the wall, seriously. Here, it’s yours.'],
+    title: ['Kahve', 'Coffee'],
+    lines: [
+      ['Selim kahvesini şekersiz içiyor, ben orta şekerli. Kırk yıldır aynı tartışma.', 'Selim takes his coffee without sugar; I take mine medium-sweet. Forty years of the same argument.'],
+      ['Kahve nasıl olsun? Küçük olsun, sıcak olsun. Sohbet büyük olsun.', 'How should a coffee be? Small, and hot. It’s the chat that should be big.'],
+      ['Kahve bahane, sohbet şahane.', 'Coffee is the excuse; the chat is the treat.'],
+    ],
+  },
+  k4: {
+    by: 'emre', found: ['Büfenin tentesine takılmıştı, {abi}. Selim Hoca’yı yazmış, oku da gül!', 'It was caught on my stall’s awning. It’s about Selim Hoca: read it and laugh!'],
+    title: ['Soğansız', 'No onions'],
+    lines: [
+      ['Selim üniversite için geldi, bende kalıyor. Her yemekte “Soğansız olsun!” diyor.', 'Selim has come for university and is staying with me. At every meal he says “No onions!”'],
+      ['Ben de soğanı çok küçük doğruyorum. Görmüyor. Afiyetle yiyor.', 'So I chop the onions very, very small. He doesn’t see them. He clears his plate.'],
+      ['Bu sırrı bir ben biliyorum, bir de bu defter. Artık sen de.', 'Only two of us know this secret: me and this notebook. And now you.'],
+    ],
+  },
+  k5: {
+    by: 'nur', found: ['Fırtınadan sonra camımda buldum. “Perşembe” yazıyor… Selim Bey de perşembe gelir.', 'After the storm I found it on my window. It says “Thursday”… Selim Bey comes on Thursdays too.'],
+    title: ['Perşembe', 'Thursday'],
+    lines: [
+      ['Her perşembe okuldan sonra köşedeki lokantaya gidiyorum.', 'Every Thursday after school I go to the lokanta on the corner.'],
+      ['“Bugün ne var?” diye soruyorum. Cevap hep aynı: “Size kuru fasulye var, hocam.”', '“What’s on today?” I ask. The answer is always the same: “White beans for you, teacher.”'],
+      ['Kuru fasulye alayım, tabii. Lokantacının küçük kızı ödevini masamda yapıyor.', 'I’ll have the beans, of course. The owner’s little girl does her homework at my table.'],
+    ],
+  },
+  k6: {
+    by: 'mert', found: ['Kasanın altında buldum. Okudum… Sanırım o genç kasiyer benim.', 'I found it under the till. I read it… I think that young cashier is me.'],
+    title: ['Kasada', 'At the till'],
+    lines: [
+      ['Marketteki genç kasiyer her gün soruyor: “Poşet ister misiniz? Fiş lazım mı?”', 'The young cashier at the supermarket asks every day: “Would you like a bag? Need the receipt?”'],
+      ['Ben her gün başka bir cevap veriyorum. Bugün: “Fiş lazım değil, şiir lazım.”', 'I give a different answer every day. Today: “No receipt needed. I need a poem.”'],
+      ['İlk kez güldü. Kartla ödedim. Poşet istemedim: şiir poşete sığmaz.', 'He laughed for the first time. I paid by card. No bag, thank you: a poem won’t fit in a bag.'],
+    ],
+  },
+  k7: {
+    by: 'hatice', found: ['Tezgâhıma uçtu, {oğlum}. Elli yıl benden peynir aldı, elli yıl tartıştık.', 'It flew onto my stall. Fifty years she bought cheese from me; fifty years we argued.'],
+    title: ['Peynir', 'Cheese'],
+    lines: [
+      ['Hatice’nin tezgâhında iki peynir. “Tadına bak!” diyor. Bakıyorum.', 'Two cheeses on Hatice’s stall. “Have a taste!” she says. I do.'],
+      ['Bence Ezine daha lezzetli, çünkü köyümün tadı var. Hatice’ye göre tulum. Tabii.', 'I think the Ezine is tastier, because it tastes of my village. Hatice says the tulum. Naturally.'],
+      ['Elli yıldır tartışıyoruz. İkimiz de kazanıyoruz: iki yüz elli gram, her hafta.', 'Fifty years we’ve been arguing. We both win: two hundred and fifty grams, every week.'],
+    ],
+  },
+  k8: {
+    by: 'nur', found: ['Bunu da ben sakladım. Ödevimi onun masasında yapardım. Öğretmenimdi.', 'I kept this one too. I used to do my homework at her table. She was my teacher.'],
+    title: ['Kibar şikâyet', 'A polite complaint'],
+    lines: [
+      ['Öğrencilerime öğretiyorum: Bir sorun varsa “Kusura bakmayın ama…” diye başla.', 'I teach my pupils: if something’s wrong, start with “Sorry, but…”'],
+      ['Sonra açıkça söyle. Kibar olmak, susmak demek değil.', 'Then say it plainly. Being polite doesn’t mean keeping quiet.'],
+      ['Nur en iyi öğrencim. Bugün dedi ki: “Kusura bakmayın ama hocam, ödevim yok.”', 'Nur is my best pupil. Today she said: “Sorry, but teacher, I haven’t got my homework.”'],
+    ],
+  },
+  /* the Sofra page: the player reads its first line aloud in MOMENTS.kadikoy, then Selim gives it to them */
+  k9: {
+    by: 'selim', found: ['Bu sayfa fırtınadan sonra balkonuma düştü. O gün anladım: kitap dağılmış.', 'This page landed on my balcony after the storm. That was the day I knew: the book had scattered.'],
+    title: ['Sofra', 'The table'],
+    lines: [
+      ['Bir sofra kur, kapını aç. Kelimeler kendiliğinden gelir.', 'Set a table, open your door. The words will come on their own.'],
+      ['Çorba yapalım. Sen ekmek alırsın, komşu tatlı yapar. Kimse yalnız yemesin.', 'Let’s make soup. You bring the bread, the neighbour makes dessert. Nobody should eat alone.'],
+      ['Bu kitabın en güzel kelimesi: sofra. Çünkü herkes sığar.', 'The loveliest word in this book: sofra. Because there is room for everyone.'],
+    ],
+  },
+});
+
+/* ================= MOMENTS · one beat per chapter that the PLAYER says ================= */
+Object.assign(MOMENTS, {
+  /* grief acknowledged: after q3, at the tea garden (follows the 'tame' cut) */
+  village: {
+    npc: 'hasan', after: 'q3', gift: 'q3',
+    open: ['Şu sandalyeye kimse oturmuyor. Nermin’in yeri. Başın sağ olsun, evlat.', 'Nobody sits in that chair. It’s Nermin’s place. I’m sorry for your loss, kid.'],
+    say: ['Dostlar sağ olsun. O benim babaannem.', 'Thank you (lit. may friends be well). She’s my grandmother.'],
+    accept: ['dostlar sağ olsun', 'dostlar sag olsun', 'dostlar sağolsun', 'dostlar sagolsun', 'dostlar sağ olsunlar',
+      'dostlar sağ olsun o benim babaannem', 'dostlar sag olsun o benim babaannem', 'dostlar sağolsun o benim babaannem',
+      'dostlar sagolsun o benim babaannem', 'dostlar sag olsun o benim babaanem', 'dostlar sağ olsun babaannem', 'dostlar sag olsun babaannem',
+      'dostlar sağ olsun o benim babaannemdi', 'dostlar sag olsun o benim babaannemdi', 'dostlar sağ olsun o babaannem', 'dostlar sag olsun o babaannem',
+      'sağ olun dostlar sağ olsun', 'sag olun dostlar sag olsun', 'dostlar sağ olsun hasan amca', 'dostlar sag olsun hasan amca',
+      'dostlar sağ olsun hasan amca o benim babaannem', 'dostlar sag olsun hasan amca o benim babaannem'],
+    reply: ['Dostu çoktu, evlat. En eskisi de benim. Bir çay daha?', 'She had a lot of friends, kid. And I’m the oldest of them. Another tea?'],
+  },
+  /* her past becomes yours: after Necati agrees (l6), the reason that's really yours */
+  limanli: {
+    npc: 'necati', after: 'l6', gift: 'l6',
+    open: ['Bir şey daha, evlat. Neden benim vapurum? Başka vapur çok.', 'One more thing, kid. Why my ferry? There are plenty of others.'],
+    say: ['Babaannem bu vapurla gitti. Ben de gideceğim.', 'My grandmother left on this ferry. So will I.'],
+    accept: ['babaannem bu vapurla gitti ben de gideceğim', 'babaannem bu vapurla gitti ben de gidecegim', 'babaannem bu vapurla gitti',
+      'babaannem bu vapurla istanbula gitti', 'babaannem bu vapurla istanbula gitti ben de gideceğim', 'babaannem bu vapurla istanbula gitti ben de gidecegim',
+      'babaannem bu vapurla gitti ben de gideceğim söz veriyorum', 'babaannem bu vapurla gitti ben de gidecegim soz veriyorum',
+      'babaanem bu vapurla gitti ben de gidecegim', 'babaannem de bu vapurla gitti', 'babaannem bu vapurla gitti ben de',
+      'babaannem de bu vapurla gitti ben de gideceğim', 'babaannem de bu vapurla gitti ben de gidecegim', 'babaannem bu vapurla gitti ben de gidiyorum',
+      'babaannem bu vapurla gitti ben de bu vapurla gideceğim', 'babaannem bu vapurla gitti ben de bu vapurla gidecegim',
+      'babaannem bu vapurla gitti ben de gitmek istiyorum', 'babaannem bu vapurla gitmiş ben de gideceğim', 'babaannem bu vapurla gitmis ben de gidecegim'],
+    reply: ['…Bu güverte onu da taşıdı, evlat. Seni de taşır. Hadi bakalım.', '…This deck carried her too, kid. It’ll carry you. Come on, then.'],
+  },
+  /* belonging: at Selim's table (follows the k_sofra cut, which ends with Selim handing you the page) */
+  kadikoy: {
+    npc: 'selim', after: 'k9', gift: 'k9',
+    open: ['Bu sayfayı ben okuyamam. Sesim titriyor. Sen oku, yeğenim.', 'I can’t read this page. My voice is shaking. You read it, dear.'],
+    say: ['Bir sofra kur, kapını aç. Kelimeler kendiliğinden gelir.', 'Set a table, open your door. The words will come on their own.'],
+    accept: ['bir sofra kur kapını aç kelimeler kendiliğinden gelir', 'bir sofra kur kapini ac kelimeler kendiliginden gelir',
+      'bir sofra kur kapını aç', 'bir sofra kur kapini ac', 'sofra kur kapını aç kelimeler kendiliğinden gelir', 'sofra kur kapini ac kelimeler kendiliginden gelir',
+      'bir sofra kur kapını aç kelimeler gelir', 'bir sofra kur kapini ac kelimeler gelir', 'bir sofra kur kapıni ac kelimeler kendiliginden gelir',
+      'bir sofra kur kapıyı aç kelimeler kendiliğinden gelir', 'bir sofra kur kapiyi ac kelimeler kendiliginden gelir',
+      'sofra kur kapını aç', 'sofra kur kapini ac', 'bir sofra kur kapını aç kelimeler kendiliğinden gelecek', 'bir sofra kur kapını aç kelimeler kendi gelir'],
+    reply: ['Ablam da böyle okurdu… Ağlamıyorum, soğandan! Otur yeğenim. Burası senin yerin.', 'My sister read it just like that… I’m not crying, it’s the onions! Sit, dear. This is your place.'],
+  },
+});
+
+/* ================= QUEST_WHY · who needs it / why you / what changes ================= */
+const L5_WHY = {
+  need: ['Necati “İstanbul’da ne yapacaksın?” diye soracak. Cevabın lazım.', 'Necati will ask “What will you do in Istanbul?” You need an answer.'],
+  why: ['Cem limanın en sert dinleyicisi. Onu ikna edersen herkesi edersin.', 'Cem is the toughest listener on the harbour. Convince him and you can convince anyone.'],
+  change: ['Hayalin artık bir plan. Necati’ye söyleyecek sözün var.', 'Your dream is a plan now. You have something to tell Necati.'],
+};
+Object.assign(QUEST_WHY, {
+  /* Çamlıköy */
+  q2: {
+    need: ['Ayşe Teyze bu akşam senin için sofra kuruyor.', 'Ayşe Teyze is setting the table for you tonight.'],
+    why: ['Ekmek bitti. Ayşe Teyze de ocağın başından ayrılamıyor.', 'The bread has run out, and Ayşe Teyze can’t leave the stove.'],
+    change: ['Ekmek sofraya sıcak gelir. Mehmet Usta artık seni tanır. Ayşe Teyze de bütün köye anlatır.', 'The bread reaches the table warm. Mehmet Usta knows you now. And Ayşe Teyze tells the whole village.'],
+  },
+  q4: {
+    need: ['Ali her şeyi merak ediyor. Muhtar Bey de herkese bunu sorar.', 'Ali is curious about everything. The muhtar asks everyone this too.'],
+    why: ['Köyün yenisi sensin. Ali ilk soran olmak istiyor.', 'You’re the new face in the village. Ali wants to be the first to ask.'],
+    change: ['Ali bütün köye anlatır. Muhtar Bey’in sorusuna da hazırsın.', 'Ali tells the whole village. And you’re ready for the muhtar’s question.'],
+  },
+  q5: {
+    need: ['Baban annesinin evini görmek istiyor. Telefonunun şarjı bitiyor.', 'Your father wants to see his mother’s house. Your phone is nearly dead.'],
+    why: ['Köyde şarj aleti satan tek yer Hüseyin’in bakkalı.', 'Hüseyin’s bakkal is the only place in the village that sells chargers.'],
+    change: ['Babana evin fotoğrafını gönderirsin. Köyden yıllar sonra bir haber.', 'You send your father a photo of the house. Word from the village, after all these years.'],
+  },
+  q6: {
+    need: ['Limanlı’ya gitmen lazım, ama otobüsün saatini bilmiyorsun.', 'You need to get to Limanlı, but you don’t know when the bus leaves.'],
+    why: ['Kemal salı günleri o otobüsle balık pazarına gider.', 'Kemal rides that bus to the fish market every Tuesday.'],
+    change: ['Saati öğrenirsin. Yol artık açık: önce muhtar, sonra Erol.', 'You learn the time. The road is open now: the muhtar first, then Erol.'],
+  },
+  q8: {
+    need: ['Muhtar Bey mektubunu yazdı. Şimdi yola çıkma vakti.', 'The muhtar has written your letter. Now it’s time to set off.'],
+    why: ['Limanlı dolmuşunu Erol sürüyor. Bileti de o kesiyor.', 'Erol drives the Limanlı dolmuş. He sells the tickets too.'],
+    change: ['Yarın sabah Nermin’in yolundasın: önce Limanlı, sonra vapur.', 'Tomorrow morning you’re on Nermin’s road: first Limanlı, then the ferry.'],
+  },
+  qf2: {
+    need: ['Ayşe Teyze kahvaltıda kekik balı ister. Kavanoz boş.', 'Ayşe Teyze likes thyme honey at breakfast. The jar is empty.'],
+    why: ['Yusuf çok utangaç. Ama Nermin’in torunuyla konuşur.', 'Yusuf is very shy. But he’ll talk to Nermin’s grandchild.'],
+    change: ['Yusuf biriyle ilk kez uzun konuşur. Belki iki cümle!', 'Yusuf has a long talk with someone for the first time. Maybe two whole sentences!'],
+  },
+  /* Limanlı */
+  l1: {
+    need: ['Vapurda yer ne zaman çıkar, belli değil. Kalacak bir yer lazım.', 'Nobody knows when there’ll be room on the ferry. You need somewhere to stay.'],
+    why: ['Erol seni Zeynep’e yolladı: “En iyi pansiyon onunki.”', 'Erol sent you to Zeynep: “Hers is the best pansiyon.”'],
+    change: ['Bir odan, bir anahtarın, bir ev sahibin olur. Limanlı’da yalnız değilsin.', 'You get a room, a key and a host. You’re not alone in Limanlı.'],
+  },
+  l2: {
+    need: ['Zeynep bu akşam misafirlerine balık pişirecek.', 'Zeynep is cooking fish for her guests tonight.'],
+    why: ['Telefon elinden düşmüyor. Pazara sen gidiyorsun. Pazarlık şart!', 'She can’t put her phone down, so you’re going to the market. And you have to haggle!'],
+    change: ['Fatma seni tanır, Zeynep’e selam yollar. Akşam sen de sofradasın.', 'Fatma gets to know you and sends Zeynep her regards. Tonight you’re at the table too.'],
+  },
+  l3: {
+    need: ['Burak yeni işinde yalnız. İskelede konuşacak birini arıyor.', 'Burak is new to his job and lonely. He wants someone to talk to at the pier.'],
+    why: ['Dün seni iskelede gördü. Çok merak ediyor.', 'He saw you at the pier yesterday. He’s dying to know who you are.'],
+    change: ['Limanlı’da ilk arkadaşın olur. Bir de Kaptan Necati için tavsiye.', 'You make your first friend in Limanlı. Plus some advice about Kaptan Necati.'],
+  },
+  l4: {
+    need: ['Dünden beri başın ağrıyor. Vapur için iyi olman lazım.', 'You’ve had a headache since yesterday. You need to be well for the ferry.'],
+    why: ['Limanlı’nın tek eczanesi Selin’in. Sakin dinler, net anlatır.', 'Selin runs Limanlı’s only pharmacy. She listens calmly and explains clearly.'],
+    change: ['Derdini Türkçe anlattın, ilacını aldın. Vapura hazırsın.', 'You explained what’s wrong in Turkish and got your medicine. You’re ready for the ferry.'],
+  },
+  l5e: L5_WHY, l5m: L5_WHY, l5c: L5_WHY,
+  /* Kadıköy · one arc: Selim sends you round his sister's market, and everyone you buy from comes to Saturday's sofra */
+  k2: {
+    need: ['Selim Bey sana ablasının pazarını göstermek istiyor. İlk durak: Gül.', 'Selim Bey wants to show you his sister’s market. First stop: Gül.'],
+    why: ['Nermin hep Gül’ün tezgâhından alırdı. Gül seni görmek istiyor.', 'Nermin always shopped at Gül’s stall. Gül wants to meet you.'],
+    change: ['Akşam salatası sende. Cumartesi sofrasının ilk misafiri de belli: Gül.', 'Tonight’s salad is on you. And Saturday’s table has its first guest: Gül.'],
+  },
+  k3: {
+    need: ['Can’ın kafesinde, duvarda Nermin’in yazısı asılı.', 'At Can’s café, Nermin’s handwriting hangs on the wall.'],
+    why: ['Can sayfayı sadece müşterisine verir. Önce kahveni ısmarla!', 'Can only gives the page to a customer. Order your coffee first!'],
+    change: ['Sayfa sana gelir. Can da cumartesi sofraya kahve getirir.', 'The page comes to you. And Can will bring coffee to Saturday’s table.'],
+  },
+  k4: {
+    need: ['Selim Hoca Emre’yi de cumartesi sofrasına çağırıyor.', 'Selim Hoca is inviting Emre to Saturday’s table too.'],
+    why: ['Daveti sen götürüyorsun. Aç dönme, bir dürüm ye!', 'You’re taking him the invitation. Don’t come back hungry: have a wrap!'],
+    change: ['Emre sofraya gelir, geç ama dönerle. Bir de Selim’in sırrını öğrenirsin.', 'Emre will come, late but with döner. And you’ll learn Selim’s secret.'],
+  },
+  k5: {
+    need: ['Selim Bey her perşembe Nur Hanım’ın lokantasında yer.', 'Every Thursday Selim Bey has lunch at Nur Hanım’s lokanta.'],
+    why: ['Bugün siparişi sen vereceksin. Selim Bey sadece dinleyecek.', 'Today you do the ordering. Selim Bey will just listen.'],
+    change: ['Nur Hanım seni tanır. Cumartesi ekmeği o getirecek.', 'Nur Hanım gets to know you. She’ll bring the bread on Saturday.'],
+  },
+  k6: {
+    need: ['Sofra için su, yağ ve pirinç lazım. Market çok kalabalık.', 'The table needs water, oil and rice. The supermarket is packed.'],
+    why: ['Selim Bey kasada hep şaşırır, hep fazla poşet alır. “Sen hallet” diyor.', 'Selim Bey always gets flustered at the till and ends up with too many bags. “You handle it,” he says.'],
+    change: ['Kasada artık hızlısın. Mert bile gülümser.', 'You’re quick at the till now. Even Mert smiles.'],
+  },
+  k7: {
+    need: ['Sofraya peynir lazım. Selim Bey peyniri sadece Hatice Teyze’den alır.', 'The table needs cheese. Selim Bey only buys cheese from Hatice Teyze.'],
+    why: ['Hatice Teyze tatmadan satmaz. Sen tadacaksın, sen seçeceksin.', 'Hatice Teyze won’t sell what you haven’t tasted. You taste, you choose.'],
+    change: ['Hatice Teyze bir şey hatırlar: elli yıl önce, genç bir kadın…', 'Hatice Teyze remembers something: fifty years ago, a young woman…'],
+  },
+  k8: {
+    need: ['Çorban soğuk geldi, tatlıda fındık olabilir. Senin alerjin var.', 'Your soup came cold, and the dessert might have hazelnuts. You’re allergic.'],
+    why: ['Nur Hanım her şeyi duymak ister. Kibarca söylersen çok sever.', 'Nur Hanım wants to hear everything. Say it politely and she’ll love you for it.'],
+    change: ['Nur Hanım özür diler. Sonra sana bir sır söyler.', 'Nur Hanım apologises. Then she tells you a secret.'],
+  },
+  k9: {
+    need: ['Cumartesi sofrası: yolda tanıştığın herkes gelecek.', 'Saturday’s table: everyone you met along the way is coming.'],
+    why: ['Selim Bey menüyü seninle yapmak istiyor. Ablası da hep böyle yapardı.', 'Selim Bey wants to plan the menu with you. His sister always did it this way.'],
+    change: ['Nermin’in sofrası yeniden kurulur. Bu sefer başında sen varsın.', 'Nermin’s table is set once more. This time you’re at the head of it.'],
+  },
+});
+
+/* ================= GATE_VOUCH · a person vouches for you instead of a counter ================= */
+Object.assign(GATE_VOUCH, {
+  /* replaces FGATE's "2 friends or 6 calmed words" — the hint keeps the same two roads */
+  q7: { by: 'hasan', line: ['Muhtar Bey sordu: “Köy onu tanıyor mu?” Önce köyle tanış, evlat. Sonra muhtar.', 'The muhtar asked: “Does the village know them?” Meet the village first, kid. Then the muhtar.'],
+    hint: ['İki komşunla dost ol, ya da Nermin’in masasında kelimelerini çalış.', 'Make friends with two neighbours, or study your words at Nermin’s desk.'] },
+  l1: { by: 'erol2', line: ['Zeynep’e seni anlattım, kardeşim. Biraz daha Türkçe, sonra oda senin!', 'I told Zeynep about you, mate. A bit more Turkish, then the room is yours!'],
+    hint: ['Nuri Hoca’nın kıraathanesinde biraz çalış.', 'Practise a little at Nuri Hoca’s kıraathane.'] },
+  l2: { by: 'zeynep', line: ['Fatma Hanım’a sizden bahsettim. Ama sayıları bilmeden gitmeyin!', 'I’ve told Fatma Hanım about you. But don’t go until you know your numbers!'],
+    hint: ['Büyük sayıları Nuri Hoca’yla çalış: üç yüz, dört yüz elli…', 'Practise big numbers with Nuri Hoca: three hundred, four hundred and fifty…'] },
+  l3: { by: 'fatma', line: ['Burak iyi çocuktur ama çok hızlı konuşur! Kulağın biraz alışsın, canım.', 'Burak’s a good lad, but he talks so fast! Give your ear a little time, dear.'],
+    hint: ['Nuri Hoca’yla geçmiş zamanı çalış: gittim, yaptım, yedim.', 'Practise the past tense with Nuri Hoca: I went, I did, I ate.'] },
+  l4: { by: 'burak', line: ['Kanka, Selin Abla çok kibar ama her şeyi net ister. Bir tur daha çalış!', 'Mate, Selin’s really nice, but she likes things exact. One more round of practice!'],
+    hint: ['Nuri Hoca’yla çalış: “dünden beri”, “uyuyamadım”.', 'Practise with Nuri Hoca: “since yesterday”, “I couldn’t sleep”.'] },
+  l5e: { by: 'nuri', line: ['Cem’e “Bu evlat işini bilir” derim. Ama önce bana anlat bakalım.', 'I’ll tell Cem “This one knows their stuff.” But tell me first.'],
+    hint: ['Nuri Hoca’nın masasında işini anlatmayı çalış.', 'Practise talking about your work at Nuri Hoca’s table.'] },
+  l5m: { by: 'nuri', line: ['Cem’e “Bu evlat işini bilir” derim. Ama önce bana anlat bakalım.', 'I’ll tell Cem “This one knows their stuff.” But tell me first.'],
+    hint: ['Nuri Hoca’nın masasında müziğini anlatmayı çalış.', 'Practise talking about your music at Nuri Hoca’s table.'] },
+  l5c: { by: 'nuri', line: ['Cem’e “Bu evlat işini bilir” derim. Ama önce bana anlat bakalım.', 'I’ll tell Cem “This one knows their stuff.” But tell me first.'],
+    hint: ['Nuri Hoca’nın masasında yemeklerini anlatmayı çalış.', 'Practise talking about your cooking at Nuri Hoca’s table.'] },
+  /* the stone gate: Nuri and Necati have played tavla for forty years */
+  l6: { by: 'nuri', line: ['Necati’yle kırk yıldır tavla oynarız. “Hazır” dersem dinler. Önce taşlarını kazan.', 'Necati and I have played tavla for forty years. If I say “ready”, he listens. Win your stones first.'],
+    hint: ['Kıraathanede Ek taşı denemelerine gir.', 'Take the Ek stone trials at the kıraathane.'] },
+  k1: { by: 'kenan', line: ['Selim Hoca her sabah sizi soruyor. Biraz hazırlanın, sonra koşun yanına!', 'Selim Hoca asks after you every morning. Get ready a little, then run to him!'],
+    hint: ['Yolculuğunu anlatmayı çalış: önce, sonra, vapurla.', 'Practise telling your journey: first, then, by ferry.'] },
+  k2: { by: 'selim', line: ['Gül’e senden bahsettim. Ama “yarım kilo” demeyi öğren, yoksa sana bir kasa verir!', 'I’ve told Gül about you. But learn to say “half a kilo”, or she’ll sell you a whole crate!'],
+    hint: ['Selim’in bankında miktarları çalış: yarım kilo, bir demet, iki tane.', 'Practise amounts on Selim’s bench: half a kilo, a bunch, two of them.'] },
+  k3: { by: 'selim', line: ['Can’a “Yeğenim geliyor” dedim. Ama orada herkes hızlı konuşur. Önce biraz çalışalım.', 'I told Can “My sister’s grandchild is coming.” But everyone talks fast in there. Let’s practise a little first.'],
+    hint: ['Selim’in bankında “… olsun” ile sipariş vermeyi çalış.', 'Practise ordering with “… olsun” on Selim’s bench.'] },
+  k4: { by: 'can', line: ['Emre’ye seni anlattım, harbiden. Ama o çok hızlı, sen de biraz hızlan!', 'I told Emre about you, seriously. But he’s fast, so speed up a little!'],
+    hint: ['Selim’in bankında “acısız, soğansız” gibi istekleri çalış.', 'Practise requests like “no chili, no onions” on Selim’s bench.'] },
+  k5: { by: 'selim', line: ['Nur Hanım’a “Perşembe geliyoruz” dedim. Bir iki tekrar, sonra oturalım.', 'I told Nur Hanım “We’re coming Thursday.” A couple of run-throughs, then we sit down.'],
+    hint: ['Selim’in bankında “Bugün ne var?” ve “… alayım” çalış.', 'Practise “What’s on today?” and “I’ll have …” on Selim’s bench.'] },
+  k6: { by: 'gul', line: ['Mert iyi çocuk ama hep aynı soruları sorar, hızlı hızlı. Hazırlan, canım.', 'Mert’s a good kid, but he fires the same questions, fast. Get ready, dear.'],
+    hint: ['Poşet, fiş, kart: kasa sorularını Selim’in bankında çalış.', 'Bag, receipt, card: practise the till questions on Selim’s bench.'] },
+  k7: { by: 'gul', line: ['Hatice Teyze’ye senden bahsettim. Ama onu ikna etmek zor, canım!', 'I’ve told Hatice Teyze about you. But she’s hard to win over, dear!'],
+    hint: ['Selim’in bankında karşılaştırmayı çalış: daha tuzlu, bence, çünkü.', 'Practise comparing on Selim’s bench: saltier, I think, because.'] },
+  k8: { by: 'hatice', line: ['Nur’a mı gidiyorsun? Kibar ol, ama susma. Biraz daha hazırlan, evladım.', 'Off to Nur’s? Be polite, but don’t keep quiet. Get a bit more ready, dear.'],
+    hint: ['Selim’in bankında “Kusura bakmayın ama…” ile kibar şikâyeti çalış.', 'Practise a polite complaint with “Sorry, but…” on Selim’s bench.'] },
+  k9: { by: 'nur', line: ['Selim Bey sofrayı sizinle kuracak. Biraz daha çalışın, plan uzun!', 'Selim Bey will plan the table with you. Practise a little more: it’s a long plan!'],
+    hint: ['Selim’in bankında çalış: “… yapalım”, “Ben … alırım”.', 'Practise on Selim’s bench: “Let’s make …”, “I’ll get …”.'] },
+});
+
+/* ================= LETTER2 · Nermin's second letter, left with Selim, read after the sofra (A2) ================= */
+LETTER2 = {
+  by: 'selim',
+  pages: [
+    ['Sevgili torunum, bu mektubu sana Selim verdi. Demek geldin. Hoş geldin. Cevabını biliyorsun.', 'My dear grandchild, Selim has given you this letter. So you came. Welcome. You know the answer.'],
+    ['Fırtına kitabımı aldı. Üzülmedim. Rüzgâr kelimeleri gereken yere götürür.', 'The storm took my book. I wasn’t sad. The wind carries words to where they’re needed.'],
+    ['Seninle hiç doğru dürüst konuşamadık. Elini tuttum, gülümsedim. Ortak kelimemiz yoktu.', 'We never really got to talk. I held your hand and I smiled. We had no words in common.'],
+    ['Ama bak: sen okuyorsun, ben anlatıyorum. Sonunda konuşuyoruz.', 'But look: you’re reading, and I’m telling. At last, we’re talking.'],
+    ['Artık bir köyün, bir limanın, bir sofran var. Buralısın, torunum. Oralısın da.', 'You have a village now, and a harbour, and a table. You’re from here, my grandchild. And from there too.'],
+    ['Son sayfaları boş bıraktım. Onlar senin. Seni seven babaannen, Nermin', 'I left the last pages blank. They’re yours. With love, your grandmother, Nermin'],
+  ],
+};
+
+/* ================= EPILOGUE · everyone you met says your name ================= */
+EPILOGUE = {
+  title: ['Herkes adını biliyor', 'Everyone knows your name'],
+  lines: {
+    ayse: ['Odan hazır {ad}, börek sıcak. Ne zaman gelirsen gel, kapım açık.', 'Your room’s ready, {ad}, and the börek’s warm. Come whenever you like. My door is open.'],
+    muhtar: ['{ad-bh}, köyümüz sizinle gurur duyuyor. Mührüm de öyle.', '{ad-bh}, our village is proud of you. So is my stamp.'],
+    erol: ['Atla {ad}, kardeşim! Bu sefer ben bile beş dakika erken geldim.', 'Hop in, {ad}, mate! This time even I’m five minutes early.'],
+    mehmet: ['Buyur {ad}, sıcak sıcak! Simidin her sabah hazır. Böreğim de Ayşe’ninkinden iyi.', 'Here you go, {ad}, piping hot! Your simit’s ready every morning. And my börek beats Ayşe’s.'],
+    hasan: ['Otur {ad}, otur. Nermin’in sandalyesi artık senin. Bir çay daha?', 'Sit, {ad}, sit. Nermin’s chair is yours now. Another tea?'],
+    huseyin: ['Buyurun {ad}! Ne lazım? Sizin için her şey var. Şarj aleti de.', 'Come in, {ad}! What do you need? For you, I’ve got everything. Even chargers.'],
+    ali: ['Bak {ad} {abi}, gol! Büyüyünce ben de senin gibi olacağım. Söz!', 'Look, {ad}, goal! When I grow up I’m going to be like you. Promise!'],
+    kemal: ['Hayırdır {ad}? Bugün bir balık tuttum, şu kadar! Yok yok, şu kadar!', 'What’s new, {ad}? Caught a fish today, this big! No, no, THIS big!'],
+    fadime: ['Al ye {ad}, kuzum. Nermin’in inadı sende de var. İyi ki var.', 'Here, eat, {ad}, dear. You’ve got Nermin’s stubborn streak. Thank goodness.'],
+    yusuf: ['Şey… {ad}… Bu kavanoz sizin için. Kekik balı… en iyisi.', 'Um… {ad}… This jar is for you. Thyme honey… the best one.'],
+    zeynep: ['Odan hep hazır {ad}! Kahvaltı dahil, tabii. Ay, seni özledik!', 'Your room’s always ready, {ad}! Breakfast included, of course. Oh, we’ve missed you!'],
+    selin: ['{ad-bh}, sizi sağlıklı görmek ne güzel. Yeğenim de selam söylüyor.', '{ad-bh}, how nice to see you well. My niece says hello too.'],
+    nuri: ['Aferin {ad}! Gelecek zaman, geçmiş zaman… hepsi sende. Bir el tavla?', 'Well done, {ad}! Future tense, past tense… you’ve got them all. A game of tavla?'],
+    cem: ['İstanbul’da işler nasıl {ad}? Anlat bakalım, ama net anlat.', 'How’s business in Istanbul, {ad}? Go on, tell me. But keep it sharp.'],
+    fatma: ['Gel gel {ad}, canım! Senin hatırın için bugün balık bedava. Yok canım, yarı fiyat!', 'Come, come, {ad}, dear! For you, the fish is free today. No, wait: half price!'],
+    burak: ['Kanka {ad}! Kaptan senden bahsediyor, valla. Benden hiç bahsetmez!', '{ad}, mate! The captain talks about you, I swear. He never talks about me!'],
+    necati: ['Vapurumda yerin hep var {ad}. Torpil değil, hak ettin.', 'There’s always a place for you on my ferry, {ad}. No favours. You earned it.'],
+    selim: ['Yeğenim {ad}! Cumartesi yine sofra var. Yerin hazır. Hadi, gezelim!', 'My dear {ad}! There’s a table again on Saturday. Your place is set. Come on, let’s walk!'],
+    gul: ['Al bakalım {ad}! Domatesler bal gibi. Yarım kilo, değil mi?', 'Here you go, {ad}! The tomatoes are sweet as honey. Half a kilo, right?'],
+    can: ['Efsane {ad}! Kahven hazır: büyük, şekersiz. Sohbet de bizden.', '{ad}, you legend! Your coffee’s ready: large, no sugar. The chat’s on the house.'],
+    mert: ['İyi günler {ad-bh}. Poşet yok, fiş yok, kartla. Şiir lazım mı?', 'Good afternoon, {ad-bh}. No bag, no receipt, by card. Do you need a poem?'],
+    nur: ['Hoş geldiniz {ad-bh}. Nermin Hoca’nın masası sizin. Bugün kuru fasulye var.', 'Welcome, {ad-bh}. Nermin Hoca’s table is yours. It’s beans today.'],
+    hatice: ['Gel {ad}, tadına bak! Nermin gibi tartışıyorsun. Bayıldım.', 'Come, {ad}, have a taste! You argue just like Nermin. I love it.'],
+    emre: ['Dürümün hazır {ad} {abi}! Acısız, soğansız. Selim Hoca’nınki soğanlı. Ona söyleme!', 'Your wrap’s ready, {ad}! No chili, no onions. Selim Hoca’s has onions. Don’t tell him!'],
+    kenan: ['İyi yolculuklar {ad}! Vapur her yarım saatte bir. Nereye istersen.', 'Safe travels, {ad}! There’s a ferry every half hour. Wherever you want to go.'],
+  },
+  close: ['Boş sayfalar seni bekliyor, {ad}. Kelimeler insanı insana bağlar.', 'The blank pages are waiting for you, {ad}. Words bind people to one another.'],
+};
+
+/* ================= CANON · the only facts about Nermin and the world every AI villager may rely on ================= */
+CANON.push(
+  'Nermin was born in 1944 in Çamlıköy, a small Aegean village. She is the player’s babaanne (father’s mother).',
+  'Her younger brother is Selim Bey (74), a retired literature teacher who lives in Kadıköy, Istanbul.',
+  'As a girl she wrote every word she loved in a notebook. It grew into her handmade Kelimeler Kitabı (Book of Words).',
+  'Her motto: “Kelimeler insanı insana bağlar.” (Words bind people to one another.)',
+  'At nineteen she took the bus to Limanlı and the ferry to Istanbul to study. Kaptan Necati, then a small boy on his father’s ferry, saw her writing.',
+  'She lived in Kadıköy all her adult life, taught primary school there for many years, married, and raised one son, who moved abroad: the player’s father.',
+  'She came back to Çamlıköy every summer. The village children called her “Nermin Teyze”; she was the village storyteller (masalcı) and taught Ayşe to read.',
+  'Her oldest friends: Fadime (childhood best friend) and Hasan (schoolmate) in Çamlıköy; in Kadıköy, Hatice sold her cheese for fifty years and Nur was once her pupil.',
+  'She loved setting a table (sofra) for everyone. “Kimse yalnız yemesin.” (Nobody should eat alone.)',
+  'Last summer, while she was in Çamlıköy, a great storm blew the book’s pages away: most around the village, some to Limanlı, the last ones to Istanbul.',
+  'People say the wind took the pages where they were needed. Those who found one kept it, often without knowing whose it was, until her grandchild came.',
+  'She died peacefully last winter, abroad with her family. She left the grandchild a letter and her nazar bead, and a second letter with Selim.',
+  'She and her grandchild met but never really got to talk: they had almost no language in common. That is why the grandchild is learning Turkish.',
+  'She named the ginger street cat Tarçın (who stole her cheese) and always gave her cheese.',
+  'The muhtar’s letter is only a letter of introduction, read by Kaptan Necati and Selim Bey. It is not a ticket and opens no archive.',
+  'The player’s work (a company, music or cooking) is a dream people ask about, never a promised outcome.',
+  'Never invent anything else about Nermin: no other relatives, no husband’s name, no new dates, places or memories.',
+);
 
 /* ================= story engine: makes the chapter files (story_*.js) live. Loaded after them.
    - tokens ({ad} {abi} {oğlum} {nereden} …) filled into the data itself, refilled when name/gender/home/career change
@@ -8147,6 +8699,7 @@ function storyTok(s, extra) {
     else if (k === 'nereden') v = from ? fromAbl(from) : 'çok uzaktan';
     else if (k === 'memleket') v = from || 'memleketin';
     else if (k === 'abi') v = f === 'f' ? 'abla' : f === 'm' ? 'abi' : 'canım';
+    else if (k === 'bro') v = f === 'f' ? 'sis' : f === 'm' ? 'bro' : 'friend'; // English gloss of {abi}
     else if (k === 'oğlum') v = f === 'f' ? 'kızım' : f === 'm' ? 'oğlum' : 'evladım';
     else if (k === 'mesleğim') v = CAREER_TR[g.career] || CAREER_TR.ent;
     else if (k in x) v = x[k];
@@ -8165,7 +8718,7 @@ function tokScan(obj, seen) {
     const d = Object.getOwnPropertyDescriptor(obj, k); if (!d) continue;
     if (d.get) { if (d.configurable) { const get = d.get; Object.defineProperty(obj, k, { configurable: true, enumerable: d.enumerable, get: () => fillDeep(get()) }); } continue; }
     const v = d.value;
-    if (typeof v === 'string') { if (/\{(ad|ad-bh|nereden|memleket|abi|oğlum|mesleğim)\}/.test(v)) TOKSLOTS.push([obj, k, v]); }
+    if (typeof v === 'string') { if (/\{(ad|ad-bh|nereden|memleket|abi|oğlum|mesleğim|bro)\}/.test(v)) TOKSLOTS.push([obj, k, v]); }
     else if (v && typeof v === 'object' && typeof v !== 'function') tokScan(v, seen);
   }
 }
@@ -8199,7 +8752,7 @@ function encToday(id) {
   const g = game(), today = dkey(), P = g.encPick || (g.encPick = {}), U = g.encUsed || (g.encUsed = {}), Dn = g.encDone || (g.encDone = {});
   let c = P[id];
   if (!c || c.d !== today || !pool[c.i]) {
-    const live = pool.map((_, i) => i).filter(i => (!pool[i].after || qDone(pool[i].after)) && !(pool[i].once && Dn[id + ':' + i]));
+    const live = pool.map((_, i) => i).filter(i => (!pool[i].after || qDone(pool[i].after)) && (!pool[i].until || !qDone(pool[i].until)) && !(pool[i].once && Dn[id + ':' + i]));
     if (!live.length) return null;
     const order = live.slice().sort((a, b) => sHash(id + a) - sHash(id + b));
     let used = (U[id] || []).filter(i => live.includes(i)), fresh = order.filter(i => !used.includes(i));
@@ -8282,10 +8835,486 @@ dlgTeach = function (D) {
     try { md0(); } finally { openNpc = openNpc0; }
     const g = game(); if (!g.gender) return; // validation failed: meetDone left its card up
     g.enc[n.id] = dkey(); persistGame(); // no etiquette quiz from the same person in the same breath
-    const a = NPC.ayse, ln = [storyTok('Memnun oldum, {ad}! Ayşe Teyze seni bekliyor. Kırmızı çatılı ev, şurada.'), storyTok('Nice to meet you, {ad}! Ayşe Teyze is expecting you — the red-roofed house, over there.')];
+    const a = NPC.ayse, siz = NPCX[n.id] && NPCX[n.id].reg === 'siz'; /* the muhtar, Yusuf, Mehmet… keep siz */
+    const ln = siz ? [storyTok('Memnun oldum, {ad-bh}. Ayşe Teyze misafir sever. Kırmızı çatılı ev, şurada.'), storyTok('Pleased to meet you, {ad}. Ayşe Teyze loves guests — the red-roofed house, over there.')]
+      : [storyTok('Memnun oldum, {ad}! Ayşe Teyze misafir sever. Kırmızı çatılı ev, şurada.'), storyTok('Nice to meet you, {ad}! Ayşe Teyze loves guests — the red-roofed house, over there.')];
     DLG = { kind: 'teach', n, t: { point: 1, line: ln, to: a ? 'ayse' : null }, then: 'close' }; dlgRender();
   };
 }
+
+/* ================= Nermin's book engine: readable pages, page rewards, say-it-yourself moments, the ending, vouching gates, shared canon in prompts =================
+   Reads the data in story_pages.js (PAGES, MOMENTS, QUEST_WHY, GATE_VOUCH, LETTER2, EPILOGUE, CANON). Every entry is optional:
+   a missing or half-written entry is skipped, never an error.
+   Save fields: g.pages [qid…] (pages you hold), g.moments {id: day}, g.endSeen (the ending was played once).
+   Dialog kinds: 'book' (page list / reader), 'moment', 'letter2', 'epi'.
+   Hooks: questWin, openNpc, nextSetup, objective, hud, fgateHtml, gameAct, dlg2, bookHtml, gossip are wrapped here;
+   game.js calls questWhyHtml / questWhyHead / bookReward / bookPrompt; game4.js calls bookTileSub. */
+
+/* ---- data access: valid entries only ---- */
+const bkPair = p => Array.isArray(p) && typeof p[0] === 'string' && p[0].trim() ? [storyTok(p[0]), storyTok(String(p[1] || ''))] : null;
+function pageData(id) {
+  const p = PAGES[id]; if (!p || typeof p !== 'object') return null;
+  const title = bkPair(p.title), lines = (Array.isArray(p.lines) ? p.lines : []).map(bkPair).filter(Boolean);
+  return title && lines.length ? { id, by: p.by, title, lines } : null;
+}
+const giftIds = () => new Set(Object.values(MOMENTS).map(m => m && m.gift).filter(Boolean));
+const bkMap = id => { const q = QMAP[id]; return (q && q.map) || 'village'; };
+const BK_CH = ['village', 'liman', 'kadikoy'];
+/* every readable page, in story order: quests first (in QUESTS order), then any extra page (moment gifts …) after its chapter */
+function pageIds() {
+  const ids = QUESTS.map(q => q.id).filter(id => pageData(id));
+  for (const id of Object.keys(PAGES)) if (!ids.includes(id) && pageData(id)) ids.push(id);
+  const chi = id => { const i = BK_CH.indexOf(bkMap(id)); return i < 0 ? 9 : i; };
+  return ids.map((id, i) => [id, i]).sort((a, b) => chi(a[0]) - chi(b[0]) || a[1] - b[1]).map(x => x[0]);
+}
+const myPages = () => { const g = game(); return Array.isArray(g.pages) ? g.pages : (g.pages = []); };
+const hasPage = id => myPages().includes(id);
+function addPage(id) { if (!pageData(id) || hasPage(id)) return false; myPages().push(id); persistGame(); return true; }
+/* old saves (and quests won before this existed): hand over the pages for quests already done, quietly */
+function syncPages() {
+  let g; try { g = game(); } catch (e) { return; } if (!g || !g.q) return;
+  const gifts = giftIds(); let n = 0;
+  for (const id of Object.keys(PAGES)) if (!gifts.has(id) && QMAP[id] && qDone(id) && !hasPage(id) && pageData(id)) { myPages().push(id); n++; }
+  for (const [mid, m] of Object.entries(MOMENTS)) if (m && m.gift && (g.moments || {})[mid] && !hasPage(m.gift) && pageData(m.gift)) { myPages().push(m.gift); n++; }
+  if (n) persistGame();
+}
+const keeperOf = id => { const p = PAGES[id] || {}; return NPC[p.by] || (QMAP[id] && NPC[QMAP[id].npc]) || null; };
+
+/* ---- the page flies into the bag (after any phrase cards in flight) ---- */
+Object.assign(JINGLES, {
+  page: [[72, .05, 'triangle'], [79, .05, 'triangle'], [84, .07, 'triangle'], [88, .22, 'triangle']],
+  warm: [[67, .1, 'triangle'], [72, .1, 'triangle'], [76, .12, 'triangle'], [79, .32, 'triangle']],
+  flip: [[86, .025, 'triangle'], [81, .04, 'triangle']],
+});
+const PAGE_PX = ['.######..', '.#ooooo#.', '.#o###o##', '.#ooooo#o', '.#o####o#', '.#ooooo#o', '.#o###oo#', '.#ooooo#o', '.#o####o#', '.#ooooo#.', '.########'];
+const pageIcon = (s = 18) => pxIcon2(PAGE_PX, { '#': '#5b3a24', o: '#fffaf0' }, s);
+function pageFx(id) {
+  const p = pageData(id); if (!p) return;
+  const go = () => {
+    if (LFX_ON) return setTimeout(go, 300);
+    const el = document.createElement('div'); el.className = 'learnfx bkfx'; el.setAttribute('aria-live', 'polite');
+    el.innerHTML = `<p>SAYFA · PAGE</p>${pageIcon(26)}<b>${esc(p.title[0])}</b><small>${esc(p.title[1])}</small>`;
+    document.body.append(el); try { sfx('page'); } catch (e) {}
+    requestAnimationFrame(() => el.classList.add('in'));
+    setTimeout(() => {
+      const b = $('#hud [data-act="g-pmenu"]'), r = b && b.getBoundingClientRect();
+      if (r && r.width) { el.style.left = (r.left + r.width / 2) + 'px'; el.style.top = (r.top + r.height / 2) + 'px'; }
+      el.classList.add('fly');
+      setTimeout(() => { el.remove(); const b2 = $('#hud [data-act="g-pmenu"]'); if (b2) { b2.classList.add('bump'); setTimeout(() => b2.classList.remove('bump'), 400); } }, 560);
+    }, 1500);
+  };
+  setTimeout(go, 500);
+}
+
+/* ---- the book: a page list by chapter, and a reader ---- */
+function bkChapters() {
+  const ids = pageIds(), chs = [];
+  for (const id of ids) { const m = bkMap(id); let c = chs.find(x => x.m === m); if (!c) chs.push(c = { m, ids: [] }); c.ids.push(id); }
+  return chs;
+}
+const chName = m => (MAPS[m] && MAPS[m].name) || ({ village: 'Çamlıköy', liman: 'Limanlı', kadikoy: 'Kadıköy' })[m] || m;
+function openBook(opt) {
+  const sh = $('#sheet'); if (sh) sh.hidden = true;
+  syncPages();
+  const chs = bkChapters(), here = (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP;
+  let ch = chs.findIndex(c => c.m === here); if (ch < 0) ch = 0;
+  DLG = Object.assign({ kind: 'book', ch, qid: null }, opt || {});
+  if (DLG.qid) { const i = chs.findIndex(c => c.ids.includes(DLG.qid)); if (i >= 0) DLG.ch = i; }
+  dlgRender(); sfx('menu');
+}
+const bookTileSub = () => { const all = pageIds().length; return all ? `${myPages().filter(id => pageData(id)).length}/${all} sayfa · Nermin’s pages` : 'Nermin’s pages'; };
+function dlgBook(D) {
+  const own = id => !!D.all || hasPage(id), chs = bkChapters(), have = pageIds().filter(own), total = pageIds().length;
+  const top = (sub, act) => `<div class="dh"><span class="bk-pt">${bookIcon(32)}</span><div class="plate">Nermin’in Kitabı<small>${sub}</small></div><button class="x" data-act="${act}" aria-label="Back">×</button></div>`;
+  if (D.qid && pageData(D.qid)) {
+    const p = pageData(D.qid), k = have.indexOf(D.qid), keep = keeperOf(D.qid), last = D.back ? 'Devam ▶' : 'Sayfalar';
+    return `${top(`Sayfa ${k + 1} / ${have.length} · Page`, 'g-bkback')}
+      <div class="bk-paper"><div class="bk-title"><b>${esc(p.title[0])}</b><small>${esc(p.title[1])}</small></div>
+      ${p.lines.map(([tr, en]) => `<div class="bk-ln"><div><b>${esc(tr)}</b><small>${esc(en)}</small></div>${spk(tr)}</div>`).join('')}
+      ${keep ? `<p class="bk-keep">${esc(keep.name)} saklamıştı · kept by ${esc(keep.name)}</p>` : ''}</div>
+      <div class="row bk-nav"><button class="btn alt" data-act="g-bkflip" data-v="-1" aria-label="Previous page" ${k > 0 ? '' : 'disabled'}>‹</button><button class="btn alt" data-act="g-bkflip" data-v="1" aria-label="Next page" ${k < have.length - 1 ? '' : 'disabled'}>›</button><span class="sp"></span><button class="btn co" data-act="g-bkback">${last}</button></div>`;
+  }
+  const c = chs[Math.min(D.ch || 0, chs.length - 1)];
+  const foot = `<div class="bk-foot">${game().endSeen && (bkPair((LETTER2 || {}).pages && LETTER2.pages[0]) || epiList().length) ? `<button class="btn alt" data-act="g-bkend">Son mektup · The last letter</button>` : ''}<button class="bk-link" data-act="g-grammar">Dilbilgisi notları · Grammar notes</button></div>`;
+  if (!c) return `${top('Sayfalar · Pages', 'g-bkback')}<div class="bk-paper"><p class="bk-empty"><b>Sayfalar hâlâ rüzgârda.</b><small>The pages are still out in the world. People who knew Nermin kept them.</small></p></div>${foot}`;
+  return `${top(`${have.length}/${total} sayfa · pages`, 'g-bkback')}
+    <div class="bk-ch"><button class="btn alt" data-act="g-bkch" data-v="-1" aria-label="Previous chapter" ${D.ch > 0 ? '' : 'disabled'}>‹</button><b>Bölüm ${chs.indexOf(c) + 1} · ${esc(chName(c.m))}</b><button class="btn alt" data-act="g-bkch" data-v="1" aria-label="Next chapter" ${D.ch < chs.length - 1 ? '' : 'disabled'}>›</button></div>
+    <div class="bk-paper bk-list">${c.ids.map((id, i) => { const p = pageData(id); return own(id) ? `<button class="bk-row" data-act="g-bkpage" data-v="${esc(id)}"><span class="bk-n">${i + 1}</span><b>${esc(p.title[0])}</b><small>${esc(p.title[1])}</small></button>` : `<div class="bk-row un" aria-label="A page you haven’t found yet"><span class="bk-n">${i + 1}</span><b>?</b></div>`; }).join('')}</div>${foot}`;
+}
+function bkBack() {
+  const D = DLG; if (!D || D.kind !== 'book') return;
+  if (D.qid && D.back) { DLG = D.back; sfx('close'); dlgRender(); return; }
+  if (D.qid) { D.qid = null; sfx('close'); dlgRender(); return; }
+  if (D.from === 'bag') { DLG = { kind: 'pmenu' }; sfx('close'); dlgRender(); return; }
+  closeDlg(); sfx('close');
+}
+function bkFlip(d) {
+  const D = DLG; if (!D || D.kind !== 'book') return;
+  if (D.qid) { const have = pageIds().filter(id => D.all || hasPage(id)), k = have.indexOf(D.qid) + d; if (k < 0 || k >= have.length) return; D.qid = have[k]; const i = bkChapters().findIndex(c => c.ids.includes(D.qid)); if (i >= 0) D.ch = i; }
+  else { const n = bkChapters().length, ch = (D.ch || 0) + d; if (ch < 0 || ch >= n) return; D.ch = ch; }
+  sfx('flip'); dlgRender();
+}
+/* the quest reward card: who hands you the page, and a button to read it */
+function bookReward(D) {
+  if (!D || !D.page || !pageData(D.page)) return '';
+  const k = keeperOf(D.page), nm = k ? k.name : 'Biri';
+  return `<div class="bk-gift">${pageIcon(22)}<div><b>${esc(nm)} sana Nermin’in bir sayfasını veriyor</b><small>${esc(nm)} gives you one of Nermin’s pages</small></div><button class="btn alt" data-act="g-bkread" data-v="${esc(D.page)}">Oku · Read</button></div>`;
+}
+/* the journal sheet: the book instead of a word counter */
+bookHtml = function () {
+  const all = pageIds().length, n = pageIds().filter(hasPage).length;
+  return `<h3 class="bh">Nermin’in Kitabı</h3><div class="pcard" style="padding:12px 14px"><b>${n} / ${all} sayfa · pages</b><span class="xpb lvlb"><i style="width:${all ? Math.round(100 * n / all) : 0}%"></i></span><button class="btn alt sm" style="margin-top:8px" data-act="g-book">Kitabı aç · Open the book</button></div>`;
+};
+
+/* ---- why this quest: need / why you / what changes ---- */
+function whyOf(q) {
+  const w = q && !q.daily && !q.chat && QUEST_WHY[q.id]; if (!w) return null;
+  const rows = [bkPair(w.need), bkPair(w.why), bkPair(w.change)].filter(Boolean);
+  return rows.length ? { need: bkPair(w.need), rows } : null;
+}
+function questWhyHtml(q) {
+  const w = whyOf(q); if (!w) return '';
+  return `<div class="qwhy">${w.rows.map(([tr, en]) => `<p><b>${esc(tr)}</b><small>${esc(en)}</small></p>`).join('')}</div>`;
+}
+function questWhyHead(q) {
+  const w = whyOf(q); if (!w) return ''; const r = w.need || w.rows[0];
+  return `<p class="qwhy1" title="${esc(r[1])}"><b>${esc(r[0])}</b> <small>${esc(r[1])}</small></p>`;
+}
+
+/* ---- moments: one line per chapter that YOU say ---- */
+function momentData(id) {
+  const m = MOMENTS[id]; if (!m || !NPC[m.npc] || !m.after) return null;
+  const open = bkPair(m.open), say = bkPair(m.say), reply = bkPair(m.reply); if (!open || !say || !reply) return null;
+  return { id, npc: m.npc, after: m.after, open, say, reply, accept: (Array.isArray(m.accept) ? m.accept : []).map(String), gift: m.gift && pageData(m.gift) ? m.gift : null };
+}
+function momentFor(n) {
+  const g = game(), done = g.moments || {};
+  for (const id of Object.keys(MOMENTS)) { const m = momentData(id); if (m && m.npc === n.id && qDone(m.after) && !done[id]) return id; }
+  return null;
+}
+const bkClean = s => E.loose(String(s || '')).replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+function bkLev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+const beginner = () => tier() === 0 || game().start === 'new';
+function openMoment(n, id, extra) {
+  const m = momentData(id); if (!m) return false;
+  const words = m.say[0].split(/\s+/).filter(Boolean);
+  DLG = Object.assign({ kind: 'moment', n, id, m, phase: 'say', tiles: beginner(), words, order: shuffle(words.map((_, i) => i)), built: [], miss: 0, draft: '' }, extra || {});
+  if (DLG.order.length > 1 && DLG.order.every((v, i) => v === i)) DLG.order.reverse(); /* never hand them the answer in order */
+  W.pl.path = []; W.pl.pend = null;
+  sfx('talk'); dlgRender(); say(m.open[0], { who: n.id });
+  return true;
+}
+function momentCheck(text) {
+  const D = DLG; if (!D || D.kind !== 'moment' || D.phase !== 'say') return;
+  const v = bkClean(text); if (!v) { sfx('no'); return; }
+  const ok = [...D.m.accept, D.m.say[0]].some(a => bkClean(a) === v);
+  if (ok) return momentWin();
+  const target = bkClean(D.m.say[0]), d = bkLev(v, target);
+  D.miss++; D.tried = String(text); D.near = d <= Math.max(2, Math.round(target.length * .3)); D.draft = '';
+  sfx('select'); dlgRender(); say(D.m.say[0], { who: 'me' });
+}
+function momentWin() {
+  const D = DLG, g = game(); D.phase = 'done';
+  g.moments = g.moments || {}; g.moments[D.id] = dkey();
+  learnPhrases([[D.m.say[0], D.m.say[1]]]);
+  bumpRel(D.n.id, 3); addXP(20);
+  if (D.m.gift && addPage(D.m.gift)) { D.page = D.m.gift; pageFx(D.m.gift); }
+  persistGame(); sfx('warm'); dlgRender(); hud();
+  setTimeout(() => { if (DLG === D) say(D.m.reply[0], { who: D.n.id }); }, 500);
+}
+function momentTile(i) {
+  const D = DLG; if (!D || D.kind !== 'moment' || D.phase !== 'say' || !D.tiles) return;
+  if (i == null || D.built.includes(i) || !D.words[i]) return;
+  D.built.push(i); sfx('select');
+  if (D.built.length === D.words.length) {
+    const text = D.built.map(k => D.words[k]).join(' '); D.built = [];
+    return momentCheck(text);
+  }
+  dlgRender();
+}
+function momentUndo() { const D = DLG; if (!D || D.kind !== 'moment' || !D.built.length) return; D.built.pop(); sfx('nav'); dlgRender(); }
+function dlgMoment(D) {
+  const n = D.n, m = D.m, showEn = true;
+  if (D.phase === 'done') {
+    return `${dhead(n)}<div class="mo-said"><span>SEN</span><b>${esc(m.say[0])}</b></div>${line(m.reply[0], m.reply[1], showEn)}
+      ${bookReward(D)}
+      <div class="row end"><button class="btn co" data-act="g-mnext">Devam ▶</button></div>`;
+  }
+  const fix = D.miss ? `<div class="mo-fix"><b>${D.near ? 'Az kaldı!' : 'Şöyle de denir:'}</b><small>${D.near ? 'So close. Here’s how it goes:' : 'You can say it like this:'}</small><div class="mo-right"><b>${esc(m.say[0])}</b>${spk(m.say[0])}</div></div>` : '';
+  let ask;
+  if (D.tiles) {
+    const built = D.built.map(k => D.words[k]);
+    ask = `<div class="mo-built" aria-live="polite">${built.length ? built.map(w => `<span>${esc(w)}</span>`).join('') : '<i>…</i>'}</div>
+      <div class="mo-tiles">${D.order.map((wi, k) => `<button data-act="g-mtile" data-i="${wi}" ${D.built.includes(wi) ? 'disabled' : ''}><i>${k + 1}</i>${esc(D.words[wi])}</button>`).join('')}</div>
+      <div class="row mo-ctl"><button class="btn alt" data-act="g-mundo" ${D.built.length ? '' : 'disabled'} title="Backspace">Sil · Undo</button></div>`;
+  } else {
+    ask = `<div class="inrow"><input type="text" id="bkIn" value="${esc(D.draft || '')}" placeholder="Türkçe söyle · say it in Turkish" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send"><button class="send" data-act="g-msend" aria-label="Send">${SEND}</button></div>
+      ${D.miss >= 2 ? `<div class="row mo-ctl"><button class="btn alt" data-act="g-mtiles">Kelimelerle kur · Build it from words</button></div>` : ''}`;
+  }
+  return `${dhead(n)}${line(m.open[0], m.open[1], showEn)}<div class="mo-ask"><b>Sen ne dersin?</b><small>${esc(m.say[1])}</small></div>${fix}${ask}`;
+}
+
+/* ---- the ending: Nermin's second letter, then everyone you met says your name ---- */
+function letterPages() { return ((LETTER2 && Array.isArray(LETTER2.pages)) ? LETTER2.pages : []).map(bkPair).filter(Boolean); }
+function epiMet(id) { const g = game(), r = (g.rel || {})[id]; return !!((r && (r.p > 0 || (r.notes || []).length)) || QUESTS.some(q => q.npc === id && qDone(q.id)) || (g.enc || {})[id]); }
+function epiList() {
+  const lines = (EPILOGUE && EPILOGUE.lines) || {}, all = Object.keys(lines).filter(id => NPC[id] && bkPair(lines[id]));
+  const met = all.filter(epiMet); return met.length ? met : all;
+}
+const endingReady = () => { const g = game(); return !!((g.seen || {}).k_sofra && !g.endSeen && (letterPages().length || epiList().length)); };
+function openEnding(replay) {
+  const sh = $('#sheet'); if (sh) sh.hidden = true;
+  if (letterPages().length) { const n = NPC[(LETTER2 && LETTER2.by) || 'selim'] || NPC.selim || null; DLG = { kind: 'letter2', n, i: 0, replay }; dlgRender(); sfx('page'); const p = letterPages()[0]; say(p[0], { who: n && n.id }); return; }
+  openEpilogue(replay);
+}
+function openEpilogue(replay) {
+  const list = epiList(); DLG = { kind: 'epi', list, i: 0, replay }; if (list[0]) DLG.n = NPC[list[0]]; dlgRender(); sfx('warm'); epiSay();
+}
+function epiSay() {
+  const D = DLG; if (!D || D.kind !== 'epi') return;
+  if (D.i < D.list.length) { const l = bkPair(EPILOGUE.lines[D.list[D.i]]); if (l) say(l[0], { who: D.list[D.i] }); }
+  else if (D.i === D.list.length && EPILOGUE && bkPair(EPILOGUE.close)) say(bkPair(EPILOGUE.close)[0]);
+}
+function dlgLetter2(D) {
+  const ps = letterPages(), p = ps[D.i] || ps[0], last = D.i >= ps.length - 1, n = D.n;
+  return `${n ? dhead(n) : ''}<p class="bk-lead">${D.i ? `${D.i + 1} / ${ps.length}` : `${esc(n ? n.name : 'Selim')} Nermin’in son mektubunu okuyor · reads Nermin’s last letter`}</p>
+    <div class="letter bk-letter"><div class="ll ${last ? 'sig' : ''}"><span class="trl">${esc(p[0])}</span><small>${esc(p[1])}</small></div></div>
+    <div class="row end">${spk(p[0])}<button class="btn co" data-act="g-l2">${last ? 'Tamam ▶' : 'Devam ▶'}</button></div>`;
+}
+function dlgEpi(D) {
+  const L = D.list, i = D.i;
+  if (i < L.length) {
+    const n = NPC[L[i]], l = bkPair(EPILOGUE.lines[L[i]]);
+    return `${dhead(n)}${i === 0 && bkPair(EPILOGUE.title) ? `<p class="bk-lead">${esc(bkPair(EPILOGUE.title)[0])} · ${esc(bkPair(EPILOGUE.title)[1])}</p>` : ''}${line(l[0], l[1], true)}<p class="bk-count">${i + 1} / ${L.length}</p><div class="row end"><button class="btn co" data-act="g-epi">Devam ▶</button></div>`;
+  }
+  const cl = EPILOGUE && bkPair(EPILOGUE.close);
+  if (i === L.length && cl) return `<div class="plate solo">${sparkIcon()} ${esc(bkPair(EPILOGUE.title) ? bkPair(EPILOGUE.title)[0] : 'Nermin’in Kitabı')}</div><div class="bk-paper bk-close"><b>${esc(cl[0])}</b>${spk(cl[0])}<small>${esc(cl[1])}</small></div><div class="row end"><button class="btn co" data-act="g-epi">Devam ▶</button></div>`;
+  return `<div class="plate solo">${sparkIcon()} Nermin’in Kitabı</div><div class="bk-paper bk-blank"><b>Kitabın boş sayfaları senin.</b><small>The blank pages are yours.</small><p>Herkesle konuşmaya devam et. Her sohbet yeni bir satır. <span>Keep talking to everyone. Every conversation is a new line.</span></p></div>
+    <div class="row end"><button class="btn co" data-act="g-epiend">Tamam ▶</button></div>`;
+}
+function epiNext() {
+  const D = DLG; if (!D || D.kind !== 'epi') return;
+  D.i++; const cl = EPILOGUE && bkPair(EPILOGUE.close); if (D.i === D.list.length && !cl) D.i++;
+  D.n = D.i < D.list.length ? NPC[D.list[D.i]] : null; sfx(D.i > D.list.length ? 'quest' : 'nav'); dlgRender(); epiSay();
+}
+function epiEnd() { const g = game(), first = !g.endSeen; g.endSeen = 1; persistGame(); sfx('close'); closeDlg(); hud(); if (first) toast('Kitap senin. · The book is yours.'); }
+const END_OBJ = 'Kitap senin. · The book is yours — keep talking to everyone.';
+
+/* ---- gates: someone vouches for you; the counters become a small line ---- */
+function vouchOf(q) { const v = q && GATE_VOUCH[q.id]; if (!v || !NPC[v.by]) return null; const ln = bkPair(v.line); return ln ? { by: v.by, line: ln, hint: bkPair(v.hint) } : null; }
+function vouchHtml(D) {
+  const q = D.q, v = vouchOf(q); if (!v) return '';
+  const f = FGATE[q.id];
+  let prog, btn;
+  if (D.stones) { prog = `Ek taşı ${runeCount()}/${q.stones} · Ek stones`; btn = `<button class="btn co" data-act="g-trials">Taş denemeleri · Trials</button>`; }
+  else if (level() < qlv(q)) { prog = `Lv ${level()}/${qlv(q)}`; btn = `<button class="btn co" data-act="g-train">Çalış · Train</button>`; }
+  else if (f) { prog = `${friendsIn(f.map, q.npc).length}/${f.friends} arkadaş · ${calmCount()}/${f.words} sakin kelime <span>friends · calm words, either one</span>`; btn = `<button class="btn co" data-act="g-offtrain">Çalış · Train</button>`; }
+  else { prog = ''; btn = `<button class="btn co" data-act="g-train">Çalış · Train</button>`; }
+  const go = v.by !== (D.n && D.n.id) ? `<button class="btn alt" data-act="g-tgo" data-v="${esc(v.by)}">Yolu göster · Show me</button>` : '';
+  return `${dhead(NPC[v.by])}${line(v.line[0], v.line[1], true)}${v.hint ? `<div class="bk-hint"><b>${esc(v.hint[0])}</b><small>${esc(v.hint[1])}</small></div>` : ''}${prog ? `<p class="bk-prog">${prog}</p>` : ''}
+    <div class="row">${btn}${go}</div>`;
+}
+
+/* ---- the AI prompt: shared canon, and what the learner told other people ---- */
+function bookPrompt(n) {
+  const g = game(), out = [];
+  const canon = (Array.isArray(CANON) ? CANON : []).filter(s => typeof s === 'string' && s.trim()).map(s => storyTok(s));
+  if (canon.length) out.push(`CANON. Facts about Nermin and this world you may use; never invent others:\n- ${canon.join('\n- ')}\nNever invent new relatives, new facts about Nermin, or promise places or rewards.`);
+  const facts = [];
+  if (String(g.name || '').trim()) facts.push(`their name is ${String(g.name).trim()}`);
+  if (String(g.from || '').trim()) facts.push(`they come from ${String(g.from).trim()}`);
+  if (g.career && CAREERS[g.career]) facts.push(`they are ${/^[aeiou]/i.test(CAREERS[g.career].en) ? 'an' : 'a'} ${CAREERS[g.career].en.toLowerCase()}`);
+  const heard = Object.entries(g.rel || {}).filter(([k, r]) => n && k !== n.id && NPC[k] && r && (r.notes || []).length)
+    .sort((a, b) => (b[1].p || 0) - (a[1].p || 0)).map(([k, r]) => `${NPC[k].name} heard: ${r.notes[r.notes.length - 1]}`).slice(0, 5);
+  if (facts.length || heard.length) out.push(`WHAT THE LEARNER HAS TOLD PEOPLE HERE (word travels in a small town):${facts.length ? `\n- Everyone knows ${facts.join('; ')}.` : ''}${heard.length ? `\n- ${heard.join('\n- ')}` : ''}\nYou may mention one of these naturally once in a while (e.g. "Ali told me you're a musician!"), but never invent anything they didn't say.`);
+  return out.length ? '\n' + out.join('\n') : '';
+}
+gossip = () => []; /* replaced by the block above, which says who heard what and forbids inventing */
+
+/* ---- hooks ---- */
+{
+  const qw0 = questWin;
+  questWin = function (win) {
+    const D = DLG, q = D && D.q, qid = q && !q.daily && !q.chat ? q.id : null, had = qid ? hasPage(qid) : true;
+    const r = qw0.apply(this, arguments);
+    if (qid && !had && !giftIds().has(qid) && pageData(qid)) { addPage(qid); D.page = qid; pageFx(qid); if (DLG === D && D.kind === 'reward') dlgRender(); }
+    return r;
+  };
+  const on0 = openNpc;
+  openNpc = function (n) {
+    if (DLG || !n || n.cat || n.desk || needsMeet(n)) return on0(n);
+    const ob = objective(); if (ob.travel && ob.npc === n.id) return on0(n);
+    const id = momentFor(n); if (id && openMoment(n, id)) return;
+    const r = on0(n);
+    if (DLG && DLG.kind === 'gate' && vouchOf(DLG.q)) say(vouchOf(DLG.q).line[0], { who: vouchOf(DLG.q).by });
+    return r;
+  };
+  const ns0 = nextSetup;
+  nextSetup = function () {
+    const g = game();
+    if (!DLG && $('#gwrap') && g.intro && !(W && W.sbk) && endingReady() && !storyNext()) { openEnding(false); return; }
+    return ns0();
+  };
+  const ob0 = objective;
+  objective = function () {
+    const o = ob0();
+    try {
+      if (o.done && game().endSeen) o.text = END_OBJ;
+      else if (o.gated && o.q && !o.travel) { const v = vouchOf(o.q); if (v && v.hint) o.text = `${v.hint[0]} · ${v.hint[1]}`; }
+    } catch (e) {}
+    return o;
+  };
+  const h0 = hud;
+  hud = function () {
+    syncPages();
+    const r = h0.apply(this, arguments);
+    const q = $('#gq'), g = game();
+    if (q && g.endSeen && SESSW > 0 && SESSW < 20 && !DLG && !$('#title') && VIEW === 'world') { const o = objective(); if (o.done) { q.textContent = o.text; q.hidden = false; } }
+    return r;
+  };
+  const fg0 = fgateHtml;
+  fgateHtml = D => vouchHtml(D) || fg0(D);
+  const d20 = dlg2;
+  dlg2 = function (D) {
+    if (D.kind === 'book') return dlgBook(D);
+    if (D.kind === 'moment') return dlgMoment(D);
+    if (D.kind === 'letter2') return dlgLetter2(D);
+    if (D.kind === 'epi') return dlgEpi(D);
+    return d20(D);
+  };
+  const ga0 = gameAct;
+  gameAct = function (a, t) {
+    const v = t && t.dataset ? t.dataset.v : undefined;
+    switch (a) {
+      case 'g-book': openBook({ from: DLG && DLG.kind === 'pmenu' ? 'bag' : '' }); return;
+      case 'g-grammar': sfx('select'); closeDlg(); go('rules'); return;
+      case 'g-bkpage': if (DLG && DLG.kind === 'book') { DLG.qid = v; sfx('flip'); dlgRender(); } return;
+      case 'g-bkflip': bkFlip(+v); return;
+      case 'g-bkch': bkFlip(+v); return;
+      case 'g-bkback': bkBack(); return;
+      case 'g-bkread': { const back = DLG; DLG = { kind: 'book', qid: v, back, ch: 0 }; const i = bkChapters().findIndex(c => c.ids.includes(v)); if (i >= 0) DLG.ch = i; sfx('flip'); dlgRender(); return; }
+      case 'g-bkend': sfx('select'); openEnding(true); return;
+      case 'g-l2': { const D = DLG, ps = letterPages(); if (D.i < ps.length - 1) { D.i++; sfx('flip'); dlgRender(); say(ps[D.i][0], { who: D.n && D.n.id }); } else { const g = game(); g.seen = g.seen || {}; g.seen.letter2 = 1; persistGame(); if (epiList().length || (EPILOGUE && bkPair(EPILOGUE.close))) openEpilogue(D.replay); else { DLG = { kind: 'epi', list: [], i: 1, replay: D.replay }; dlgRender(); } } return; }
+      case 'g-epi': epiNext(); return;
+      case 'g-epiend': epiEnd(); return;
+      case 'g-mtile': momentTile(+t.dataset.i); return;
+      case 'g-mundo': momentUndo(); return;
+      case 'g-msend': momentCheck(($('#bkIn') || {}).value || ''); return;
+      case 'g-mtiles': if (DLG && DLG.kind === 'moment') { DLG.tiles = true; DLG.built = []; sfx('select'); dlgRender(); } return;
+      case 'g-mnext': sfx('close'); closeDlg(); return;
+    }
+    return ga0(a, t);
+  };
+}
+/* keys: ← → flip pages, Esc goes back one step; in a moment, 1–9 picks a word tile and Backspace undoes */
+document.addEventListener('keydown', e => {
+  if (!DLG || e.metaKey || e.ctrlKey || e.altKey || (W && W.sbk && /Arrow/.test(e.key))) return;
+  const D = DLG, inText = /INPUT|TEXTAREA/.test(e.target.tagName);
+  if (D.kind === 'book' && !inText) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); bkBack(); return; }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); bkFlip(e.key === 'ArrowLeft' ? -1 : 1); }
+    return;
+  }
+  if (D.kind === 'moment' && D.phase === 'say') {
+    if (inText && e.target.id === 'bkIn') { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); momentCheck(e.target.value); } return; }
+    if (inText || !D.tiles) return;
+    if (/^[1-9]$/.test(e.key)) { const b = document.querySelectorAll('#dlg .mo-tiles button')[+e.key - 1]; e.preventDefault(); e.stopPropagation(); if (b && !b.disabled) momentTile(+b.dataset.i); return; }
+    if (e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); momentUndo(); }
+  }
+}, true);
+document.addEventListener('input', e => { if (e.target && e.target.id === 'bkIn' && DLG && DLG.kind === 'moment') DLG.draft = e.target.value; });
+/* typed moments: the box gets the keyboard focus */
+new MutationObserver(() => { if (!KB || !DLG || DLG.kind !== 'moment' || DLG.tiles || DLG.phase !== 'say') return; const el = $('#bkIn'); if (el && document.activeElement !== el) focusEl(el); }).observe(document.body, { childList: true, subtree: true });
+
+/* ---- storybook states ---- */
+{
+  const pid = () => pageIds()[0] || 'q1', mid = () => Object.keys(MOMENTS).find(k => momentData(k)) || 'village';
+  const momN = () => NPC[(momentData(mid()) || {}).npc] || NPC.hasan;
+  const mom = extra => { const m = momentData(mid()); const words = m.say[0].split(/\s+/).filter(Boolean); return Object.assign({ kind: 'moment', n: momN(), id: mid(), m, phase: 'say', tiles: true, words, order: words.map((_, i) => i).reverse(), built: [], miss: 0, draft: '' }, extra); };
+  SBK.push(
+    ['Book · page list', () => ({ kind: 'book', ch: 0, qid: null, from: 'bag', all: 1 })],
+    ['Book · reading a page', () => ({ kind: 'book', ch: 0, qid: pid(), all: 1 })],
+    ['Quest done · a page from Nermin', () => ({ kind: 'reward', n: keeperOf(pid()) || NPC.ayse, q: QMAP[pid()] || QMAP.q1, win: ['', ''], rshown: 1, msgs: [], grade: 'good', learned: 2, page: pid() })],
+    ['Quest offer · why it matters', () => { const q = QUESTS.find(x => whyOf(x) && x.giver) || QUESTS.find(x => whyOf(x)) || QMAP.q2; return { kind: 'give', n: NPC[q.giver || q.npc], q }; }],
+    ['Moment · word tiles', () => mom({ built: [0] })],
+    ['Moment · typed, near miss', () => mom({ tiles: false, miss: 1, near: true, tried: 'dostlar sag olsn' })],
+    ['Moment · done', () => mom({ phase: 'done', page: pid() })],
+    ['Ending · Nermin’s letter', () => ({ kind: 'letter2', n: NPC.selim, i: 0 })],
+    ['Ending · a villager says your name', () => { const L = epiList(); return { kind: 'epi', list: L, i: 0, n: NPC[L[0]] }; }],
+    ['Ending · the blank pages', () => ({ kind: 'epi', list: epiList(), i: epiList().length + 1 })],
+    ['Gate · someone vouches for you', () => { const qid = Object.keys(GATE_VOUCH).find(k => QMAP[k] && vouchOf(QMAP[k])) || 'q7'; const q = QMAP[qid]; return { kind: 'gate', n: NPC[q.npc], q, stones: q.stones ? 1 : 0 }; }],
+  );
+}
+
+/* ---- styles ---- */
+(() => {
+  const st = document.createElement('style');
+  st.textContent = `
+.dbox .bk-pt{flex:none;display:grid;place-items:center;width:44px;height:44px;background:#f3e2bd;border:2px solid #e0c896;border-radius:6px}
+.dbox .plate.solo .px{vertical-align:-1px;margin-right:4px}
+.dbox .bk-paper{background:#fffaf0;border:2px solid #e0c896;border-radius:6px;padding:8px 12px;margin:0 0 8px;box-shadow:inset 0 0 0 3px #fffaf0,inset 0 0 0 4px #f0dfba}
+.dbox .bk-title{display:flex;flex-direction:column;padding:2px 0 6px;border-bottom:2px solid #e0c896;margin-bottom:4px}
+.dbox .bk-title b{font-size:20px;font-weight:800;color:#3b2a20;line-height:1.2}
+.dbox .bk-title small,.dbox .bk-ln small,.dbox .bk-row small,.dbox .bk-hint small,.dbox .qwhy small,.dbox .qwhy1 small,.dbox .mo-ask small,.dbox .mo-fix small,.dbox .bk-gift small,.dbox .bk-close small,.dbox .bk-blank small,.dbox .bk-empty small{display:block;font-size:14px;font-weight:500;color:#735a44;line-height:1.3}
+.dbox .bk-ln{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed rgba(91,58,36,.16)}
+.dbox .bk-ln:last-of-type{border-bottom:0}
+.dbox .bk-ln>div{flex:1}
+.dbox .bk-ln b{display:block;font-size:16px;font-weight:700;color:#2b1d14;line-height:1.35}
+.dbox .bk-ln .spk,.dbox .bk-close .spk,.dbox .mo-right .spk{width:36px;height:36px}
+.dbox .bk-keep{margin:6px 0 0;text-align:right;font-size:13px;color:#735a44;font-style:italic}
+.dbox .bk-nav{flex-wrap:nowrap;gap:8px}.dbox .bk-nav .sp{flex:1}.dbox .bk-nav .btn.alt,.dbox .bk-ch .btn{min-width:44px;padding:0 12px;font-size:20px}
+.dbox .bk-ch{display:flex;align-items:center;gap:8px;margin:0 0 6px}.dbox .bk-ch b{flex:1;text-align:center;font-family:var(--px);font-size:16px;color:#3b2a20}
+.dbox .btn[disabled]{opacity:.4;box-shadow:none}
+.dbox .bk-list{padding:2px 10px}
+.dbox .bk-row{display:flex;align-items:baseline;gap:8px;width:100%;min-height:40px;padding:8px 2px;background:none;border:0;border-bottom:1px dashed rgba(91,58,36,.16);text-align:left;color:#3b2a20;overflow:hidden}
+.dbox .bk-row:last-child{border-bottom:0}
+.dbox button.bk-row:hover,.dbox button.bk-row:focus-visible{background:#f3e2bd}
+.dbox .bk-row b{font-size:16px;font-weight:700;white-space:nowrap;flex:none}
+.dbox .bk-row small{display:inline!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dbox .bk-row .bk-n{flex:none;width:18px;font-size:13px;font-weight:800;color:#8a6e55;text-align:right}
+.dbox .bk-row.un b{color:#c9b28c;font-weight:800}
+.dbox .bk-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dbox .bk-link{background:none;border:0;padding:8px 2px;font-size:13px;font-weight:600;color:#735a44;text-decoration:underline;text-underline-offset:3px;margin-left:auto}
+.dbox .bk-empty b{display:block;font-size:16px}
+.dbox .bk-gift{display:flex;align-items:center;gap:10px;margin:8px 0 2px;padding:8px 10px;background:#fffaf0;border:2px solid #e0c896;border-radius:8px;text-align:left}
+.dbox .bk-gift>div{flex:1}.dbox .bk-gift b{display:block;font-size:16px;font-weight:700;color:#3b2a20;line-height:1.25}
+.dbox .bk-gift .btn{flex:none;min-height:40px;padding:0 12px}
+.dbox .qwhy{margin:6px 0 8px;padding:2px 10px;border-left:3px solid #e0c896}
+.dbox .qwhy p{margin:0;padding:4px 0}.dbox .qwhy b{display:block;font-size:16px;font-weight:700;color:#3b2a20;line-height:1.3}
+.dbox .qwhy1{margin:-2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.dbox .qwhy1 b{font-weight:700;color:#3b2a20}.dbox .qwhy1 small{display:inline!important}
+.dbox .mo-ask{margin:8px 0 4px}.dbox .mo-ask b{display:block;font-size:16px;font-weight:800;color:#3b2a20}
+.dbox .mo-built{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;align-items:center;padding:6px 10px;margin:4px 0 8px;background:#f3e2bd;border-left:4px solid #5b3a24;border-radius:6px}
+.dbox .mo-built span{font-size:16px;font-weight:700;color:#3b2a20}.dbox .mo-built i{color:#8a6e55}
+.dbox .mo-tiles{display:flex;flex-wrap:wrap;gap:8px}
+.dbox .mo-tiles button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;background:#fffaf0;border:2px solid #5b3a24;border-radius:6px;box-shadow:0 2px 0 #5b3a24;font-size:16px;font-weight:700;color:#3b2a20}
+.dbox .mo-tiles button i{font-style:normal;font-size:13px;font-weight:800;color:#8a6e55}
+.dbox .mo-tiles button[disabled]{opacity:.3;box-shadow:none}
+.dbox .mo-ctl{margin-top:8px}
+.dbox .mo-fix{margin:6px 0;padding:6px 10px;border-left:3px solid #2a7a4f;background:#f3e2bd;border-radius:6px}
+.dbox .mo-fix>b{font-size:16px;font-weight:800;color:#2a7a4f}
+.dbox .mo-right{display:flex;align-items:center;gap:8px;margin-top:2px}.dbox .mo-right b{flex:1;font-size:16px;font-weight:700;color:#3b2a20}
+.dbox .mo-said{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:6px 10px;background:#f3e2bd;border-left:4px solid #5b3a24;border-radius:6px}
+.dbox .mo-said span{font-size:11px;font-weight:800;letter-spacing:.06em;color:#8a6e55}.dbox .mo-said b{font-size:16px;font-weight:700;color:#3b2a20}
+.dbox .bk-lead{margin:0 0 6px;font-size:14px;font-weight:600;color:#735a44}
+.dbox .bk-count{margin:2px 0 0;font-size:13px;color:#8a6e55;text-align:right}
+.dbox .bk-letter .ll{border-bottom:0!important}
+.dbox .bk-letter .ll .trl{font-size:20px!important}
+.dbox .bk-close,.dbox .bk-blank{text-align:center;padding:16px 14px}
+.dbox .bk-close b,.dbox .bk-blank b{display:block;font-size:20px;font-weight:800;color:#3b2a20;line-height:1.3}
+.dbox .bk-close .spk{margin:6px auto}
+.dbox .bk-blank p{margin:10px 0 0;font-size:16px;font-weight:600;color:#3b2a20}.dbox .bk-blank p span{display:block;font-size:14px;font-weight:500;color:#735a44}
+.dbox .bk-hint{margin:4px 0;padding:6px 10px;background:#f3e2bd;border-radius:6px}.dbox .bk-hint b{display:block;font-size:16px;font-weight:700;color:#3b2a20}
+.dbox .bk-prog{margin:4px 0 8px;font-size:13px;color:#8a6e55}.dbox .bk-prog span{margin-left:4px}
+.learnfx.bkfx .px{display:block;margin:4px auto}
+`;
+  document.head.append(st);
+})();
 
 /* ================= tap any Turkish word for English ================= */
 const FW = { ve: 'and', ama: 'but', fakat: 'but', veya: 'or', ya: 'or / well', bir: 'a, one', çok: 'very, a lot', bu: 'this', şu: 'that', o: 'he, she, it, that', ben: 'I', sen: 'you', biz: 'we', siz: 'you (plural/polite)', onlar: 'they',

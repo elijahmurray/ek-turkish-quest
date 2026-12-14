@@ -715,7 +715,6 @@ function addXPday(n) { const L = day(); L.xp = (L.xp || 0) + n; persistLog(); }
 function questWin(win) {
   const D = DLG, q = D.q, g = game();
   if (q.daily) markDaily(q); else g.q[q.id] = 'done'; addXP(q.xp);
-  if (q.id === 'q2') g.q.q2b = 'done'; if (q.id === 'q7') g.q.q8 = 'done';
   D.solo = D.kind === 'quest' && produce() && !D.usedHint && SAMPLE; if (D.solo) addXP(15);
   D.gbonus = D.grade === 'great' ? 40 : D.grade === 'good' ? 15 : 0; if (D.gbonus) addXP(D.gbonus);
   D.rbonus = rankXP(D); if (D.rbonus) addXP(D.rbonus);
@@ -905,6 +904,7 @@ function gameAct(a, t) {
     case 'g-wpick': wildPick(t.dataset.v); break;
     case 'g-widk': { const D = DLG; if (D && D.kind === 'wild' && D.phase === 'ask') { wildMiss(D, false); dlgRender(); hud(); } break; }
     case 'g-wtype': wildType($('#gWi')?.value); break;
+    case 'g-wsay': wildType(t.dataset.v); break;
     case 'g-wpick2': wildPick2(t.dataset.v); break;
     case 'g-tame': startTraining(); break;
     case 'g-rest': { const n2 = DLG.n; if (restEnergy(n2.id, REST[n2.id][2])) { toast(`${REST[n2.id][0]}… +${REST[n2.id][2]} energy`); sfx('heal'); } dlgRender(); break; }
