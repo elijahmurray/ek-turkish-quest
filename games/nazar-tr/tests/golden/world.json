@@ -1478,70 +1478,83 @@
    {
     "w": "zeytin",
     "x": 19,
-    "y": 22
+    "y": 22,
+    "m": "village"
    },
    {
     "w": "deniz",
     "x": 5,
-    "y": 23
+    "y": 23,
+    "m": "village"
    },
    {
     "w": "çiçek",
     "x": 6,
-    "y": 5
+    "y": 5,
+    "m": "village"
    },
    {
     "w": "bayrak",
     "x": 14,
-    "y": 5
+    "y": 5,
+    "m": "village"
    },
    {
     "w": "ışık",
     "x": 5,
-    "y": 9
+    "y": 9,
+    "m": "village"
    },
    {
     "w": "çam",
     "x": 2,
-    "y": 2
+    "y": 2,
+    "m": "village"
    },
    {
     "w": "su",
     "x": 13,
-    "y": 16
+    "y": 16,
+    "m": "village"
    },
    {
     "w": "domates",
     "x": 20,
-    "y": 12
+    "y": 12,
+    "m": "village"
    },
    {
     "w": "kum",
     "x": 12,
-    "y": 23
+    "y": 23,
+    "m": "village"
    },
    {
     "w": "keyif",
     "x": 10,
     "y": 12,
+    "m": "village",
     "hint": "after you’ve shared a tea"
    },
    {
     "w": "yakamoz",
     "x": 15,
     "y": 26,
+    "m": "village",
     "hint": "when your nazar is stronger (Lv 3)"
    },
    {
     "w": "hüzün",
     "x": 1,
     "y": 23,
+    "m": "village",
     "hint": "once you know the bus is leaving"
    },
    {
     "w": "gönül",
     "x": 13,
     "y": 2,
+    "m": "village",
     "hint": "when you’ve caught 20 words"
    }
   ],

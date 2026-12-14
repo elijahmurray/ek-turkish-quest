@@ -32,15 +32,7 @@ const ROAD = {
   signW: [2, 6], signE: [45, 6], /* the wayposts (world/links.js) */
 };
 /* the terrain, the people (RNPCS) and the solid landmarks are in world/areas/road.js; its two edges are walk links (world/links.js) */
-/* tall grass, things to search, a glow in the cove */
-GRASS.road = [[2, 10, 4, 2], [33, 9, 3, 2], [41, 10, 4, 2], [29, 6, 2, 3]];
-GPOOL.road = ['yol', 'tepe', 'rüzgâr', 'keçi', 'zeytin'];
-{
-  const RS = [{ m: 'road', k: 'rock', x: 34, y: 2, w: 'kaya' }, { m: 'road', k: 'rock', x: 26, y: 16, w: 'koy' }, { m: 'road', k: 'pot', x: 23, y: 12, w: 'çeşme' },
-    { m: 'road', k: 'glow', x: 21, y: 16, w: 'sıla', hint: 'in the far corner of the cove on the coast road' }];
-  SPOTS.push(...RS); RS.forEach(s => { if (s.k !== 'glow') MAPS.road.SOLID[s.y][s.x] = true; });
-  ORBS.push({ w: 'sıla', x: 21, y: 16, m: 'road', hint: 'in the far corner of the cove on the coast road' }, { w: 'ufuk', x: 32, y: 3, m: 'road', hint: 'on top of the hill above the coast road' });
-}
+/* tall grass, things to search, a glow in the cove: world/areas/road.js (resources) */
 /* the road has its own section of Nermin's book and its own morning greeter: chapters/village.js (local.road) */
 
 /* ---- walking: the dolmuş is fast travel once you've walked into Limanlı (or reached it before the road existed) ---- */

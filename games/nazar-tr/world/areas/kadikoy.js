@@ -11,7 +11,16 @@ const KNPCS = [
 ];
 
 defineArea({
-  id: 'kadikoy', name: 'Kadıköy', desc: 'Kadıköy, a lively market neighborhood on the Asian side of Istanbul, full of food shops', spawn: [15, 21], song: 'kadikoy', resources: {},
+  id: 'kadikoy', name: 'Kadıköy', desc: 'Kadıköy, a lively market neighborhood on the Asian side of Istanbul, full of food shops', spawn: [15, 21], song: 'kadikoy',
+  resources: {
+    spots: [{ k: 'basket', x: 7, y: 13, w: 'baharat' }, { k: 'pot', x: 12, y: 5, w: 'fincan' }, { k: 'barrel', x: 7, y: 9, w: 'çatal' },
+      { k: 'basket', x: 19, y: 16, w: 'lokum' }, { k: 'bush', x: 9, y: 2, w: 'nane' }, { k: 'barrel', x: 1, y: 20, w: 'bıçak' }],
+    glows: [
+      { x: 14, y: 6, w: 'hatır', when: () => qDone('k3'), hint: 'in Kadıköy, after your first coffee with Can' },
+      { x: 20, y: 20, w: 'nasip', when: () => dtier('kadikoy') >= 2, hint: 'in Kadıköy, once the district reaches Level II' }],
+    grass: { rects: [[2, 2, 3, 2], [6, 4, 3, 2], [2, 4, 2, 1]], table: 'grass' },
+    tables: { grass: { respawn: 'step', entries: [{ w: 'kaşık' }, { w: 'tatlı' }, { w: 'demet' }] }, spots: { respawn: 'daily' } },
+  },
   npcs: KNPCS, picker: 'istanbul', seen: () => qDone('k1'),
   grid: [
     'TTTTTTTTTTTTTTTTTTTTTT',

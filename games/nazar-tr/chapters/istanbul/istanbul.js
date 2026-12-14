@@ -36,17 +36,7 @@ WORDS.push(...[
 ].map(w => ({ ...w, d: 'kadikoy' })));
 WORDS.filter(w => w.d === 'kadikoy').forEach(w => { WDX[w.tr] = w; });
 
-/* spots and the park’s tall grass */
-SPOTS.push(
-  { m: 'kadikoy', k: 'basket', x: 7, y: 13, w: 'baharat' }, { m: 'kadikoy', k: 'pot', x: 12, y: 5, w: 'fincan' }, { m: 'kadikoy', k: 'barrel', x: 7, y: 9, w: 'çatal' },
-  { m: 'kadikoy', k: 'basket', x: 19, y: 16, w: 'lokum' }, { m: 'kadikoy', k: 'bush', x: 9, y: 2, w: 'nane' }, { m: 'kadikoy', k: 'barrel', x: 1, y: 20, w: 'bıçak' },
-  { m: 'kadikoy', k: 'glow', x: 14, y: 6, w: 'hatır', c: () => qDone('k3'), hint: 'in Kadıköy, after your first coffee with Can' },
-  { m: 'kadikoy', k: 'glow', x: 20, y: 20, w: 'nasip', c: () => dtier('kadikoy') >= 2, hint: 'in Kadıköy, once the district reaches Level II' });
-GRASS.kadikoy = [[2, 2, 3, 2], [6, 4, 3, 2], [2, 4, 2, 1]];
-GPOOL.kadikoy = ['kaşık', 'tatlı', 'demet'];
-(function placeK() {
-  for (const s of SPOTS) if (s.m === 'kadikoy' && s.k !== 'glow') MAPS.kadikoy.SOLID[s.y][s.x] = true;
-})();
+/* spots and the park’s tall grass: world/areas/kadikoy.js (resources; beats.js makes the spots solid) */
 
 /* quests: Level I is everyday survival, Level II is the same places done properly */
 const KQ = [

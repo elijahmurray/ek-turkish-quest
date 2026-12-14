@@ -6,7 +6,8 @@
    - the Ayarlar pocket: three chips (Ses, Oyun, Kayıt) of setting rows (◀ value ▶; ← → or Enter change, the change applies at once)
      and its cards (save code, new code, restore, new game, studied before, backup, AI key)
    - "Save your progress?": once, after the first quest is done, a small card offers a save code (only with accounts)
-   Saves: one new optional setting, S.settings.big (text size); g.saveAsk marks the save prompt as seen. */
+   Saves: optional settings S.settings.big (text size) and S.settings.respawn (words come back every day, default off);
+   g.saveAsk marks the save prompt as seen. */
 
 /* ---- save codes ---- */
 const ACCT = () => window.ekAccount || null;
@@ -92,6 +93,8 @@ const SETROWS = {
     { k: 'tier', tr: 'İnsanlar nasıl konuşsun', en: 'How people talk to you', vals: TIER_TR.map((t, i) => [i, t, TIERS[i][0]]), clamp: 1,
       get: () => tier(), set: v => { const g = game(); g.sk = v * 20 + 10; persistGame(); } },
     { act: 'studied', tr: 'Daha önce çalıştın mı?', en: 'Studied before? Bring your words' },
+    /* last, so the older rows keep their pages. Harvest respawn (engine/activities/harvest.js): searched spots get a new word each day, and words you have come back to be calmed */
+    { k: 'respawn', tr: 'Kelimeler her gün geri gelsin', en: 'Words come back every day', vals: [[0, 'Kapalı', 'Off'], [1, 'Açık', 'On']], get: () => S.settings.respawn ? 1 : 0, set: v => sset('respawn', v) },
   ],
 };
 const setRow = k => [...SETROWS.sound, ...SETROWS.play].find(r => r.k === k);

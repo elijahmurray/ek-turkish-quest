@@ -83,8 +83,8 @@ function activityCheck() {
     });
     for (const [tid, t] of Object.entries(r.tables || {})) {
       const w = `${m}.resources.tables.${tid}`;
-      if (!t || !Array.isArray(t.entries)) { out.push(`${w}: needs entries`); continue; }
-      t.entries.forEach((e, i) => { if (!e || !WDX[e.w]) out.push(`${w}.entries[${i}]: unknown word ${e && e.w}`); });
+      if (!t || (!Array.isArray(t.entries) && tid !== 'spots')) { out.push(`${w}: needs entries`); continue; } /* spots: the area's spot + grass words by default */
+      (t.entries || []).forEach((e, i) => { if (!e || !WDX[e.w]) out.push(`${w}.entries[${i}]: unknown word ${e && e.w}`); });
       if (t.respawn && !['never', 'daily', 'step'].includes(t.respawn)) out.push(`${w}: respawn must be never | daily | step`);
     }
     if (r.grass && r.grass.table && !(r.tables || {})[r.grass.table]) out.push(`${m}.resources.grass: no table ${r.grass.table}`);

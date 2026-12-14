@@ -12,7 +12,22 @@ const LNPCS = [
 ];
 
 defineArea({
-  id: 'liman', name: 'Limanlı', desc: 'Limanlı, a busy little harbor town on the Aegean', spawn: [17, 7], song: 'liman', resources: {},
+  id: 'liman', name: 'Limanlı', desc: 'Limanlı, a busy little harbor town on the Aegean', spawn: [17, 7], song: 'liman',
+  resources: {
+    spots: [{ k: 'basket', x: 12, y: 9, w: 'simit' }, { k: 'barrel', x: 20, y: 20, w: 'halat' }, { k: 'barrel', x: 1, y: 20, w: 'gemi' },
+      { k: 'basket', x: 19, y: 15, w: 'çarşı' }, { k: 'rock', x: 21, y: 19, w: 'fener' }],
+    glows: [
+      { x: 20, y: 9, w: 'imbat', when: () => qDone('l3'), hint: 'in Limanlı, once you’ve told Burak about your day' },
+      { x: 1, y: 17, w: 'gurbet', when: () => Object.keys(game().words || {}).length >= 30, hint: 'in Limanlı, when you’ve caught 30 words' }],
+    orbs: [
+      { w: 'martı', x: 12, y: 18 }, { w: 'liman', x: 2, y: 20 }, { w: 'dalga', x: 8, y: 20 }, { w: 'simit', x: 12, y: 10 },
+      { w: 'fener', x: 20, y: 19 }, { w: 'gemi', x: 15, y: 20 }, { w: 'halat', x: 15, y: 23 }, { w: 'çarşı', x: 7, y: 11 },
+      { w: 'imbat', x: 20, y: 9, when: () => qDone('l3'), hint: 'in Limanlı, once you’ve told Burak about your day' },
+      { w: 'gurbet', x: 1, y: 17, when: () => Object.keys(game().words || {}).length >= 30, hint: 'in Limanlı, when you’ve caught 30 words' }],
+    grass: { rects: [[3, 1, 4, 2], [1, 2, 2, 1], [9, 1, 4, 1], [1, 8, 6, 1], [11, 8, 2, 1], [19, 7, 2, 2]], table: 'grass' },
+    tables: { grass: { respawn: 'step', entries: [{ w: 'martı' }, { w: 'dalga' }, { w: 'liman' }] }, spots: { respawn: 'daily' } },
+    /* daily: { pool: DAILY, … } is set by chapters/liman/quests.js, where DAILY is written */
+  },
   npcs: LNPCS, seen: g => !!(chArrived('liman', g) || g.walked || qDone('l1')),
   grid: [
     'TTTTTTTTTTTTTTTTTrrTTT',

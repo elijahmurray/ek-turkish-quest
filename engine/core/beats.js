@@ -49,30 +49,18 @@ const pouchWords = () => Object.keys(game().words || {}).filter(tr => mood(tr).s
 const pouchFull = () => pouchWords().length >= pouchCap();
 
 /* ---- spots and grass ---- */
-const SPOTS = [
-  { m: 'village', k: 'bush', x: 8, y: 2, w: 'çiçek' }, { m: 'village', k: 'pot', x: 1, y: 6, w: 'su' }, { m: 'village', k: 'rock', x: 20, y: 4, w: 'çam' },
-  { m: 'village', k: 'basket', x: 20, y: 12, w: 'domates' }, { m: 'village', k: 'rock', x: 5, y: 23, w: 'kum' }, { m: 'village', k: 'pot', x: 19, y: 21, w: 'zeytin' },
-  { m: 'village', k: 'glow', x: 9, y: 10, w: 'keyif', c: () => qDone('q3'), hint: 'after you’ve shared a tea with Hasan Amca' },
-  { m: 'village', k: 'glow', x: 15, y: 25, w: 'yakamoz', c: () => level() >= 3, hint: 'by the sea, once you reach Lv 3' },
-  { m: 'village', k: 'glow', x: 1, y: 22, w: 'hüzün', c: () => qDone('q6'), hint: 'on the beach, once you know when the bus leaves' },
-  { m: 'village', k: 'glow', x: 13, y: 2, w: 'gönül', c: () => Object.keys(game().words || {}).length >= 20, hint: 'when you’ve caught 20 words' },
-  { m: 'liman', k: 'basket', x: 12, y: 9, w: 'simit' }, { m: 'liman', k: 'barrel', x: 20, y: 20, w: 'halat' }, { m: 'liman', k: 'barrel', x: 1, y: 20, w: 'gemi' },
-  { m: 'liman', k: 'basket', x: 19, y: 15, w: 'çarşı' }, { m: 'liman', k: 'rock', x: 21, y: 19, w: 'fener' },
-  { m: 'liman', k: 'glow', x: 20, y: 9, w: 'imbat', c: () => qDone('l3'), hint: 'in Limanlı, once you’ve told Burak about your day' },
-  { m: 'liman', k: 'glow', x: 1, y: 17, w: 'gurbet', c: () => Object.keys(game().words || {}).length >= 30, hint: 'in Limanlı, when you’ve caught 30 words' },
-];
-const GRASS = {
-  village: [[6, 9, 2, 3], [7, 12, 1, 1], [13, 9, 2, 3], [15, 9, 1, 1], [11, 19, 3, 1], [11, 20, 2, 1], [2, 2, 4, 1], [4, 1, 2, 1], [19, 8, 2, 1]],
-  liman: [[3, 1, 4, 2], [1, 2, 2, 1], [9, 1, 4, 1], [1, 8, 6, 1], [11, 8, 2, 1], [19, 7, 2, 2]],
-};
-const GPOOL = { village: ['deniz', 'bayrak', 'ışık'], liman: ['martı', 'dalga', 'liman'] };
+/* built from each area's resources (world/areas/*.js; engine/activities/harvest.js: resSpots, resGrass, resPools); pack files may push more */
+const SPOTS = resSpots();
+const GRASS = resGrass();
+const GPOOL = resPools();
 /* the tall grass (GRASS) is already `h` in the area grids (world/areas/*.js); the spots make their cell solid */
 (function placeSpots() {
   for (const s of SPOTS) if (s.k !== 'glow') MAPS[s.m].SOLID[s.y][s.x] = true;
 })();
 const fledToday = tr => (game().fled || {})[tr] === dkey();
-const spotAt = (x, y) => SPOTS.find(s => s.m === CURMAP && s.x === x && s.y === y && (s.k !== 'glow' || (!caught(s.w) && !fledToday(s.w) && (!s.c || s.c()))));
-const spotLive = s => !caught(s.w) && !fledToday(s.w) && (!s.c || s.c());
+const spotAt = (x, y) => SPOTS.find(s => s.m === CURMAP && s.x === x && s.y === y && (s.k !== 'glow' || spotLive(s)));
+/* a spot is live when it has a word for you now: its own word until it's caught, then (with respawn on) today's roll (harvest.js) */
+const spotLive = s => !!spotNow(s);
 function drawSpots(x, cx, cy) {
   const out = [];
   for (const s of SPOTS) {
@@ -111,7 +99,8 @@ function searchSpot(s) {
   if (!pouchCap()) { DLG = { kind: 'note', t: 'Nazarın parlıyor…', tx: 'Your nazar glows — but you have nowhere to put a word yet. Maybe Ayşe Teyze can help.' }; dlgRender(); return; }
   if (!spotLive(s)) { showLook(s.k === 'rock' ? 'rock' : s.k === 'pot' ? 'pot2' : s.k === 'bush' ? 'bush2' : s.k === 'basket' ? 'basket' : 'barrel', s.x, s.y); return; }
   if (energy() <= 0) { DLG = { kind: 'note', t: 'Çok yorgunsun', tx: 'You’re out of energy. Have a tea or a börek, or come back tomorrow.' }; dlgRender(); return; }
-  spendEnergy(1); startWild(WDX[s.w], 'spot');
+  const now = spotNow(s); if (now.src === 'review') spotSpent(s); /* a word that missed you: once a day per spot */
+  spendEnergy(1); startWild(WDX[now.w], now.src);
 }
 Object.assign(LOOK, { rock: ['taş', 'rock', '', ''], pot2: ['küp', 'clay pot', '', ''], bush2: ['çalı', 'bush', '', ''], basket: ['sepet', 'basket', '', ''], barrel: ['fıçı', 'barrel', '', ''] });
 function startWild(w, src) {

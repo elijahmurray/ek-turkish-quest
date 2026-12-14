@@ -63,12 +63,7 @@ const trialLine = () => SES.trialOk ? `<div class="reward" style="margin-top:14p
 function startTrial(id) { closeDlg(); startDrill({ rules: [id], size: 6, trial: id, back: 'world' }); }
 
 /* orbs */
-const ORBS = [
-  { w: 'zeytin', x: 19, y: 22 }, { w: 'deniz', x: 5, y: 23 }, { w: 'çiçek', x: 6, y: 5 }, { w: 'bayrak', x: 14, y: 5 }, { w: 'ışık', x: 5, y: 9 },
-  { w: 'çam', x: 2, y: 2 }, { w: 'su', x: 13, y: 16 }, { w: 'domates', x: 20, y: 12 }, { w: 'kum', x: 12, y: 23 },
-  { w: 'keyif', x: 10, y: 12, c: () => qDone('q3'), hint: 'after you’ve shared a tea' }, { w: 'yakamoz', x: 15, y: 26, c: () => level() >= 3, hint: 'when your nazar is stronger (Lv 3)' },
-  { w: 'hüzün', x: 1, y: 23, c: () => qDone('q6'), hint: 'once you know the bus is leaving' }, { w: 'gönül', x: 13, y: 2, c: () => Object.keys(game().words || {}).length >= 20, hint: 'when you’ve caught 20 words' },
-];
+const ORBS = resOrbs(); /* each area's resources.orbs (engine/activities/harvest.js) */
 const orbOpen = o => (o.m || PACK.start.area) === CURMAP && !caught(o.w) && (!o.c || o.c());
 function drawOrbs(x, cx, cy) {
   for (const o of ORBS) {

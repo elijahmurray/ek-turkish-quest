@@ -95,11 +95,7 @@ WORDS.push(
   Wd('gemi', 'ship', 'ships', 1, 'C'), Wd('halat', 'rope', 'ropes', 1, 'C'), Wd('çarşı', 'bazaar', 'bazaars', 1, 'C'),
   Wd('imbat', 'the cool afternoon sea breeze of the Aegean', '', 3, 'L'), Wd('gurbet', 'the ache of living far from home', '', 3, 'L'));
 WORDS.slice(-27).forEach(w => { WDX[w.tr] = w; });
-ORBS.push(
-  { w: 'martı', x: 12, y: 18, m: 'liman' }, { w: 'liman', x: 2, y: 20, m: 'liman' }, { w: 'dalga', x: 8, y: 20, m: 'liman' }, { w: 'simit', x: 12, y: 10, m: 'liman' },
-  { w: 'fener', x: 20, y: 19, m: 'liman' }, { w: 'gemi', x: 15, y: 20, m: 'liman' }, { w: 'halat', x: 15, y: 23, m: 'liman' }, { w: 'çarşı', x: 7, y: 11, m: 'liman' },
-  { w: 'imbat', x: 20, y: 9, m: 'liman', c: () => qDone('l3'), hint: 'in Limanlı, once you’ve told Burak about your day' },
-  { w: 'gurbet', x: 1, y: 17, m: 'liman', c: () => Object.keys(game().words || {}).length >= 30, hint: 'in Limanlı, when you’ve caught 30 words' });
+/* Limanlı's spots, glows, orbs and grass: world/areas/liman.js (resources) */
 
 /* daily requests: two people in Limanlı want something from you each day */
 const DAILY = [

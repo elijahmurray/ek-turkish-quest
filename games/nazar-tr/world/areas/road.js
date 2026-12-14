@@ -19,7 +19,14 @@ const RNPCS = [
 ];
 
 defineArea({
-  id: 'road', name: 'Sahil yolu', sub: 'the coast road', others: 'on the road', spawn: [1, 7], song: 'road', resources: {},
+  id: 'road', name: 'Sahil yolu', sub: 'the coast road', others: 'on the road', spawn: [1, 7], song: 'road',
+  resources: {
+    spots: [{ k: 'rock', x: 34, y: 2, w: 'kaya' }, { k: 'rock', x: 26, y: 16, w: 'koy' }, { k: 'pot', x: 23, y: 12, w: 'çeşme' }],
+    glows: [{ x: 21, y: 16, w: 'sıla', hint: 'in the far corner of the cove on the coast road' }],
+    orbs: [{ w: 'sıla', x: 21, y: 16, hint: 'in the far corner of the cove on the coast road' }, { w: 'ufuk', x: 32, y: 3, hint: 'on top of the hill above the coast road' }],
+    grass: { rects: [[2, 10, 4, 2], [33, 9, 3, 2], [41, 10, 4, 2], [29, 6, 2, 3]], table: 'grass' },
+    tables: { grass: { respawn: 'step', entries: [{ w: 'yol' }, { w: 'tepe' }, { w: 'rüzgâr' }, { w: 'keçi' }, { w: 'zeytin' }] }, spots: { respawn: 'daily' } },
+  },
   desc: 'the coast road (Sahil yolu) between the village of Çamlıköy and the harbor town of Limanlı on the Aegean: pines and olive groves on the hills, goats on the slope, a çay stand under a big plane tree, an old stone çeşme, a quiet cove with fishing rocks, the sea all along',
   npcs: RNPCS, seen: g => !!(g.walked || g.rsec),
   grid: [

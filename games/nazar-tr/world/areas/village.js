@@ -2,7 +2,24 @@
    the olive grove, the farm) and the beach. The terrain is the final grid (tools/map_dump.py); the people are game.js's
    village table (NPCS), plus Fadime and Yusuf (game7.js) and anyone a later file adds. */
 defineArea({
-  id: 'village', name: 'Çamlıköy', desc: 'Çamlıköy, a small Aegean village', spawn: [17, 7], song: 'village', resources: {},
+  id: 'village', name: 'Çamlıköy', desc: 'Çamlıköy, a small Aegean village', spawn: [17, 7], song: 'village',
+  resources: {
+    /* wild words (engine/activities/harvest.js). The engine builds SPOTS / GRASS / GPOOL / ORBS from these; other files may still add to those */
+    spots: [{ k: 'bush', x: 8, y: 2, w: 'çiçek' }, { k: 'pot', x: 1, y: 6, w: 'su' }, { k: 'rock', x: 20, y: 4, w: 'çam' },
+      { k: 'basket', x: 20, y: 12, w: 'domates' }, { k: 'rock', x: 5, y: 23, w: 'kum' }, { k: 'pot', x: 19, y: 21, w: 'zeytin' }],
+    glows: [
+      { x: 9, y: 10, w: 'keyif', when: () => qDone('q3'), hint: 'after you’ve shared a tea with Hasan Amca' },
+      { x: 15, y: 25, w: 'yakamoz', when: () => level() >= 3, hint: 'by the sea, once you reach Lv 3' },
+      { x: 1, y: 22, w: 'hüzün', when: () => qDone('q6'), hint: 'on the beach, once you know when the bus leaves' },
+      { x: 13, y: 2, w: 'gönül', when: () => Object.keys(game().words || {}).length >= 20, hint: 'when you’ve caught 20 words' }],
+    orbs: [
+      { w: 'zeytin', x: 19, y: 22 }, { w: 'deniz', x: 5, y: 23 }, { w: 'çiçek', x: 6, y: 5 }, { w: 'bayrak', x: 14, y: 5 }, { w: 'ışık', x: 5, y: 9 },
+      { w: 'çam', x: 2, y: 2 }, { w: 'su', x: 13, y: 16 }, { w: 'domates', x: 20, y: 12 }, { w: 'kum', x: 12, y: 23 },
+      { w: 'keyif', x: 10, y: 12, when: () => qDone('q3'), hint: 'after you’ve shared a tea' }, { w: 'yakamoz', x: 15, y: 26, when: () => level() >= 3, hint: 'when your nazar is stronger (Lv 3)' },
+      { w: 'hüzün', x: 1, y: 23, when: () => qDone('q6'), hint: 'once you know the bus is leaving' }, { w: 'gönül', x: 13, y: 2, when: () => Object.keys(game().words || {}).length >= 20, hint: 'when you’ve caught 20 words' }],
+    grass: { rects: [[6, 9, 2, 3], [7, 12, 1, 1], [13, 9, 2, 3], [15, 9, 1, 1], [11, 19, 3, 1], [11, 20, 2, 1], [2, 2, 4, 1], [4, 1, 2, 1], [19, 8, 2, 1]], table: 'grass' },
+    tables: { grass: { respawn: 'step', entries: [{ w: 'deniz' }, { w: 'bayrak' }, { w: 'ışık' }] }, spots: { respawn: 'daily' } },
+  },
   npcs: NPCS,
   grid: [
     'TTTTTTTTTTTTTTTTTrrTTTTTTTTTTTTTTTTT',
