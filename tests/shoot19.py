@@ -20,6 +20,7 @@ async def main():
         # chat with Hasan (enc first)
         await pg.evaluate(E("game().enc.hasan=dkey(); openNpc(NPC.hasan)")); await pg.wait_for_timeout(400)
         await pg.screenshot(path='shots/t1-menu.png')
+        if await pg.query_selector('[data-act=g-tnext]'): await pg.click('[data-act=g-tnext]'); await pg.wait_for_timeout(300)  # word of the day first, then the menu
         await pg.click('[data-act=g-chat]'); await pg.wait_for_timeout(1200)
         for i in range(4):
             await pg.fill('#gIn', 'ailen nasıl'); await pg.click('[data-act=g-send]'); await pg.wait_for_timeout(1300)
