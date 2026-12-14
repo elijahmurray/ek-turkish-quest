@@ -90,6 +90,7 @@
       "chapters/istanbul/pages.js",
       "story/book.js",
       "chapters/village/road_story.js",
+      "chapters/village/friends.js",
       "chapters/village/chapter.js",
       "chapters/liman/chapter.js",
       "chapters/istanbul/chapter.js"
