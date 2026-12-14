@@ -50,10 +50,11 @@ function tokScan(obj, seen) {
 let TOKKEY = null;
 function storyFill(force) {
   let g; try { g = game(); } catch (e) { return; }
-  const key = [g.name, g.from, g.gender, g.career].join('|'); if (!force && key === TOKKEY) return; TOKKEY = key;
+  const key = [g.name, g.from, g.gender, g.career, g.hiName].join('|'); if (!force && key === TOKKEY) return; TOKKEY = key;
   for (const [o, k, raw] of TOKSLOTS) o[k] = storyTok(raw);
-  /* the meet card already asked your name in a form; Ayşe asks again on purpose — to hear it in Turkish */
-  const q1 = QMAP.q1; if (q1) { q1._open = q1._open || q1.open; q1.open = g.name ? ['Hoş geldin, evladım! Ben Ayşe. Şimdi bir de Türkçe söyle: Adın ne? Nerelisin?', 'Welcome, dear! I’m Ayşe. Now tell me in Turkish: what’s your name? Where are you from?'] : q1._open; }
+  /* only for saves from the old name card (a name the game didn't hear from Ayşe): she asks again, once, to hear it in Turkish.
+     Everyone else meets her in game18.js helloInit, and nothing is ever asked twice. */
+  const q1 = QMAP.q1; if (q1) { q1._open = q1._open || q1.open; q1.open = g.name && !g.hiName ? ['Hoş geldin, evladım! Ben Ayşe. Şimdi bir de Türkçe söyle: Adın ne? Nerelisin?', 'Welcome, dear! I’m Ayşe. Now tell me in Turkish: what’s your name? Where are you from?'] : q1._open; }
 }
 { const h0 = hud; hud = (...a) => { storyFill(); return h0(...a); }; } // cheap: refills only when who-you-are changed
 { const sp0 = setPlayerName; setPlayerName = (...a) => { const r = sp0(...a); storyFill(true); return r; }; }
@@ -148,18 +149,3 @@ dlgTeach = function (D) {
   return `${dhead(n)}${t.hook ? line(t.hook[0], t.hook[1], showEn) : ''}${label}<div class="tcard"><b class="trl">${esc(t.tr)}</b><small>${esc(t.en)}</small>${spk(t.tr.replace(/___|…/g, ''))}</div>${foot}<div class="row end"><button class="btn co" data-act="g-tnext">Devam ▶</button></div>`;
 };
 
-/* ---- after the meet card: greet by name; if this isn't Ayşe, send you to her instead of quizzing you ---- */
-{
-  const md0 = meetDone;
-  meetDone = function () {
-    const D = DLG, n = D && D.n; if (!n || n.id === 'ayse' || qDone('q1')) return md0();
-    const openNpc0 = openNpc; openNpc = () => {}; // let meetDone save everything but not open the normal talk
-    try { md0(); } finally { openNpc = openNpc0; }
-    const g = game(); if (!g.gender) return; // validation failed: meetDone left its card up
-    g.enc[n.id] = dkey(); persistGame(); // no etiquette quiz from the same person in the same breath
-    const a = NPC.ayse, siz = NPCX[n.id] && NPCX[n.id].reg === 'siz'; /* the muhtar, Yusuf, Mehmet… keep siz */
-    const ln = siz ? [storyTok('Memnun oldum, {ad-bh}. Ayşe Teyze misafir sever. Kırmızı çatılı ev, şurada.'), storyTok('Pleased to meet you, {ad}. Ayşe Teyze loves guests — the red-roofed house, over there.')]
-      : [storyTok('Memnun oldum, {ad}! Ayşe Teyze misafir sever. Kırmızı çatılı ev, şurada.'), storyTok('Nice to meet you, {ad}! Ayşe Teyze loves guests — the red-roofed house, over there.')];
-    DLG = { kind: 'teach', n, t: { point: 1, line: ln, to: a ? 'ayse' : null }, then: 'close' }; dlgRender();
-  };
-}

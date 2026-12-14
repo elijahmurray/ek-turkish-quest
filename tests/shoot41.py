@@ -40,7 +40,7 @@ async def main():
             await pg.keyboard.press('Enter'); await pg.wait_for_timeout(450)
         # The letter is the only setup step now; who-you-are and level come on the first talk.
         await pg.evaluate(E("openNpc(NPC.ayse)")); await pg.wait_for_timeout(400)
-        await pg.click('[data-act=g-meetg][data-v=f]'); await pg.click('[data-act=g-meetl][data-v=some]'); await pg.click('[data-act=g-meet]'); await pg.wait_for_timeout(500)
+        assert await pg.evaluate(E("DLG && DLG.hello && DLG.hello.stage")) == 'who', 'Ayşe asks who you are in the conversation (no meet card)'; await pg.evaluate(E("game().gender='f'; setStart('some'); persistGame()")); await pg.wait_for_timeout(500)
         await pg.evaluate(E("closeDlg(); game().career='ent'; persistGame()")); await pg.wait_for_timeout(1200)
         g = json.loads(await pg.evaluate(E("JSON.stringify({intro: game().intro, gender: game().gender, start: game().start, career: game().career})")))
         print('setup', g)
@@ -101,7 +101,7 @@ async def main():
         if mine != 1: errs.append(f'resent line appears {mine} times')
 
         # 5. the daily limit: the village is resting, and word prefetching stops
-        await pg.evaluate(E("window.__MODE='daily'")); await send('Teşekkürler!'); await pg.wait_for_timeout(500)
+        await pg.evaluate(E("window.__MODE='daily'")); await send('Çok teşekkür ederim, teyze.'); await pg.wait_for_timeout(500)
         err = await pg.evaluate(E("$('#dlg .err') ? $('#dlg .err').textContent : ''")); print('daily', err)
         if 'dinleniyor' not in err or 'resting' not in err: errs.append('no resting message: ' + err)
         await pg.screenshot(path='shots/a41-daily.png')

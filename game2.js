@@ -42,6 +42,7 @@ const WORDS = [
   Wd('zeytin', 'olive', 'olives', 1, 'C'), Wd('deniz', 'sea', 'seas', 1, 'C'), Wd('çiçek', 'flower', 'flowers', 1, 'C', { soft: 1 }), Wd('bayrak', 'flag', 'flags', 2, 'C', { soft: 1 }),
   Wd('ışık', 'light', 'lights', 1, 'C', { soft: 1 }), Wd('çam', 'pine', 'pines', 1, 'C'), Wd('su', 'water', '', 1, 'M', { forms: ['su', 'suyum', 'suyu', 'suyumdan'] }), Wd('domates', 'tomato', 'tomatoes', 1, 'C'),
   Wd('kum', 'sand', '', 1, 'M'), Wd('kedi', 'cat', 'cats', 2, 'C'),
+  Wd('elma', 'apple', 'apples', 1, 'C'), Wd('ördek', 'duck', 'ducks', 1, 'C', { soft: 1 }), Wd('köpek', 'dog', 'dogs', 1, 'C', { soft: 1 }), Wd('ağaç', 'tree', 'trees', 1, 'C', { soft: 1 }),
   Wd('keyif', 'joy, the pleasure of the moment', '', 3, 'L', { drop: 'keyf' }), Wd('yakamoz', 'moonlight shimmering on the sea', '', 3, 'L'),
   Wd('hüzün', 'a sweet, shared melancholy', '', 3, 'L', { drop: 'hüzn' }), Wd('gönül', 'heart, soul, the seat of feeling', '', 3, 'L', { drop: 'gönl' }),
 ];
@@ -274,7 +275,7 @@ function nextSetup() {
   const g = game(); if (DLG || !$('#gwrap') || !g.intro || (W && W.sbk)) return;
   const sb = storyNext();
   // No setup screens: who you are and your level come from the first conversation (game18.js); your path after the first quest.
-  if (sb) { DLG = { kind: 'cut', b: sb, i: 0 }; dlgRender(); const p = sb.pages[0]; if (p[0] !== 'nar') say(p[1]); return; } else if (!g.career && qDone('q1')) DLG = { kind: 'career' }; else { tip('move'); return; }
+  if (sb) { DLG = { kind: 'cut', b: sb, i: 0 }; dlgRender(); const p = sb.pages[0]; if (p[0] !== 'nar') say(p[1]); return; } else if (!g.career && qDone('q2b')) DLG = { kind: 'career' }; /* after the bread, back at Ayşe's table: not in the middle of the first visit */ else { tip('move'); return; }
   dlgRender();
 }
 const qlv = q => game().start === 'lots' && !q.map ? Math.min(q.lv, 3) : q.lv;

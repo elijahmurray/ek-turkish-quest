@@ -111,7 +111,9 @@ function onTile(px, py) {
   if (energy() <= 0) { if (Math.random() < .15) toast('Çok yorgunsun… Have a tea to get your energy back.'); return false; }
   if (W.grassCD > 0) { W.grassCD--; return false; }
   const pool = (GPOOL[CURMAP] || []).filter(w => !caught(w) && !fledToday(w) && !knownImported(w));
-  if (pool.length && Math.random() < .1) { W.grassCD = 6; startWild(WDX[rnd(pool)], 'grass'); return true; }
+  /* your first words come quickly and are everyday things (duck, apple, dog); the rarer ones once you have a few */
+  const first = firstWordsLeft() > 0, easy = pool.filter(w => STARTER.includes(w));
+  if (pool.length && Math.random() < (first ? .35 : .1)) { W.grassCD = first ? 2 : 6; startWild(WDX[rnd(easy.length ? easy : pool)], 'grass'); return true; }
   return false;
 }
 function searchSpot(s) {
@@ -171,7 +173,7 @@ function dlgWild(D) {
   const blanks = `<div class="wcard hide r${w.r}"><div class="blk">${[...w.tr].map(c => c === ' ' ? '<i class="sp"></i>' : '<i></i>').join('')}</div></div>`;
   const reveal = `<div class="wcard r${w.r}"><div><div class="cw">${esc(w.tr)}</div><small class="cwe">${esc(w.en)} <span class="pos">noun</span></small></div>${spk(w.tr)}</div>`;
   /* a brand-new player meets a word before being asked for it: see it, hear it, then pick it out of two */
-  if (D.phase === 'ask' && D.src !== 'review' && !D.seen && typeof isNewbie === 'function' && isNewbie()) {
+  if (D.phase === 'ask' && D.src !== 'review' && !D.seen && ((typeof isNewbie === 'function' && isNewbie()) || firstWordsLeft() > 0)) {
     if (!D.two) { const others = (typeof myWords === 'function' ? myWords() : []).map(x => x.tr).filter(t => t && t !== w.tr); D.two = shuffle([w.tr, others[Math.floor(Math.random() * others.length)] || 'kapı']); setTimeout(() => say(w.tr), 80); }
     return `<div class="plate solo">${title}</div><p class="note" style="text-align:center;margin:4px 0 0">Bak! · Look — a new word.</p>${reveal}<p class="wq">Hangisi <b>“${esc(w.en)}”</b>? <span class="pos">Which one is it?</span></p><div class="opts">${D.two.map(t => `<button data-act="g-wsay" data-v="${esc(t)}"><b>${esc(t)}</b></button>`).join('')}</div>`;
   }

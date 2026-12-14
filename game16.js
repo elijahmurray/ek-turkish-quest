@@ -7,12 +7,24 @@ function sbkTrain(extra) {
   return Object.assign({ kind: 'train', ids: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], i: 2, right: 2, streak: 2, best: 2, xp: 8, calmed: 0, again: [], phase: 'ask', id: 'z:deniz', u: { tr: 'deniz', en: 'sea' }, mode: 'type' }, extra);
 }
 const SBK_SAID = [{ who: 'npc', tr: 'Günaydın! Buyurun, ne istersiniz?', en: 'Good morning! What would you like?' }, { who: 'me', tr: 'Ne kadar bu ekmek?', score: 2, xp: 5, fix: { better: 'Bu ekmek ne kadar?', note: 'Put “bu ekmek” first — the thing comes before the question.' } }, { who: 'npc', tr: 'Tanesi on lira.', en: 'Ten lira each.' }];
+/* Ayşe's first talk (game18.js) in a given state; the real dialog object, so the chips and the fill-in render as in play */
+function sbkHello(extra, more) {
+  const q = QMAP.q1, D = { kind: 'quest', n: NPC.ayse, q, msgs: [{ who: 'npc', tr: q._open ? q._open[0] : q.open[0], en: q._open ? q._open[1] : q.open[1] }, ...(more || [])], opts: [fillChip('who')], ideas: 1, enT: 1, draft: '', hello: { stage: 'who' } };
+  return Object.assign(D, extra);
+}
 const SBK = [
   ['Intro · the letter', () => ({ kind: 'intro', page: 0 })],
   ['Intro · the nazar', () => ({ kind: 'intro', page: 1 })],
   ['Intro · arrival', () => ({ kind: 'intro', page: 2 })],
   ['Start · who are you', () => ({ kind: 'who' })],
-  ['Start · first talk: who are you + level', () => ({ kind: 'meet', n: NPC.ayse, name: '', from: '', gender: 'f', lv: '', askLv: 1 })],
+  ['First meeting · not Ayşe: “go see her”', () => ({ kind: 'teach', n: NPC.mehmet, t: { point: 1, line: fillDeep(vline(NPC.mehmet, 'meet', MEET_HI)), to: 'ayse' }, then: 'close' })],
+  ['First talk · Ayşe: Adın ne? Nerelisin?', () => sbkHello({})],
+  ['First talk · fill in the blanks', () => sbkHello({ fill: 'who', hfFocus: 1, hf: { name: 'Elif', from: 'Berlin' } })],
+  ['First talk · fill in: exonym', () => sbkHello({ fill: 'who', hfFocus: 1, hf: { name: '', from: 'London' } })],
+  ['First talk · “Elif, değil mi?”', () => sbkHello({ hello: { stage: 'confirm', name: 'Elif', from: 'Berlin' } }, [{ who: 'me', tr: 'ben elif berlinliyim', score: 2, xp: 5, ok: 'Understood — that works.' }, { who: 'npc', tr: 'Elif, değil mi?', en: 'Elif, is that right?' }])],
+  ['First talk · English answer', () => sbkHello({ opts: [{ tr: 'Benim adım John. Ohio’dan geliyorum.', en: 'My name is John. I’m from Ohio.' }] }, [{ who: 'me', tr: 'My name is John, I am from Ohio', score: 1, xp: 2, fix: { better: 'Benim adım John. Ohio’dan geliyorum.', note: 'Here it is in Turkish: tap it below to say it.' } }, { who: 'npc', tr: 'John! Ne güzel isim. Hadi, bir de Türkçe söyle!', en: 'John! What a lovely name. Come on, now say it in Turkish!' }])],
+  ['First talk · kızım or oğlum?', () => sbkHello({ hello: { stage: 'gender' } }, [{ who: 'me', tr: 'Benim adım Elif. Berlin’den geliyorum.', score: 2, xp: 5, ok: 'Right — that’s exactly how you say it.' }, { who: 'npc', tr: 'Elif! Ne güzel isim. Berlin’den mi geldin? Hoş geldin! Sana “kızım” mı diyeyim, “oğlum” mu?', en: 'Elif! What a lovely name. All the way from Berlin? Welcome! Should I call you “kızım” (my girl) or “oğlum” (my boy)?' }])],
+  ['First talk · Türkçen nasıl?', () => sbkHello({ hello: { stage: 'level' } }, [{ who: 'me', tr: 'Bana “kızım” de.', chip: 1 }, { who: 'npc', tr: 'Tamam, kızım! Peki, Türkçen nasıl?', en: 'All right, dear girl! So, how’s your Turkish?' }])],
   ['Your name · askName()', () => ({ kind: 'name' })],
   ['Start · how much Turkish', () => ({ kind: 'start' })],
   ['Start · career', () => ({ kind: 'career' })],
