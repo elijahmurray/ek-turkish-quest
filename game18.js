@@ -2,29 +2,106 @@
    No setup screens and no forms: Ayşe's first conversation learns who you are (below),
    and your path (career) comes up after that first quest. ================= */
 
-/* ---- title screen: "Hazır mısın?" — one button, also unlocks audio on the first tap ---- */
+/* ---- title screen: Continue (with where your save is at) or Başla, restore with a save code, or a new game.
+   The first key or tap also unlocks audio. The restore / new-game cards and the save-code helpers live in settings.js. ---- */
 let TITLE_DONE = false;
 // Automated test runs (navigator.webdriver) skip it unless the URL asks for it with ?title, so the regression suite keeps its flow.
 const titleWanted = () => !TITLE_DONE && (!navigator.webdriver || /[?&]title\b/.test(location.search));
-function showTitle(next) {
+/* where a save is: name · Lv · words · area · how much of the story is done */
+function titleProgress() {
+  const g = game(), words = Object.keys(g.words || {}).filter(tr => WDX[tr]).length;
+  const main = QUESTS.filter(q => !q.side && !q.daily && !q.career), done = main.filter(q => qDone(q.id)).length;
+  const m = g.map || 'village', top = (MAPS[m] && MAPS[m].parent) || m;
+  return { name: g.name || '', lv: level(), words, area: chName(top), pct: main.length ? Math.round(100 * done / main.length) : 0 };
+}
+/* opt.demo ('new' | 'back') and opt.card are for the storybook: nothing real happens there */
+function showTitle(next, opt) {
+  opt = opt || {};
   const wrap = $('#gwrap'); if (!wrap) { next(); return; }
-  const g = game(), back = !!g.intro, el = document.createElement('div');
-  el.id = 'title'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Nazar');
-  el.innerHTML = `<div class="tt-in"><div class="tt-nz">${NAZAR}</div><h1 class="tt-logo">Nazar</h1>
+  const old = $('#title'); if (old) old.remove();
+  const g = game(), back = opt.demo ? opt.demo === 'back' : !!g.intro, acct = opt.demo ? true : !!ACCT(), el = document.createElement('div');
+  el.id = 'title'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Nazar'); if (opt.demo) el.classList.add('demo');
+  const T = { card: opt.card || '', err: opt.err ? codeErrText(opt.err) : '', input: opt.input || '', busy: 0, ok: 0, code: '', saved: opt.demo ? false : null };
+  const home = () => {
+    const p = back ? (opt.demo ? { name: 'Elif', lv: 4, words: 37, area: 'Limanlı', pct: 42 } : titleProgress()) : null;
+    return `<div class="tt-nz">${NAZAR}</div><h1 class="tt-logo">Nazar</h1>
     <p class="tt-sub">Türkçe konuşarak öğren<small>Learn Turkish by talking</small></p>
-    <button class="btn co tt-go" data-tt="go">${back ? 'Devam ▶' : 'Başla ▶'}</button>
-    <p class="tt-hint">${back ? `${g.name ? esc(g.name) + ' · ' : ''}Lv ${level()}` : 'Hazır mısın? · Ready?'}<small>Enter</small></p></div>`;
-  wrap.append(el);
+    ${back ? `<button class="btn co tt-go" data-tt="go">Continue ▶<small>Devam</small></button>
+    <div class="tt-prog"><b>${p.name ? esc(p.name) + ' · ' : ''}Lv ${p.lv}</b><span>${p.words} word${p.words === 1 ? '' : 's'} · ${esc(p.area)} · ${p.pct}% of the story</span><i class="tt-bar"><i style="width:${Math.max(2, p.pct)}%"></i></i></div>`
+      : `<button class="btn co tt-go" data-tt="go">Başla ▶<small>Start</small></button><p class="tt-hint">Hazır mısın? · Ready?</p>`}
+    <div class="tt-links">${acct ? `<button data-tt="restore"><u>${back ? 'Restore with a code' : 'I have a save code'}</u><small>Kodum var</small></button>` : ''}${back ? '<button data-tt="new"><u>New game</u><small>Yeni oyun</small></button>' : ''}</div>`;
+  };
+  const card = () => {
+    if (T.card === 'restore') return `<div class="tt-card sv">${restoreCardHtml(T, 'tt')}</div>`;
+    if (T.card === 'code') return `<div class="tt-card sv">${codeShowHtml(T.code)}<div class="sv-btns"><button class="btn alt" data-tt="copy">Kopyala<small>Copy</small></button><button class="btn co" data-tt="new">Tamam ▶</button></div></div>`;
+    return `<div class="tt-card sv">${newGameCardHtml(acct, T, 'tt')}</div>`;
+  };
+  const paint = () => {
+    el.innerHTML = `<div class="tt-in ${T.card ? 'tt-c' : ''}">${T.card ? card() : home()}</div>`;
+    setTimeout(() => {
+      if (!el.isConnected) return;
+      const f = el.querySelector('#ttCode') || el.querySelector(T.card ? '.tt-card .btn.co' : '.tt-go');
+      if (f && (KB || f.id === 'ttCode') && !opt.demo) focusEl(f);
+    }, 60);
+  };
+  const done = () => { TITLE_DONE = true; document.removeEventListener('keydown', key, true); };
   const go = () => {
-    if (TITLE_DONE) return; TITLE_DONE = true;
-    document.removeEventListener('keydown', key, true);
+    if (TITLE_DONE || opt.demo) return; done();
     try { sfx('ok'); } catch (e) {}
     el.classList.add('out'); setTimeout(() => el.remove(), 320); next();
   };
-  const key = e => { if (['Enter', ' '].includes(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); go(); } };
+  const open = c => {
+    T.card = c; T.err = ''; T.busy = 0; try { sfx(c ? 'menu' : 'close'); } catch (e) {} paint();
+    if (c === 'new' && acct && !opt.demo && T.saved == null) ACCT().me().then(m => { T.saved = !!(m && m.saved); if (T.card === 'new') paint(); }, () => {});
+  };
+  const act = async a => {
+    if (a === 'go') return go();
+    if (a === 'restore') return open('restore');
+    if (a === 'new') return open('new');
+    if (a === 'back') return open('');
+    if (a === 'copy') return codeCopy(T.code);
+    if (a === 'getcode') {
+      if (opt.demo || T.busy) return; T.busy = 1; paint();
+      try { const r = await ACCT().saveCode(); T.busy = 0; T.saved = true; if (r && r.code) { T.code = r.code; T.card = 'code'; sfx('quest'); } else { T.card = 'new'; sfx('select'); } }
+      catch (e) { T.busy = 0; toast('Bağlantı yok · No connection'); sfx('no'); }
+      return paint();
+    }
+    if (a === 'restore-go') {
+      if (T.busy || T.ok) return; const v = (el.querySelector('#ttCode') || {}).value || ''; T.input = v;
+      if (opt.demo) { T.err = codeErrText('invalid'); sfx('no'); return paint(); }
+      T.busy = 1; T.err = ''; paint();
+      const r = await codeRestore(v); T.busy = 0;
+      if (!r.ok) { T.err = r.msg; sfx('no'); paint(); return; }
+      T.ok = 1; sfx('quest'); paint(); codeReload(); return;
+    }
+    if (a === 'erase') {
+      if (opt.demo || T.busy) return; T.busy = 1; paint(); done();
+      await freshStart(false); /* rebuilds the world (this screen goes with it) and opens Nermin's letter */
+    }
+  };
+  /* Enter starts; arrows move between the buttons; Esc leaves a card; nothing reaches the world underneath */
+  const key = e => {
+    if (!el.isConnected) { document.removeEventListener('keydown', key, true); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey || (W && W.sbk && /^Arrow|^Escape$|^`$/.test(e.key))) return;
+    const inp = e.target && e.target.id === 'ttCode', k = e.key;
+    e.stopPropagation();
+    if (inp) {
+      if (k === 'Enter') { e.preventDefault(); act('restore-go'); }
+      else if (k === 'Escape') { e.preventDefault(); open(''); }
+      else if (k === 'ArrowDown') { e.preventDefault(); const b = el.querySelector('.tt-card .btn.co'); if (b) focusEl(b); }
+      return;
+    }
+    if (k === 'Escape') { e.preventDefault(); if (T.card) open(''); return; }
+    const bs = [...el.querySelectorAll('button, input')].filter(b => !b.disabled), i = bs.indexOf(document.activeElement);
+    if (/^Arrow/.test(k)) { e.preventDefault(); const d = k === 'ArrowDown' || k === 'ArrowRight' ? 1 : -1, n = bs[i < 0 ? 0 : (i + d + bs.length) % bs.length]; if (n) { focusEl(n); try { sfx('nav'); } catch (x) {} } return; }
+    if (k === 'Enter' || k === ' ') { e.preventDefault(); if (i >= 0) bs[i].click(); else if (!T.card) go(); }
+  };
   document.addEventListener('keydown', key, true);
-  el.addEventListener('click', e => { if (e.target.closest('[data-tt]') || e.target === el || e.target.closest('.tt-in')) go(); });
-  setTimeout(() => { const b = el.querySelector('.tt-go'); if (b && KB) b.focus(); }, 60);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-tt]'); if (b) { e.stopPropagation(); act(b.dataset.tt); return; }
+    if (e.target === el && !T.card) go(); /* a tap on the sky starts, as before */
+  });
+  wrap.append(el); paint();
 }
 
 /* ================= the first conversation IS the onboarding: no form, no setup screen.

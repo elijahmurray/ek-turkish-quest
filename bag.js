@@ -5,7 +5,7 @@
    - Kelimelerim · My words: words and phrases in one paged collection, word levels from the SRS cards (wordLv, wordXp)
    - the HUD chips (hudChips): restless words, new-word slots, today's requests — only when they apply
    - keys for the bag (1–6, Tab, arrows past the edge turn the page, Esc goes back one level, T shows English, R from the world)
-   Journal, book, stones, map and settings are temporary lists of the old entries until stages B2–B4 (nothing is lost mid-migration).
+   Journal, book, stones and map are temporary lists of the old entries until stages B2–B4 (nothing is lost mid-migration).
    Saves: nothing new. Levels read S.cards['z:' + tr]; the last-used pocket is a module variable. */
 
 /* ---- the pocket registry ---- */
@@ -234,14 +234,7 @@ definePocket({
     return { html: bagRows(rows), pages: 1 };
   },
 });
-definePocket({
-  id: 'settings', name: ['Ayarlar', 'Settings'], icon: () => gearIcon(18), order: 90,
-  render: () => ({ html: bagRows([
-    ['g-music', pxIcon(S.settings.music === 0 ? MUTE_PX : SPK_PX, '#5b3a24', 16), `Müzik · ${S.settings.music === 0 ? 'Kapalı' : 'Açık'}`, `Music ${S.settings.music === 0 ? 'off' : 'on'} · press N`],
-    ['g-settings', gearIcon(16), 'Ayarlar ve yedek', 'Settings & backup'],
-    ...(fbOn() ? [['g-fb', journalIcon(16), 'Bize yaz', 'Tell us what to fix or keep']] : []),
-  ]), pages: 1 }),
-});
+/* pocket 6, Ayarlar · Settings, lives in settings.js (stage B2) */
 
 /* ---- actions ---- */
 function bagTurn(d) {
@@ -408,7 +401,6 @@ document.addEventListener('keydown', e => {
     ['Bag · book (for now)', st({ pocket: 'book' })],
     ['Bag · stones (for now)', st({ pocket: 'stones' })],
     ['Bag · map (for now)', st({ pocket: 'map' })],
-    ['Bag · settings (for now)', st({ pocket: 'settings' })],
     ['HUD · chips', null, () => hud()],
   );
 }

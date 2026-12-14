@@ -45,7 +45,7 @@ Useful scenarios: `shoot44` (the coast road: walk village → road → Limanlı 
 
 ## QA
 
-In the game, press **`** (backtick) or go to Ayarlar → *UI storybook (QA)*. It flips through 40+ dialog/card states with ← →. Check every visual change there on a phone width (390px) and a desktop width before shipping.
+In the game, press **`** (backtick) or tap the build line in Ayarlar › Kayıt five times. It flips through 40+ dialog/card states with ← →. Check every visual change there on a phone width (390px) and a desktop width before shipping.
 
 ## Conventions
 

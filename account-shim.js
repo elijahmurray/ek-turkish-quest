@@ -8,6 +8,8 @@
      restore(code) -> { ok:true } | { ok:false, error:'invalid'|'slow down'|'offline' }
                       On success the local copy (localStorage ek.v1) is cleared so the restored save wins;
                       call location.reload() afterwards.
+     newPlayer()   -> { ok }                     "New game": this browser stops being that player (the old save
+                      stays on the server, reachable with its save code); the next save makes a new player.
    When an AI call is refused with 429 {"error":"credits"}, shim.js throws { code:'rate_limited', credits:true }
    (claudeErr shows "Bugünlük kredin bitti…"); this file also fires a window event 'ek:credits' for any extra UI. */
 (function () {
@@ -66,6 +68,10 @@
     async me() { const r = await api('GET', '/api/me'); if (!r.ok) throw { code: 'error' }; return r.j; },
     async saveCode() { await ensure(); const r = await api('POST', '/api/save-code'); if (!r.ok) throw { code: 'error' }; return r.j; },
     async rotate() { await ensure(); const r = await api('POST', '/api/save-code?rotate=1'); if (!r.ok) throw { code: 'error' }; return r.j; },
+    async newPlayer() {
+      let r; try { r = await api('POST', '/api/signout', {}); } catch (e) { return { ok: false }; }
+      sess = null; return { ok: r.ok };
+    },
     async restore(code) {
       let r; try { r = await api('POST', '/api/restore', { code: String(code || '') }); } catch (e) { return { ok: false, error: 'offline' }; }
       if (!r.ok) return { ok: false, error: r.status === 429 ? 'slow down' : 'invalid' };

@@ -72,6 +72,7 @@ function sbkShow(i) {
   SBI = (i + SBK.length) % SBK.length;
   const [name, make, run] = SBK[SBI];
   const sh = $('#sheet'); if (sh) sh.hidden = true; const tp = $('#tip'); if (tp) tp.hidden = true; TIPQ = [];
+  const tt = $('#title.demo'); if (tt) tt.remove(); /* the title-screen states (settings.js) */
   if (DLG && DLG.timer) clearTimeout(DLG.timer);
   DLG = null; const d = $('#dlg'); if (d) { d.hidden = true; d.innerHTML = ''; }
   try { if (make) { DLG = make(); dlgRender(); } if (run) run(); } catch (e) { toast('Storybook: ' + e.message); }
@@ -84,7 +85,7 @@ function openStorybook() {
   let bar = $('#sbk'); if (!bar) { bar = document.createElement('div'); bar.id = 'sbk'; bar.innerHTML = '<b>Storybook</b><span></span><button data-sbk="-1" aria-label="Previous">◀</button><button data-sbk="1" aria-label="Next">▶</button><button data-sbk="x" aria-label="Close">×</button>'; $('#gwrap').append(bar); }
   bar.hidden = false; sbkShow(SBI);
 }
-function closeStorybook() { const bar = $('#sbk'); if (bar) bar.hidden = true; if (W) { W.sbk = 0; W.noWander = 0; } const sh = $('#sheet'); if (sh) sh.hidden = true; DLG = null; closeDlg(); }
+function closeStorybook() { const bar = $('#sbk'); if (bar) bar.hidden = true; const tt = $('#title.demo'); if (tt) tt.remove(); if (W) { W.sbk = 0; W.noWander = 0; } const sh = $('#sheet'); if (sh) sh.hidden = true; DLG = null; closeDlg(); }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sbk]'); if (!b) return; e.stopPropagation(); const v = b.dataset.sbk; if (v === 'x') closeStorybook(); else sbkShow(SBI + +v); }, true);
 document.addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA/.test(e.target.tagName) && !(W && W.sbk)) return;

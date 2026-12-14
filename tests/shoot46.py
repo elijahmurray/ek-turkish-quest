@@ -229,7 +229,7 @@ async def run(b, w, h, tag, errs, full):
     # ---- storybook: every bag state renders and fits
     if full:
         idx = json.loads(await ev("JSON.stringify(SBK.map((s, i) => [i, s[0]]).filter(([i, n]) => /^(Bag|HUD) ·/.test(n)))"))
-        if len(idx) < 14: errs.append(f'{tag} storybook bag states missing: {idx}')
+        if len(idx) < 13: errs.append(f'{tag} storybook bag states missing: {idx}')
         await ev("openStorybook()"); await pg.wait_for_timeout(400)
         for i, n in idx:
             await ev(f"sbkShow({i})"); await pg.wait_for_timeout(200)

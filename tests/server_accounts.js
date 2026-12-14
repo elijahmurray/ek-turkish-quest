@@ -147,6 +147,12 @@ async function main() {
   const N2 = browser('5.5.5.3');
   check((await N2.req('POST', '/api/restore', { code: c1.j.code })).status === 400, 'old code no longer works');
   check((await N2.req('POST', '/api/restore', { code: rot.j.code })).status === 200, 'new code works');
+  // "New game": sign out drops the cookie; the old save stays reachable with its code
+  check((await N2.req('POST', '/api/signout')).status === 415, 'signout needs a JSON body (no cross-site form posts)');
+  const so = await N2.req('POST', '/api/signout', {});
+  check(so.status === 200 && /Max-Age=0/.test(so.setCookie || '') && N2.cookie === 'ek_p=', 'signout clears the cookie');
+  check(JSON.stringify((await N2.req('GET', '/api/save')).j.docs) === '{}', 'after signout this browser starts empty');
+  check((await S1.req('GET', '/api/save')).j.docs.settings.game.xp === 640, 'the old save is untouched by signout');
 
   // 6. restore rate limit: 10 per IP per hour
   const R = browser('6.6.6.6'); const rs = [];
