@@ -154,7 +154,7 @@ async def main():
         if st['s'] != 'gated': errs.append('muhtar not gated without friends ' + str(st))
         await ev("openNpc(NPC.muhtar)"); await pg.wait_for_timeout(400)
         t = await ev("$('#dlg').innerText"); print('gate card', t.replace('\n', ' | '))
-        if 'tanımıyor' not in t or '0/2' not in t: errs.append('gate card ' + t)
+        if ((await ev("GATE_VOUCH.q7 ? GATE_VOUCH.q7.line[0].slice(0, 20) : 'tanımıyor'")) not in t) or '0/2' not in t: errs.append('gate card ' + t)  # the vouching line (or the old muhtar line without one) + progress
         await pg.screenshot(path='shots/l42-gate.png')
         await pg.set_viewport_size({'width': 1280, 'height': 800}); await pg.wait_for_timeout(300)
         await pg.screenshot(path='shots/l42-gate-desk.png')
