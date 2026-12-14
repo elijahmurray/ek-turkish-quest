@@ -79,6 +79,22 @@ The place teaches the grammar. In the past-tense library, every NPC line, page a
 
 Plan: S2 (areas and links, with locks via `link.open`), S3 (chapters can group lesson spaces), S5b (themed resource tables), S5c (gyms as goals and an activity), then curriculum expansion (one space and gym per rule cluster).
 
+## What the player produces grows: words → word + suffix → phrases → sentences
+
+The owner's principle (2026-12-13): **hearing full Turkish with English underneath is immersion, and that's good. What the player is asked to *produce* starts at single words and grows.**
+
+| Stage | Player produces | Example |
+|---|---|---|
+| 1 · words | one concrete word | Mehmet: "Ne istersin?" → **ekmek**. "En sevdiğin hayvan?" → **kuş** |
+| 2 · word + one suffix or number | a short chunk | **iki ekmek**, **suyu**, **evde** |
+| 3 · phrases | a fixed phrase or 2–3 words | **Ne kadar?**, **Bir çay, lütfen** |
+| 4 · sentences | own sentences | **Berlin'den geliyorum, girişimciyim.** |
+
+- **First catches are basic, concrete A1 nouns** (ekmek, su, çay, peynir, süt, yumurta, elma, ördek, kedi, köpek, kuş, tavuk, çiçek, ağaç). Poetic or rare words (yakamoz, gurbet, deniz feneri…) are rare spawns in later areas.
+- **Quests ask for the stage the player is at.** Beginners get word chips, not sentence ideas. The goal check accepts the bare word, and the NPC answers in a full sentence, which models the next stage.
+- **Stages advance with word levels and gyms:** owning a grammar rule unlocks stage-2 chunks with it.
+- **Early order:** get the bag → catch your first words in the grass → use one in a one-word exchange. A quest never comes before the player has the words it needs.
+
 ## Guardrails
 
 - Never punish a beginner. No dead ends; a gym loss teaches and invites a retry (as the muhtar debate does).
