@@ -25,6 +25,7 @@ engine/
   ui/                template.html (markup + all CSS, {{title}} / {{search}}), app.js (state, SRS, Claude plumbing, app views)
   runtime/           shim.js, tts-shim.js, account-shim.js (standalone only)
   core/              the game engine files (below)
+  activities/        the engine's sandbox loops: harvest, pouch, train, trials (+ listen), rest, chat, daily, reactions
   server/            server.js, tts.js, accounts.js, pack.js (build_standalone copies them to dist/server)
   tests/             lib/harness.py (shared), hooks_check.py, registry_check.py, world_snapshot.py, story_check.py,
                      server_accounts.js, standalone_accounts.py
@@ -38,7 +39,7 @@ games/
     chapters/        village/ (chapter, people, quests, east, story, pages, road, road_story), liman/ (chapter, quests,
                      story, pages), istanbul/ (chapter, istanbul, story, pages)
     story/book.js    the book's cross-chapter data (moments, quest reasons, vouches, letter, epilogue, canon)
-    activities/      careers.js, cat.js (Tarçın), desk.js (Nermin's desk)
+    activities/      careers.js, cat.js (Tarçın, a pack activity), desk.js (Nermin's desk)
     public/          og.png, icons, manifest.webmanifest (copied to dist/public)
     docs/            STORY_BIBLE.md, NARRATIVE_AUDIT.md, STORY_DESIGN_RESEARCH.md
     tests/           lang_test.js, shoot*.py, golden/world.json, regression.json
@@ -54,7 +55,7 @@ index.html, dist/               the default pack's built pages
 
 | # | File | Slot |
 |---|---|---|
-| 1 | `engine/core/hooks.js` | |
+| 1 | `engine/core/hooks.js`, `activities.js`, `saves.js`, `goals.js` | |
 | 2 | `branding/copy.js`, `branding/logo.js` | `pack.branding` |
 | 3 | `chapters/village/people.js` | `pack.people` |
 | 4 | `engine/core/game.js`, `engine/core/world.js` | |
@@ -63,12 +64,12 @@ index.html, dist/               the default pack's built pages
 | 7 | `activities/careers.js`, `chapters/village/quests.js` | `pack.quests` |
 | 8 | `engine/core/words.js` | |
 | 9 | `activities/cat.js`, `chapters/liman/quests.js` | `pack.words` |
-| 10 | `engine/core/talk.js`, `beats.js` | |
+| 10 | `engine/core/talk.js`, `friendship.js`, `beats.js` | |
 | 11 | `chapters/istanbul/istanbul.js`, `chapters/village/east.js` | `pack.content` |
 | 12 | `engine/core/onboarding.js`, `keys.js`, `bye.js`, `teach.js`, `audio.js`, `train.js` | |
 | 13 | `activities/desk.js`, `world/nhouse_paint.js` | `pack.activities` |
-| 14 | `engine/core/icons.js`, `storybook.js`, `battle.js`, `opening.js`, `loop.js`, `feedback.js`, `story_shapes.js` | |
-| 15 | `chapters/{village,liman,istanbul}/story.js`, `chapters/*/pages.js`, `story/book.js`, `chapters/village/road_story.js`, `chapters/*/chapter.js` | `pack.story` |
+| 14 | `engine/core/icons.js`, `storybook.js`, `battle.js`, `opening.js`, `loop.js`, `engine/activities/{harvest,pouch,train,trials,rest,chat,daily,reactions}.js`, `engine/core/feedback.js`, `story_shapes.js` | |
+| 15 | `chapters/{village,liman,istanbul}/story.js`, `chapters/*/pages.js`, `story/book.js`, `chapters/village/road_story.js`, `chapters/village/friends.js`, `chapters/*/chapter.js` | `pack.story` |
 | 16 | `engine/core/story_engine.js`, `book.js` | |
 | 17 | `chapters/village/road.js` | `pack.late` |
 | 18 | `engine/core/bag.js`, `settings.js`, `gloss.js` | |
@@ -80,6 +81,11 @@ index.html, dist/               the default pack's built pages
 | `ui/template.html` | Markup shell and **all CSS**: base app styles, then the game skin, then many appended `<style>` blocks (later blocks override earlier ones). `{{title}}` and `{{search}}` come from the pack's branding. |
 | `ui/app.js` | State `S` and persistence (localStorage `<storage>.v1` + cloud `db`), SRS (`record`, `grade`, `dueCards`, `addCustom`), XP and streak, routing (`go`, `VIEW`), the legacy app views (Today, Drill session, Hands-free, Talk, Rules, Me/settings), Claude plumbing (`askJSON`, `stream`, `persona`), dictation, and the global click/keydown handlers. `/*__GAME__*/` marks where the game code is inlined. |
 | `core/hooks.js` | **First file of the game block.** The extension points: `hooks` (`on`/`emit`/`first`/`filter`/`list`), `dialog(kind, render, {sbk})`, `action(name, fn)` / `actionPrefix(prefix, fn)`, `DECOR_PAINT`. See §10. |
+| `core/activities.js` | **The activity registry** (S5a): `defineActivity`, `ACTIVITIES`, `actState(id)` (= `g.act[id]`), `actPeek`, the dispatch through the hook points (`act:tile`, `act:poke`, `act:draw`, `act:menu`, `act:marker`, `act:bag`, `act:day`; `actPractice`, `actMorning`), `activityCheck()` (activities, goals, every area's resource table). See §6b. |
+| `core/saves.js` | Save versions: `g.v`, `migrations.add(n, fn)`, `migrationsRun(g)` (from `migrateSave`); v1 = `arrived2` → `arrived.liman`, seed `g.visited`, `g.seed` (random 32-bit). A new game starts at the latest version. |
+| `core/goals.js` | **Goals** (S5c): `defineGoal`, `defineGoals(fn)`, `goalsAll`, `goalsTick` (after every HUD, on a new heart), `goalClaim` / `goalCollect`, `goalNext` (the objective's fallback), the friendship families, the `goals` activity (morning row), `stampIcon`, actions `g-goal` / `g-goal-all`. |
+| `core/friendship.js` | `rel`, `hearts`, `bumpRel` (a new heart emits `heart(id, n)`), `relNote`, `relPrompt`, `peopleHtml` (out of `talk.js`). |
+| `activities/*.js` | The engine's loops as activities: `harvest` (resource tables → `SPOTS`/`GRASS`/`GPOOL`/`ORBS`, the roll, `spotNow`, respawn, review re-encounters, the tall grass), `pouch` (the restless morning row), `train`, `trials` + `listen` (the trainer's menu), `rest`, `chat`, `daily` (`dailyPicks`, `dailyFor`, `markDaily`, `requestsToday` over an area's `resources.daily`), `reactions`; each with its milestone goals. |
 | `core/game.js` | World engine: game state (`game()`, start tile from `PACK.start`), `objective()`, markers, pixel art (`sprite`, `drawPerson`, `paintStatic`, houses), the loop (`loop`, `step`, `draw`), walking (`pathTo`, `tapWorld`, `npcAt`), dialogs (`openNpc`, `dlgRender`, `closeDlg`), conversation turns (`npcTurn`, `questWin`), the bag sheet, import, and `gameAct` (the switch for every `data-act="g-…"`). The village's people and quests load just before it (`pack.people`). |
 | `core/world.js` | **The world registry**: `MAPS`, `CURMAP` (starts at `PACK.start.area`), `defineArea`, `useMap`, `areaTop`, the link graph (`link`, `LINKS`, `useLink`, `openThing`, `atDoorstep`, the `tile:exit` / `keyBlocked` / `npcMenu` handlers), `routeTo` / `routeHint` / `goObjective`, arriving (`goArea`, `travel`, `enterMap`), fast travel (`visitedAreas`, `fastTargets`, the `fast` dialog), edges and signposts, `worldCheck()`. See §4. |
 | `core/chapters.js` | **The chapter registry**: `defineChapter`, `CHAPTERS`, `chapterOf` / `chapterOfQuest` / `areaOf` / `isFinale`, the `arrive` and `chapterEnd` cards, `journey()`, `trainerId` / `trainerPlace`, `morningWho` / `morningLine`, `restLine`, `stoneGateLine`, the book's sections (`bookParts`), the bag's map rows (`mapRows`), `storyProgress`, `chapterCheck()`. See §5. |
@@ -128,7 +134,8 @@ index.html, dist/               the default pack's built pages
 | `world/areas/*.js`, `world/links.js` | `defineArea` per area (with `LNPCS`, `KNPCS`, `RNPCS`), the link graph. |
 | `world/nhouse_paint.js` (ex `game15.js`) | Nermin's room: `paintNermin`, look tags, `mapExit`. |
 | `activities/careers.js` | `CAREERS`, the look (`careerLook`, `myLook`, `myId`), the career quests, `CAREER_Q4` (set through the `questPrep` hook). |
-| `activities/cat.js` | Tarçın: sprite, follow, trail, draw, daily spot, trust, dialogs (`cat`, `catjoin`), `g-catsay` / `g-catjoin`; reached through the `npcAt`, `frame`, `walked`, `drawSpots`, `poke`, `dlg:shown` hooks. |
+| `activities/cat.js` | Tarçın, a pack activity: `defineActivity({ id: 'cat', onInteract, dialogs: cat / catjoin, actions: g-catsay / g-catjoin })`, plus her sprite, follow, trail and daily spot through the `npcAt`, `frame`, `walked`, `drawSpots`, `dlg:shown` hooks. |
+| `chapters/village/friends.js` | Friendship events: a `STORY` beat per village person at 3 hearts (`friend:<id>`). |
 | `activities/desk.js` | `NPC.desk` and the `desk` dialog. |
 | `lang/core.js` | `EK`: Turkish morphology (`findRoot`, `build`, vowel harmony, consonant softening), curriculum units (`UNITS`, `UPOOL`, `RULE`), drill bank, `loose()`. Tested by `tests/lang_test.js`. |
 
@@ -158,6 +165,12 @@ index.html, dist/               the default pack's built pages
 | `tips`, `seen`, `nhouse` | First-time tips shown (also `friend`: the friendship note was explained once; `sabir` is a legacy key from the removed patience note), story beats seen, Nermin's house found |
 | `arrived` | `{ chapter: 1 }`: that chapter's arrival card was shown (old saves' `arrived2` is migrated to `arrived.liman` by `migrateArrived`, from `migrateSave` and on every read) |
 | `walked`, `walkOld`, `rsec` | Walked into Limanlı on the coast road (the dolmuş is fast travel after that); had already been there by dolmuş; found the hidden page on the hill |
+| `v`, `seed`, `visited` | Save version (`saves.js` migrations), a random 32-bit seed for generated content, the areas you've been to (fast travel) |
+| `act` | Per-activity state: `act.train.rounds`, `act.daily.n`, `act.chat.n`, `act.reactions.n` (goal counters) |
+| `area` | Respawn only: `area[id].spot['x,y'] = { d, w, rv?, used? }` (today's roll), `area[id].rv = { d, w: [] }` (today's review encounters) |
+| `goals`, `title` | `goals[id] = { t: done, c?: collected }`; the goal whose title you carry |
+
+- **Settings** in `S.settings` besides the old ones: `big` (text size), `respawn` (words come back every day; default off).
 
 - **Cards** (`S.cards`, spaced repetition via `record(id, unit, 'good'|'again')`). The id prefix says where a card came from:
   - `z:<word>` — a caught wild word. Its strength drives the word's mood and "evolution".
@@ -184,6 +197,7 @@ index.html, dist/               the default pack's built pages
 - **Routes:** `routeTo(from, to)` searches the open links (fewest hops, then `cost`, then `pri`); `routeHint(from, to)` is the first step for `objective()` when the next quest is in another area: `{ npc, travel, to }` for a ride or ferry, `{ exit: [x, y], walk, travel, to }` for a walk or a door. The pill, `g-next` and "Beni götür" go there (`goObjective`); an arrow marks the exit tile (`chapters/village/road.js`).
 - **Arriving:** `goArea(to, { how, pos, face })` (`travel(id)` = a ride to the spawn, `enterMap(id, pos, face)` = a door). It marks `g.visited`, then emits `travel:arrive (area, how, from)`; if no handler opened a card, a ride or a walk toasts the name and runs `nextSetup`.
 - **Fast travel:** `fastTargets()` = places you've visited that a route of open `fast` links reaches, with both ends of every link visited. The bag's Harita pocket shows "Yolculuk · Travel" → the `fast` dialog → `travel(id)`.
+- **`activityCheck()`** (`engine/tests/registry_check.py`, S5): activities, goals and every area's resource table (§6b).
 - **`worldCheck()`** (`engine/tests/registry_check.py`): grids are rectangles; spawns, link spawns and edge tiles are walkable; every person, spot and door can be reached from the spawn; edges are on the map edge; doors sit under a building; stops have what they need; every area is reachable from the start when every link is open; every quest's map is an area.
 - **Tile codes:** `T` tree, `o` olive, `w` water, `g` grass, `f` flowers, `h` tall grass, `p` path, `r` road, `q` stone, `s` sand, `d` dock, `G` football field, `v` vegetable garden, `t` tea table, `F` fountain. In interiors: `k` floor, `W` wall, `X` frame, `D` door.
 - **Loop:** `loop → step(dt)` (walking, keys, camera) `→ npcWander → pillTick` (idle hint) `→` the `frame` hook (the cat: `activities/cat.js`) `→ draw()`. `paintStatic()` pre-renders the map, and dynamic things (people, spots, grass sway, water) draw each frame.
@@ -225,13 +239,20 @@ index.html, dist/               the default pack's built pages
 
 ## 6. Words, energy, training
 
-- **Wild words:** sparkles and spots (rocks, pots, baskets…) or tall grass. You see the English and type the Turkish. A miss reveals the word, which escapes until tomorrow, and adds an `n:` card.
+- **Wild words:** sparkles and spots (rocks, pots, baskets…) or tall grass, from each area's `resources` (§6b). You see the English and type the Turkish. A miss reveals the word, which escapes until tomorrow, and adds an `n:` card.
+- **Word levels and XP:** a word's level comes from its card (`wordLv`/`wordXp`, `bag.js`). Every right answer about a word (training, the wild, a review) shows a small float, "+XP · word", and a new level "word Lv n · Lv up!" with a jingle (`wordGain`, from `record()`); the `wordLevel` hook (tr, lv) is where evolved forms will plug in (G1). A miss on a word you knew (a lapse) makes it **restless**, not new: it wants training but never takes a new-word slot.
 - **Pouch:** wild + restless words count toward its size. You calm them only by **training**.
 - **Training** (`trainStart(opt)`) runs at Nermin's desk (walk into her house), at other towns' teachers, or from the bag → Nazar.
   - 8 cards, picked by `trainIds()`: wild words first, then seen, due, phrases and fixes. `opt.focus` narrows to specific phrases.
   - Card modes: `type`, `pick` (listen, keys 1–4), `hear` (type what you hear), `say` (mic), `fix` (correct your old line).
 - **Energy:** 5 tea glasses. Searching a spot or a wrong wild guess costs 1. Tea, food or a nap at Ayşe's restores it, and it refills daily.
 - **Levels:** `lvXP(n) = 100·n·(n−1)`. The village gates are Lv 2 for `q4` and `q7`.
+
+## 6b. Activities, resources and goals (the sandbox layer, S5)
+
+- **Activities** (`core/activities.js`, `docs/EXTENDING.md` §7): every loop is a `defineActivity` record; the engine reaches them through the hook points (a step, a tap, the world's items, a person's menu and the trainer's practice menu, markers, the bag, the morning card, a new day). Engine: `harvest`, `pouch`, `train`, `trials`, `listen`, `rest`, `chat`, `daily`, `reactions`, `goals`; Nazar: `cat`. Friendship is an engine system (`friendship.js`), not an activity.
+- **Resources** (`world/areas/<id>.js` `resources`, `engine/activities/harvest.js`, EXTENDING §8): spots, glows, orbs, grass, tables, daily requests. The roll: filters → uncaught → review re-encounters (restless and due words first). Respawn is the player's setting (Ayarlar › Oyun, default off).
+- **Goals** (`core/goals.js`, EXTENDING §9): area word collections (half / all, with a stamp on the area's tab in Kelimelerim), friendships (3 hearts; friendship events are pack `STORY` beats), activity milestones. Done quietly, collected in Günlük › Hedefler (XP, a title, a stamp); the objective falls back to the next goal when the main thread is done; a morning row.
 
 ## 7. UI building blocks
 
@@ -281,31 +302,33 @@ Only when the Node server has `DATABASE_URL`; without it the server keeps its in
 | `npcTurn:after` | emit (D, result) | end of `npcTurn` | `story:beg` (keeps a beginner's word chips) |
 | `npcPrompt` | filter ({role, memory}, n, q) | the prompt in `npcAsk`: `role` after "Stay in character.", `memory` after the level line (starts with `relPrompt`) | `story:npcx` (role), `book:canon` (memory) |
 | `questWin:before` / `questWon` | emit (D, ctx) / (D, win, ctx) | start / end of `questWin` | `book:page` (both: the quest's page), `opening:q1slim` |
-| `objective` | filter (o) | end of `objective()` (the old body is `objectiveBase`, which routes with `routeHint`) | `opening:firstwords` (−10), `book:objective` |
-| `npcMarker` | first (id, ob) | `npcMarker`, before the ★ daily check | — |
-| `npcMenu` | filter (buttons[], n) | end of the person menu (`dlgMenu`) | `world:links` (−100: the ride / ferry buttons) |
+| `objective` | filter (o) | end of `objective()` (the old body is `objectiveBase`, which routes with `routeHint`) | `opening:firstwords` (−10), `goals:objective` (−5: a done thread falls back to a goal), `book:objective` |
+| `npcMarker` | first (id, ob) | `npcMarker` (`game.js`), after the objective's `!`/`?` | `act:marker` (10: the activities; daily: ★) |
+| `npcMenu` | filter (buttons[], n) | end of the person menu (`dlgMenu`) | `act:menu` (−200: train, rest, chat), `world:links` (−100: the ride / ferry buttons) |
 | `gateCard` | first (D) | the `gate` dialog | `book:vouch` (−10), `loop:fgate` |
-| `hud:before` / `hud:after` | emit | around `hudDraw` in `hud()` | `book:pages` (−20), `story:fill` (−10) / `book:endpill` |
-| `day` | emit (dkey) | `hud()`, the first time it sees a new local day in a session | — |
+| `hud:before` / `hud:after` | emit | around `hudDraw` in `hud()` | `book:pages` (−20), `story:fill` (−10) / `book:endpill`, `goals:tick` (10) |
+| `day` | emit (dkey) | `hud()`, the first time it sees a new local day in a session | `act:day` (10: activities' `onDay`) |
 | `identity` | emit | `setPlayerName` | `story:fill` |
 | `dlg:before` / `dlg:after` | emit | around `dlgDraw` in `dlgRender()` | `settings:bigtext` (−20), `bag:focus` (−10) / `bag:fit` |
-| `bagTiles` | filter (pockets[]) | `bagPockets()` (`bag.js`) | — |
+| `bagTiles` | filter (pockets[]) | `bagPockets()` (`bag.js`) | `act:bag` (10: activities' `bagTile`) |
 | `morningRows` | filter (rows[]) | `morningRows` (`loop.js`), before the cut to 3 | — |
 | `tile:exit` | first (x, y) | `mapExit` (`world/nhouse_paint.js`), after each step | `world:links` (edge and door tiles) |
-| `tile` | first (x, y) | top of `onTile` (`beats.js`) | `road:page` |
+| `tile` | first (x, y) | `onTile` (`beats.js`), after each step | `road:page`, `act:tile` (10: harvest's tall grass) |
 | `keyBlocked` | emit (p) | `keyStep` (`keys.js`) when the step is blocked | `world:edges` (walk off the edge at an exit) |
 | `thing` | first (k) | top of `openThing` (`world.js`), before the stop's link | — |
 | `teach` | first (n) | top of `teachNext` (`story_engine.js`) | `road:pieces` |
 | `look` | first (x, y) | top of `objAt` (`talk.js`) | `world:posts` (−10, signposts), `road:look` |
 | `paint` | emit (ctx, map) | `paintStatic` (not for the `'trees'` layer) | `world:paint` (−10: cliffs, signposts), `road:paint` |
-| `drawSpots` | filter (items[], x, cx, cy) | end of `drawSpots` (`beats.js`) | `world:gates` (−10, closed exits), `road:goats`, `cat:draw` (100: her item goes first) |
+| `drawSpots` | filter (items[], x, cx, cy) | end of `drawSpots` (`beats.js`) | `world:gates` (−10, closed exits), `road:goats`, `act:draw` (10), `cat:draw` (100: her item goes first) |
 | `travel:arrive` | emit (area, how, from) | `goArea` (`world.js`): `'ride'`, `'door'`, `'walk'` | `road:walked` (−10), `chapter:arrive` (the chapter's arrival card, once) |
 | `questPrep` | emit (q, g) | `openNpc` (`game.js`), when a quest dialog opens, after `copt` | `careers:q4` (Ali's q4 takes your career's line) |
 | `npcAt` | first (x, y) | `npcAt` (`game.js`), when no map person stands there | `cat:home` (Tarçın at her spot, before she joins you) |
 | `frame` | emit (dt) | `loop` (`game.js`), after `pillTick`, before `draw` | `cat:step` (her daily spot, following you) |
 | `walked` | emit (x, y) | `step` (`game.js`): the tile you just left | `cat:trail` |
-| `poke` | first (x, y, how) | `tapWorld` (`'tap'`), `interact()` in `keys.js` (`'face'`, then `'near'` with your own tile) | `cat:poke` (her card) |
+| `poke` | first (x, y, how) | `tapWorld` (`'tap'`), `interact()` in `keys.js` (`'face'`, then `'near'` with your own tile) | `act:poke` (10: activities' `onInteract`; the cat's card) |
 | `dlg:shown` | emit (el, D) | `dlgDraw`, right after the dialog's HTML is in | `cat:portrait` (paints her canvas) |
+| `heart` | emit (id, n) | `bumpRel` (`friendship.js`), when someone's hearts go up | `goals:heart` |
+| `wordLevel` | emit (tr, lv) | `wordGain` (`bag.js`), when a right answer lifts a word a level | — (G1: evolved forms) |
 
 Folded instead of hooked (one override each): `teachNext` (the `story_engine.js` version is the only one; the old one is `teachLegacy` in `teach.js`), `dlgTeach` (only the `story_engine.js` one; an area's `others` text, e.g. `MAPS.road.others`), `dlgHint` (knows walk objectives with an `exit`), `bookHtml` (only the `book.js` one); `gossip` is gone (`bookPrompt` says who heard what).
 

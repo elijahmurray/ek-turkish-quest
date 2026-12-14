@@ -91,7 +91,7 @@ Everything shares one block scope, so order is about **when a line runs**: a `co
 - **Anything that `QMAP` must hold** before `engine/core/talk.js` (it builds `QMAP` from `QUESTS`; later quests add themselves to `QMAP`).
 - **Story data** (`pack.story`) after `story_shapes.js` and before `story_engine.js`, which scans the data for `{tokens}` once when it loads (a table declared after it is silently skipped).
 
-The build checks: every listed file exists; every `.js` under `engine/core`, `engine/ui`, `engine/runtime` and the pack (outside `tests/`) is listed; no top-level name is declared in two files (`dup_allow`); no top-level function is reassigned (`reassign_allow`, empty); the whole block passes `node --check`.
+The build checks: every listed file exists; every `.js` under `engine/core`, `engine/activities`, `engine/ui`, `engine/runtime` and the pack (outside `tests/`) is listed; no top-level name is declared in two files (`dup_allow`); no top-level function is reassigned (`reassign_allow`, empty); the whole block passes `node --check`.
 
 ## 4. Building a pack
 
@@ -109,13 +109,81 @@ The standalone folder holds `index.html` (the page plus `engine/runtime/shim.js`
 python3 tests/run_all.py --game <id>   # or --game all
 ```
 
-Per pack: build, the language tests, the engine checks (`engine/tests/world_snapshot.py` against the pack's golden copy, `registry_check.py` running `storyCheck` / `worldCheck` / `chapterCheck`, `hooks_check.py`), then the pack's Playwright list. Scripts import `engine/tests/lib/harness.py` (`MOCK`, `make_page`, `PAGE`, `E`, `open_page`); `EK_GAME` tells it which pack's page to use. `hooks_check.py` pins Nazar's handler ids today; a second pack will need its own expectations (stage S6b adds a tiny `_fixture` pack for the engine's own tests).
+Per pack: build, the language tests, the engine checks (`engine/tests/world_snapshot.py` against the pack's golden copy, `registry_check.py` running `storyCheck` / `worldCheck` / `chapterCheck` / `activityCheck`, `hooks_check.py`), then the pack's Playwright list. Scripts import `engine/tests/lib/harness.py` (`MOCK`, `make_page`, `PAGE`, `E`, `open_page`); `EK_GAME` tells it which pack's page to use. `hooks_check.py` pins Nazar's handler ids today; a second pack will need its own expectations (stage S6b adds a tiny `_fixture` pack for the engine's own tests).
 
 ## 6. What is not pack-neutral yet
 
 S4 moved files and the clearly separate content; the engine still has Nazar in it. Known spots, for S5–S7 and Stage L:
 
 - Turkish and Nazar copy in engine UI strings (tips, the bag, the title screen's buttons, the storybook's states, `IDIOMS`, `TEACH`, `CHATS`).
-- Content tables still in engine files: the base `WORDS` list, `SPOTS` / `GRASS` / `GPOOL` / `ORBS` (S5b's resource tables), `STORY` beats, `REST`, `BOSS` / `BOSS2`, `NPC_VOICE`, Ayşe's first talk and the bakery (`opening.js`), the football field's chalk in `paintStatic`.
+- Content tables still in engine files: the base `WORDS` list (the spots, grass and orbs are now each area's `resources`, S5b), `STORY` beats, `CHATS` / `MYCHATS`, the trials' `qDone('q3')` gate, `REST`, `BOSS` / `BOSS2`, `NPC_VOICE`, Ayşe's first talk and the bakery (`opening.js`), the football field's chalk in `paintStatic`.
 - Ids the engine still names: `'desk'` (room object → `NPC.desk`), `n.cat` / `n.desk` flags in `openNpc`, the `cat` dialog kind in `tapWorld`, Nazar's names in `story_engine.js`'s token scan.
 - `EK` (the language engine) is used directly by the engine; S6a puts a `LANG` contract in front of it.
+
+## 7. Add an activity
+
+An activity is a loop the player can do any day without the story: harvesting words, training, a daily request, Nazar's cat. Register it once with `defineActivity` (`engine/core/activities.js`, loaded right after `hooks.js`, so a pack file anywhere can call it). An engine loop goes in `engine/activities/<id>.js` (listed in `engine/manifest.json`); a pack's own loop in `games/<id>/activities/<id>.js` (in a slot).
+
+```js
+defineActivity({
+  id: 'fishing', name: ['Balık tut', 'Fishing'], areas: ['cove'],          // '*' = everywhere; interiors count as their parent
+  legacy: [],                                                               // old save fields it reads (docs only)
+  onTile: (x, y) => false,               // a step: true = I took it (the `tile` hook, after the road's page)
+  onInteract: (x, y, how) => false,      // a tap ('tap'), Space facing ('face') or next to ('near') a tile (the `poke` hook)
+  draw: (ctx, cx, cy) => [],             // [{ y, draw }] world items, sorted with the people (the `drawSpots` filter)
+  npcMenu: n => [],                      // HTML buttons in a person's menu (before the ride buttons)
+  practice: n => [],                     // HTML buttons in a trainer's "Çalışalım" menu
+  marker: (id, ob) => null,              // '★' / '…' over a person (the `npcMarker` hook)
+  morningRow: () => [],                  // rows for the morning card: [kind, tr, en]; morningAt: 'top' | 'end'
+  onDay: dkey => {},                     // the first HUD of a new local day
+  bagTile: null,                         // a bag pocket (definePocket's shape)
+  goals: [ /* defineGoal records, or () => [...] made once the world is built */ ],
+  dialogs: { fish: [D => '<p>…</p>', { sbk: [['Fishing · a bite', () => ({ kind: 'fish' })]] }] },
+  actions: { 'g-fish': (a, t, v) => {} },
+  resources: area => [],                 // words it can hand out (activityCheck checks they exist)
+});
+```
+
+- **State:** `actState(id)` is `g.act[id]` (created on first write); `actPeek(id)` reads it without creating it. Keep old save fields where they are.
+- **Order:** activities run in registration order (engine files first in the manifest, then the pack's). Menu buttons and practice entries appear in that order.
+- **Storybook:** every dialog kind's `sbk` states join the storybook (`` ` ``); add one per new screen.
+- **Checks:** `activityCheck()` (in `registry_check.py`): areas exist and aren't interiors, fields are functions, dialogs and actions are registered, `sbk` states render a registered kind, resource words exist; then every goal and every area's resource table.
+
+## 8. Add a resource table
+
+Wild words live in the area file, `world/areas/<id>.js`:
+
+```js
+defineArea({ id: 'cove', …,
+  resources: {
+    spots: [{ k: 'rock', x: 4, y: 3, w: 'yengeç' }],               // rock | pot | bush | basket | barrel; searching costs 1 energy
+    glows: [{ x: 9, y: 2, w: 'yakamoz', when: () => level() >= 3, hint: 'at night by the water' }],   // rare, never respawn
+    orbs:  [{ x: 9, y: 2, w: 'yakamoz', hint: '…' }],              // the bag's "where it appears" hint
+    grass: { rects: [[2, 6, 4, 2]], table: 'grass' },              // tall grass: also put 'h' in the grid
+    tables: {
+      grass: { respawn: 'step', entries: [{ w: 'kum' }, { w: 'dalga', wt: 3 }, { w: 'kelebek', season: 'spring' }, { w: 'martı', band: [1, 4] }] },
+      spots: { respawn: 'daily' },                                 // entries optional: the area's spot and grass words
+    },
+    daily: { pool: [/* quest-shaped requests */], open: () => true, n: 2 },   // daily ★ requests (engine/activities/daily.js)
+  } });
+```
+
+- The engine builds the old lists from these at load (`SPOTS`, `GRASS`, `GPOOL`, `ORBS`; `engine/activities/harvest.js`). Pack files may still push to them (Nazar's quest spots and starter words do); the roll reads the live lists.
+- **The roll** (`rollWord`): the table's entries that pass `band` (talk level, `tier()` 0–4), `season` and `when()` → a word you haven't caught (weighted by `wt`) → otherwise a word you already have from this area, as a review encounter (`startWild(w, 'review')`), weighted toward restless (6) and due (3) words, each word once a day.
+- **Respawn** is the player's choice (`S.settings.respawn`, Ayarlar › Oyun, default off). Off: a caught spot stays empty and the grass goes quiet once its words are caught (as before). On: a spot caught on an earlier day rolls a new word each day (`g.area[id].spot['x,y']`); a review there uses the spot up for the day; the grass brings back a review when nothing new is left.
+- `world_snapshot.py` dumps `SPOTS` / `ORBS` / `GRASS` per map: moving a resource changes the golden copy only if its place or word changes.
+
+## 9. Add a goal
+
+Goals are things to aim for that don't need the story (`engine/core/goals.js`):
+
+```js
+defineGoal({ id: 'fishing:10', title: ['10 balık tut', 'Catch 10 fish'], progress: () => [actPeek('fishing').n || 0, 10],
+  reward: { xp: 60, title: ['Balıkçı', 'Fisher'] }, open: () => qDone('c1') });
+defineGoals(() => Object.keys(MAPS).map(m => ({ id: `x:${m}`, area: m, … })));   // made once the world is built
+```
+
+- Or put them in an activity's `goals` (they get `activity: id`).
+- `reward`: `xp`, `title: [tr, en]` (the Günlük shows your latest title), `stamp: area` (Kelimelerim stamps that area's tab). Optional `npc` (the row walks you there), `area`, `open()` (hidden until true).
+- A goal is done when `n ≥ N` (checked after every HUD draw and on a new heart): `g.goals[id] = { t }`, quietly. The player collects it in Günlük › Hedefler (a badge says one is ready): `g.goals[id].c`, the XP, the title. When the main thread is done, `objective()` falls back to the next goal (`o.goal`, "· Hedef: …" in its text) and the morning card shows it.
+- Engine families: every area's word collection (half, then all: `area:<id>:half` / `area:<id>:all`), friendships (`friend:<npc>` at 3 hearts, `friends:<area>`), and the activities' milestones. A **friendship event** is a pack `STORY` beat with `when: () => hearts(id) >= 3` (Nazar: `chapters/village/friends.js`).
