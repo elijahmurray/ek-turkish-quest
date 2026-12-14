@@ -47,7 +47,7 @@ function talkMeter(D) {
   const pat = Math.max(0, D.pat), who = D.n ? D.n.name : '';
   return `<div class="cmeter" title="Patience: English, nonsense or a reply that doesn’t make sense costs one"><span class="pat">${[0, 1, 2].map(i => hourglass(i < pat)).join('')}</span><span>Sabır · patience</span></div>${D.patNote ? `<p class="patnote">${esc(who)} biraz şaşırdı. <span>${esc(who)} is a bit lost — try answering in Turkish.</span></p>` : ''}`;
 }
-/* audio on/off right next to the Kese button */
+/* audio on/off right next to the bag (satchel) button */
 function muteToggle() {
   const on = S.settings.sfx || S.settings.music !== 0;
   S.settings.sfx = on ? 0 : 1; S.settings.music = on ? 0 : 1; persistSettings();
@@ -57,3 +57,20 @@ function muteToggle() {
 const audioOn = () => !!S.settings.sfx || S.settings.music !== 0;
 /* every tap on a dialog button gets a tiny click (keyboard presses already make their own) */
 document.addEventListener('click', e => { if (e.detail > 0 && e.target.closest && e.target.closest('#dlg button, #sheet button, #hud button, #gnz') && !e.target.closest('.spk, [data-act=g-mute]')) sfx('select'); }, true);
+/* ---- the bag (bag.js): the satchel on the HUD, pocket icons and word marks ---- */
+const BAG_PX = ['...####...', '..#....#..', '.########.', '#ffffffff#', '#ffffffff#', '#fffggfff#', '#lllgglll#', '#llllllll#', '#llllllll#', '.########.'];
+const CARD_PX = ['#########', '#ooooooo#', '#o#####o#', '#ooooooo#', '#o###ooo#', '#ooooooo#', '#o####oo#', '#ooooooo#', '#########'];
+const JOURNAL_PX = ['########', '#oooooo#', '#o####o#', '#oooooo#', '#o###oo#', '#oooooo#', '#o####o#', '#oooooo#', '###rr###', '...rr...', '...r.r..'];
+const MAP_PX = ['#########', '#ooogbbb#', '#oogggbb#', '#ogrrggb#', '#ogrrgoo#', '#oogggoo#', '#ooooooo#', '#########'];
+const GEAR_PX = ['....#....', '.#.###.#.', '..#####..', '.##ooo##.', '###ooo###', '.##ooo##.', '..#####..', '.#.###.#.', '....#....'];
+const BANG_PX = ['.#####.', '###o###', '###o###', '###o###', '#######', '###o###', '.#####.', '..#....'];
+const LOCK_PX = ['..###..', '.#...#.', '.#...#.', '#######', '###o###', '###o###', '#######'];
+const STAR_PX = ['....#....', '...###...', '#########', '.#######.', '..#####..', '.###.###.', '.##...##.'];
+const bagIcon = (s = 26) => pxIcon2(BAG_PX, { '#': '#5b3a24', f: '#8a5a36', l: '#b07a4a', g: '#e0b040' }, s);
+const cardIcon = (s = 18) => pxIcon2(CARD_PX, { '#': '#5b3a24', o: '#fffaf0' }, s);
+const journalIcon = (s = 18) => pxIcon2(JOURNAL_PX, { '#': '#5b3a24', o: '#fffaf0', r: '#c8352a' }, s);
+const mapIcon = (s = 18) => pxIcon2(MAP_PX, { '#': '#5b3a24', o: '#fffaf0', g: '#6fae4f', b: '#5b9bd5', r: '#c8352a' }, s);
+const gearIcon = (s = 18) => pxIcon2(GEAR_PX, { '#': '#5b3a24', o: '#fdf3dc' }, s);
+const bangIcon = (s = 12) => pxIcon2(BANG_PX, { '#': '#c8352a', o: '#fffaf0' }, s);
+const lockIcon = (s = 12, c = '#8a6e55') => pxIcon2(LOCK_PX, { '#': c, o: '#fdf3dc' }, s);
+const starIcon = (s = 12, c = '#5b3a24') => pxIcon(STAR_PX, c, s);

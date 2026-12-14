@@ -66,7 +66,11 @@ A dialog uses ink, muted, and at most one of good/bad.
 
 ## HUD
 
-Top-left: `Lv N` + XP bar + tea-glass energy. Top-right: sound · Kese · ☰. The nazar hint button glows at left when the player is idle.
+Top-left: `Lv N` + XP bar + tea-glass energy. Top-right: sound · bag (a pixel satchel). Under the level plate: up to two chips (restless words, new-word slots, today's requests) when they apply. The nazar hint button glows at left when the player is idle.
+
+## The bag
+
+One framed panel (`bag.js`, see `docs/BAG_DESIGN.md`): a leather flap, a strip of pocket icons (the active one is the wood plate with its name), optional chips, a body of fixed height that pages instead of scrolling, and a footer with the pager left and one primary right. Pockets register with `definePocket`. Inside a card the strip becomes `‹ Geri · title · ×`.
 
 ## Keys
 
@@ -75,7 +79,11 @@ Top-left: `Lv N` + XP bar + tea-glass energy. Top-right: sound · Kese · ☰. T
 | Arrows / WASD | Walk (hold to glide); in dialogs, move the highlight |
 | Space / Enter | Talk, search, look; confirm |
 | 1–9 | Pick an option |
-| Esc | Leave / back / open the bag |
+| Esc / M / I | Leave / back / open the bag |
+| 1–6 (bag) | Jump to a pocket |
+| Tab / Shift+Tab (bag) | Next / previous chip |
+| ← → (bag) | Past the edge of a list: turn the page; on a word card: next word |
+| R | Open your words (Kelimelerim) |
 | H or Q | Nazar hint |
 | T | Show the English for every line in the dialog |
 | N | Music on/off |

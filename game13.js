@@ -26,6 +26,7 @@ function focusIds(list) { return shuffle(list.map(tr => 'p:' + hash(tr.replace(/
 function trainStart(opt = {}) {
   let ids = opt && opt.focus ? focusIds(opt.focus).slice(0, 8) : trainIds();
   if (opt && opt.focus && ids.length < 8) ids = [...ids, ...trainIds().filter(id => !ids.includes(id))].slice(0, 8);
+  if (opt && opt.words) { const w = opt.words.map(tr => 'z:' + tr).filter(id => unitOf(id)); ids = [...w, ...trainIds().filter(id => !w.includes(id))].slice(0, 8); } /* a round that starts with these words (the word card's Çalış) */
   if (DLG) closeDlg();
   if (!ids.length) { toast('Nothing to practice yet — catch some words first.'); return; }
   DLG = { kind: 'train', ids, i: 0, right: 0, streak: 0, best: 0, xp: 0, calmed: 0, again: [] }; trainLoad(); dlgRender(); sfx('menu');
@@ -107,7 +108,7 @@ function dlgDesk(D) {
   const have = Object.keys(game().words || {}).length, all = myWords().length, w = wildWords().length;
   return `<div class="dh"><span class="deskic">${bookIcon()}</span><div class="plate">Nermin’in masası<small>her old house</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
     <p class="story">Dust everywhere, but her desk is just as she left it. Her Book of Words lies open — <b>${have} of ${all}</b> words written back in.</p>
-    <div class="opts"><button data-act="g-trstart"><b>Çalış</b><small>${pouchWords().length ? `${pouchWords().length} wild word${pouchWords().length > 1 ? 's' : ''} to calm · ` : restlessWords().length ? `Kelimelerin seni özledi · +XP · ` : ''}8 cards</small></button>${qDone('q3') ? `<button data-act="g-trials"><b>Ek taşları</b><small>Stone trials · ${runeCount()} so far</small></button>` : ''}<button data-act="g-hands"><b>Dinle ve tekrarla</b><small>Hands-free: listen and repeat</small></button></div>`;
+    <div class="opts"><button data-act="g-trstart"><b>Çalış</b><small>${pouchWords().length ? `${pouchWords().length} new word${pouchWords().length > 1 ? 's' : ''} to calm · ` : restlessWords().length ? `Kelimelerin seni özledi · +XP · ` : ''}8 cards</small></button>${qDone('q3') ? `<button data-act="g-trials"><b>Ek taşları</b><small>Stone trials · ${runeCount()} so far</small></button>` : ''}<button data-act="g-hands"><b>Dinle ve tekrarla</b><small>Hands-free: listen and repeat</small></button></div>`;
 }
 
 /* buildings: every door does something — even if it’s just “locked” */
@@ -233,5 +234,5 @@ function stepSound(x, y) {
 /* plain words for spaced review: when will this come back? */
 function nextCheck(id, calmed) {
   const c = S.cards[id], days = c && c.due ? Math.max(1, Math.round((c.due - Date.now()) / 864e5)) : 1;
-  return `${calmed ? 'Tamed — it no longer counts as wild in your pouch. ' : ''}You’ll see it again in ${days} day${days > 1 ? 's' : ''}.`;
+  return `${calmed ? 'Calmed — it no longer takes a new-word slot in your bag. ' : ''}You’ll see it again in ${days} day${days > 1 ? 's' : ''}.`;
 }

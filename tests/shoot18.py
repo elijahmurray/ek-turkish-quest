@@ -42,7 +42,7 @@ async def main():
         await pg.fill('#gWi', 'yanlis'); await pg.click('[data-act=g-wtype]'); await pg.wait_for_timeout(300)
         await pg.screenshot(path='shots/s6-after.png')
         await pg.click('[data-act=g-close]'); await pg.wait_for_timeout(300)
-        await pg.click('[data-act=g-pmenu]'); await pg.wait_for_timeout(300)
+        await pg.click('[data-act=g-pmenu]'); await pg.wait_for_timeout(300); await pg.click('[data-act=g-bag-pk][data-v=book]'); await pg.wait_for_timeout(200)
         await pg.screenshot(path='shots/s7-menu.png')
         await pg.click('[data-act=g-book]'); await pg.wait_for_timeout(500)
         await pg.screenshot(path='shots/s8-book.png')

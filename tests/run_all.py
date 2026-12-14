@@ -5,7 +5,7 @@ import os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
-REGRESSION = [12, 18, 19, 21, 22, 23, 24, 25, 26, 30, 31, 35, 37, 38, 40, 41, 42, 43, 44]
+REGRESSION = [12, 18, 19, 21, 22, 23, 24, 25, 26, 30, 31, 35, 37, 38, 40, 41, 42, 43, 44, 46]
 # non-shoot checks: script, and the line its output must contain
 CHECKS = [('world_snapshot', 'WORLD OK'), ('registry_check', 'REGISTRY OK')]
 

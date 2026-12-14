@@ -4,7 +4,7 @@ if (KB) Object.assign(TIPS, {
   move: ['Yürü', 'Hold the arrow keys to walk. Space to talk, search or look.'],
   talk: ['Konuş', 'Type your answer in Turkish and press Enter. Click any word to see what it means.'],
   sparkle: ['Parıltı', 'Something sparkles! Face it and press Space to search (1 energy).'],
-  menu: ['Çanta', 'Esc opens your bag: words, grammar book, stones, journal.'],
+  menu: ['Çanta', 'Esc opens your bag: your words, Nermin’s book, stones, journal. 1–6 jump between pockets.'],
 });
 const ARROWS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 const KDIR = { ...ARROWS, w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
