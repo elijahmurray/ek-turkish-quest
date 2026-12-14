@@ -8,42 +8,8 @@ const DISTRICTS = [
   { id: 'sisli', name: 'Şişli', theme: 'Sağlık', en: 'Health & emergencies', desc: 'Doctors, symptoms, pharmacies, getting help fast.', soon: 1 },
   { id: 'levent', name: 'Levent', theme: 'İş', en: 'Work', desc: 'Meetings, emails, colleagues, talking about your job.', soon: 1 },
 ];
-const KNPCS = [
-  { id: 'selim', x: 13, y: 18, name: 'Selim Bey', sub: 'Nermin’s brother · your trainer', where: 'on the quay by the benches', trainer: 1, look: { hair: '#d9d9de', shirt: '#7a4a6a', pants: '#3a3a44', skin: '#e9b896', stache: '#d9d9de', tie: '#e9a920' }, role: 'Selim, the learner’s great-uncle (Nermin’s younger brother), a warm retired literature teacher in Kadıköy who loves food, markets and long dinners' },
-  { id: 'gul', x: 4, y: 15, name: 'Gül Abla', sub: 'manav · greengrocer', where: 'at the fruit and vegetable stall', look: { scarf: '#2fa05a', shirt: '#e67e22', apron: '#f4f1ea', pants: '#4a4a55', skin: '#e2a87f' }, role: 'a quick, cheerful greengrocer (manav) who weighs everything by the half kilo and loves to give cooking tips' },
-  { id: 'can', x: 15, y: 5, name: 'Can', sub: 'kahveci · coffee shop', where: 'outside the coffee shop at the top of the market', look: { hair: '#1a1a1a', shirt: '#2c2c34', apron: '#8a5a36', pants: '#3a4a6a', skin: '#d9a07a' }, role: 'a young, trendy barista who owns a specialty coffee shop and has opinions about everything' },
-  { id: 'mert', x: 19, y: 5, name: 'Mert', sub: 'market · cashier', where: 'at the supermarket door, top right', look: { cap: '#2f8f6f', hair: '#4a3326', shirt: '#2f8f6f', pants: '#2f3546', skin: '#f2c49c' }, role: 'a polite, slightly bored supermarket cashier who asks the usual checkout questions' },
-  { id: 'nur', x: 4, y: 11, name: 'Nur Hanım', sub: 'esnaf lokantası', where: 'at the lokanta on the west side', look: { hair: '#5a3a24', shirt: '#c0392b', apron: '#f4f1ea', pants: '#3a3a44', skin: '#e9b896', long: 1 }, role: 'the proud owner of a traditional home-cooking restaurant (esnaf lokantası) who recommends today’s dishes' },
-  { id: 'hatice', x: 11, y: 11, name: 'Hatice Teyze', sub: 'peynirci · cheese & olives', where: 'at the cheese shop in the middle of the market', look: { scarf: '#9b59b6', shirt: '#f3efe6', apron: '#e9a920', pants: '#4a4a55', skin: '#e2a87f' }, role: 'an elderly cheese and olive seller (peynirci) who insists that customers taste before they buy' },
-  { id: 'emre', x: 17, y: 11, name: 'Emre', sub: 'büfe · döner', where: 'at the döner stand on the east side', look: { hat: '#fbfbfb', hair: '#1a1a1a', shirt: '#fff6e8', pants: '#2f3546', skin: '#d99c74', stache: '#1a1a1a' }, role: 'a fast-talking döner maker at a busy street büfe who calls everyone “abi” or “abla”' },
-  { id: 'kenan', x: 14, y: 21, name: 'Kenan', sub: 'iskele · ferry pier', where: 'at the ferry pier', look: { cap: '#1f3a6b', hair: '#4a3326', shirt: '#f2f2f2', pants: '#1f3a6b', skin: '#d99c74' }, role: 'the friendly ticket man at the Kadıköy ferry pier' },
-];
+/* Kadıköy's map and people (KNPCS) are in world/areas/kadikoy.js */
 KNPCS.forEach(n => { NPC[n.id] = n; });
-(function buildKadikoy() {
-  const keep = TER; TER = [...Array(MH)].map(() => Array(MW).fill('g'));
-  for (let j = 0; j < 7; j++) for (let i = 0; i < MW; i++) if (hrand(i, j, 21) < .08) TER[j][i] = 'f';
-  tfill(0, 0, MW, 1, 'T'); tfill(0, 0, 1, 19, 'T'); tfill(MW - 1, 0, 1, 19, 'T');
-  [[1, 1], [5, 1], [10, 1], [1, 5], [11, 3], [20, 6]].forEach(([x, y]) => TER[y][x] = 'T');
-  tfill(1, 7, 20, 12, 'q'); tfill(0, 19, MW, 3, 'q');
-  tfill(0, 22, MW, 6, 'w'); tfill(15, 22, 2, 5, 'd');
-  TER[13][13] = 'F'; TER[14][8] = 't'; TER[16][13] = 't';
-  const L = TER; TER = keep;
-  const B = [
-    { x: 13, y: 2, w: 4, h: 3, roof: '#6b4a33', wall: '#f3e9d8', door: 15, sign: '#6b4a33', cup: 1 },
-    { x: 17, y: 2, w: 4, h: 3, roof: '#2f8f6f', wall: '#eef0e6', door: 19, sign: '#2f8f6f' },
-    { x: 2, y: 8, w: 5, h: 3, roof: '#c84b31', wall: '#f6e4c4', door: 4, sign: '#7a4a2a', chimney: 1 },
-    { x: 9, y: 8, w: 4, h: 3, roof: '#e9a920', wall: '#fbf3e4', door: 11, sign: '#e9a920' },
-    { x: 15, y: 8, w: 4, h: 3, roof: '#d0453a', wall: '#fff6e8', door: 17, sign: '#d0453a' },
-  ];
-  const D = [{ k: 'crates', x: 3, y: 15 }, { k: 'crates', x: 5, y: 15 }, { k: 'cart', x: 6, y: 16 }, { k: 'bench', x: 11, y: 18 }, { k: 'bench', x: 7, y: 19 }, { k: 'lamp', x: 8, y: 7 }, { k: 'lamp', x: 20, y: 18 }, { k: 'lamp', x: 1, y: 18 },
-    { k: 'parasol', x: 19, y: 13 }, { k: 'bench', x: 8, y: 3 }, { k: 'boat', x: 6, y: 24 }, { k: 'ferry', x: 17, y: 22 },
-    { k: 'bunting', x: 1, y: 7, tier: 2 }, { k: 'bunting', x: 1, y: 12, tier: 2 }, { k: 'fishbox', x: 20, y: 15, tier: 2 }, { k: 'parasol', x: 15, y: 15, tier: 2 }];
-  const SO = [...Array(MH)].map((_, j) => [...Array(MW)].map((_, i) => 'Towt F'.includes(L[j][i]) && L[j][i] !== ' '));
-  B.forEach(b => { for (let j = b.y; j < b.y + b.h; j++) for (let i = b.x; i < b.x + b.w; i++) SO[j][i] = true; });
-  D.forEach(d => { if (!['boat', 'ferry', 'bunting'].includes(d.k) && !d.tier) SO[d.y][d.x] = true; });
-  MAPS.kadikoy = { TER: L, BLD: B, SOLID: SO, NPCS: KNPCS, DECOR: D, name: 'Kadıköy', desc: 'Kadıköy, a lively market neighborhood on the Asian side of Istanbul, full of food shops', spawn: [15, 21], bus: false };
-})();
-
 /* district levels */
 const dtier = id => (game().dtier || {})[id] || 1;
 const KWORDS = () => WORDS.filter(w => w.d === 'kadikoy' && (!w.career || w.career === (game().career || 'ent')));
@@ -79,7 +45,6 @@ SPOTS.push(
 GRASS.kadikoy = [[2, 2, 3, 2], [6, 4, 3, 2], [2, 4, 2, 1]];
 GPOOL.kadikoy = ['kaşık', 'tatlı', 'demet'];
 (function placeK() {
-  const T = MAPS.kadikoy.TER; for (const [x, y, w, h] of GRASS.kadikoy) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if ('gf'.includes(T[j][i])) T[j][i] = 'h';
   for (const s of SPOTS) if (s.m === 'kadikoy' && s.k !== 'glow') MAPS.kadikoy.SOLID[s.y][s.x] = true;
 })();
 
@@ -196,12 +161,13 @@ function dlgIMap() {
   return `<div class="dh"><div class="plate">İstanbul<small>Choose a district — the numbers are the order I’d learn them in</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
     <div class="imap">${DISTRICTS.map((d, i) => { const t = dtier(d.id), open = !d.soon && qDone('l6'), p = open ? tierProgress(d.id) : null;
       return `<button class="dist ${open ? '' : 'soon'} ${here === d.id ? 'here' : ''}" ${open && here !== d.id ? `data-act="g-travel" data-v="${d.id}"` : 'disabled'}><span class="n">${i + 1}</span><span class="tx"><b>${esc(d.name)} · ${esc(d.theme)}</b><small>${esc(d.en)} — ${esc(d.desc)}</small>${p ? `<small class="pg">Level ${'I'.repeat(t)} · quests ${p.qd}/${p.qn} · words calm ${p.wc}/${p.wn}</small>` : ''}</span><span class="st">${here === d.id ? 'You’re here' : open ? 'Go ▶' : 'Soon'}</span></button>`; }).join('')}</div>
-    ${CURMAP !== 'liman' ? '<div class="row end"><button class="btn alt" data-act="g-travel" data-v="liman">Back to Limanlı</button></div>' : ''}`;
+    ${pickerBack(here)}`;
 }
-function nextHop(from, to) { if (from === to) return null; if (from === 'road') return to === 'village' ? 'village' : 'liman'; if (from === 'village') return 'liman'; if (from === 'liman') return to; return to === 'village' ? 'liman' : to; }
-function hopNpc(from, to) { return from === 'village' ? 'erol' : from === 'liman' ? (to === 'village' ? 'erol2' : 'necati') : 'kenan'; }
-const HOPTXT = { liman: 'Take the dolmuş to Limanlı — Erol is at the bus stop', village: 'Ride back to Çamlıköy — Erol is at the bus stop', kadikoy: 'Take the ferry to Istanbul — Kaptan Necati is at the pier' };
-const hopText = (from, to) => from === 'kadikoy' ? 'Take the ferry back — Kenan is at the pier' : HOPTXT[to];
+/* the picker's way back: the far end of each ferry into the picker, from anywhere else (the bag's map opens it too) */
+function pickerBack(here) {
+  const back = LINKS.filter(l => l.picker).map(l => MAPS[l.from].picker ? l.to : l.from).filter((a, i, A) => a !== here && MAPS[a] && A.indexOf(a) === i);
+  return back.length ? `<div class="row end">${back.map(a => `<button class="btn alt" data-act="g-travel" data-v="${a}">Back to ${esc(MAPS[a].name)}</button>`).join('')}</div>` : '';
+}
 Object.assign(RIDE, { kadikoy: ['İstanbul’a mı? Vapura hoş geldin!', 'To Istanbul? Welcome aboard!', 'İstanbul’a gidelim!'], liman2: ['Limanlı’ya mı dönüyorsun? Buyur!', 'Back to Limanlı? Go ahead!', 'Limanlı’ya dönelim.'] });
 RIDE.liman[2] = 'Limanlı’ya gidelim!'; RIDE.village[2] = 'Köye dönelim.';
 

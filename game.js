@@ -1,34 +1,7 @@
 /* ================= World: Çamlıköy (chapter 1) ================= */
 let MW = 22, MH = 28;
-let TER = [...Array(MH)].map(() => Array(MW).fill('g'));
-const tfill = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (j >= 0 && j < MH && i >= 0 && i < MW) TER[j][i] = c; };
+let TER = [], BLD = [], SOLID = []; /* the current map (useMap, world.js); the areas are in world/areas/*.js */
 const hrand = (i, j, k = 0) => { let h = (i * 73856093) ^ (j * 19349663) ^ (k * 83492791); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-(function buildMap() {
-  for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) if (hrand(i, j, 7) < .07) TER[j][i] = 'f';
-  tfill(0, 0, MW, 1, 'T'); tfill(0, 0, 1, 22, 'T'); tfill(MW - 1, 0, 1, 22, 'T');
-  [[1, 1], [2, 1], [3, 1], [6, 1], [7, 1], [8, 1], [13, 1], [14, 1], [1, 2], [20, 1], [20, 2], [1, 8], [1, 9], [20, 9], [20, 10], [1, 14], [20, 14], [20, 15], [7, 2]].forEach(([x, y]) => TER[y][x] = 'T');
-  tfill(17, 0, 2, 9, 'r');
-  tfill(3, 7, 14, 1, 'p'); tfill(4, 6, 1, 1, 'p'); tfill(11, 6, 1, 1, 'p');
-  tfill(10, 7, 1, 15, 'p');
-  tfill(3, 13, 16, 3, 'q');
-  tfill(8, 9, 5, 4, 'q');
-  [[8, 9], [12, 9], [8, 11], [12, 11]].forEach(([x, y]) => TER[y][x] = 't');
-  TER[15][14] = 'F';
-  tfill(2, 17, 6, 4, 'G'); tfill(7, 18, 3, 1, 'p');
-  [[12, 18], [13, 20], [8, 21], [12, 21], [18, 21], [20, 20], [7, 4], [15, 3]].forEach(([x, y]) => TER[y][x] = 'o');
-  tfill(0, 22, MW, 2, 's'); tfill(0, 24, MW, 4, 'w'); tfill(15, 22, 2, 5, 'd');
-})();
-let BLD = [
-  { x: 2, y: 3, w: 4, h: 3, roof: '#c84b31', wall: '#f4ead6', door: 4 },
-  { x: 9, y: 3, w: 5, h: 3, roof: '#3d6db5', wall: '#efe8d8', door: 11, flag: 1 },
-  { x: 2, y: 10, w: 4, h: 3, roof: '#a65530', wall: '#f6e4c4', door: 4, sign: '#7a4a2a', chimney: 1 },
-  { x: 15, y: 10, w: 4, h: 3, roof: '#2f8f6f', wall: '#eef0e6', door: 17, sign: '#2f8f6f' },
-  { x: 14, y: 17, w: 3, h: 3, roof: '#c84b31', wall: '#f4ead6', door: 15 },
-  { x: 18, y: 17, w: 3, h: 3, roof: '#b5583e', wall: '#efe2cf', door: 19 },
-];
-let SOLID = [...Array(MH)].map((_, j) => [...Array(MW)].map((_, i) => 'Towt F'.includes(TER[j][i]) && TER[j][i] !== ' '));
-BLD.forEach(b => { for (let j = b.y; j < b.y + b.h; j++) for (let i = b.x; i < b.x + b.w; i++) SOLID[j][i] = true; });
-for (let j = 1; j <= 4; j++) { SOLID[j][17] = true; SOLID[j][18] = true; }
 
 let NPCS = [
   { id: 'ayse', x: 4, y: 6, name: 'Ayşe Teyze', sub: 'your host', where: 'outside the red-roofed house, west along the lane', look: { scarf: '#e0533a', shirt: '#9b59b6', pants: '#3f7a4f', skin: '#f2c49c' }, role: 'a warm, talkative village grandmother (teyze) hosting the learner in her home' },
@@ -151,7 +124,7 @@ function objectiveBase() {
   const live = q => ['give', 'open', 'gated'].includes(questState(q));
   const local = QUESTS.filter(q => (q.map || 'village') === CM && live(q) && !q.career && !q.side);
   const far = QUESTS.find(q => (q.map || 'village') !== CM && live(q) && !q.career && !q.side);
-  if (!local.length && far) { const hop = nextHop(CM, far.map || 'village'); return { q: far, text: hopText(CM, hop), npc: hopNpc(CM, hop), travel: 1, to: hop }; }
+  if (!local.length && far) { const h = routeHint(CM, far.map || WORLD_START); if (h) return { q: far, ...h }; }
   const order = [...QUESTS.filter(q => !q.career), ...QUESTS.filter(q => q.career)]; /* the main thread first; career side stories after */
   for (const q of order) {
     const s = questState(q);
@@ -262,8 +235,7 @@ function drawMarker(x, ox, oy, m, t) {
   else { x.fillRect(X + 1, Y + 4, 1, 1); x.fillRect(X + 3, Y + 4, 1, 1); x.fillRect(X + 5, Y + 4, 1, 1); }
 }
 const GP = { g: '#7cbd4a', gD: '#62a23b', gL: '#9bd462', gT: '#4f8a30', p: '#d6ae70', pD: '#bb9157', pL: '#e6c58e', q: '#dcd2bd', qD: '#bcb098', qL: '#f0e9d8', r: '#73767d', s: '#f2dda3', sD: '#dcc285', w: '#3f91d2', wD: '#2f78b8', wL: '#86c7f0', d: '#a8774a', dD: '#7c5333', dL: '#c99766', trunk: '#7a5233', leaf: '#3f8f3a', leafD: '#2c6a2c', leafL: '#5cb14a', leafH: '#91d76a', ol: '#93b07a', olD: '#6f8d5c', olL: '#bdd2a2', G1: '#88c756', G2: '#7aba49' };
-let DECOR = [{ k: 'cart', x: 6, y: 12 }, { k: 'crates', x: 19, y: 12 }, { k: 'bench', x: 16, y: 15 }, { k: 'lamp', x: 5, y: 8 }, { k: 'lamp', x: 15, y: 8 }, { k: 'boat', x: 12, y: 25 }, ...[2, 3, 4, 5, 6].map(x => ({ k: 'fence', x, y: 16 }))];
-DECOR.forEach(d => { if (d.k !== 'boat') SOLID[d.y][d.x] = true; });
+let DECOR = [];
 const isGrass = (i, j) => j >= 0 && j < MH && i >= 0 && i < MW && 'gfToh'.includes(TER[j][i]);
 // paintStatic('trees') paints only the trees, for the front layer draw() uses to put canopies over people behind them.
 function paintStatic(only) {
@@ -285,7 +257,8 @@ function paintMap(only) {
       }
     });
   };
-  // ground
+  // ground (the bus stop's road gets lane marks)
+  const BUSX = stopsOf(CURMAP, 'bus');
   for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) {
     const X = i * 16, Y = j * 16, t = TER[j][i];
     if ('gfToh'.includes(t)) {
@@ -304,7 +277,7 @@ function paintMap(only) {
       [[0, 0, 7, 7], [8, 0, 8, 7], [0, 8, 7, 8], [8, 8, 8, 8]].forEach(([a, b, w, h]) => { const xx = X + ((a + off) % 16); R(xx, Y + b, Math.min(w, X + 16 - xx), h - 1, GP.q); R(xx, Y + b, Math.min(w, X + 16 - xx), 1, GP.qL); });
       fringe(X, Y, i, j);
     }
-    if (t === 'r') { R(X, Y, 16, 16, GP.r); for (let k = 0; k < 8; k++) R(X + (hrand(i, j, k) * 16 | 0), Y + (hrand(j, i, k) * 16 | 0), 1, 1, '#82858c'); if (i === 17) { for (let k = 0; k < 16; k += 8) R(X + 15, Y + k + 1, 2, 4, '#f1e8c8'); R(X, Y, 1, 16, '#9a9da3'); } if (i === 18) R(X + 15, Y, 1, 16, '#9a9da3'); }
+    if (t === 'r') { R(X, Y, 16, 16, GP.r); for (let k = 0; k < 8; k++) R(X + (hrand(i, j, k) * 16 | 0), Y + (hrand(j, i, k) * 16 | 0), 1, 1, '#82858c'); const lane = BUSX.find(s => i >= s.x && i < s.x + s.w); if (lane && i === lane.x) { for (let k = 0; k < 16; k += 8) R(X + 15, Y + k + 1, 2, 4, '#f1e8c8'); R(X, Y, 1, 16, '#9a9da3'); } if (lane && i === lane.x + lane.w - 1) R(X + 15, Y, 1, 16, '#9a9da3'); }
     if (t === 's') { R(X, Y, 16, 16, GP.s); for (let k = 0; k < 6; k++) R(X + (hrand(i, j, k) * 15 | 0), Y + (hrand(j, i, k) * 15 | 0), 1, 1, GP.sD); if (hrand(i, j, 99) < .25) { R(X + 6, Y + 9, 2, 1, '#ffd6d0'); R(X + 6, Y + 8, 1, 1, '#ffffff'); } fringe(X, Y, i, j); }
     if (t === 'w' || t === 'd') {
       R(X, Y, 16, 16, j > 25 ? GP.wD : GP.w);
@@ -324,7 +297,7 @@ function paintMap(only) {
   for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) { const t = TER[j][i]; if ('ToTtF'.includes(t)) objs.push({ j, f: () => obj(t, i, j) }); }
   BLD.forEach(b => objs.push({ j: b.y + b.h - 1, f: () => house(b) }));
   DECOR.forEach(d => { if (!d.tier || dtier(CURMAP) >= d.tier) objs.push({ j: d.y, f: () => decor(d) }); });
-  if (MAPS[CURMAP].bus !== false) objs.push({ j: 4, f: bus });
+  stopsOf(CURMAP, 'bus').forEach(s => objs.push({ j: s.y + s.h - 1, f: () => bus(s) }));
   objs.sort((a, b) => a.j - b.j).forEach(o => o.f());
   function obj(t, i, j) {
     const X = i * 16, Y = j * 16;
@@ -379,14 +352,14 @@ function paintMap(only) {
     if (DECOR_PAINT[d.k]) DECOR_PAINT[d.k](x, R, d, X, Y);
     if (d.k === 'boat') { R(X - 2, Y + 6, 22, 7, '#2a6fb0'); R(X - 1, Y + 5, 20, 2, '#ffffff'); R(X + 1, Y + 13, 16, 1, '#1f5a92'); R(X - 2, Y + 8, 22, 1, '#e74c3c'); R(X + 7, Y - 6, 1, 12, '#7a5233'); R(X + 8, Y - 5, 6, 7, '#f6f1e6'); R(X + 8, Y - 5, 6, 1, '#ffffff'); }
   }
-  function bus() {
-    const bx = 17 * 16 + 2, by = 1 * 16 + 2;
+  function bus(s) {
+    const bx = s.x * 16 + 2, by = (s.y + 1) * 16 + 2, sx = (s.x - 1) * 16, sy = (s.y + 6) * 16;
     x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(bx + 3, by + 5, 30, 60);
     R(bx - 1, by - 1, 30, 62, '#3a3f4a'); R(bx, by, 28, 60, '#f7f4ec'); R(bx, by + 22, 28, 5, '#2f8fc2'); R(bx, by + 27, 28, 1, '#f2c230');
     R(bx + 3, by + 3, 22, 13, '#3a4a5c'); R(bx + 4, by + 4, 6, 3, '#6a8aa8'); R(bx + 3, by + 31, 22, 6, '#3a4a5c'); R(bx + 3, by + 40, 22, 6, '#3a4a5c'); R(bx + 4, by + 32, 4, 2, '#6a8aa8'); R(bx + 4, by + 41, 4, 2, '#6a8aa8');
     R(bx + 3, by + 53, 22, 4, '#3a4a5c'); R(bx + 2, by + 58, 5, 2, '#ffe27a'); R(bx + 21, by + 58, 5, 2, '#ffe27a');
     [[-3, 8], [28, 8], [-3, 46], [28, 46]].forEach(([a, b]) => R(bx + a, by + b, 3, 9, '#222'));
-    R(16 * 16 + 2, 6 * 16 + 2, 1, 12, '#8a8a8a'); R(16 * 16, 6 * 16 - 1, 7, 6, '#1f5aa6'); R(16 * 16 + 1, 6 * 16, 5, 4, '#2f8fc2'); R(16 * 16 + 3, 6 * 16 + 1, 1, 2, '#ffffff');
+    R(sx + 2, sy + 2, 1, 12, '#8a8a8a'); R(sx, sy - 1, 7, 6, '#1f5aa6'); R(sx + 1, sy, 5, 4, '#2f8fc2'); R(sx + 3, sy + 1, 1, 2, '#ffffff');
   }
   return c;
 }
@@ -578,7 +551,7 @@ function openNpc(n) {
   if (n.cat) { DLG = { kind: 'catjoin' }; dlgRender(); sfx('meow'); return; }
   if (n.desk) { if (!g.nhouse) { g.nhouse = 1; persistGame(); nextSetup(); return; } DLG = { kind: 'desk', n }; dlgRender(); sfx('door'); return; }
   if (needsMeet(n)) { openMeet(n); return; } // before you've met Ayşe: a hello and the way to her house (game18.js)
-  const ob = objective(); if (ob.travel && ob.npc === n.id) { DLG = { kind: 'ride', n, to: ob.to }; dlgRender(); say(RIDE[ob.to][0]); return; }
+  const ob = objective(); if (ob.travel && ob.npc === n.id) { const l = linkBetween(areaTop(), ob.to); if (l) { useLink(l, areaTop(), 'npc'); return; } }
   if (hooks.first('openNpc', n)) return; /* a scene that takes over this person (book.js moments, story_engine.js word steps) */
   const give = QUESTS.find(q => q.giver === n.id && questState(q) === 'give');
   const q = QUESTS.find(q => q.npc === n.id && ['open', 'gated'].includes(questState(q)));
@@ -646,7 +619,7 @@ function dlgMenu(D) {
     ${n.trainer ? `<button data-act="g-sub" data-v="practice"><b>Çalışalım</b><small>${wildWords().length ? `Kelimelerin seni özledi · ` : ''}train, stone trials, listen & repeat</small></button>` : ''}
     ${REST[n.id] && !(game().rest || {})[n.id] && energy() < EMAX ? `<button data-act="g-rest"><b>${esc(REST[n.id][0])}</b><small>${esc(REST[n.id][1])} · +${REST[n.id][2]} energy</small></button>` : ''}
     ${SAMPLE && !chatDone(n.id) ? `<button data-act="g-chat"><b>Sohbet et · Chat</b><small>Optional — ${esc(chatTopic(n.id).goal.replace(/^./, c => c.toLowerCase()))} · +${chatTopic(n.id).xp} XP</small></button>` : ''}
-    ${n.id === 'erol' && qDone('q8') && dolmusOk() ? `<button data-act="g-travel" data-v="liman"><b>Limanlı’ya gidelim!</b><small>Ride the dolmuş to Limanlı</small></button>` : ''}${n.id === 'erol2' ? `<button data-act="g-travel" data-v="village"><b>Köye dönelim.</b><small>Ride back to Çamlıköy</small></button>` : ''}${(n.id === 'necati' && qDone('l6')) || n.id === 'kenan' ? `<button data-act="g-imap"><b>${n.id === 'kenan' ? 'Haritaya bakalım' : 'İstanbul’a gidelim!'}</b><small>Choose a district</small></button>` : ''}${hooks.filter('npcMenu', [], n).join('')}
+    ${hooks.filter('npcMenu', [], n).join('')}
     </div>`;
 }
 function dlgQuest(D) {
@@ -912,7 +885,7 @@ function gameAct(a, t) {
     case 'g-nhint': openHint(); break;
     case 'g-sbk': openStorybook(); break;
     case 'g-mute': muteToggle(); break;
-    case 'g-hintgo': { const o = DLG && DLG.o; closeDlg(); if (o && o.npc) { const n2 = NPC[o.npc]; if (n2) walkToNpc(n2); } break; }
+    case 'g-hintgo': { const o = DLG && DLG.o; closeDlg(); if (o && o.npc && NPC[o.npc]) walkToNpc(NPC[o.npc]); break; }
     case 'g-sub': DLG.sub = t.dataset.v || ''; dlgRender(); break;
     case 'g-music': musicToggle(); dlgRender(); break;
     case 'g-rnext': DLG.rshown = 1; dlgRender(); break;
@@ -963,7 +936,7 @@ function gameAct(a, t) {
     case 'g-hands': closeDlg(); startHands(); break;
     case 'g-daily': go('today'); break;
     case 'g-bag': openBag(); break;
-    case 'g-quest': { const o = objective(); if (o.npc && !o.done) { const n = NPC[o.npc]; toast(`${n.name}: ${n.where}`); walkToNpc(n); } else if (o.done) openBag(); break; }
+    case 'g-quest': { const o = objective(); if (o.done) openBag(); else goObjective(o); break; }
     case 'g-chapter': DLG.kind = DLG.q && DLG.q.id === 'l6' ? 'chapter2' : 'chapter'; dlgRender(); break;
     case 'g-travel': travel(t.dataset.v); break;
     case 'g-imap': DLG = { kind: 'imap' }; dlgRender(); break;
@@ -977,7 +950,7 @@ function gameAct(a, t) {
     case 'g-rest': { const n2 = DLG.n; if (restEnergy(n2.id, REST[n2.id][2])) { toast(`${REST[n2.id][0]}… +${REST[n2.id][2]} energy`); sfx('heal'); } dlgRender(); break; }
     case 'g-talkp': closeDlg(); go('talk'); break;
     case 'g-settings': closeDlg(); go('me'); break;
-    case 'g-next': { closeDlg(); const o = objective(); if (o.npc && !o.done) { const n = NPC[o.npc]; toast(`${n.name}: ${n.where}`); walkToNpc(n); } break; }
+    case 'g-next': { closeDlg(); goObjective(objective()); break; }
     case 'g-adapt': adapt(+t.dataset.v); openBag(); break;
   }
 }

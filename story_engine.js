@@ -44,7 +44,7 @@ function tokScan(obj, seen) {
 }
 {
   const seen = new Set(), roots = [QUESTS, NPCS, ENC, ENCPOOL, PIECES, TRADE, VLINES, NPCX, TEACH, NUDGE, AMB, REST, IDIOMS, STORY, MYCHATS];
-  for (const name of ['BOSS2', 'DAILY', 'K3CARD', 'K3AMB', 'LIM_CARDS', 'LIM_AMB', 'LIM_NUDGE_OPEN', 'HOPTXT', 'CATSAY', 'CAT_LINES', 'RIDE', 'LNPCS', 'KNPCS', 'VNPCS', 'CAREER_Q4', 'DISTRICTS']) { try { const v = eval(name); if (v) roots.push(v); } catch (e) {} }
+  for (const name of ['BOSS2', 'DAILY', 'K3CARD', 'K3AMB', 'LIM_CARDS', 'LIM_AMB', 'LIM_NUDGE_OPEN', 'CATSAY', 'CAT_LINES', 'RIDE', 'LNPCS', 'KNPCS', 'VNPCS', 'CAREER_Q4', 'DISTRICTS']) { try { const v = eval(name); if (v) roots.push(v); } catch (e) {} }
   for (const r of roots) tokScan(r, seen);
 }
 let TOKKEY = null;

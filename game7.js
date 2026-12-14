@@ -1,34 +1,5 @@
 /* ================= a bigger Çamlıköy: the east side — Nermin’s old house, the olive grove, the farm ================= */
-(function growVillage() {
-  const V = MAPS.village, T = V.TER, S = V.SOLID, W0 = 22, W1 = 36;
-  for (let j = 0; j < 28; j++) for (let i = W0; i < W1; i++) { T[j][i] = hrand(i, j, 7) < .07 ? 'f' : 'g'; S[j][i] = false; }
-  const set = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) T[j][i] = c; };
-  set(W0, 0, W1 - W0, 1, 'T'); set(W1 - 1, 0, 1, 22, 'T');
-  [[23, 1], [24, 1], [30, 1], [34, 1], [34, 2], [22, 3], [22, 17], [34, 10], [34, 19], [22, 20]].forEach(([x, y]) => T[y][x] = 'T');
-  // open the old east wall at the lane, the square and the beach
-  [[21, 6], [21, 7], [21, 8], [21, 13], [21, 16], [21, 21], [20, 7], [19, 7]].forEach(([x, y]) => T[y][x] = 'g');
-  set(19, 7, 11, 1, 'p'); set(27, 5, 1, 2, 'p'); set(29, 8, 1, 9, 'p'); set(21, 13, 8, 1, 'p');
-  // olive grove with tall grass
-  for (let j = 9; j <= 15; j += 2) for (let i = 23; i <= 33; i += 3) if (!(i === 29)) T[j][i + (j % 4 ? 1 : 0)] = 'o';
-  set(24, 10, 3, 1, 'h'); set(31, 9, 2, 2, 'h'); set(23, 14, 3, 2, 'h'); set(31, 15, 2, 1, 'h');
-  set(31, 12, 3, 2, 'w');
-  // farm garden
-  set(23, 17, 5, 4, 'v'); set(28, 17, 1, 4, 'p');
-  set(W0, 22, W1 - W0, 2, 's'); set(W0, 24, W1 - W0, 4, 'w');
-  for (let j = 0; j < 28; j++) for (let i = 19; i < W1; i++) S[j][i] = 'Towt F'.includes(T[j][i]) && T[j][i] !== ' ';
-  const B = [
-    { x: 25, y: 3, w: 4, h: 3, roof: '#8a7a6a', wall: '#d9cfbf', door: 27, old: 1 },
-    { x: 30, y: 17, w: 4, h: 3, roof: '#c84b31', wall: '#f4ead6', door: 31, chimney: 1 },
-  ];
-  V.BLD.push(...B);
-  // the original buildings and decor in the opened strip
-  V.BLD.forEach(b => { for (let j = b.y; j < b.y + b.h; j++) for (let i = b.x; i < b.x + b.w; i++) S[j][i] = true; });
-  V.DECOR.push({ k: 'hive', x: 32, y: 4 }, { k: 'hive', x: 33, y: 4 }, { k: 'hive', x: 33, y: 6 }, { k: 'hen', x: 25, y: 21 }, { k: 'hen', x: 27, y: 21 }, { k: 'fence2', x: 23, y: 16 }, { k: 'bench', x: 26, y: 8 });
-  V.DECOR.forEach(d => { if (!['boat', 'ferry', 'bunting', 'hen', 'fence2'].includes(d.k) && d.x >= 19) S[d.y][d.x] = true; });
-  for (let j = 1; j <= 4; j++) { S[j][17] = true; S[j][18] = true; }
-  SPOTS.filter(s => s.m === 'village' && s.k !== 'glow').forEach(s => { S[s.y][s.x] = true; });
-  V.w = W1; V.h = 28;
-})();
+/* the east side's terrain, houses and decor are in world/areas/village.js; Nermin's door is a link (world/links.js) */
 const VNPCS = [
   { id: 'fadime', x: 31, y: 20, name: 'Fadime Nine', sub: 'farmer · knew Nermin', where: 'at the farm in the southeast', look: { scarf: '#c0392b', shirt: '#6b8e23', apron: '#f4f1ea', pants: '#4a4a55', skin: '#e2a87f' }, role: 'an elderly farmer (Fadime Nine) who grew up with Nermin; generous, always feeding people, fond of proverbs' },
   { id: 'yusuf', x: 31, y: 5, name: 'Yusuf', sub: 'arıcı · beekeeper', where: 'by the beehives on the hill, east of the lane', look: { hat: '#f1e6c8', hair: '#3a2a1e', shirt: '#e9d8a6', pants: '#6b5a3a', skin: '#d99c74' }, role: 'a shy young beekeeper (arıcı) who sells thyme honey and knows every flower on the hill' },
@@ -69,10 +40,6 @@ STORY.push({ id: 'nhouse', n: 'ayse', when: () => !!game().nhouse && CURMAP === 
   ['nar', '<span class="trl" style="font-size:20px">“Kelimeler insanı insana bağlar.”</span><br><span class="mute">Words bind people to one another.</span>'],
   ['nar', 'One word on the page glows: <b>hasret</b> — longing for someone or somewhere you love. It slips into your pouch.'] ],
   after: () => { catchWord('hasret', 'story'); hud(); } });
-function atDoorstep(x, y) {
-  const g = game(); if (CURMAP !== 'village' || x !== 27 || y !== 6 || g.nhouse) return false;
-  g.nhouse = 1; persistGame(); setTimeout(nextSetup, 200); return true;
-}
 DECOR_PAINT.hive = DECOR_PAINT.hen = DECOR_PAINT.fence2 = decor4;
 function decor4(x, R, d, X, Y) {
   if (d.k === 'hive') { x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(X + 2, Y + 13, 12, 3); R(X + 3, Y + 3, 10, 10, '#e9c46a'); R(X + 3, Y + 6, 10, 1, '#b8862f'); R(X + 3, Y + 9, 10, 1, '#b8862f'); R(X + 2, Y + 1, 12, 3, '#8a5a36'); R(X + 7, Y + 10, 2, 2, '#3b2a20'); R(X + 3, Y + 12, 10, 1, '#8a5a36'); }

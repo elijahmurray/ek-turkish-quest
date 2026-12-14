@@ -113,17 +113,11 @@ function dlgDesk(D) {
 }
 
 /* buildings: every door does something — even if it’s just “locked” */
-const DOORS = {
-  'village:2,3': ['Ayşe Teyze’nin evi', 'Your room is upstairs.', 'nap'],
-  'village:9,3': ['Muhtarlık', 'Kapalı. Muhtar Bey dışarıda. · Closed — the muhtar is outside.'],
-  'village:2,10': ['Çay bahçesi', 'Hasan Amca serves tea out front.'],
-  'village:15,10': ['Fırın', 'It smells amazing in there. Mehmet Usta sells at the door.'],
-  'village:30,17': ['Fadime Nine’nin evi', 'The door is open a crack. Something is simmering on the stove.'],
-};
+/* what each door says is the area's `doors` (world/areas/*.js); a door that leads somewhere is a link (world/links.js) */
 const LOCKED = [['Kapı kilitli.', 'The door is locked.'], ['Kimse yok mu?', 'Nobody home?'], ['İçeride biri horluyor…', 'Someone’s snoring inside…']];
 function openDoor(b) {
-  if (b.old && CURMAP === 'village') return enterNermin();
-  const d = DOORS[`${CURMAP}:${b.x},${b.y}`], l = LOCKED[(b.x + b.y) % LOCKED.length];
+  const go = doorLinkFor(CURMAP, b); if (go) { useLink(go, CURMAP, 'door'); return; }
+  const d = (MAPS[CURMAP].doors || {})[`${b.x},${b.y}`], l = LOCKED[(b.x + b.y) % LOCKED.length];
   DLG = { kind: 'door', d: d || [l[0], l[1]], nap: d && d[2] === 'nap' }; dlgRender(); sfx('door');
 }
 function dlgDoor(D) {

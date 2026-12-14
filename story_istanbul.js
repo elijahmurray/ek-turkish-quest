@@ -14,8 +14,7 @@
       the chapter itself. Please also (a) show the objective text K3CARD.endObj instead of game.js:161's
       "calm more of its words, or try another district" once seen.k_sofra is set, and (b) optionally follow the cut
       with a chapter card like 'chapter2' using K3CARD.end (lead/h2/p/note), button "Tamam ▶" closes.
-   4. HOPTXT back from Kadıköy: hopText() (game5.js:204) hard-codes 'Take the ferry back — Kenan is at the pier'.
-      Please read HOPTXT.back (set below) instead.
+   4. (done) The ferry's objective lines both ways are the ferry link's `hint` (world/links.js), set below.
    5. AMBIENT POOLS. AMB keeps its one-pair shape (current engine). K3AMB[id] = [{ tr, en, after?, time? }] holds 3–4
       rotating lines per NPC, some gated on progress (after: quest id) or time of day ('morning' | 'evening').
       Pick by day hash like ENCPOOL; fall back to AMB[id].
@@ -470,4 +469,4 @@ Object.assign(RIDE, {
   kadikoy: ['İstanbul’a mı, evlat? Bin bakalım, kalkıyoruz.', 'To Istanbul, kid? On you get, we’re casting off.', 'İstanbul’a gidelim!'],
   liman2: ['Limanlı’ya mı? Buyurun, vapur birazdan kalkıyor.', 'To Limanlı? Go ahead, the ferry leaves shortly.', 'Limanlı’ya dönelim.'],
 });
-Object.assign(HOPTXT, { kadikoy: 'Take the ferry to Istanbul. Kaptan Necati is at the pier.', back: 'Take the ferry back. Kenan is at the pier.' });
+Object.assign(linkById('ferry').hint, { liman: 'Take the ferry to Istanbul. Kaptan Necati is at the pier.', kadikoy: 'Take the ferry back. Kenan is at the pier.' });

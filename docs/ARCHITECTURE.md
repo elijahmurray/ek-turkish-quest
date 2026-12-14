@@ -19,23 +19,26 @@ This explains how the game is put together, so you can find things and change th
 | `core.js` | `EK` engine: Turkish morphology (`findRoot`, `build`, vowel harmony, consonant softening), curriculum units (`UNITS`, `UPOOL`, `RULE`), drill bank, `loose()` text normalizing. Tested by `test.js`. |
 | `hooks.js` | **First file of the game block.** The extension points: `hooks` (`on`/`emit`/`first`/`filter`/`list`), `dialog(kind, render, {sbk})`, `action(name, fn)` / `actionPrefix(prefix, fn)`, `DECOR_PAINT`. See §10. |
 | `app.js` | State `S` and persistence (localStorage `ek.v1` + cloud `db`), SRS (`record`, `grade`, `dueCards`, `addCustom`), XP and streak, routing (`go`, `VIEW`), the legacy app views (Today, Drill session, Hands-free, Talk, Rules, Me/settings), Claude plumbing (`askJSON`, `stream`, `persona`), dictation, and the global click/keydown handlers. `/*__GAME__*/` marks where the game code is inlined. |
-| `game.js` | World engine: village map, NPC list, `QUESTS`, `objective()`, markers, pixel art (`sprite`, `drawPerson`, `paintStatic`, houses), the loop (`loop`, `step`, `draw`), walking (`pathTo`, `tapWorld`), dialogs (`openNpc`, `dlgRender`, `closeDlg`), conversation turns (`npcTurn`, `questWin`), the bag, import, and `gameAct` (the switch for every `data-act="g-…"`). |
+| `world.js` | **The world registry** (right after `game.js`): `MAPS`, `CURMAP`, `defineArea`, `useMap`, `areaTop`, the link graph (`link`, `LINKS`, `useLink`, `openThing`, `atDoorstep`, the `tile:exit` / `keyBlocked` / `npcMenu` handlers), `routeTo` / `routeHint` / `goObjective`, arriving (`goArea`, `travel`, `enterMap`), fast travel (`visitedAreas`, `fastTargets`, the `fast` dialog), `worldCheck()`. See §4. |
+| `world/areas/*.js` | One file per area (`village`, `liman`, `kadikoy`, `nhouse`, `road`): `defineArea({ grid, buildings, decor, npcs, stops, doors, … })`. `liman`/`kadikoy`/`road` also hold their people (`LNPCS`, `KNPCS`, `RNPCS`). |
+| `world/links.js` | The whole link graph in one place: the dolmuş, the ferry, Nermin's door, the coast road's two edges. |
+| `game.js` | World engine: the village's people (`NPCS`, `NPC`), `QUESTS`, `objective()`, markers, pixel art (`sprite`, `drawPerson`, `paintStatic`, houses), the loop (`loop`, `step`, `draw`), walking (`pathTo`, `tapWorld`), dialogs (`openNpc`, `dlgRender`, `closeDlg`), conversation turns (`npcTurn`, `questWin`), the bag, import, and `gameAct` (the switch for every `data-act="g-…"`). |
 | `game2.js` | Careers, the word list (`WORDS`/`WDX`) and word "evolution" chains, Ek stones (grammar runes), the cat Tarçın, the original boss data (`BOSS`), the dialog kinds `career`, `cat`, `catch`, `bossintro`, `rune`, `start`, `place` (registered with `dialog()`), Kese sheet, `nextSetup` (what dialog should show next). |
-| `game3.js` | Map registry `MAPS`, Limanlı (chapter 2) map/NPCs/quests, `useMap`, `travel`, ride/ferry, look-tags (`objAt`, `showLook`), conversation header `dhead`, `exchange`, word diffs (`wdiff`), relationships/hearts (`bumpRel`), adaptive difficulty (`skill`, `tier`, `adapt`). |
+| `game3.js` | Limanlı (chapter 2) quests, its chapter card (`travel:arrive`), the ride dialog, look-tags (`objAt`, `showLook`), conversation header `dhead`, `exchange`, word diffs (`wdiff`), relationships/hearts (`bumpRel`), adaptive difficulty (`skill`, `tier`, `adapt`). |
 | `game4.js` | Story beats (`STORY`, cutscenes), energy, pouch and word moods (wild/calm/tame/loyal/restless), spots and tall grass, **wild-word catching** (type the Turkish), the pause menu, daily chat topics. |
-| `game5.js` | Istanbul: district picker, Kadıköy map, its quests and levels. |
+| `game5.js` | Istanbul: district picker (`DISTRICTS`, `pickerBack`), Kadıköy's quests and levels. |
 | `game6.js` | Onboarding: Nermin's letter, the nazar, arrival, import, first-time tips (`TIPS`, `tip()`). |
-| `game7.js` | The village's east side: Nermin's old house, olive grove, farm (Fadime), beekeeper (Yusuf), side quests and words. |
+| `game7.js` | The village's east side (its terrain is in `world/areas/village.js`): Fadime and Yusuf, side quests and words, Nermin's old-house story. |
 | `game8.js` | Keyboard: held-key walking, Space/Enter interact, spatial focus navigation in dialogs (`navKey`, `navGo`, `autoFocus`). |
 | `game9.js` | Conversation grades (thumbs), the goodbye card, `byeChat`. |
 | `game10.js` | Learn-from-the-town (`TEACH`, `teachNext`, lesson cards), nudges, notes, idle detection, the shy cat, typed quick reactions, `T` key. |
 | `game12.js` | Chiptune audio: `chip(kind)` sound effects (`sfx` routes here) and the music sequencer (`SONGS`, sections and form). |
-| `game13.js` | **In-world training** (card types: type, pick, hear, say, fix), Nermin's desk dialog, doors (`DOORS`, `openDoor`), gender pick, the nazar hint button, NPC wandering, extra sounds and footsteps. |
+| `game13.js` | **In-world training** (card types: type, pick, hear, say, fix), Nermin's desk dialog, doors (`openDoor`: a door link, or the area's `doors` text), gender pick, the nazar hint button, NPC wandering, extra sounds and footsteps. |
 | `game14.js` | Pixel icons (`pxIcon`, `pxIcon2`: thumbs, hearts, tea glass, book, flame), your line in a chat (`myBadge`), the mute button. |
-| `game15.js` | Interior map for Nermin's house (`MAPS.nhouse`, custom painter), `enterMap`, `mapExit`. |
+| `game15.js` | Nermin's room: its painter (`paintNermin`), look tags, `mapExit` (the `tile:exit` hook). |
 | `game16.js` | Storybook QA tool. |
 | `story_road.js` | Content for the coast road between Çamlıköy and Limanlı: its five people (`RNPCS`), side quests `rq1`–`rq3`, pieces, pages (`rq1`, hidden `rsec`), lines, `ROAD_TXT`, and the `road1` / `rwalk` / `rsec` story beats. Loaded after `story_pages.js`, before `story_engine.js`. |
-| `road.js` | The coast road's engine (loaded after `book.js`): `MAPS.road` (48×28, tile `K` = cliff), walking between maps at the edges (`RX`, `roadGo`), `dolmusOk()` (the dolmuş is fast travel once you've walked into Limanlı), the walk objective + exit arrow + nazar “Beni götür”, road lesson pieces, goats, the hill secret, look tags, `SONGS.road`, storybook states. |
+| `road.js` | The coast road's engine (loaded after `book.js`; its map is `world/areas/road.js`, tile `K` = cliff; its edges are links): `dolmusOk()` (the dolmuş opens once you've walked into Limanlı), `g.walked` on arrival, the exit arrow, road lesson pieces, goats, the hill secret, look tags, `SONGS.road`, storybook states. |
 | `game18.js` | The opening: title screen; **Ayşe's first talk is the onboarding** (`helloInit`/`helloTurn`/`helloPick`: she asks "Adın ne? Nerelisin?", the name and home are read from the answer by `parseWho` and the AI judge, then kızım/oğlum/just-my-name and the level as reply chips; `helloFill` is the "Benim adım ___." fill-in for beginners); villagers met before her point the way (`needsMeet`/`openMeet`); the first visit runs as one scene (`flowAfterQ1` → pouch cut → `cutThen` → q2 give); starter words (`STARTER`), the first-words objective and the word-level bakery (`breadInit`/`breadTurn`); voices; the learn moment; Sözlerim. |
 | `game17.js` | Battle mode for boss interviews (`renderBattle`, `bossStart2`, `BOSS2`, modes, battle music) and old-save migration. |
 | `gloss.js` | Tap any Turkish word: local dictionary (`FW` + engine roots + game words), background prefetch of meanings with the quick model (`preScan`/`preRun`), the popup. |
@@ -83,7 +86,20 @@ This explains how the game is put together, so you can find things and change th
 
 ## 4. The world
 
-- **Maps** live in `MAPS` (`village`, `road`, `liman`, `kadikoy`, `nhouse`). The village lane's east end (35,7) and Limanlı's west lane (0,7) open onto the coast road (`road.js`); walking off an edge swaps maps with a fade. Each map has `TER` (tile codes), `SOLID`, `BLD` (buildings), `NPCS`, `DECOR` and `spawn`, plus optional `w`/`h`, `bus:false`, `parent` (interiors count as their parent for quests), `bg` and `paint` (custom painter). `useMap(id)` swaps the globals `TER/BLD/SOLID/NPCS/DECOR/MW/MH/CURMAP`.
+- **Areas** (`world.js`, `world/areas/<id>.js`): `MAPS` holds `village`, `liman`, `kadikoy`, `nhouse`, `road`. Each is written by `defineArea({ id, name, desc, grid, legend?, buildings, decor, npcs, spawn, stops, doors, obj?, parent?, bg?, paint?, song, sub?, others?, picker?, seen?, resources, solid: { extra, walk } })`:
+  - `grid` is the final terrain, one string per row (`tools/map_dump.py` prints it; tall grass `h` included). `legend` maps a grid letter to a tile code.
+  - `SOLID` = `areaRuleSolid` (tiles `TowtFKXW`, buildings, bus stops minus their top row, decor except walk-through kinds, room objects) + `solid.extra` − `solid.walk`. Wild-word spots make their own cell solid when they're placed.
+  - `stops`: `{ kind: 'bus', x, y, w, h }` (drawn, looked at, solid and lane-marked from this) or `{ kind: 'ferry', decor: 'ferry' }`. `doors: { 'x,y': [title, text, 'nap'?] }` is what a building's door says (keyed by its top-left). `seen(g)` seeds `g.visited` for old saves.
+  - The map object keeps the old shape: `TER`, `SOLID`, `BLD`, `NPCS`, `DECOR`, `OBJ`, `spawn`, `w`, `h`, `bus`, `parent` (interiors count as their parent: `areaTop()`), `bg`, `paint`. `useMap(id)` swaps the globals `TER/BLD/SOLID/NPCS/DECOR/MW/MH/CURMAP`.
+- **Links** (`world/links.js`): one graph. `link({ id, kind: 'ride' | 'ferry' | 'door' | 'walk', from, to, npc, stop, picker, lines, menu, at, spawn, hint, blocked(from), note(key), first(from, how), by, fast, cost, pri })`.
+  - **ride / ferry**: the `npc` on each side takes you; tapping the `stop` uses the link (`openThing`), or the `picker` (the İstanbul districts) for the ferry; a closed side shows `{ kind: 'blocked', what: reason }` (`BLOCK[reason]`). The people offer it in their menu (`npcMenu`, `menu[side]`). The ride card's lines are `RIDE[lines[to]]`.
+  - **walk**: `at[side]` is a list of edge tiles. Stepping on one (`mapExit` → the `tile:exit` hook), or holding a key against the edge there (`keyBlocked`), walks you over with a fade to `spawn[other side]`. A closed side (`blocked` → `note(reason)`) shows a note and steps you back.
+  - **door**: `at[side]` is a doorstep `[x, y]` under a building (opening that door uses the link; stepping on the doorstep runs `first` only) or a tile code inside (`'D'`: stepping on it leaves).
+  - Today: the dolmuş (village ↔ Limanlı, closed until q8, then `'walk'` until you've walked the road: `dolmusOk()`), the ferry (Limanlı ↔ Kadıköy after l6), Nermin's door, `road-w` (village 35,7 ↔ road west end, after q1), `road-e` (road east end ↔ Limanlı 0,7, after q8).
+- **Routes:** `routeTo(from, to)` searches the open links (fewest hops, then `cost`, then `pri`); `routeHint(from, to)` is the first step for `objective()` when the next quest is in another area: `{ npc, travel, to }` for a ride or ferry, `{ exit: [x, y], walk, travel, to }` for a walk or a door. The pill, `g-next` and "Beni götür" go there (`goObjective`); an arrow marks the exit tile (`road.js`).
+- **Arriving:** `goArea(to, { how, pos, face })` (`travel(id)` = a ride to the spawn, `enterMap(id, pos, face)` = a door). It marks `g.visited`, then emits `travel:arrive (area, how, from)`; if no handler opened a card, a ride or a walk toasts the name and runs `nextSetup`.
+- **Fast travel:** `fastTargets()` = places you've visited that a route of open `fast` links reaches, with both ends of every link visited. The bag's Harita pocket shows "Yolculuk · Travel" → the `fast` dialog → `travel(id)`.
+- **`worldCheck()`** (`tests/registry_check.py`): grids are rectangles; spawns, link spawns and edge tiles are walkable; every person, spot and door can be reached from the spawn; edges are on the map edge; doors sit under a building; stops have what they need; every area is reachable from the start when every link is open; every quest's map is an area.
 - **Tile codes:** `T` tree, `o` olive, `w` water, `g` grass, `f` flowers, `h` tall grass, `p` path, `r` road, `q` stone, `s` sand, `d` dock, `G` football field, `v` vegetable garden, `t` tea table, `F` fountain. In interiors: `k` floor, `W` wall, `X` frame, `D` door.
 - **Loop:** `loop → step(dt)` (walking, keys, camera) `→ npcWander → pillTick` (idle hint, cat placement) `→ draw()`. `paintStatic()` pre-renders the map, and dynamic things (people, spots, grass sway, water) draw each frame.
 - **Interaction:**
@@ -173,9 +189,9 @@ Only when the Node server has `DATABASE_URL`; without it the server keeps its in
 | `npcTurn:after` | emit (D, result) | end of `npcTurn` | `story:beg` (keeps a beginner's word chips) |
 | `npcPrompt` | filter ({role, memory}, n, q) | the prompt in `npcAsk`: `role` after "Stay in character.", `memory` after the level line (starts with `relPrompt`) | `story:npcx` (role), `book:canon` (memory) |
 | `questWin:before` / `questWon` | emit (D, ctx) / (D, win, ctx) | start / end of `questWin` | `book:page` (both: the quest's page), `opening:q1slim` |
-| `objective` | filter (o) | end of `objective()` (the old body is `objectiveBase`) | `opening:firstwords` (−10), `book:objective`, `road:walk` |
+| `objective` | filter (o) | end of `objective()` (the old body is `objectiveBase`, which routes with `routeHint`) | `opening:firstwords` (−10), `book:objective` |
 | `npcMarker` | first (id, ob) | `npcMarker`, before the ★ daily check | — |
-| `npcMenu` | filter (buttons[], n) | end of the person menu (`dlgMenu`) | — |
+| `npcMenu` | filter (buttons[], n) | end of the person menu (`dlgMenu`) | `world:links` (−100: the ride / ferry buttons) |
 | `gateCard` | first (D) | the `gate` dialog | `book:vouch` (−10), `loop:fgate` |
 | `hud:before` / `hud:after` | emit | around `hudDraw` in `hud()` | `book:pages` (−20), `story:fill` (−10) / `book:endpill` |
 | `day` | emit (dkey) | `hud()`, the first time it sees a new local day in a session | — |
@@ -183,15 +199,15 @@ Only when the Node server has `DATABASE_URL`; without it the server keeps its in
 | `dlg:before` / `dlg:after` | emit | around `dlgDraw` in `dlgRender()` | `settings:bigtext` (−20), `bag:focus` (−10) / `bag:fit` |
 | `bagTiles` | filter (pockets[]) | `bagPockets()` (`bag.js`) | — |
 | `morningRows` | filter (rows[]) | `morningRows` (`loop.js`), before the cut to 3 | — |
-| `tile:exit` | first (x, y) | top of `mapExit` (`game15.js`) | `road:edges` |
+| `tile:exit` | first (x, y) | `mapExit` (`game15.js`), after each step | `world:links` (edge and door tiles) |
 | `tile` | first (x, y) | top of `onTile` (`game4.js`) | `road:page` |
-| `keyBlocked` | emit (p) | `keyStep` (`game8.js`) when the step is blocked | `road:edges` (walk off the edge) |
-| `thing` | first (k) | top of `openThing` (`game3.js`) | `road:walk` (Erol: walk the road) |
+| `keyBlocked` | emit (p) | `keyStep` (`game8.js`) when the step is blocked | `world:edges` (walk off the edge at an exit) |
+| `thing` | first (k) | top of `openThing` (`world.js`), before the stop's link | — |
 | `teach` | first (n) | top of `teachNext` (`story_engine.js`) | `road:pieces` |
 | `look` | first (x, y) | top of `objAt` (`game3.js`) | `road:look` |
 | `paint` | emit (ctx, map) | `paintStatic` (not for the `'trees'` layer) | `road:paint` |
 | `drawSpots` | filter (items[], x, cx, cy) | end of `drawSpots` (`game4.js`) | `road:goats` |
-| `travel:arrive` | emit (area, how) | `travel` (`'ride'`), `enterMap` (`'door'`), `roadArrived` (`'walk'`) | — |
+| `travel:arrive` | emit (area, how, from) | `goArea` (`world.js`): `'ride'`, `'door'`, `'walk'` | `road:walked` (−10), `liman:arrive` (the chapter 2 card) |
 
-Folded instead of hooked (one override each): `teachNext` (the `story_engine.js` version is the only one; the old one is `teachLegacy` in `game10.js`), `dlgTeach` (only the `story_engine.js` one; an area's `others` text, e.g. `MAPS.road.others`), `dlgHint` (knows walk objectives with an `exit`), `nextHop` (knows the road), `bookHtml` (only the `book.js` one); `gossip` is gone (`bookPrompt` says who heard what).
+Folded instead of hooked (one override each): `teachNext` (the `story_engine.js` version is the only one; the old one is `teachLegacy` in `game10.js`), `dlgTeach` (only the `story_engine.js` one; an area's `others` text, e.g. `MAPS.road.others`), `dlgHint` (knows walk objectives with an `exit`), `bookHtml` (only the `book.js` one); `gossip` is gone (`bookPrompt` says who heard what).
 

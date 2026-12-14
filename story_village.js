@@ -791,11 +791,11 @@
      11. Doors, the cat, tips
      ===================================================================== */
   /* the west building with the chimney is the bakery; the east one is the bakkal; tea is served in the square (P7) */
-  Object.assign(DOORS, {
-    'village:2,3': ['Ayşe Teyze’nin evi', 'Your room is upstairs. The whole house smells of börek.', 'nap'],
-    'village:9,3': ['Muhtarlık', 'Kapalı. Muhtar Bey dışarıda. · Closed — the muhtar is outside.'],
-    'village:2,10': ['Fırın', 'It smells amazing in there. Mehmet Usta sells at the door.'],
-    'village:15,10': ['Bakkal', 'Hüseyin has a bit of everything on the shelves.'],
+  Object.assign(MAPS.village.doors, {
+    '2,3': ['Ayşe Teyze’nin evi', 'Your room is upstairs. The whole house smells of börek.', 'nap'],
+    '9,3': ['Muhtarlık', 'Kapalı. Muhtar Bey dışarıda. · Closed — the muhtar is outside.'],
+    '2,10': ['Fırın', 'It smells amazing in there. Mehmet Usta sells at the door.'],
+    '15,10': ['Bakkal', 'Hüseyin has a bit of everything on the shelves.'],
   });
   /* Tarçın: dry, vain, a little sarcastic, and she only promises what the game delivers (P10) */
   CAT_LINES.splice(0, CAT_LINES.length,

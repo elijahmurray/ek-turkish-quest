@@ -19,7 +19,7 @@ HOOKS = {
     'npcPrompt': ['story:npcx', 'book:canon'],
     'questWin:before': ['book:page'],
     'questWon': ['opening:q1slim', 'book:page'],
-    'objective': ['opening:firstwords', 'book:objective', 'road:walk'],
+    'objective': ['opening:firstwords', 'book:objective'],
     'nextSetup': ['book:ending', 'loop:morning'],
     'gateCard': ['book:vouch', 'loop:fgate'],
     'openNpc': ['book:moment', 'story:beg'],
@@ -29,24 +29,25 @@ HOOKS = {
     'identity': ['story:fill'],
     'dlg:before': ['settings:bigtext', 'bag:focus'],
     'dlg:after': ['bag:fit'],
-    'tile:exit': ['road:edges'],
-    'keyBlocked': ['road:edges'],
+    'tile:exit': ['world:links'],
+    'keyBlocked': ['world:edges'],
     'tile': ['road:page'],
-    'thing': ['road:walk'],
     'teach': ['road:pieces'],
     'look': ['road:look'],
     'paint': ['road:paint'],
     'drawSpots': ['road:goats'],
+    'npcMenu': ['world:links'],
+    'travel:arrive': ['road:walked', 'liman:arrive'],
 }
 # hook points with no handler yet (call sites for later stages): they must still be reached
-EMPTY = ['npcMarker', 'npcMenu', 'bagTiles', 'morningRows', 'day', 'travel:arrive']
+EMPTY = ['npcMarker', 'bagTiles', 'morningRows', 'day', 'thing']
 KINDS = ['intro', 'give', 'gate', 'react', 'enc', 'menu', 'quest', 'chat', 'reward', 'idiom', 'chapter', 'cut', 'wild', 'note',
          'pmenu', 'imap', 'import', 'career', 'cat', 'catch', 'bossintro', 'boss', 'rune', 'start', 'place', 'ride', 'arrive',
          'chapter2', 'blocked', 'bye', 'catjoin', 'train', 'desk', 'door', 'who', 'name', 'nhint', 'phr', 'morning', 'fb', 'teach',
-         'book', 'moment', 'letter2', 'epi', 'bag', 'savenudge']
+         'book', 'moment', 'letter2', 'epi', 'bag', 'savenudge', 'fast']
 ACTIONS = ['g-morn', 'g-offtrain', 'g-offideas', 'g-book', 'g-grammar', 'g-bkpage', 'g-bkflip', 'g-bkch', 'g-bkback', 'g-bkread',
            'g-bkend', 'g-l2', 'g-epi', 'g-epiend', 'g-mtile', 'g-mundo', 'g-msend', 'g-mtiles', 'g-mnext', 'g-hintexit', 'g-pmenu',
-           'g-sozdex', 'g-phr', 'g-nazar', 'g-music', 'g-settings', 'g-svn-code', 'g-close']
+           'g-sozdex', 'g-phr', 'g-nazar', 'g-music', 'g-settings', 'g-svn-code', 'g-close', 'g-fast']
 PREFIXES = ['g-tr', 'g-bag-', 'g-set-', 'g-sv-']
 
 SPY = r"""(() => {

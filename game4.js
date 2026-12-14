@@ -66,8 +66,8 @@ const GRASS = {
   liman: [[3, 1, 4, 2], [1, 2, 2, 1], [9, 1, 4, 1], [1, 8, 6, 1], [11, 8, 2, 1], [19, 7, 2, 2]],
 };
 const GPOOL = { village: ['deniz', 'bayrak', 'ışık'], liman: ['martı', 'dalga', 'liman'] };
+/* the tall grass (GRASS) is already `h` in the area grids (world/areas/*.js); the spots make their cell solid */
 (function placeSpots() {
-  for (const [id, rects] of Object.entries(GRASS)) { const T = MAPS[id].TER; for (const [x, y, w, h] of rects) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if ('gf'.includes(T[j][i])) T[j][i] = 'h'; }
   for (const s of SPOTS) if (s.k !== 'glow') MAPS[s.m].SOLID[s.y][s.x] = true;
 })();
 const fledToday = tr => (game().fled || {})[tr] === dkey();

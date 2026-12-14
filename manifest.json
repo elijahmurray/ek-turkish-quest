@@ -5,6 +5,13 @@
   "game": [
     "hooks.js",
     "game.js",
+    "world.js",
+    "world/areas/village.js",
+    "world/areas/liman.js",
+    "world/areas/kadikoy.js",
+    "world/areas/nhouse.js",
+    "world/areas/road.js",
+    "world/links.js",
     "game2.js",
     "game3.js",
     "game4.js",

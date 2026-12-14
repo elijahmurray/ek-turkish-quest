@@ -231,6 +231,18 @@ const ACTIONS = {}, ACTPFX = []; const action = (n, fn) => { ACTIONS[n] = fn; };
 
 ### S2: world registry (areas, links, travel graph) (3 days)
 
+> **Done.** As built (`world.js`, `world/areas/*.js`, `world/links.js`; `docs/ARCHITECTURE.md` §4 and §10). The golden snapshot was byte-for-byte the same after the move. Deviations from the plan below:
+> - `route()` is **`routeTo()`**: `app.js` already has `route()` (the hash router). `routeHint(from, to)` gives the objective's travel step.
+> - Area files load right after `world.js`, which comes right after `game.js`. The people tables `LNPCS`, `KNPCS`, `RNPCS` moved into their area files; each `NPC[id] = …` registration stays where it was (`game3.js`, `game5.js`, `story_road.js`), so `NPC`'s key order is unchanged. The village keeps `game.js`'s `NPCS` table.
+> - `SOLID` = `areaRuleSolid` (tiles `TowtFKXW`, buildings, bus stops minus their top row, decor except `boat ferry bunting hen fence2` or with a `tier`, room objects) + `solid.extra`/`solid.walk`. Wild-word spots still mark their own cell where they are placed (`game4.js`, `game5.js`, `game7.js`, `game18.js`, `story_village.js`, `road.js`): that is S5b's resource table.
+> - `DOORS` became the area's `doors: { 'x,y': … }`, not `buildings[i].door` (that field is the door's column, and `BLD` is in the golden snapshot). `story_village.js` now writes `MAPS.village.doors`.
+> - Links have `blocked(from)` (a reason key, or null) instead of `open()`; a link is open from a side when it isn't blocked. Walk links' notes are `note(key)`; the dolmuş's "walk the road first" is its `'walk'` reason (`dolmusOk()` stays in `road.js`). Doors have `first(from, how)` for Nermin's house the first time.
+> - The district picker keeps `DISTRICTS`; no `stub` areas were added (they would be new maps in the snapshot). `stub` is supported by `defineArea`, `routeTo` and `worldCheck`. The picker's "Back to …" comes from the ferry link (`pickerBack`).
+> - Arrivals: `goArea(to, { how: 'ride' | 'door' | 'walk' })`; `travel` and `enterMap` call it. The Limanlı chapter card is a `travel:arrive` handler (`liman:arrive`, `game3.js`), `g.walked` is `road:walked` (`road.js`); the toast and `nextSetup` follow only if no handler opened a card.
+> - Fast travel: `g.visited` (seeded for old saves from each area's `seen(g)`), `fastTargets()`, a "Yolculuk · Travel" row in the bag's Harita pocket → the `fast` dialog. Every link but Nermin's door is `fast`.
+> - Small fixes on the way: the ferry's objective line back from Kadıköy is now `story_istanbul.js`'s ("Take the ferry back. Kenan is at the pier.", request 4 there); the ride says the line it shows (it said `RIDE.liman` from Kadıköy); Erol in Limanlı says his line too; the objective pill and "Beni götür" walk you to an exit tile when the next step is a walk.
+> - Tests: `tests/shoot49.py` (routes, stops, edges, the door, the picker, fast travel, seeding), `worldCheck` in `tests/registry_check.py`, `tests/hooks_check.py` updated. `tools/map_dump.py` prints grids and `solid` overrides.
+
 The road is the first thing this must make easy.
 
 **Areas**

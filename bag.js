@@ -231,6 +231,8 @@ definePocket({
   render: () => {
     const here = hereArea(), A = [['village', 'Çamlıköy', 'a small Aegean village', true], ['road', 'Sahil yolu', 'the coast road', !!MAPS.road && (here === 'road' || qDone('q8'))], ['liman', 'Limanlı', 'a harbor town · after the village', qDone('q8')], ['kadikoy', 'İstanbul', 'the city · after Limanlı', qDone('l6')]].filter(a => MAPS[a[0]]);
     const rows = A.map(([m, tr, en, open]) => [qDone('l6') && m === 'kadikoy' ? 'g-imap' : '', open ? (here === m ? pxIcon(SPARK_PX, '#c8352a', 14) : mapIcon(14)) : lockIcon(14), `${tr}${here === m ? ' · Buradasın' : ''}`, `${en}${open ? ` · ${areaCount(m).found}/${areaCount(m).total} kelime` : ' · kilitli · locked'}`]);
+    const ft = fastTargets(); /* fast travel (world.js): places you've been, over open links */
+    if (ft.length) rows.push(['g-fast', mapIcon(14), 'Yolculuk · Travel', ft.map(t => MAPS[t.a].name).join(' · ')]);
     return { html: bagRows(rows), pages: 1 };
   },
 });

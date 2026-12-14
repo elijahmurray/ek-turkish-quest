@@ -1,11 +1,12 @@
 """Registry check: loads a fresh page and runs the data checks the game defines.
-Today that is storyCheck() (story data); later refactor stages add worldCheck(), chapterCheck() and friends.
+storyCheck() (story data) and worldCheck() (areas, links, spawns, edges, doors, reachability: world.js);
+later refactor stages add chapterCheck() and friends.
 Run build.py first. Prints each problem, then "REGISTRY OK" / "REGISTRY PROBLEMS n" and "ERRORS [...]"."""
 import os, sys, asyncio
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import E, make_page, open_page
 
-CHECKS = ['storyCheck']  # global functions returning a list of problem strings
+CHECKS = ['storyCheck', 'worldCheck']  # global functions returning a list of problem strings
 
 
 async def main():

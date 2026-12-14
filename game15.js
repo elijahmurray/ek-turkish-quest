@@ -1,15 +1,5 @@
 /* ================= inside Nermin's house: a small room you walk into, with her desk ================= */
-(function buildNermin() {
-  const T = ['XXXXXXXXXXXX', 'XWWWWWWWWWWX', 'XWWWWWWWWWWX', 'Xkkkkkkkkkkx', 'Xkkkkkkkkkkx', 'Xkkkkkkkkkkx', 'Xkkkkkkkkkkx', 'Xkkkkkkkkkkx', 'XXXXXDXXXXXX'].map(r => [...r.replace(/x/g, 'X')]);
-  const S = T.map(r => r.map(c => c === 'X' || c === 'W'));
-  const OBJ = [
-    { k: 'desk', x: 2, y: 3, w: 2, h: 1 }, { k: 'bed', x: 9, y: 3, w: 2, h: 2 }, { k: 'plant', x: 10, y: 7, w: 1, h: 1 },
-    { k: 'teatable', x: 1, y: 7, w: 1, h: 1 }, { k: 'rug', x: 4, y: 5, w: 4, h: 2, walk: 1 },
-    { k: 'window', x: 5, y: 1, w: 2, h: 1, wall: 1 }, { k: 'shelf', x: 8, y: 1, w: 2, h: 2, wall: 1 }, { k: 'photo', x: 2, y: 1, w: 1, h: 1, wall: 1 },
-  ];
-  OBJ.forEach(o => { if (!o.walk) for (let j = o.y; j < o.y + o.h; j++) for (let i = o.x; i < o.x + o.w; i++) S[j][i] = true; });
-  MAPS.nhouse = { TER: T, BLD: [], SOLID: S, NPCS: [], DECOR: [], OBJ, name: 'Nermin’in evi', desc: 'Nermin’s old house in Çamlıköy', spawn: [5, 7], w: 12, h: 9, bus: false, parent: 'village', bg: '#2a1c12', paint: paintNermin };
-})();
+/* the room's grid and objects are in world/areas/nhouse.js; this is its painter and its look tags */
 Object.assign(LOOK, { desk: ['masa', 'desk', '', ''], bed: ['yatak', 'bed', '', ''], plant: ['saksı', 'flower pot', '', ''], teatable: ['sehpa', 'side table', '', ''], rug: ['kilim', 'woven rug', '', ''], window: ['pencere', 'window', '', ''], shelf: ['kitaplık', 'bookshelf', '', ''], photo: ['fotoğraf', 'photo', '', ''] });
 NPC.desk.x = 3; NPC.desk.y = 3; NPC.desk.map = 'nhouse';
 const roomObjAt = (x, y) => (MAPS[CURMAP].OBJ || []).find(o => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
@@ -39,23 +29,7 @@ function paintNermin(x, R) {
     if (o.k === 'rug') { R(X + 2, Y + 2, W2 - 4, 28, '#b5482d'); R(X + 4, Y + 4, W2 - 8, 24, '#c95a38'); for (let k = 8; k < W2 - 8; k += 8) { R(X + k, Y + 9, 4, 4, '#3a68b0'); R(X + k + 1, Y + 10, 2, 2, '#f0c27a'); R(X + k, Y + 19, 4, 4, '#2a8f7a'); } R(X + 4, Y + 15, W2 - 8, 2, '#f0c27a'); }
   }
 }
-/* walking in and out: doors swap maps with a quick fade */
-function enterMap(id, pos, face) {
-  const g = game(), fade = $('#fade') || (() => { const f = document.createElement('div'); f.id = 'fade'; $('#gwrap').append(f); return f; })();
-  fade.classList.add('on'); sfx('door');
-  setTimeout(() => {
-    g.map = id; g.pos = { x: pos[0], y: pos[1] }; useMap(id);
-    if (W) { W.st = paintStatic(); Object.assign(W.pl, { x: pos[0], y: pos[1], px: pos[0] * 16, py: pos[1] * 16, path: [], pend: null, face: face || 'down', moving: false }); W.cat = null; W.cam = { x: pos[0] * 16 - W.vw / 2, y: pos[1] * 16 - W.vh / 2 }; }
-    persistGame(); hud(); setTimeout(() => fade.classList.remove('on'), 60);
-    hooks.emit('travel:arrive', id, 'door');
-  }, 180);
-}
-function enterNermin() {
-  const g = game(); if (!g.nhouse) { g.nhouse = 1; persistGame(); nextSetup(); return; }
-  enterMap('nhouse', [5, 7], 'up'); setTimeout(() => toast('Nermin’in evi'), 400);
-}
+/* walking in and out of the room is the nhouse-door link (world/links.js); enterMap and goArea are in world.js */
 function mapExit(x, y) {
-  if (hooks.first('tile:exit', x, y)) return true; /* walking off a map edge (road.js) */
-  if (CURMAP === 'nhouse' && TER[y][x] === 'D') { enterMap('village', [27, 6], 'down'); return true; }
-  return false;
+  return !!hooks.first('tile:exit', x, y); /* a link's edge or door tile (world.js), or another handler's */
 }

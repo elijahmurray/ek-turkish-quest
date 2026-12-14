@@ -1,13 +1,14 @@
 /* ================= the coast road (Sahil yolu): a walkable route between Çamlıköy and Limanlı =================
-   Content (people, quests, pages, lines) is in story_road.js; this is the engine side. It plugs in through hooks.js:
-   tile:exit / keyBlocked (the map edges), objective (walk, don't ride), thing (Erol at the bus), teach (road pieces),
-   tile (the hill page), look (look tags), paint (cliffs and landmarks), drawSpots (goats, the exit arrow), g-hintexit.
+   Content (quests, pages, lines) is in story_road.js; the map and its cast are world/areas/road.js; its two edges are the
+   road-w / road-e walk links (world/links.js). This is the engine side, through hooks.js: travel:arrive (g.walked),
+   teach (road pieces), tile (the hill page), look (look tags), paint (cliffs and landmarks), drawSpots (goats, the exit arrow).
    - MAPS.road, 48×28: pines on the hills (north), olive groves, a winding dirt road, the beach and the sea (south);
      a çay stand under a plane tree, a çeşme, a bus stop, Davut's goats, a cove with cliffs, a bench on the hilltop.
-   - Walking between maps: the village lane's east end (35,7) ↔ the road's west end; the road's east end ↔ Limanlı's
-     lane (0,7). A short fade, a footstep jingle, the right spawn and facing, the camera snapped and clamped.
+   - Walking between maps (goArea in world.js): the village lane's east end (35,7) ↔ the road's west end; the road's
+     east end ↔ Limanlı's lane (0,7). A short fade, a footstep jingle, the right spawn and facing, the camera clamped.
    - The dolmuş is fast travel once you've walked into Limanlı (or reached it before the road existed): dolmusOk().
-     Until then, after q8 the objective pill, the nazar hint and an arrow at the lane's end send you walking.
+     Until then the dolmuş link is closed ('walk'), so after q8 the objective pill, the nazar hint and an arrow at the
+     lane's end send you walking.
    - Before q8 the road is open for a stroll, but the Limanlı end is "not yet".
    - Secrets: the hidden page on the hilltop (step in front of the bench), a glow word in the cove's far corner.
    Save fields: g.walked (walked into Limanlı on foot), g.walkOld (had already been there by dolmuş), g.rsec (found the
@@ -30,128 +31,33 @@ const ROAD = {
   herd: [[24, 10, 'r'], [25, 9, 'l'], [28, 10, 'l'], [27, 11, 'r']], goatHill: [29, 3], bench: [32, 2], page: [32, 3],
   signW: [2, 6], signE: [45, 6],
 };
-(function buildRoad() {
-  const T = [...Array(RH)].map((_, j) => [...Array(RW)].map((_, i) => hrand(i, j, 23) < .07 ? 'f' : 'g'));
-  const set = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (j >= 0 && j < RH && i >= 0 && i < RW) T[j][i] = c; };
-  const at = (x, y, c) => set(x, y, 1, 1, c);
-  /* hills: pines thick at the top, thinning out toward the road; olives on the lower slopes */
-  set(0, 0, RW, 1, 'T');
-  const dens = [1, .8, .66, .5, .3, .12];
-  for (let j = 1; j <= 5; j++) for (let i = 0; i < RW; i++) if (hrand(i, j, 31) < dens[j]) T[j][i] = 'T';
-  for (let j = 6; j <= 11; j++) for (let i = 0; i < RW; i++) if (hrand(i, j, 37) < .08) T[j][i] = 'o';
-  /* hilltop clearing with a path down to the road */
-  set(27, 1, 9, 4, 'g'); [[28, 1, 'f'], [33, 1, 'f'], [27, 3, 'f'], [35, 4, 'f'], [30, 1, 'f']].forEach(([x, y, c]) => at(x, y, c));
-  set(29, 5, 5, 7, 'g'); set(31, 4, 1, 9, 'p');
-  /* landmarks along the road: cleared ground */
-  set(9, 9, 30, 4, 'g'); set(0, 9, 8, 4, 'g'); set(40, 9, 8, 4, 'g');
-  [[1, 9], [4, 9], [7, 10], [1, 12], [6, 12], [40, 9], [46, 10], [43, 12], [13, 6], [21, 9], [36, 9], [9, 10], [33, 12]].forEach(([x, y]) => at(x, y, 'o'));
-  at(...ROAD.signW, 'g'); at(...ROAD.signE, 'g'); set(0, 6, 3, 1, 'g'); set(45, 6, 3, 1, 'g');
-  /* the road: in at the west (y 7–8), down to the coast, along it (y 13–14), up the bend and out east (y 7–8) */
-  set(0, 7, 10, 2, 'p'); set(8, 7, 2, 8, 'p'); set(8, 13, 32, 2, 'p'); set(38, 7, 2, 8, 'p'); set(38, 7, 10, 2, 'p');
-  /* the coast: a grass verge, a beach, the sea */
-  set(0, 15, RW, 1, 'g'); set(0, 16, RW, 3, 's'); set(0, 19, RW, RH - 19, 'w');
-  /* the cove: cliffs all round, stone steps down, a hidden corner behind a rock */
-  set(20, 15, 1, 5, 'K'); set(29, 15, 1, 5, 'K'); set(21, 15, 8, 1, 'K'); at(24, 15, 'q'); set(21, 16, 8, 3, 's'); at(23, 16, 'K'); at(23, 17, 'K');
-  /* the çay garden: two tea tables in the plane tree's shade */
-  set(13, 11, 7, 2, 'q'); at(14, 12, 't'); at(16, 12, 't');
-  const S = T.map(r => r.map(c => 'TowtFK'.includes(c)));
-  const solid = (x, y) => { if (S[y] && x >= 0 && x < RW) S[y][x] = true; };
-  for (let j = 9; j <= 10; j++) for (let i = 13; i <= 17; i++) solid(i, j); /* under the plane tree's crown */
-  [ROAD.cinar, ROAD.stall, [19, 11], [18, 10], [19, 10], ROAD.cesme, ROAD.durak, ROAD.figs, ROAD.trough, ROAD.hay, ROAD.goatHill, ROAD.signW, ROAD.signE, ...ROAD.herd].forEach(([x, y]) => solid(x, y));
-  const D = [{ k: 'bench', x: ROAD.bench[0], y: ROAD.bench[1] }, { k: 'boat', x: 25, y: 21 }];
-  solid(...ROAD.bench);
-  MAPS.road = { TER: T, BLD: [], SOLID: S, NPCS: RNPCS, DECOR: D, name: 'Sahil yolu', w: RW, h: RH, bus: false, spawn: [1, 7],
-    desc: 'the coast road (Sahil yolu) between the village of Çamlıköy and the harbor town of Limanlı on the Aegean: pines and olive groves on the hills, goats on the slope, a çay stand under a big plane tree, an old stone çeşme, a quiet cove with fishing rocks, the sea all along' };
-})();
+/* the terrain, the people (RNPCS) and the solid landmarks are in world/areas/road.js; its two edges are walk links (world/links.js) */
 /* tall grass, things to search, a glow in the cove */
 GRASS.road = [[2, 10, 4, 2], [33, 9, 3, 2], [41, 10, 4, 2], [29, 6, 2, 3]];
 GPOOL.road = ['yol', 'tepe', 'rüzgâr', 'keçi', 'zeytin'];
 {
-  const T = MAPS.road.TER; for (const [x, y, w, h] of GRASS.road) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if ('gf'.includes(T[j][i])) T[j][i] = 'h';
   const RS = [{ m: 'road', k: 'rock', x: 34, y: 2, w: 'kaya' }, { m: 'road', k: 'rock', x: 26, y: 16, w: 'koy' }, { m: 'road', k: 'pot', x: 23, y: 12, w: 'çeşme' },
     { m: 'road', k: 'glow', x: 21, y: 16, w: 'sıla', hint: 'in the far corner of the cove on the coast road' }];
   SPOTS.push(...RS); RS.forEach(s => { if (s.k !== 'glow') MAPS.road.SOLID[s.y][s.x] = true; });
   ORBS.push({ w: 'sıla', x: 21, y: 16, m: 'road', hint: 'in the far corner of the cove on the coast road' }, { w: 'ufuk', x: 32, y: 3, m: 'road', hint: 'on top of the hill above the coast road' });
 }
-/* open the village lane's east end and Limanlı's west lane onto the road */
-{
-  const V = MAPS.village; for (let i = 30; i <= 35; i++) { V.TER[7][i] = 'p'; V.SOLID[7][i] = false; }
-  V.SOLID[8][34] = true; /* signpost */
-  const L = MAPS.liman; L.TER[7][0] = 'p'; L.SOLID[7][0] = false; L.SOLID[6][1] = true; if (L.TER[6][1] !== 'g') L.TER[6][1] = 'g';
-}
 BK_CH.splice(1, 0, 'road'); /* the book: Çamlıköy, the coast road, Limanlı, Kadıköy */
 
-/* ---- walking between maps ---- */
-const RX = {
-  village: [{ at: (x, y) => x === 35 && y === 7, to: 'road', pos: [1, 7], face: 'right', gate: () => qDone('q1'), note: () => ROAD_TXT.tooEarly }],
-  road: [{ at: (x, y) => x === 0 && (y === 7 || y === 8), to: 'village', pos: [34, 7], face: 'left' }, { at: (x, y) => x === RW - 1 && (y === 7 || y === 8), to: 'liman', pos: [1, 7], face: 'right', gate: () => qDone('q8'), note: () => ROAD_TXT.notYet }],
-  liman: [{ at: (x, y) => x === 0 && y === 7, to: 'road', pos: [RW - 2, 7], face: 'left' }],
-};
+/* ---- walking: the dolmuş is fast travel once you've walked into Limanlı (or reached it before the road existed) ---- */
 function dolmusOk() { const g = game(); return !!(g.walked || g.arrived2 || qDone('l1')); }
-function roadExitAt(x, y) { return (RX[CURMAP] || []).find(e => e.at(x, y)) || null; }
-function roadGo(to, pos, face) {
-  if (!W || W.mapGo) return; W.mapGo = 1;
-  const g = game(), from = CURMAP, p = W.pl; p.path = []; p.pend = null; W.spotGo = null; W.doorGo = null; hideLook();
-  const fade = $('#fade') || (() => { const f = document.createElement('div'); f.id = 'fade'; $('#gwrap').append(f); return f; })();
-  fade.classList.add('on'); sfx('path');
-  setTimeout(() => {
-    g.map = to; g.pos = { x: pos[0], y: pos[1] }; useMap(to);
-    if (W) {
-      W.st = paintStatic(); W.cat = null; W.camHold = null; W.camFor = null;
-      Object.assign(W.pl, { x: pos[0], y: pos[1], px: pos[0] * 16, py: pos[1] * 16, path: [], pend: null, face: face || 'down', moving: false });
-      const cl = (v, m) => m < 0 ? m / 2 : Math.min(m, Math.max(0, v));
-      W.cam = { x: cl(pos[0] * 16 + 8 - W.vw / 2, MW * 16 - W.vw), y: cl(pos[1] * 16 + 8 - W.vh / 2, MH * 16 - W.vh) };
-    }
-    persistGame(); hud(); W.mapGo = 0;
-    setTimeout(() => fade.classList.remove('on'), 60);
-    roadArrived(from, to);
-  }, 180);
-}
-function roadArrived(from, to) {
-  const g = game(); hooks.emit('travel:arrive', to, 'walk');
-  if (to === 'liman' && from === 'road') {
-    if (!g.walked) { g.walked = 1; g.walkOld = g.arrived2 ? 1 : 0; persistGame(); }
-    if (!g.arrived2) { g.arrived2 = 1; persistGame(); DLG = { kind: 'arrive' }; setTimeout(() => dlgRender(), 300); return; }
-  }
-  toast(MAPS[to].name + (to === 'road' ? ' · the coast road' : ''));
-  setTimeout(nextSetup, 350);
-}
-hooks.on('tile:exit', (x, y) => {
-  const e = roadExitAt(x, y); if (!e) return;
-  if (e.gate && !e.gate()) { /* too early (the road before Ayşe, Limanlı before q8): a note, one step back */
-    const p = W.pl, bx = x === 0 ? 1 : x - 1, n = e.note(); Object.assign(p, { x: bx, y, px: bx * 16, py: y * 16, path: [], pend: null, face: x === 0 ? 'right' : 'left' }); HELD = [];
-    DLG = { kind: 'note', t: n[0], tx: n[1] }; dlgRender(); sfx('no'); return true;
-  }
-  roadGo(e.to, e.pos, e.face); return true;
-}, { id: 'road:edges' });
-/* holding a key against the map edge on an exit row also takes you through */
-hooks.on('keyBlocked', p => {
-  const k = HELD[HELD.length - 1], v = k && KDIR[k]; if (!v) return;
-  const e = roadExitAt(p.x, p.y); if (e && (p.x + v[0] < 0 || p.x + v[0] >= MW)) mapExit(p.x, p.y);
-}, { id: 'road:edges' });
-
-/* ---- where to go: walk the road until you've done it once; the dolmuş after that (nextHop in game5.js knows the road) ---- */
-hooks.on('objective', o => {
-  if (!o || !o.travel) return o;
-  const here = (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP;
-  if (here === 'road') { const west = o.to === 'village'; return Object.assign({}, o, { text: west ? 'Köye yürü · Walk west, back to Çamlıköy' : 'Limanlı’ya yürü · Walk east to Limanlı, up the bend', npc: null, exit: west ? [0, 7] : [RW - 1, 7], walk: 1 }); }
-  if (here === 'village' && o.to === 'liman' && !dolmusOk()) return Object.assign({}, o, { text: 'Limanlı’ya yürü · Walk the coast road to Limanlı (east, past the beehives)', npc: null, exit: [35, 7], walk: 1 });
-  return o;
-}, { id: 'road:walk' });
+/* walking into Limanlı for the first time (before its chapter card, liman:arrive in game3.js, sets arrived2) */
+hooks.on('travel:arrive', (to, how, from) => {
+  const g = game(); if (to !== 'liman' || from !== 'road' || how !== 'walk' || g.walked) return;
+  g.walked = 1; g.walkOld = g.arrived2 ? 1 : 0; persistGame();
+}, { order: -10, id: 'road:walked' });
+/* where to go is routeTo() over the links (world.js): the dolmuş link is closed until you've walked, so the objective,
+   the nazar hint and the exit arrow send you along the road */
 /* Erol until you've walked: the dolmuş is full, the coast road is beautiful, he takes your bag */
-BLOCK.walk = ROAD_TXT.busFull;
-hooks.on('thing', k => { if (k === 'bus' && CURMAP === 'village' && qDone('q8') && !dolmusOk()) { hideLook(); DLG = { kind: 'blocked', what: 'walk', n: NPC.erol }; dlgRender(); say(BLOCK.walk[0]); return true; } }, { id: 'road:walk' });
+BLOCK.walk = ROAD_TXT.busFull; /* the dolmuş link's blocked reason after q8 (world/links.js) */
 {
   const d = Object.getOwnPropertyDescriptor(AMB, 'erol'), get0 = d && d.get ? d.get : () => d && d.value;
   Object.defineProperty(AMB, 'erol', { configurable: true, enumerable: true, get: () => qDone('q8') && !dolmusOk() ? ROAD_TXT.erolWalk : get0() });
 }
-/* the nazar hint (dlgHint, game13.js): "Beni götür" walks you to the end of the lane */
-action('g-hintexit', () => {
-  const o = DLG && DLG.o; closeDlg(); if (!o || !o.exit || !W) return;
-  const p = W.pl, [ex, ey] = o.exit, path = pathTo(p.x, p.y, (x, y) => x === ex && y === ey);
-  if (path && path.length) { p.path = path; p.pend = null; W.tap = { x: ex, y: ey, t: W.t }; }
-});
-
 /* ---- lesson pieces for the road's side quests: taught by the other people on the road ---- */
 function roadPiece(n) {
   const g = game();
@@ -165,7 +71,6 @@ function roadPiece(n) {
   }
   return null;
 }
-MAPS.road.others = 'on the road'; /* the lesson card: "others on the road know the rest" (dlgTeach, story_engine.js) */
 hooks.on('teach', n => n && CURMAP === 'road' && !(tier() >= 2 || game().imported) ? roadPiece(n) : null, { id: 'road:pieces' });
 
 /* ---- secrets ---- */
