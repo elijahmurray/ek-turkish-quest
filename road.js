@@ -1,6 +1,7 @@
 /* ================= the coast road (Sahil yolu): a walkable route between Çamlıköy and Limanlı =================
-   Content (people, quests, pages, lines) is in story_road.js; this is the engine side. Loaded after book.js, so every
-   wrapper here sits on top of the final versions of objective / teachNext / openThing / paintStatic / drawSpots.
+   Content (people, quests, pages, lines) is in story_road.js; this is the engine side. It plugs in through hooks.js:
+   tile:exit / keyBlocked (the map edges), objective (walk, don't ride), thing (Erol at the bus), teach (road pieces),
+   tile (the hill page), look (look tags), paint (cliffs and landmarks), drawSpots (goats, the exit arrow), g-hintexit.
    - MAPS.road, 48×28: pines on the hills (north), olive groves, a winding dirt road, the beach and the sea (south);
      a çay stand under a plane tree, a çeşme, a bus stop, Davut's goats, a cove with cliffs, a bench on the hilltop.
    - Walking between maps: the village lane's east end (35,7) ↔ the road's west end; the road's east end ↔ Limanlı's
@@ -107,7 +108,7 @@ function roadGo(to, pos, face) {
   }, 180);
 }
 function roadArrived(from, to) {
-  const g = game();
+  const g = game(); hooks.emit('travel:arrive', to, 'walk');
   if (to === 'liman' && from === 'road') {
     if (!g.walked) { g.walked = 1; g.walkOld = g.arrived2 ? 1 : 0; persistGame(); }
     if (!g.arrived2) { g.arrived2 = 1; persistGame(); DLG = { kind: 'arrive' }; setTimeout(() => dlgRender(), 300); return; }
@@ -115,73 +116,41 @@ function roadArrived(from, to) {
   toast(MAPS[to].name + (to === 'road' ? ' · the coast road' : ''));
   setTimeout(nextSetup, 350);
 }
-{
-  const mx0 = mapExit;
-  mapExit = function (x, y) {
-    const e = roadExitAt(x, y);
-    if (e) {
-      if (e.gate && !e.gate()) { /* too early (the road before Ayşe, Limanlı before q8): a note, one step back */
-        const p = W.pl, bx = x === 0 ? 1 : x - 1, n = e.note(); Object.assign(p, { x: bx, y, px: bx * 16, py: y * 16, path: [], pend: null, face: x === 0 ? 'right' : 'left' }); HELD = [];
-        DLG = { kind: 'note', t: n[0], tx: n[1] }; dlgRender(); sfx('no'); return true;
-      }
-      roadGo(e.to, e.pos, e.face); return true;
-    }
-    return mx0(x, y);
-  };
-}
+hooks.on('tile:exit', (x, y) => {
+  const e = roadExitAt(x, y); if (!e) return;
+  if (e.gate && !e.gate()) { /* too early (the road before Ayşe, Limanlı before q8): a note, one step back */
+    const p = W.pl, bx = x === 0 ? 1 : x - 1, n = e.note(); Object.assign(p, { x: bx, y, px: bx * 16, py: y * 16, path: [], pend: null, face: x === 0 ? 'right' : 'left' }); HELD = [];
+    DLG = { kind: 'note', t: n[0], tx: n[1] }; dlgRender(); sfx('no'); return true;
+  }
+  roadGo(e.to, e.pos, e.face); return true;
+}, { id: 'road:edges' });
 /* holding a key against the map edge on an exit row also takes you through */
-{
-  const ks0 = keyStep;
-  keyStep = function (p) {
-    const r = ks0(p); if (r || !W || W.mapGo || DLG) return r;
-    const k = HELD[HELD.length - 1], v = k && KDIR[k]; if (!v) return r;
-    const e = roadExitAt(p.x, p.y); if (e && (p.x + v[0] < 0 || p.x + v[0] >= MW)) { mapExit(p.x, p.y); return false; }
-    return r;
-  };
-}
+hooks.on('keyBlocked', p => {
+  const k = HELD[HELD.length - 1], v = k && KDIR[k]; if (!v) return;
+  const e = roadExitAt(p.x, p.y); if (e && (p.x + v[0] < 0 || p.x + v[0] >= MW)) mapExit(p.x, p.y);
+}, { id: 'road:edges' });
 
-/* ---- where to go: walk the road until you've done it once; the dolmuş after that ---- */
-{
-  const nh0 = nextHop;
-  nextHop = (from, to) => from === to ? null : from === 'road' ? (to === 'village' ? 'village' : 'liman') : nh0(from, to);
-  const ob0 = objective;
-  objective = function () {
-    const o = ob0(); if (!o || !o.travel) return o;
-    const here = (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP;
-    if (here === 'road') { const west = o.to === 'village'; return Object.assign({}, o, { text: west ? 'Köye yürü · Walk west, back to Çamlıköy' : 'Limanlı’ya yürü · Walk east to Limanlı, up the bend', npc: null, exit: west ? [0, 7] : [RW - 1, 7], walk: 1 }); }
-    if (here === 'village' && o.to === 'liman' && !dolmusOk()) return Object.assign({}, o, { text: 'Limanlı’ya yürü · Walk the coast road to Limanlı (east, past the beehives)', npc: null, exit: [35, 7], walk: 1 });
-    return o;
-  };
-}
+/* ---- where to go: walk the road until you've done it once; the dolmuş after that (nextHop in game5.js knows the road) ---- */
+hooks.on('objective', o => {
+  if (!o || !o.travel) return o;
+  const here = (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP;
+  if (here === 'road') { const west = o.to === 'village'; return Object.assign({}, o, { text: west ? 'Köye yürü · Walk west, back to Çamlıköy' : 'Limanlı’ya yürü · Walk east to Limanlı, up the bend', npc: null, exit: west ? [0, 7] : [RW - 1, 7], walk: 1 }); }
+  if (here === 'village' && o.to === 'liman' && !dolmusOk()) return Object.assign({}, o, { text: 'Limanlı’ya yürü · Walk the coast road to Limanlı (east, past the beehives)', npc: null, exit: [35, 7], walk: 1 });
+  return o;
+}, { id: 'road:walk' });
 /* Erol until you've walked: the dolmuş is full, the coast road is beautiful, he takes your bag */
 BLOCK.walk = ROAD_TXT.busFull;
+hooks.on('thing', k => { if (k === 'bus' && CURMAP === 'village' && qDone('q8') && !dolmusOk()) { hideLook(); DLG = { kind: 'blocked', what: 'walk', n: NPC.erol }; dlgRender(); say(BLOCK.walk[0]); return true; } }, { id: 'road:walk' });
 {
-  const ot0 = openThing;
-  openThing = function (k) {
-    if (k === 'bus' && CURMAP === 'village' && qDone('q8') && !dolmusOk()) { hideLook(); DLG = { kind: 'blocked', what: 'walk', n: NPC.erol }; dlgRender(); say(BLOCK.walk[0]); return; }
-    return ot0(k);
-  };
   const d = Object.getOwnPropertyDescriptor(AMB, 'erol'), get0 = d && d.get ? d.get : () => d && d.value;
   Object.defineProperty(AMB, 'erol', { configurable: true, enumerable: true, get: () => qDone('q8') && !dolmusOk() ? ROAD_TXT.erolWalk : get0() });
 }
-/* the nazar hint: "Beni götür" walks you to the end of the lane */
-{
-  const dh0 = dlgHint;
-  dlgHint = function (D) {
-    if (D.kind !== 'nhint' || !D.o || !D.o.exit || D.o.npc) return dh0(D);
-    return `<div class="nzrow">${NAZAR}<div><p class="story" style="margin:0"><b>Nazarın parlıyor…</b> Your nazar glows.</p><p class="story" style="margin:6px 0 0">${esc(D.o.text)}</p></div></div><div class="row end"><button class="btn alt" data-act="g-hintexit">Beni götür</button><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
-  };
-  const ga0 = gameAct;
-  gameAct = function (a, t) {
-    if (a === 'g-hintexit') {
-      const o = DLG && DLG.o; closeDlg(); if (!o || !o.exit || !W) return;
-      const p = W.pl, [ex, ey] = o.exit, path = pathTo(p.x, p.y, (x, y) => x === ex && y === ey);
-      if (path && path.length) { p.path = path; p.pend = null; W.tap = { x: ex, y: ey, t: W.t }; }
-      return;
-    }
-    return ga0(a, t);
-  };
-}
+/* the nazar hint (dlgHint, game13.js): "Beni götür" walks you to the end of the lane */
+action('g-hintexit', () => {
+  const o = DLG && DLG.o; closeDlg(); if (!o || !o.exit || !W) return;
+  const p = W.pl, [ex, ey] = o.exit, path = pathTo(p.x, p.y, (x, y) => x === ex && y === ey);
+  if (path && path.length) { p.path = path; p.pend = null; W.tap = { x: ex, y: ey, t: W.t }; }
+});
 
 /* ---- lesson pieces for the road's side quests: taught by the other people on the road ---- */
 function roadPiece(n) {
@@ -196,15 +165,8 @@ function roadPiece(n) {
   }
   return null;
 }
-{
-  const dt0 = dlgTeach; /* "others in town know the rest" — on the road it's the people along the road */
-  dlgTeach = D => { const h = dt0(D); return CURMAP === 'road' && h ? h.replace('others in town know the rest', 'others on the road know the rest') : h; };
-  const tn0 = teachNext;
-  teachNext = function (n) {
-    if (n && CURMAP === 'road' && !(tier() >= 2 || game().imported)) { const t = roadPiece(n); if (t) return t; }
-    return tn0(n);
-  };
-}
+MAPS.road.others = 'on the road'; /* the lesson card: "others on the road know the rest" (dlgTeach, story_engine.js) */
+hooks.on('teach', n => n && CURMAP === 'road' && !(tier() >= 2 || game().imported) ? roadPiece(n) : null, { id: 'road:pieces' });
 
 /* ---- secrets ---- */
 function roadSecretFound() {
@@ -212,13 +174,9 @@ function roadSecretFound() {
   if (addPage('rsec')) pageFx('rsec');
   hud();
 }
-{
-  const onT0 = onTile;
-  onTile = function (x, y) {
-    if (CURMAP === 'road' && x === ROAD.page[0] && y === ROAD.page[1] && !game().rsec && !DLG) { const g = game(); g.rsec = 1; persistGame(); nextSetup(); return true; }
-    return onT0(x, y);
-  };
-}
+hooks.on('tile', (x, y) => {
+  if (CURMAP === 'road' && x === ROAD.page[0] && y === ROAD.page[1] && !game().rsec && !DLG) { const g = game(); g.rsec = 1; persistGame(); nextSetup(); return true; }
+}, { id: 'road:page' });
 
 /* ---- look tags ---- */
 Object.assign(LOOK, {
@@ -232,9 +190,7 @@ Object.assign(LOOK, {
   cliff: ['kaya', 'rock', 'Kayalar sıcak ve tuzlu.', 'The rocks are warm and salty.'],
   yalak: ['yalak', 'water trough', 'Keçiler buradan su içer.', 'The goats drink here.'],
 });
-{
-  const oa0 = objAt;
-  objAt = function (x, y) {
+hooks.on('look', (x, y) => {
     if (CURMAP === 'road') {
       const eq = (a, b) => a && b && a[0] === b[0] && a[1] === b[1], xy = [x, y];
       if (x >= 13 && x <= 17 && y >= 9 && y <= 11 && !(y === 11 && x !== 15)) return 'cinar';
@@ -248,9 +204,7 @@ Object.assign(LOOK, {
       if ((TER[y] || [])[x] === 'K') return 'cliff';
     }
     if ((CURMAP === 'village' && x === 34 && y === 8) || (CURMAP === 'liman' && x === 1 && y === 6)) return 'tabela';
-    return oa0(x, y);
-  };
-}
+}, { id: 'road:look' });
 
 /* ---- painting: cliffs and landmarks on top of the normal static layer ---- */
 function rpaint(x) {
@@ -334,14 +288,7 @@ function paintRoad(x) {
   }
   paintSignpost(x, ...ROAD.signW, -1); paintSignpost(x, ...ROAD.signE, 1);
 }
-{
-  const ps0 = paintStatic;
-  paintStatic = function (only) {
-    const c = ps0(only);
-    if (!only) { const x = c.getContext('2d'); if (CURMAP === 'road') paintRoad(x); else if (CURMAP === 'village') paintSignpost(x, 34, 8, 1); else if (CURMAP === 'liman') paintSignpost(x, 1, 6, -1); }
-    return c;
-  };
-}
+hooks.on('paint', (x, map) => { if (map === 'road') paintRoad(x); else if (map === 'village') paintSignpost(x, 34, 8, 1); else if (map === 'liman') paintSignpost(x, 1, 6, -1); }, { id: 'road:paint' });
 
 /* ---- moving things: the goats, and an arrow where the objective leaves the map ---- */
 function drawGoat(x, X, Y, c, face, t, k) {
@@ -361,10 +308,7 @@ function drawExitArrow(x, X, Y, dir, t) {
     x.fillStyle = '#ffd36b'; for (let k = -3; k <= 3; k++) x.fillRect(ax + (3 - Math.abs(k)) * dir, cy + k, 1, 1);
   }
 }
-{
-  const ds0 = drawSpots;
-  drawSpots = function (x, cx, cy) {
-    const out = ds0(x, cx, cy);
+hooks.on('drawSpots', (out, x, cx, cy) => {
     if (CURMAP === 'road') {
       const back = qDone('rq3'), t = W.t;
       SOLID[ROAD.goatHill[1]][ROAD.goatHill[0]] = !back;
@@ -377,8 +321,7 @@ function drawExitArrow(x, X, Y, dir, t) {
     const o = W.rObj;
     if (o && o.exit && !DLG) { const [ex, ey] = o.exit, dir = ex === 0 ? -1 : 1; out.push({ y: 1e6, draw: () => drawExitArrow(x, ex * 16 - cx, ey * 16 - cy, dir, W.t) }); }
     return out;
-  };
-}
+}, { id: 'road:goats' });
 
 /* ---- music and sounds ---- */
 SONGS.road = { bpm: 96, root: 62, prog: [[0, 4, 7], [-5, -1, 2], [-3, 0, 4], [-7, -3, 0]], tunes: [[7, 0, 9, 0, 11, 9, 7, 0, 4, 0, 7, 0, 5, 4, 2, 0], [12, 0, 11, 9, 7, 0, 9, 11, 12, 0, 9, 0, 7, 0, 0, 0], [4, 5, 7, 0, 7, 9, 7, 5, 4, 0, 2, 0, 4, 0, 0, 0]], form: [0, -1, 1, 0, 2, -1, 1, -1] };

@@ -47,6 +47,7 @@ function enterMap(id, pos, face) {
     g.map = id; g.pos = { x: pos[0], y: pos[1] }; useMap(id);
     if (W) { W.st = paintStatic(); Object.assign(W.pl, { x: pos[0], y: pos[1], px: pos[0] * 16, py: pos[1] * 16, path: [], pend: null, face: face || 'down', moving: false }); W.cat = null; W.cam = { x: pos[0] * 16 - W.vw / 2, y: pos[1] * 16 - W.vh / 2 }; }
     persistGame(); hud(); setTimeout(() => fade.classList.remove('on'), 60);
+    hooks.emit('travel:arrive', id, 'door');
   }, 180);
 }
 function enterNermin() {
@@ -54,6 +55,7 @@ function enterNermin() {
   enterMap('nhouse', [5, 7], 'up'); setTimeout(() => toast('Nermin’in evi'), 400);
 }
 function mapExit(x, y) {
+  if (hooks.first('tile:exit', x, y)) return true; /* walking off a map edge (road.js) */
   if (CURMAP === 'nhouse' && TER[y][x] === 'D') { enterMap('village', [27, 6], 'down'); return true; }
   return false;
 }

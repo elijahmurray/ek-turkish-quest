@@ -144,7 +144,9 @@ function questState(q) {
   if (level() < qlv(q) || !fgateOk(q)) return 'gated';
   return 'open';
 }
-function objective() {
+/* what to do next; later files adjust it through the `objective` filter (hooks.js) */
+function objective() { return hooks.filter('objective', objectiveBase()); }
+function objectiveBase() {
   const CM = (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP;
   const live = q => ['give', 'open', 'gated'].includes(questState(q));
   const local = QUESTS.filter(q => (q.map || 'village') === CM && live(q) && !q.career && !q.side);
@@ -164,6 +166,7 @@ function objective() {
 }
 function npcMarker(id) {
   const ob = objective(); if (ob.npc === id && !ob.done) return ob.gated ? '?' : '!';
+  const hm = hooks.first('npcMarker', id, ob); if (hm) return hm;
   if (dailyFor(id)) return '★';
   const more = QUESTS.some(q => { const s = questState(q); return (s === 'give' && q.giver === id) || (s === 'open' && q.npc === id); });
   return more || (qDone('q1') && game().enc[id] !== dkey() && ENC[id]) ? '…' : ''; /* no chatter bubbles until you've met Ayşe */
@@ -264,6 +267,11 @@ DECOR.forEach(d => { if (d.k !== 'boat') SOLID[d.y][d.x] = true; });
 const isGrass = (i, j) => j >= 0 && j < MH && i >= 0 && i < MW && 'gfToh'.includes(TER[j][i]);
 // paintStatic('trees') paints only the trees, for the front layer draw() uses to put canopies over people behind them.
 function paintStatic(only) {
+  const c = paintMap(only);
+  if (!only) hooks.emit('paint', c.getContext('2d'), CURMAP); /* landmarks painted on top of the static layer */
+  return c;
+}
+function paintMap(only) {
   const c = document.createElement('canvas'); c.width = MW * 16; c.height = MH * 16;
   const x = c.getContext('2d'), R = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
   if (MAPS[CURMAP].paint) { if (!only) MAPS[CURMAP].paint(x, R); return c; }
@@ -368,9 +376,7 @@ function paintStatic(only) {
     if (d.k === 'lamp') { R(X + 7, Y - 4, 2, 18, '#3a3a40'); R(X + 5, Y - 9, 6, 6, '#3a3a40'); R(X + 6, Y - 8, 4, 4, '#ffe6a3'); R(X + 5, Y + 13, 6, 2, '#3a3a40'); }
     if (d.k === 'fence') { R(X, Y + 6, 16, 2, '#c29a6b'); R(X, Y + 10, 16, 2, '#c29a6b'); R(X + 2, Y + 3, 3, 11, '#d8b384'); R(X + 11, Y + 3, 3, 11, '#d8b384'); R(X + 2, Y + 3, 3, 1, '#ead0a8'); R(X + 11, Y + 3, 3, 1, '#ead0a8'); }
     if (d.k === 'cat') { x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(X + 3, Y + 12, 10, 2); const o = '#e8913a', o2 = '#c76f22'; R(X + 4, Y + 7, 9, 5, o); R(X + 3, Y + 8, 11, 3, o); R(X + 10, Y + 4, 5, 5, o); R(X + 10, Y + 3, 1, 1, o); R(X + 14, Y + 3, 1, 1, o); R(X + 11, Y + 6, 1, 1, '#2a2233'); R(X + 13, Y + 6, 1, 1, '#2a2233'); R(X + 12, Y + 7, 1, 1, '#f39c8f'); for (let k = 0; k < 3; k++) R(X + 5 + k * 2, Y + 7, 1, 3, o2); R(X + 2, Y + 10, 3, 1, o2); R(X + 1, Y + 9, 1, 1, o2); }
-    if (d.k === 'fishbox' || d.k === 'ferry' || d.k === 'parasol') decor2(x, R, d, X, Y);
-    if (d.k === 'bunting') decor3(x, R, d, X, Y);
-    if (d.k === 'hive' || d.k === 'hen' || d.k === 'fence2') decor4(x, R, d, X, Y);
+    if (DECOR_PAINT[d.k]) DECOR_PAINT[d.k](x, R, d, X, Y);
     if (d.k === 'boat') { R(X - 2, Y + 6, 22, 7, '#2a6fb0'); R(X - 1, Y + 5, 20, 2, '#ffffff'); R(X + 1, Y + 13, 16, 1, '#1f5a92'); R(X - 2, Y + 8, 22, 1, '#e74c3c'); R(X + 7, Y - 6, 1, 12, '#7a5233'); R(X + 8, Y - 5, 6, 7, '#f6f1e6'); R(X + 8, Y - 5, 6, 1, '#ffffff'); }
   }
   function bus() {
@@ -543,7 +549,12 @@ function draw() {
   const c = W.ctx; c.imageSmoothingEnabled = false; c.drawImage(W.fb, 0, 0, W.vw * W.U, W.vh * W.U);
   placeLook();
 }
-function hud() {
+/* the HUD; `hud:before` / `hud:after` run around it (book.js, story_engine.js) */
+function hud() { const dk = dayTick(); if (dk) hooks.emit('day', dk); hooks.emit('hud:before'); hudDraw(); hooks.emit('hud:after'); }
+/* the local day, and whether this is the first look at it this session (the `day` hook fires once per new day) */
+let DAYK = null;
+function dayTick() { const k = dkey(); if (k === DAYK) return null; DAYK = k; return k; }
+function hudDraw() {
   const h = $('#hud'); if (!h) return;
   const g = game(), L = level(), a = lvXP(L), b = lvXP(L + 1), pct = Math.round(100 * (g.xp - a) / (b - a)), o = objective(), st = steps().filter(x => x.done).length;
   h.innerHTML = `<div class="hcol"><div class="lv"><b>Lv ${L}</b><span class="xpw" title="Experience: ${g.xp - a} of ${b - a} XP to Lv ${L + 1}"><span class="xpl">XP</span><span class="xpb"><i style="width:${pct}%"></i></span></span><span class="en" title="Energy (${energy()}/${EMAX}): searching a spot or a wrong guess costs one glass of tea. Drink tea, eat, or nap to refill — it's full again every morning." aria-label="Energy ${energy()} of ${EMAX}">${[...Array(EMAX)].map((_, i) => teaGlass(i < energy())).join('')}</span></div>${hudChips()}</div>
@@ -568,6 +579,7 @@ function openNpc(n) {
   if (n.desk) { if (!g.nhouse) { g.nhouse = 1; persistGame(); nextSetup(); return; } DLG = { kind: 'desk', n }; dlgRender(); sfx('door'); return; }
   if (needsMeet(n)) { openMeet(n); return; } // before you've met Ayşe: a hello and the way to her house (game18.js)
   const ob = objective(); if (ob.travel && ob.npc === n.id) { DLG = { kind: 'ride', n, to: ob.to }; dlgRender(); say(RIDE[ob.to][0]); return; }
+  if (hooks.first('openNpc', n)) return; /* a scene that takes over this person (book.js moments, story_engine.js word steps) */
   const give = QUESTS.find(q => q.giver === n.id && questState(q) === 'give');
   const q = QUESTS.find(q => q.npc === n.id && ['open', 'gated'].includes(questState(q)));
   if (give) DLG = { kind: 'give', n, q: give };
@@ -583,65 +595,20 @@ function openNpc(n) {
   dlgRender();
   const line = DLG.hello ? DLG.msgs[DLG.msgs.length - 1].tr : DLG.kind === 'bossintro' ? 'Mektup mu? Önce sizi biraz tanımam lazım.' : DLG.kind === 'give' ? DLG.q.give[0] : DLG.kind === 'gate' ? (DLG.stones ? (DLG.q.sgate || STONEGATE) : (DLG.q.gate || GATE))[0] : DLG.kind === 'quest' || DLG.kind === 'react' ? DLG.q.open[0] : DLG.kind === 'enc' ? ENC[n.id][1] : AMB[n.id][0];
   if (S.settings.auto) say(line);
+  hooks.emit('npcOpened', n, DLG);
 }
 const GATE = ['Biraz daha pratik yap, sonra gel!', 'Practice a bit more, then come back!'];
 const STONEGATE = ['Limanlı zor bir yer, kardeşim. Önce Hasan Amca’dan birkaç Ek taşı kazan.', 'Limanlı is a tough place, brother. First win a few Ek stones from Hasan Amca.'];
 function closeDlg() { battleOff(); if (DLG && DLG.kind === 'pmenu') sfx('close'); if (DLG && DLG.timer) clearTimeout(DLG.timer); DLG = null; setTimeout(layoutTip, 0); setTimeout(nextSetup, 350); const d = $('#dlg'); if (d) { d.hidden = true; d.innerHTML = ''; } hud(); }
 function line(tr, en, showEn) { return `<div class="nl"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><b class="trl" style="flex:1">${esc(tr)}</b>${spk(tr)}</div>${showEn ? `<div class="mute ${isNewbie() ? 'late' : ''}">${esc(en)}</div>` : `<details class="en"><summary>English</summary>${esc(en)}</details>`}</div>`; }
-function dlgRender() {
+/* draws DLG with the renderer registered for its kind (dialog() in hooks.js); `dlg:before` / `dlg:after` run around it */
+function dlgRender() { hooks.emit('dlg:before'); dlgDraw(); hooks.emit('dlg:after'); }
+function dlgDraw() {
   const d = $('#dlg'); if (!d || !DLG) return;
   if (DLG.kind === 'boss') { d.hidden = true; d.innerHTML = ''; renderBattle(DLG); return; }
   if ($('#battle') && !$('#battle').hidden) battleOff();
-  const D = DLG, n = D.n, showEn = !!S.settings.showEn;
-  const head = n ? dhead(n, D.msgs && D.msgs.length > 2, ['quest', 'chat'].includes(D.kind)) : '';
-  let body = '';
-  if (D.kind === 'intro') {
-    body = dlgIntro(D);
-  } else if (D.kind === 'give') {
-    body = `${head}${line(D.q.give[0], D.q.give[1], showEn || D.enT)}${D.flow ? "" : questWhyHtml(D.q)}<div class="opts"><button data-act="g-accept"><b>${esc(D.q.accept[0])}</b><small>${esc(D.q.accept[1])}</small></button></div>`;
-  } else if (D.kind === 'gate' && fgateHtml(D)) {
-    body = fgateHtml(D);
-  } else if (D.kind === 'gate') {
-    const g = fillDeep(D.stones ? D.q.sgate || STONEGATE : D.q.gate || vline(n, 'gate', GATE));
-    body = `${head}${line(g[0], g[1], showEn)}${D.stones ? `<p class="note">You need <b>${D.q.stones} Ek stones</b> (you have ${runeCount()}). Win them in trials at ${trainerPlace()}.</p><div class="row"><button class="btn co" data-act="g-trials">Stone trials</button><button class="btn alt" data-act="g-close">Later</button></div>` : `<p class="note">You need <b>Lv ${qlv(D.q)}</b> for this (you’re Lv ${level()}). Train rounds, daily chats and the Talk tab all give XP.</p><div class="row"><button class="btn co" data-act="g-train">Train now</button><button class="btn alt" data-act="g-close">Later</button></div>`}`;
-  } else if (D.kind === 'react' || D.kind === 'enc') {
-    const e = D.kind === 'enc' ? ENC[n.id] : null, opts = D.kind === 'enc' ? e[2] : D.q.opts.map(o => o[0]), right = opts[0];
-    const situ = D.kind === 'enc' ? `<p class="story">${esc(e[0])}</p>` : '';
-    const ln = D.kind === 'enc' ? line(e[1], tier() === 0 || S.settings.showEn ? (e[5] || '') : '', true).replace('<div class="mute"></div>', '') : line(D.q.open[0], D.q.open[1], showEn);
-    body = `${head}${situ}${ln}<p class="lead">What do you say?</p>${S.settings.typeReact && SAMPLE ? (D.pick ? typedResult(D) : typedBox(D, 'g-retyped')) : ''}<div class="opts" ${S.settings.typeReact && SAMPLE ? 'hidden' : ''}>${D.order.map(i => `<button data-act="g-react" data-v="${esc(opts[i])}" class="${D.pick ? (opts[i] === right ? 'ok' : opts[i] === D.pick ? 'no' : '') : ''}" ${D.pick ? 'disabled' : ''}><b>${esc(opts[i])}</b></button>`).join('')}</div>
-      ${D.pick ? `<div class="encres ${D.pick === right ? 'ok' : D.kind === 'enc' ? 'soft' : 'no'}"><b>${D.pick === right ? 'Doğru!' : D.kind === 'enc' ? `Şimdi biliyorsun: ${esc(right)}` : 'Not quite'}</b>${D.pick === right ? `<span>+${D.kind === 'enc' ? 15 : D.q.xp} XP</span>` : ''}</div><p class="story">${esc(D.kind === 'enc' ? e[3] : D.q.why)}</p><div class="row end"><button class="btn co" data-act="${D.kind === 'enc' ? 'g-encnext' : 'g-close'}">Devam ▶</button></div>` : ''}`;
-  } else if (D.kind === 'menu') {
-    const a = AMB[n.id];
-    const prac = `${n.trainer ? `<button data-act="g-tame"><b>Train with ${esc(n.name)}</b><small>${pouchWords().length ? `Calm your ${pouchWords().length} new word${pouchWords().length > 1 ? 's' : ''} · makes room in your bag` : restlessWords().length ? `${restlessWords().length} word${restlessWords().length > 1 ? 's' : ''} missed you · calm them for +XP` : 'A round of practice · XP for every right answer'}</small></button>` : ''}${n.trainer && qDone('q3') ? `<button data-act="g-trials"><b>Stone trials</b><small>Win Ek stones · ${runeCount()} so far</small></button>` : ''}${n.trainer ? `<button data-act="g-hands"><b>Listen and repeat</b><small>Hands-free audio lesson</small></button>` : ''}`;
-    if (D.sub === 'practice') body = `${head}${line('Hadi, çalışalım!', 'Come on, let’s practice!', showEn)}<div class="opts">${prac}<button data-act="g-sub" data-v=""><b>◂ Geri</b><small>Back</small></button></div>`;
-    else body = `${head}${line(a[0], a[1], showEn)}${helpOnce(D)}<div class="opts">
-      ${n.trainer ? `<button data-act="g-sub" data-v="practice"><b>Çalışalım</b><small>${wildWords().length ? `Kelimelerin seni özledi · ` : ''}train, stone trials, listen & repeat</small></button>` : ''}
-      ${REST[n.id] && !(game().rest || {})[n.id] && energy() < EMAX ? `<button data-act="g-rest"><b>${esc(REST[n.id][0])}</b><small>${esc(REST[n.id][1])} · +${REST[n.id][2]} energy</small></button>` : ''}
-      ${SAMPLE && !chatDone(n.id) ? `<button data-act="g-chat"><b>Sohbet et · Chat</b><small>Optional — ${esc(chatTopic(n.id).goal.replace(/^./, c => c.toLowerCase()))} · +${chatTopic(n.id).xp} XP</small></button>` : ''}
-      ${n.id === 'erol' && qDone('q8') && dolmusOk() ? `<button data-act="g-travel" data-v="liman"><b>Limanlı’ya gidelim!</b><small>Ride the dolmuş to Limanlı</small></button>` : ''}${n.id === 'erol2' ? `<button data-act="g-travel" data-v="village"><b>Köye dönelim.</b><small>Ride back to Çamlıköy</small></button>` : ''}${(n.id === 'necati' && qDone('l6')) || n.id === 'kenan' ? `<button data-act="g-imap"><b>${n.id === 'kenan' ? 'Haritaya bakalım' : 'İstanbul’a gidelim!'}</b><small>Choose a district</small></button>` : ''}
-      </div>`;
-  } else if (D.kind === 'quest' || D.kind === 'chat') {
-    const ideas = !!(D.ideas || !produce() || D.hint || !SAMPLE || aiOff(D)), canHint = !D.busy && D.opts.length && !ideas && !D.showLog && !D.errOut; /* ideas = the numbered reply ideas are on show */
-    body = `${head}${D.kind === 'quest' ? questWhyHead(D.q) : ''}${showGoal(D) && !D.hello ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q, D.have) : ''}<div class="dlog">${exchange(D, showEn)}${D.err ? errBox(D) : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
-      ${D.hello ? (!D.busy && !D.showLog && !D.errOut ? helloBody(D, showEn) : '') : !D.busy && !D.showLog && D.opts.length && ideas && !D.errOut ? `<div class="chs talk ${showEn || D.enT ? 'en-on' : ''}">${D.opts.map((o, i) => `<button class="ch ${D.pickI === i ? 'sel' : ''}" data-act="g-sugg" data-i="${i}"><b>${esc(o.tr)}</b><small>${esc(o.en)}</small></button>`).join('')}</div>` : ''}
-      ${D.ended ? `<div class="row end"><button class="btn co" data-act="g-bye">Görüşürüz ▶</button></div>` : D.errOut || (D.hello && !(helloTyping(D) && SAMPLE && !aiOff(D))) ? '' : SAMPLE && !aiOff(D) ? `<div class="inrow">${DICT ? `<button class="mic ${DSTATE === 'listening' ? 'on' : ''}" data-act="g-mic" aria-label="Speak">${MIC}</button>` : ''}<input type="text" id="gIn" value="${esc(D.draft || '')}" placeholder="${!D.busy && D.opts.length && ideas ? '…ya da kendin söyle / or your way' : 'Kendin söyle / say it your way'}" autocomplete="off" enterkeyhint="send"><button class="send" data-act="g-send" aria-label="Send" ${D.busy ? 'disabled' : ''}>${SEND}</button></div>`
-        : `<p class="note">Tap a reply to hear it, say it out loud, then tap it again to say it.</p>`}
-      ${D.ended ? '' : `<div class="dfoot"><button class="bye" data-act="g-bye" title="Leave the conversation (Esc)">Hoşça kal · Leave</button>${canHint ? `<button class="hint" data-act="g-hint" title="Show reply ideas — your next reply earns less XP">Hint</button>` : ''}</div>`}`;
-  } else if (D.kind === 'reward' && !D.rshown && D.win && D.win[0]) {
-    body = `${head}${line(D.win[0], D.win[1], showEn)}<div class="row end"><button class="btn co" data-act="g-rnext">Devam ▶</button></div>`;
-  } else if (D.kind === 'reward') {
-    const nextAct = D.idiom ? 'g-idiom' : ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : D.q.id === 'q1' && !D.q.daily ? 'g-q1next' : 'g-close';
-    body = `${head}<div class="qdone"><p class="qd-t">${D.q.daily ? 'Request done' : 'Quest complete'}</p><b class="qd-n">${esc(D.q.title)}</b>
-      ${talkRank(D) && !D.slim ? `<div class="rankrow">${rankCard(D)}</div>` : ''}${D.outcome ? `<span class="outc g-${D.grade}">${esc(D.outcome)}</span>` : ''}
-      <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.map(esc).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">${heartIcon(true, 12)} ${esc(NPC[D.q.npc].name)}</span>` : ''}</div>${D.heartNote ? `<p class="hnote"><b>Arkadaşlık</b> · Friendship — ${esc(NPC[D.q.npc].name)} likes you more</p>` : ''}</div>${D.slim ? '' : bookReward(D)}
-      <div class="row end"><button class="btn co" data-act="${nextAct}">Devam ▶</button></div>`;
-  } else if (D.kind === 'idiom') {
-    body = `${head}${idiomCard(n, D.idiom)}<div class="row end"><button class="btn co" data-act="${D.q && ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : D.q && D.q.id === 'q1' ? 'g-q1next' : 'g-close'}">Devam ▶</button></div>`;
-  } else if (D.kind === 'chapter') {
-    body = `<div class="chap"><p class="lead">Chapter 1 complete</p><h2>Çamlıköy → Limanlı</h2><p>You talked your way out of the village. Next stop: <b>Limanlı</b>, a harbor town — jobs, a ferry, and a much faster crowd.</p>
-      <div class="journey">${journey()}</div><p class="note">${qDone('q8') && !dolmusOk() ? 'Walk the coast road to Limanlı: it starts at the east end of the lane, past the beehives. Erol is taking your bag.' : 'Erol’s dolmuş is waiting at the bus stop — go find him when you’re ready. You can always ride back to visit.'}</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div></div>`;
-  }
-  if (!body) body = dlgPhr(D) || dlgFeedback(D) || dlgTeach(D) || dlgBye(D) || dlgCatTrust(D) || dlgTrain(D) || dlgDesk(D) || dlgDoor(D) || dlgWho(D) || dlgHint(D) || dlg2(D) || '';
+  const D = DLG, R = DIALOGS[D.kind];
+  const body = (R && R.render(D)) || '';
   d.innerHTML = `<div class="dbox ${D.kind}">${body}</div>`; d.hidden = false; paintCats(); typeIn(d, D);
   if (D.enT) d.querySelectorAll('details.en').forEach(x => { x.open = true; });
   if (D.kind === 'quest' && SAMPLE) tip('talk');
@@ -650,6 +617,70 @@ function dlgRender() {
   paintPortraits();
   const lg = d.querySelector('.dlog'); if (lg) lg.scrollTop = lg.scrollHeight;
 }
+/* ---- the core dialog kinds; every other kind registers next to its code with dialog() (hooks.js) ---- */
+const dlgHeadOf = D => D.n ? dhead(D.n, D.msgs && D.msgs.length > 2, ['quest', 'chat'].includes(D.kind)) : '';
+function dlgGive(D) {
+  const n = D.n, showEn = !!S.settings.showEn, head = dlgHeadOf(D);
+  return `${head}${line(D.q.give[0], D.q.give[1], showEn || D.enT)}${D.flow ? "" : questWhyHtml(D.q)}<div class="opts"><button data-act="g-accept"><b>${esc(D.q.accept[0])}</b><small>${esc(D.q.accept[1])}</small></button></div>`;
+}
+function dlgGate(D) {
+  const gc = hooks.first('gateCard', D); if (gc) return gc; /* friend gate (loop.js), someone vouches for you (book.js) */
+  const n = D.n, showEn = !!S.settings.showEn, head = dlgHeadOf(D);
+  const g = fillDeep(D.stones ? D.q.sgate || STONEGATE : D.q.gate || vline(n, 'gate', GATE));
+  return `${head}${line(g[0], g[1], showEn)}${D.stones ? `<p class="note">You need <b>${D.q.stones} Ek stones</b> (you have ${runeCount()}). Win them in trials at ${trainerPlace()}.</p><div class="row"><button class="btn co" data-act="g-trials">Stone trials</button><button class="btn alt" data-act="g-close">Later</button></div>` : `<p class="note">You need <b>Lv ${qlv(D.q)}</b> for this (you’re Lv ${level()}). Train rounds, daily chats and the Talk tab all give XP.</p><div class="row"><button class="btn co" data-act="g-train">Train now</button><button class="btn alt" data-act="g-close">Later</button></div>`}`;
+}
+function dlgReact(D) {
+  const n = D.n, showEn = !!S.settings.showEn, head = dlgHeadOf(D);
+  const e = D.kind === 'enc' ? ENC[n.id] : null, opts = D.kind === 'enc' ? e[2] : D.q.opts.map(o => o[0]), right = opts[0];
+  const situ = D.kind === 'enc' ? `<p class="story">${esc(e[0])}</p>` : '';
+  const ln = D.kind === 'enc' ? line(e[1], tier() === 0 || S.settings.showEn ? (e[5] || '') : '', true).replace('<div class="mute"></div>', '') : line(D.q.open[0], D.q.open[1], showEn);
+  return `${head}${situ}${ln}<p class="lead">What do you say?</p>${S.settings.typeReact && SAMPLE ? (D.pick ? typedResult(D) : typedBox(D, 'g-retyped')) : ''}<div class="opts" ${S.settings.typeReact && SAMPLE ? 'hidden' : ''}>${D.order.map(i => `<button data-act="g-react" data-v="${esc(opts[i])}" class="${D.pick ? (opts[i] === right ? 'ok' : opts[i] === D.pick ? 'no' : '') : ''}" ${D.pick ? 'disabled' : ''}><b>${esc(opts[i])}</b></button>`).join('')}</div>
+    ${D.pick ? `<div class="encres ${D.pick === right ? 'ok' : D.kind === 'enc' ? 'soft' : 'no'}"><b>${D.pick === right ? 'Doğru!' : D.kind === 'enc' ? `Şimdi biliyorsun: ${esc(right)}` : 'Not quite'}</b>${D.pick === right ? `<span>+${D.kind === 'enc' ? 15 : D.q.xp} XP</span>` : ''}</div><p class="story">${esc(D.kind === 'enc' ? e[3] : D.q.why)}</p><div class="row end"><button class="btn co" data-act="${D.kind === 'enc' ? 'g-encnext' : 'g-close'}">Devam ▶</button></div>` : ''}`;
+}
+function dlgMenu(D) {
+  const n = D.n, showEn = !!S.settings.showEn, head = dlgHeadOf(D);
+  const a = AMB[n.id];
+  const prac = `${n.trainer ? `<button data-act="g-tame"><b>Train with ${esc(n.name)}</b><small>${pouchWords().length ? `Calm your ${pouchWords().length} new word${pouchWords().length > 1 ? 's' : ''} · makes room in your bag` : restlessWords().length ? `${restlessWords().length} word${restlessWords().length > 1 ? 's' : ''} missed you · calm them for +XP` : 'A round of practice · XP for every right answer'}</small></button>` : ''}${n.trainer && qDone('q3') ? `<button data-act="g-trials"><b>Stone trials</b><small>Win Ek stones · ${runeCount()} so far</small></button>` : ''}${n.trainer ? `<button data-act="g-hands"><b>Listen and repeat</b><small>Hands-free audio lesson</small></button>` : ''}`;
+  if (D.sub === 'practice') return `${head}${line('Hadi, çalışalım!', 'Come on, let’s practice!', showEn)}<div class="opts">${prac}<button data-act="g-sub" data-v=""><b>◂ Geri</b><small>Back</small></button></div>`;
+  else return `${head}${line(a[0], a[1], showEn)}${helpOnce(D)}<div class="opts">
+    ${n.trainer ? `<button data-act="g-sub" data-v="practice"><b>Çalışalım</b><small>${wildWords().length ? `Kelimelerin seni özledi · ` : ''}train, stone trials, listen & repeat</small></button>` : ''}
+    ${REST[n.id] && !(game().rest || {})[n.id] && energy() < EMAX ? `<button data-act="g-rest"><b>${esc(REST[n.id][0])}</b><small>${esc(REST[n.id][1])} · +${REST[n.id][2]} energy</small></button>` : ''}
+    ${SAMPLE && !chatDone(n.id) ? `<button data-act="g-chat"><b>Sohbet et · Chat</b><small>Optional — ${esc(chatTopic(n.id).goal.replace(/^./, c => c.toLowerCase()))} · +${chatTopic(n.id).xp} XP</small></button>` : ''}
+    ${n.id === 'erol' && qDone('q8') && dolmusOk() ? `<button data-act="g-travel" data-v="liman"><b>Limanlı’ya gidelim!</b><small>Ride the dolmuş to Limanlı</small></button>` : ''}${n.id === 'erol2' ? `<button data-act="g-travel" data-v="village"><b>Köye dönelim.</b><small>Ride back to Çamlıköy</small></button>` : ''}${(n.id === 'necati' && qDone('l6')) || n.id === 'kenan' ? `<button data-act="g-imap"><b>${n.id === 'kenan' ? 'Haritaya bakalım' : 'İstanbul’a gidelim!'}</b><small>Choose a district</small></button>` : ''}${hooks.filter('npcMenu', [], n).join('')}
+    </div>`;
+}
+function dlgQuest(D) {
+  const n = D.n, showEn = !!S.settings.showEn, head = dlgHeadOf(D);
+  const ideas = !!(D.ideas || !produce() || D.hint || !SAMPLE || aiOff(D)), canHint = !D.busy && D.opts.length && !ideas && !D.showLog && !D.errOut; /* ideas = the numbered reply ideas are on show */
+  return `${head}${D.kind === 'quest' ? questWhyHead(D.q) : ''}${showGoal(D) && !D.hello ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q, D.have) : ''}<div class="dlog">${exchange(D, showEn)}${D.err ? errBox(D) : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
+    ${D.hello ? (!D.busy && !D.showLog && !D.errOut ? helloBody(D, showEn) : '') : !D.busy && !D.showLog && D.opts.length && ideas && !D.errOut ? `<div class="chs talk ${showEn || D.enT ? 'en-on' : ''}">${D.opts.map((o, i) => `<button class="ch ${D.pickI === i ? 'sel' : ''}" data-act="g-sugg" data-i="${i}"><b>${esc(o.tr)}</b><small>${esc(o.en)}</small></button>`).join('')}</div>` : ''}
+    ${D.ended ? `<div class="row end"><button class="btn co" data-act="g-bye">Görüşürüz ▶</button></div>` : D.errOut || (D.hello && !(helloTyping(D) && SAMPLE && !aiOff(D))) ? '' : SAMPLE && !aiOff(D) ? `<div class="inrow">${DICT ? `<button class="mic ${DSTATE === 'listening' ? 'on' : ''}" data-act="g-mic" aria-label="Speak">${MIC}</button>` : ''}<input type="text" id="gIn" value="${esc(D.draft || '')}" placeholder="${!D.busy && D.opts.length && ideas ? '…ya da kendin söyle / or your way' : 'Kendin söyle / say it your way'}" autocomplete="off" enterkeyhint="send"><button class="send" data-act="g-send" aria-label="Send" ${D.busy ? 'disabled' : ''}>${SEND}</button></div>`
+      : `<p class="note">Tap a reply to hear it, say it out loud, then tap it again to say it.</p>`}
+    ${D.ended ? '' : `<div class="dfoot"><button class="bye" data-act="g-bye" title="Leave the conversation (Esc)">Hoşça kal · Leave</button>${canHint ? `<button class="hint" data-act="g-hint" title="Show reply ideas — your next reply earns less XP">Hint</button>` : ''}</div>`}`;
+}
+function dlgReward(D) {
+  const n = D.n, showEn = !!S.settings.showEn, head = dlgHeadOf(D);
+  if (!D.rshown && D.win && D.win[0]) {
+  return `${head}${line(D.win[0], D.win[1], showEn)}<div class="row end"><button class="btn co" data-act="g-rnext">Devam ▶</button></div>`;
+  }
+  const nextAct = D.idiom ? 'g-idiom' : ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : D.q.id === 'q1' && !D.q.daily ? 'g-q1next' : 'g-close';
+  return `${head}<div class="qdone"><p class="qd-t">${D.q.daily ? 'Request done' : 'Quest complete'}</p><b class="qd-n">${esc(D.q.title)}</b>
+    ${talkRank(D) && !D.slim ? `<div class="rankrow">${rankCard(D)}</div>` : ''}${D.outcome ? `<span class="outc g-${D.grade}">${esc(D.outcome)}</span>` : ''}
+    <div class="qd-r"><span>+${D.q.xp + (D.gbonus || 0) + (D.rbonus || 0) + (D.solo ? 15 : 0)} XP</span>${D.learned ? `<span>+${D.learned} phrase${D.learned > 1 ? 's' : ''}</span>` : ''}${D.caught && D.caught.length ? `<span>+${D.caught.map(esc).join(', ')}</span>` : ''}${D.rune ? `<span>${gem(D.rune, 18)} ${esc(RUNES[D.rune])}</span>` : ''}${D.hup ? `<span class="hu">${heartIcon(true, 12)} ${esc(NPC[D.q.npc].name)}</span>` : ''}</div>${D.heartNote ? `<p class="hnote"><b>Arkadaşlık</b> · Friendship — ${esc(NPC[D.q.npc].name)} likes you more</p>` : ''}</div>${D.slim ? '' : bookReward(D)}
+    <div class="row end"><button class="btn co" data-act="${nextAct}">Devam ▶</button></div>`;
+}
+function dlgIdiom(D) {
+  const n = D.n, showEn = !!S.settings.showEn, head = dlgHeadOf(D);
+  return `${head}${idiomCard(n, D.idiom)}<div class="row end"><button class="btn co" data-act="${D.q && ['q7', 'q8'].includes(D.q.id) ? 'g-chapter' : D.q && D.q.id === 'q1' ? 'g-q1next' : 'g-close'}">Devam ▶</button></div>`;
+}
+function dlgChapter(D) {
+  const n = D.n, showEn = !!S.settings.showEn, head = dlgHeadOf(D);
+  return `<div class="chap"><p class="lead">Chapter 1 complete</p><h2>Çamlıköy → Limanlı</h2><p>You talked your way out of the village. Next stop: <b>Limanlı</b>, a harbor town — jobs, a ferry, and a much faster crowd.</p>
+    <div class="journey">${journey()}</div><p class="note">${qDone('q8') && !dolmusOk() ? 'Walk the coast road to Limanlı: it starts at the east end of the lane, past the beehives. Erol is taking your bag.' : 'Erol’s dolmuş is waiting at the bus stop — go find him when you’re ready. You can always ride back to visit.'}</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div></div>`;
+}
+dialog('intro', D => dlgIntro(D));
+dialog('give', dlgGive); dialog('gate', dlgGate); dialog('react', dlgReact); dialog('enc', dlgReact); dialog('menu', dlgMenu);
+dialog('quest', dlgQuest); dialog('chat', dlgQuest); dialog('reward', dlgReward); dialog('idiom', dlgIdiom); dialog('chapter', dlgChapter);
 function journey() {
   const L = level(), done = qDone('q8');
   return [['Çamlıköy', 'village', 1, true], ['Limanlı', 'harbor town', 'after the village', done], ['İstanbul', 'districts', 'after Limanlı', qDone('l6')]].map(([t, s, lv, open], i) => `<div class="jn ${open ? 'open' : ''}"><span>${i + 1}</span><b>${t}</b><small>${open ? s : typeof lv === 'number' ? `Lv ${lv}+ · locked` : `${lv} · locked`}</small></div>`).join('<i></i>');
@@ -670,7 +701,14 @@ function helpLine(n, t) {
   const h = vline(n, 'help', ['Türkçe söyle bakalım… şöyle de:', 'Say it in Turkish… try this:']);
   return [`${storyTok(h[0])} «${t[0]}»`, `${storyTok(h[1])} “${t[0]}”${t[1] ? ` (${t[1]})` : ''}`];
 }
-async function npcTurn(text) {
+/* everything you say in a talk comes through here. A scene with its own rules takes the line through the `npcTurn` hook
+   (story_engine.js word steps, game18.js Ayşe's first talk and the bakery); else the AI answers (npcAsk). */
+function npcTurn(text) {
+  const D = DLG, r = hooks.first('npcTurn', D, text) || npcAsk(text);
+  hooks.emit('npcTurn:after', D, r);
+  return r;
+}
+async function npcAsk(text) {
   const D = DLG; if (!D || D.busy || !text) return;
   const seen = !produce() || D.hint || D.ideas || aiOff(D) || !SAMPLE, copied = seen && (D.opts.some(o => E.loose(o.tr) === E.loose(text)) || !!(D.q && D.q.opts && D.q.opts.some(o => E.loose(o[0]) === E.loose(text))));
   D.showLog = 0; D.msgs.push({ who: 'me', tr: text, copied }); D.draft = ''; D.opts = []; D.busy = true; D.err = ''; D.errOut = 0; dlgRender(); sfx('send');
@@ -687,9 +725,10 @@ async function npcTurn(text) {
   }
   const n = D.n, q = D.q, turns = D.msgs.filter(m => m.who === 'me').length, wrap = q && q.chat && turns >= 4, stuck = q && !q.chat && turns >= 4, capped = !wrap && turns >= TALK_CAP;
   const tr = D.msgs.slice(-14).map(m => m.who === 'npc' ? `${n.name}: ${m.tr}` : `Learner: ${m.tr}`).join('\n');
+  const P = hooks.filter('npcPrompt', { role: [], memory: [relPrompt(n)] }, n, q); /* role: after "Stay in character." (story_engine.js); memory: what they know (book.js) */
   const prompt = `${persona()}
-This is a role-playing game set in ${MAPS[CURMAP].desc}. You are ${n.name}, ${n.role}. Stay in character.${npcxPrompt(n)} ${npcLevel()}
-${relPrompt(n)}${bookPrompt(n)}
+This is a role-playing game set in ${MAPS[CURMAP].desc}. You are ${n.name}, ${n.role}. Stay in character.${P.role.join('')} ${npcLevel()}
+${P.memory.join('')}
 ${q && q.tier === 2 ? 'This is a Level II scene: speak naturally at B1+, a little faster, with everyday expressions.\n' : ''}React like a real person: warmth and effort make you warmer; rudeness, nonsense or zero effort make you cooler. In a negotiation or a request, a weak attempt gets a worse result. The goal can be met with a mediocre result: grade it honestly.
 ${q ? `The learner's goal in this scene (they see it in English): ${q.goal}\nThe goal is met when: ${q.success}.\nHelp them get there naturally, but don't do it for them; if they're stuck, nudge with a simpler question.${stuck ? ' They have been trying for a while: make your nudge very direct, almost telling them what to say.' : ''}${wrap ? ' This is the last turn of this chat: if the goal is not met yet, wrap up warmly in one sentence (you have to get back to work) and set goal_met false.' : ''}` : ''}${capped ? ' This is the last turn of this talk: if the goal is not met yet, end on a warm, friendly note (you will talk again another time) and set goal_met false.' : ''}
 They speak through speech-to-text or quick typing: ignore spelling, missing Turkish letters, capitals and punctuation. Only correct grammar, word choice or meaning, and only the single most useful fix.
@@ -736,8 +775,10 @@ Reply with JSON only: {"goal_met": ${q ? 'true or false' : 'false'}, "english": 
   D.busy = false; if (DLG === D) dlgRender();
 }
 function addXPday(n) { const L = day(); L.xp = (L.xp || 0) + n; persistLog(); }
+/* a quest is won: XP, hearts, phrases, words, the reward card. `questWin:before` (D, ctx) and `questWon` (D, win, ctx) run around it */
 function questWin(win) {
-  const D = DLG, q = D.q, g = game();
+  const D = DLG, q = D.q, g = game(), ctx = {};
+  hooks.emit('questWin:before', D, ctx);
   if (q.daily) markDaily(q); else g.q[q.id] = 'done'; addXP(q.xp);
   D.solo = D.kind === 'quest' && produce() && !D.usedHint && SAMPLE; if (D.solo) addXP(15);
   D.gbonus = D.grade === 'great' ? 40 : D.grade === 'good' ? 15 : 0; if (D.gbonus) addXP(D.gbonus);
@@ -751,6 +792,7 @@ function questWin(win) {
   D.kind = 'reward'; D.win = win; D.busy = false;
   sfx('quest');
   persistGame(); dlgRender(); if (S.settings.auto) say(win[0]); hud();
+  hooks.emit('questWon', D, win, ctx);
 }
 
 /* ---------- bag (character sheet) ---------- */
@@ -846,8 +888,10 @@ async function runImport() {
   hud();
 }
 
+/* every data-act="g-…" button. Registered handlers first (action / actionPrefix in hooks.js), then the core switch */
+actionPrefix('g-tr', (a, t) => trainAct(a, t) ? true : false); /* training (game13.js) */
 function gameAct(a, t) {
-  if (a.startsWith('g-tr') && trainAct(a, t)) return;
+  if (actRun(a, t)) return;
   switch (a) {
     case 'g-close': closeDlg(); break;
     case 'g-intro': game().intro = 1; persistGame(); closeDlg(); break;
@@ -879,11 +923,9 @@ function gameAct(a, t) {
     case 'g-place-test': startPlacement(); break;
     case 'g-career': { const g2 = game(); g2.career = t.dataset.v; persistGame(); SPR.clear(); closeDlg(); toast(`You’re ${/^[aeiou]/i.test(CAREERS[g2.career].en) ? 'an' : 'a'} ${CAREERS[g2.career].en.toLowerCase()} now. Bol şans!`); break; }
     case 'g-catjoin': { const g2 = game(); g2.cat = 1; persistGame(); W.cat = null; const w = catchWord('kedi', 'cat'); DLG = w ? { kind: 'catch', w } : null; if (DLG) dlgRender(); else closeDlg(); break; }
-    case 'g-sozdex': closeDlg(); openSozdex(); break;
     case 'g-fb': openFeedback(); break;
     case 'g-fbmood': fbDraft(); DLG.mood = DLG.mood === t.dataset.v ? '' : t.dataset.v; dlgRender(); sfx('select'); break;
     case 'g-fbsend': fbSend(); break;
-    case 'g-phr': DLG = { kind: 'phr', page: 0 }; dlgRender(); sfx('menu'); break;
     case 'g-phrpg': DLG.page = Math.max(0, DLG.page + +t.dataset.v); dlgRender(); sfx('nav'); break;
     case 'g-stones': closeDlg(); openStones(); break;
     case 'g-trials': closeDlg(); openTrials(); break;
@@ -933,9 +975,6 @@ function gameAct(a, t) {
     case 'g-wpick2': wildPick2(t.dataset.v); break;
     case 'g-tame': startTraining(); break;
     case 'g-rest': { const n2 = DLG.n; if (restEnergy(n2.id, REST[n2.id][2])) { toast(`${REST[n2.id][0]}… +${REST[n2.id][2]} energy`); sfx('heal'); } dlgRender(); break; }
-    case 'g-pmenu': hideLook(); DLG = { kind: 'pmenu' }; dlgRender(); sfx('menu'); break;
-    case 'g-book': closeDlg(); go('rules'); break;
-    case 'g-nazar': nazarPractice(); break;
     case 'g-talkp': closeDlg(); go('talk'); break;
     case 'g-settings': closeDlg(); go('me'); break;
     case 'g-next': { closeDlg(); const o = objective(); if (o.npc && !o.done) { const n = NPC[o.npc]; toast(`${n.name}: ${n.where}`); walkToNpc(n); } break; }

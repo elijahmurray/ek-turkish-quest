@@ -3,7 +3,7 @@
    a missing or half-written entry is skipped, never an error.
    Save fields: g.pages [qid…] (pages you hold), g.moments {id: day}, g.endSeen (the ending was played once).
    Dialog kinds: 'book' (page list / reader), 'moment', 'letter2', 'epi'.
-   Hooks: questWin, openNpc, nextSetup, objective, hud, fgateHtml, gameAct, dlg2, bookHtml, gossip are wrapped here;
+   Hooks (hooks.js): questWin:before/questWon, openNpc, npcOpened, nextSetup, objective, hud:before/after, gateCard, npcPrompt; actions g-book, g-bk*, g-l2, g-epi*, g-m*.
    game.js calls questWhyHtml / questWhyHead / bookReward / bookPrompt; game4.js calls bookTileSub. */
 
 /* ---- data access: valid entries only ---- */
@@ -117,10 +117,10 @@ function bookReward(D) {
   return `<div class="bk-gift">${pageIcon(22)}<div><b>${esc(nm)} sana Nermin’in bir sayfasını veriyor</b><small>${esc(nm)} gives you one of Nermin’s pages</small></div><button class="btn alt" data-act="g-bkread" data-v="${esc(D.page)}">Oku · Read</button></div>`;
 }
 /* the journal sheet: the book instead of a word counter */
-bookHtml = function () {
+function bookHtml() {
   const all = pageIds().length, n = pageIds().filter(hasPage).length;
   return `<h3 class="bh">Nermin’in Kitabı</h3><div class="pcard" style="padding:12px 14px"><b>${n} / ${all} sayfa · pages</b><span class="xpb lvlb"><i style="width:${all ? Math.round(100 * n / all) : 0}%"></i></span><button class="btn alt sm" style="margin-top:8px" data-act="g-book">Kitabı aç · Open the book</button></div>`;
-};
+}
 
 /* ---- why this quest: need / why you / what changes ---- */
 function whyOf(q) {
@@ -290,83 +290,49 @@ function bookPrompt(n) {
   if (facts.length || heard.length) out.push(`WHAT THE LEARNER HAS TOLD PEOPLE HERE (word travels in a small town):${facts.length ? `\n- Everyone knows ${facts.join('; ')}.` : ''}${heard.length ? `\n- ${heard.join('\n- ')}` : ''}\nYou may mention one of these naturally once in a while (e.g. "Ali told me you're a musician!"), but never invent anything they didn't say.`);
   return out.length ? '\n' + out.join('\n') : '';
 }
-gossip = () => []; /* replaced by the block above, which says who heard what and forbids inventing */
-
-/* ---- hooks ---- */
-{
-  const qw0 = questWin;
-  questWin = function (win) {
-    const D = DLG, q = D && D.q, qid = q && !q.daily && !q.chat ? q.id : null, had = qid ? hasPage(qid) : true;
-    const r = qw0.apply(this, arguments);
-    if (qid && !had && !giftIds().has(qid) && pageData(qid)) { addPage(qid); D.page = qid; pageFx(qid); if (DLG === D && D.kind === 'reward') dlgRender(); }
-    return r;
-  };
-  const on0 = openNpc;
-  openNpc = function (n) {
-    if (DLG || !n || n.cat || n.desk || needsMeet(n)) return on0(n);
-    const ob = objective(); if (ob.travel && ob.npc === n.id) return on0(n);
-    const id = momentFor(n); if (id && openMoment(n, id)) return;
-    const r = on0(n);
-    if (DLG && DLG.kind === 'gate' && vouchOf(DLG.q)) say(vouchOf(DLG.q).line[0], { who: vouchOf(DLG.q).by });
-    return r;
-  };
-  const ns0 = nextSetup;
-  nextSetup = function () {
-    const g = game();
-    if (!DLG && $('#gwrap') && g.intro && !(W && W.sbk) && endingReady() && !storyNext()) { openEnding(false); return; }
-    return ns0();
-  };
-  const ob0 = objective;
-  objective = function () {
-    const o = ob0();
-    try {
-      if (o.done && game().endSeen) o.text = END_OBJ;
-      else if (o.gated && o.q && !o.travel) { const v = vouchOf(o.q); if (v && v.hint) o.text = `${v.hint[0]} · ${v.hint[1]}`; }
-    } catch (e) {}
-    return o;
-  };
-  const h0 = hud;
-  hud = function () {
-    syncPages();
-    const r = h0.apply(this, arguments);
-    const q = $('#gq'), g = game();
-    if (q && g.endSeen && SESSW > 0 && SESSW < 20 && !DLG && !$('#title') && VIEW === 'world') { const o = objective(); if (o.done) { q.textContent = o.text; q.hidden = false; } }
-    return r;
-  };
-  const fg0 = fgateHtml;
-  fgateHtml = D => vouchHtml(D) || fg0(D);
-  const d20 = dlg2;
-  dlg2 = function (D) {
-    if (D.kind === 'book') return dlgBook(D);
-    if (D.kind === 'moment') return dlgMoment(D);
-    if (D.kind === 'letter2') return dlgLetter2(D);
-    if (D.kind === 'epi') return dlgEpi(D);
-    return d20(D);
-  };
-  const ga0 = gameAct;
-  gameAct = function (a, t) {
-    const v = t && t.dataset ? t.dataset.v : undefined;
-    switch (a) {
-      case 'g-book': openBook({ from: DLG && DLG.kind === 'pmenu' ? 'bag' : '' }); return;
-      case 'g-grammar': sfx('select'); closeDlg(); go('rules'); return;
-      case 'g-bkpage': if (DLG && DLG.kind === 'book') { DLG.qid = v; sfx('flip'); dlgRender(); } return;
-      case 'g-bkflip': bkFlip(+v); return;
-      case 'g-bkch': bkFlip(+v); return;
-      case 'g-bkback': bkBack(); return;
-      case 'g-bkread': { const back = DLG; DLG = { kind: 'book', qid: v, back, ch: 0 }; const i = bkChapters().findIndex(c => c.ids.includes(v)); if (i >= 0) DLG.ch = i; sfx('flip'); dlgRender(); return; }
-      case 'g-bkend': sfx('select'); openEnding(true); return;
-      case 'g-l2': { const D = DLG, ps = letterPages(); if (D.i < ps.length - 1) { D.i++; sfx('flip'); dlgRender(); say(ps[D.i][0], { who: D.n && D.n.id }); } else { const g = game(); g.seen = g.seen || {}; g.seen.letter2 = 1; persistGame(); if (epiList().length || (EPILOGUE && bkPair(EPILOGUE.close))) openEpilogue(D.replay); else { DLG = { kind: 'epi', list: [], i: 1, replay: D.replay }; dlgRender(); } } return; }
-      case 'g-epi': epiNext(); return;
-      case 'g-epiend': epiEnd(); return;
-      case 'g-mtile': momentTile(+t.dataset.i); return;
-      case 'g-mundo': momentUndo(); return;
-      case 'g-msend': momentCheck(($('#bkIn') || {}).value || ''); return;
-      case 'g-mtiles': if (DLG && DLG.kind === 'moment') { DLG.tiles = true; DLG.built = []; sfx('select'); dlgRender(); } return;
-      case 'g-mnext': sfx('close'); closeDlg(); return;
-    }
-    return ga0(a, t);
-  };
-}
+/* ---- hooks (hooks.js) ---- */
+hooks.on('questWin:before', (D, ctx) => { const q = D && D.q; ctx.bookQid = q && !q.daily && !q.chat ? q.id : null; ctx.bookHad = ctx.bookQid ? hasPage(ctx.bookQid) : true; }, { id: 'book:page' });
+hooks.on('questWon', (D, win, ctx) => { /* a quest's page: given on the reward card */
+  const qid = ctx.bookQid;
+  if (qid && !ctx.bookHad && !giftIds().has(qid) && pageData(qid)) { addPage(qid); D.page = qid; pageFx(qid); if (DLG === D && D.kind === 'reward') dlgRender(); }
+}, { id: 'book:page' });
+hooks.on('openNpc', n => { const id = momentFor(n); return !!(id && openMoment(n, id)); }, { order: -20, id: 'book:moment' });
+hooks.on('npcOpened', () => { if (DLG && DLG.kind === 'gate' && vouchOf(DLG.q)) say(vouchOf(DLG.q).line[0], { who: vouchOf(DLG.q).by }); }, { id: 'book:vouch' });
+hooks.on('nextSetup', () => {
+  const g = game();
+  if (!DLG && $('#gwrap') && g.intro && !(W && W.sbk) && endingReady() && !storyNext()) { openEnding(false); return true; }
+}, { order: -20, id: 'book:ending' });
+hooks.on('objective', o => {
+  try {
+    if (o.done && game().endSeen) o.text = END_OBJ;
+    else if (o.gated && o.q && !o.travel) { const v = vouchOf(o.q); if (v && v.hint) o.text = `${v.hint[0]} · ${v.hint[1]}`; }
+  } catch (e) {}
+  return o;
+}, { id: 'book:objective' });
+hooks.on('hud:before', () => syncPages(), { order: -20, id: 'book:pages' });
+hooks.on('hud:after', () => {
+  const q = $('#gq'), g = game();
+  if (q && g.endSeen && SESSW > 0 && SESSW < 20 && !DLG && !$('#title') && VIEW === 'world') { const o = objective(); if (o.done) { q.textContent = o.text; q.hidden = false; } }
+}, { id: 'book:endpill' });
+hooks.on('gateCard', D => vouchHtml(D), { order: -10, id: 'book:vouch' });
+hooks.on('npcPrompt', (P, n) => { P.memory.push(bookPrompt(n)); return P; }, { id: 'book:canon' });
+dialog('book', dlgBook); dialog('moment', dlgMoment); dialog('letter2', dlgLetter2); dialog('epi', dlgEpi);
+action('g-book', () => { openBook({ from: DLG && DLG.kind === 'pmenu' ? 'bag' : '' }); });
+action('g-grammar', () => { sfx('select'); closeDlg(); go('rules'); });
+action('g-bkpage', (a, t, v) => { if (DLG && DLG.kind === 'book') { DLG.qid = v; sfx('flip'); dlgRender(); } });
+action('g-bkflip', (a, t, v) => { bkFlip(+v); });
+action('g-bkch', (a, t, v) => { bkFlip(+v); });
+action('g-bkback', () => { bkBack(); });
+action('g-bkread', (a, t, v) => { const back = DLG; DLG = { kind: 'book', qid: v, back, ch: 0 }; const i = bkChapters().findIndex(c => c.ids.includes(v)); if (i >= 0) DLG.ch = i; sfx('flip'); dlgRender(); });
+action('g-bkend', () => { sfx('select'); openEnding(true); });
+action('g-l2', () => { const D = DLG, ps = letterPages(); if (D.i < ps.length - 1) { D.i++; sfx('flip'); dlgRender(); say(ps[D.i][0], { who: D.n && D.n.id }); } else { const g = game(); g.seen = g.seen || {}; g.seen.letter2 = 1; persistGame(); if (epiList().length || (EPILOGUE && bkPair(EPILOGUE.close))) openEpilogue(D.replay); else { DLG = { kind: 'epi', list: [], i: 1, replay: D.replay }; dlgRender(); } } });
+action('g-epi', () => { epiNext(); });
+action('g-epiend', () => { epiEnd(); });
+action('g-mtile', (a, t) => { momentTile(+t.dataset.i); });
+action('g-mundo', () => { momentUndo(); });
+action('g-msend', () => { momentCheck(($('#bkIn') || {}).value || ''); });
+action('g-mtiles', () => { if (DLG && DLG.kind === 'moment') { DLG.tiles = true; DLG.built = []; sfx('select'); dlgRender(); } });
+action('g-mnext', () => { sfx('close'); closeDlg(); });
 /* keys: ← → flip pages, Esc goes back one step; in a moment, 1–9 picks a word tile and Backspace undoes */
 document.addEventListener('keydown', e => {
   if (!DLG || e.metaKey || e.ctrlKey || e.altKey || (W && W.sbk && /Arrow/.test(e.key))) return;

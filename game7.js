@@ -73,6 +73,7 @@ function atDoorstep(x, y) {
   const g = game(); if (CURMAP !== 'village' || x !== 27 || y !== 6 || g.nhouse) return false;
   g.nhouse = 1; persistGame(); setTimeout(nextSetup, 200); return true;
 }
+DECOR_PAINT.hive = DECOR_PAINT.hen = DECOR_PAINT.fence2 = decor4;
 function decor4(x, R, d, X, Y) {
   if (d.k === 'hive') { x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(X + 2, Y + 13, 12, 3); R(X + 3, Y + 3, 10, 10, '#e9c46a'); R(X + 3, Y + 6, 10, 1, '#b8862f'); R(X + 3, Y + 9, 10, 1, '#b8862f'); R(X + 2, Y + 1, 12, 3, '#8a5a36'); R(X + 7, Y + 10, 2, 2, '#3b2a20'); R(X + 3, Y + 12, 10, 1, '#8a5a36'); }
   if (d.k === 'hen') { R(X + 5, Y + 7, 7, 5, '#ffffff'); R(X + 10, Y + 5, 3, 3, '#ffffff'); R(X + 11, Y + 4, 2, 1, '#e0533a'); R(X + 13, Y + 6, 1, 1, '#f1c40f'); R(X + 11, Y + 6, 1, 1, '#2b2230'); R(X + 4, Y + 8, 2, 3, '#e8e2d6'); R(X + 7, Y + 12, 1, 2, '#f1c40f'); R(X + 10, Y + 12, 1, 2, '#f1c40f'); }

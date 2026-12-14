@@ -336,7 +336,7 @@ function helloSay() {
   helloTurn(text, 'fill', who ? { name: nm, from: fr, far: !fr, strong: true } : { from: fr, far: !fr });
 }
 /* everything you'd say goes through the same door: typed, spoken, or a reply idea */
-{ const nt0 = npcTurn; npcTurn = function (text) { return helloTyping(DLG) ? helloTurn(text) : breadLocal(DLG, text) ? breadTurn(text) : nt0.apply(this, arguments); }; }
+hooks.on('npcTurn', (D, text) => helloTyping(D) ? helloTurn(text) : breadLocal(D, text) ? breadTurn(text) : undefined, { order: -10, id: 'opening:hello' });
 /* the chips and the fill-in, in place of the usual reply ideas */
 function helloBody(D, showEn) {
   if (D.fill) return helloFill(D);
@@ -374,7 +374,7 @@ function cutThen(D) {
   return true;
 }
 /* q1's reward card stays small inside this scene: no rank row, no book panel; the first-heart note waits for the bread */
-{ const qw0 = questWin; questWin = function (win) { const D = DLG, q1 = D && D.q && D.q.id === 'q1'; const r = qw0.apply(this, arguments); if (q1 && DLG === D) { D.slim = 1; if (D.heartNote) { D.heartNote = 0; game().tips.friend = 0; persistGame(); } dlgRender(); } return r; }; }
+hooks.on('questWon', D => { if (D && D.q && D.q.id === 'q1' && DLG === D) { D.slim = 1; if (D.heartNote) { D.heartNote = 0; game().tips.friend = 0; persistGame(); } dlgRender(); } }, { id: 'opening:q1slim' });
 
 /* your first words: everyday things (duck, apple, dog, milk), and the objective sends you to the grass before the bakery */
 const STARTER = ['ördek', 'kuş', 'tavuk', 'köpek', 'kedi', 'elma', 'ağaç', 'çiçek', 'süt', 'peynir', 'yumurta'].filter(w => WDX[w]);
@@ -383,11 +383,10 @@ GPOOL.village = [...STARTER, ...GPOOL.village.filter(w => !STARTER.includes(w))]
 SPOTS.push({ m: 'village', k: 'basket', x: 7, y: 13, w: 'ekmek' }); MAPS.village.SOLID[13][7] = true;
 TIPS.first = ['İlk kelimeler', 'Walk through the tall grass next to Ayşe’s house: words jump out. Catch 3, then go to the bakery.'];
 const firstWordsLeft = () => Math.max(0, 3 - Object.values(game().words || {}).filter(x => x && WILD_SRC.includes(x.src)).length); // words you caught yourself, not gifts
-{ const ob0 = objective; objective = function () {
-  const o = ob0();
+hooks.on('objective', o => {
   if (o.q && o.q.id === 'q2' && !o.travel && questState(o.q) === 'open' && CURMAP === 'village' && pouchCap() && firstWordsLeft()) return { q: o.q, text: `İlk kelimelerini topla · Catch your first 3 words in the tall grass by Ayşe’s house (${3 - firstWordsLeft()}/3)`, first: 1 };
   return o;
-}; }
+}, { order: -10, id: 'opening:firstwords' });
 
 /* ---- the bakery for a beginner: Mehmet asks what you'd like, you answer with a word ("ekmek") ---- */
 const BREAD_WORDS = [['ekmek', 'bread'], ['su', 'water'], ['peynir', 'cheese']];
@@ -451,6 +450,7 @@ function lfxNext() {
 }
 /* Sözlerim: every phrase you've learned, newest first, with its English and a listen button; pages of 6, no scrolling */
 function phrEn(tr) { const c = S.cards['p:' + hash(tr)]; return (c && c.d && c.d.en) || ''; }
+dialog('phr', dlgPhr);
 function dlgPhr(D) {
   if (D.kind !== 'phr') return '';
   const all = [...(game().phr || [])].reverse(), per = 6, pages = Math.max(1, Math.ceil(all.length / per)), p = Math.min(D.page || 0, pages - 1), list = all.slice(p * per, p * per + per);

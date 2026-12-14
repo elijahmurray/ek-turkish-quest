@@ -81,7 +81,7 @@ function drawSpots(x, cx, cy) {
     if (s.k === 'glow') { if (live) out.push({ y: s.y * 16 - 2, draw: () => drawGlow(x, X, Y, s) }); continue; }
     out.push({ y: s.y * 16 - 1, draw: () => { drawSpotObj(x, X, Y, s.k); if (live && W.pl && Math.abs(W.pl.x - s.x) + Math.abs(W.pl.y - s.y) <= 4 && pouchCap()) { sparkle(x, X, Y); if (!DLG) tip('sparkle'); } } });
   }
-  return out;
+  return hooks.filter('drawSpots', out, x, cx, cy);
 }
 function sparkle(x, X, Y) { const t = (W.t * 4 | 0) % 4; x.fillStyle = '#fff6c9'; [[3, 1], [12, 3], [5, 9], [13, 10]].forEach(([a, b], i) => { if (i === t) { x.fillRect(X + a, Y + b, 1, 3); x.fillRect(X + a - 1, Y + b + 1, 3, 1); } }); }
 function drawGlow(x, X, Y, s) {
@@ -105,6 +105,7 @@ function drawTallGrass(x, cx, cy) {
   x.fillStyle = '#58ad4c'; for (let i = 2; i < 16; i += 4) x.fillRect(X + i, Y - 1, 1, 4);
 }
 function onTile(px, py) {
+  if (hooks.first('tile', px, py)) return true; /* something on this tile (road.js: the hill page) */
   const t = (TER[py] || [])[px];
   if (t !== 'h' || !pouchCap() || DLG) return false;
   tip('grass');
@@ -211,7 +212,6 @@ function dlgPMenu() {
   if (g.newPhr) { g.newPhr = 0; persistGame(); setTimeout(hud, 0); } // opening the bag clears the +N badge
   return `<div class="dh"><div class="plate">Çanta<small>Lv ${level()} · ${energy()}/${EMAX} energy</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div><div class="pm">${tiles.map(([a, t, s]) => `<button data-act="${a}"><b>${esc(t)}</b><small>${esc(s)}</small></button>`).join('')}</div>`;
 }
-function bookHtml() { const all = myWords().length, n = myWords().filter(w => caught(w.tr)).length; return `<h3 class="bh">Nermin’s Book of Words</h3><div class="pcard" style="padding:12px 14px"><b>${n} of ${all} words restored</b><span class="xpb lvlb"><i style="width:${Math.round(100 * n / all)}%"></i></span></div>`; }
 
 /* ---- structured chats: one topic a day per person, then they’re busy ---- */
 const CHATS = [

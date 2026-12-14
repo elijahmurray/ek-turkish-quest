@@ -169,6 +169,8 @@ Every stage ships on its own. Every stage must keep these green:
 
 ### S1: hook registry plus dialog and action registries (2 days)
 
+> **Done.** The hooks as built are in `docs/ARCHITECTURE.md` §10. Changes from the table below, to match the code at the time: the road's wrappers became `tile:exit`, `tile`, `keyBlocked`, `thing`, `teach`, `look`, `paint`, `drawSpots`; game18's became `npcTurn` / `objective` / `questWon`; book's page award is `questWin:before` + `questWon`; bag/settings render wrappers are `dlg:before` / `dlg:after`; `npcTurn` / `npcTurn:after` replace the npcTurn wrappers; `bagTiles` is the bag's pocket list; `content:ready` has no call site yet (nothing generates content); `meetDone` no longer exists. The reassignment lint's allowlist is empty.
+
 **New `hooks.js`, first file in the game block:**
 ```js
 const HOOKS = {};

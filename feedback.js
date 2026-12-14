@@ -11,6 +11,7 @@ function fbContext() {
 }
 function openFeedback() { DLG = { kind: 'fb', mood: '', text: '', email: '', busy: 0, sent: 0, err: '' }; dlgRender(); sfx('menu'); setTimeout(() => { const t = $('#fbText'); if (t) focusEl(t); }, 50); }
 function fbDraft() { const D = DLG; if (!D || D.kind !== 'fb') return; const t = $('#fbText'), m = $('#fbMail'); if (t) D.text = t.value; if (m) D.email = m.value; }
+dialog('fb', dlgFeedback);
 function dlgFeedback(D) {
   if (D.kind !== 'fb') return '';
   const head = `<div class="dh"><div class="plate">Geri bildirim<small>Feedback · the maker reads every one</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>`;

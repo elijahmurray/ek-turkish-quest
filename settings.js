@@ -268,28 +268,18 @@ function dlgSaveNudge(D) {
     <div class="row end"><button class="btn alt" data-act="g-close">Sonra<span class="bg-dk"> · Later</span></button><button class="btn co" data-act="g-svn-code" ${D.busy ? 'disabled' : ''}>${D.busy ? 'Bekle…' : 'Kod al ▶'}</button></div>`;
 }
 
-/* ---- hooks: later files wrap earlier ones ---- */
-{
-  const d20 = dlg2;
-  dlg2 = function (D) { if (D.kind === 'savenudge') return dlgSaveNudge(D); return d20(D); };
-  const ga0 = gameAct;
-  gameAct = function (a, t) {
-    if (a.startsWith('g-set-') || a.startsWith('g-sv-')) { svAct(a, t); return; }
-    switch (a) {
-      case 'g-settings': bagOpen('settings'); return;
-      case 'g-svn-code': {
-        const D = DLG; if (!D || D.kind !== 'savenudge' || D.busy || !ACCT()) return; D.busy = 1; dlgRender();
-        ACCT().saveCode().then(r => { if (DLG !== D) return; D.busy = 0; if (r && r.code) { D.code = r.code; sfx('quest'); } else D.had = 1; dlgRender(); },
-          () => { if (DLG !== D) return; D.busy = 0; dlgRender(); toast('Bağlantı yok · No connection'); sfx('no'); });
-        return;
-      }
-      case 'g-close': if (DLG && DLG.kind === 'fb' && DLG.back) { bagOpen('settings', 'save', { focus: '[data-act="g-sv-fb"]' }); return; } break;
-    }
-    return ga0(a, t);
-  };
-  const dr0 = dlgRender;
-  dlgRender = function () { bigText(); return dr0.apply(this, arguments); };
-}
+/* ---- hooks (hooks.js) ---- */
+dialog('savenudge', dlgSaveNudge);
+actionPrefix('g-set-', (a, t) => { svAct(a, t); });
+actionPrefix('g-sv-', (a, t) => { svAct(a, t); });
+action('g-settings', () => { bagOpen('settings'); });
+action('g-svn-code', () => {
+  const D = DLG; if (!D || D.kind !== 'savenudge' || D.busy || !ACCT()) return; D.busy = 1; dlgRender();
+  ACCT().saveCode().then(r => { if (DLG !== D) return; D.busy = 0; if (r && r.code) { D.code = r.code; sfx('quest'); } else D.had = 1; dlgRender(); },
+    () => { if (DLG !== D) return; D.busy = 0; dlgRender(); toast('Bağlantı yok · No connection'); sfx('no'); });
+});
+action('g-close', () => { if (DLG && DLG.kind === 'fb' && DLG.back) { bagOpen('settings', 'save', { focus: '[data-act="g-sv-fb"]' }); return; } return false; });
+hooks.on('dlg:before', () => bigText(), { order: -20, id: 'settings:bigtext' });
 bigText();
 
 /* ---- keys: ← → change the highlighted setting; Esc from "Bize yaz" goes back to the bag ---- */

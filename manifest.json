@@ -3,6 +3,7 @@
   "core": "core.js",
   "app": "app.js",
   "game": [
+    "hooks.js",
     "game.js",
     "game2.js",
     "game3.js",
@@ -36,5 +37,6 @@
     "gloss.js"
   ],
   "shims": ["shim.js", "tts-shim.js", "account-shim.js"],
-  "dup_allow": []
+  "dup_allow": [],
+  "reassign_allow": []
 }

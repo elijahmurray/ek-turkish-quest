@@ -17,9 +17,10 @@ This explains how the game is put together, so you can find things and change th
 |---|---|
 | `template.html` | Markup shell and **all CSS**: base app styles, then the game skin, then many appended `<style>` blocks (later blocks override earlier ones). |
 | `core.js` | `EK` engine: Turkish morphology (`findRoot`, `build`, vowel harmony, consonant softening), curriculum units (`UNITS`, `UPOOL`, `RULE`), drill bank, `loose()` text normalizing. Tested by `test.js`. |
+| `hooks.js` | **First file of the game block.** The extension points: `hooks` (`on`/`emit`/`first`/`filter`/`list`), `dialog(kind, render, {sbk})`, `action(name, fn)` / `actionPrefix(prefix, fn)`, `DECOR_PAINT`. See §10. |
 | `app.js` | State `S` and persistence (localStorage `ek.v1` + cloud `db`), SRS (`record`, `grade`, `dueCards`, `addCustom`), XP and streak, routing (`go`, `VIEW`), the legacy app views (Today, Drill session, Hands-free, Talk, Rules, Me/settings), Claude plumbing (`askJSON`, `stream`, `persona`), dictation, and the global click/keydown handlers. `/*__GAME__*/` marks where the game code is inlined. |
 | `game.js` | World engine: village map, NPC list, `QUESTS`, `objective()`, markers, pixel art (`sprite`, `drawPerson`, `paintStatic`, houses), the loop (`loop`, `step`, `draw`), walking (`pathTo`, `tapWorld`), dialogs (`openNpc`, `dlgRender`, `closeDlg`), conversation turns (`npcTurn`, `questWin`), the bag, import, and `gameAct` (the switch for every `data-act="g-…"`). |
-| `game2.js` | Careers, the word list (`WORDS`/`WDX`) and word "evolution" chains, Ek stones (grammar runes), the cat Tarçın, the original boss data (`BOSS`), `dlg2` (catch-all dialog kinds), Kese sheet, `nextSetup` (what dialog should show next). |
+| `game2.js` | Careers, the word list (`WORDS`/`WDX`) and word "evolution" chains, Ek stones (grammar runes), the cat Tarçın, the original boss data (`BOSS`), the dialog kinds `career`, `cat`, `catch`, `bossintro`, `rune`, `start`, `place` (registered with `dialog()`), Kese sheet, `nextSetup` (what dialog should show next). |
 | `game3.js` | Map registry `MAPS`, Limanlı (chapter 2) map/NPCs/quests, `useMap`, `travel`, ride/ferry, look-tags (`objAt`, `showLook`), conversation header `dhead`, `exchange`, word diffs (`wdiff`), relationships/hearts (`bumpRel`), adaptive difficulty (`skill`, `tier`, `adapt`). |
 | `game4.js` | Story beats (`STORY`, cutscenes), energy, pouch and word moods (wild/calm/tame/loyal/restless), spots and tall grass, **wild-word catching** (type the Turkish), the pause menu, daily chat topics. |
 | `game5.js` | Istanbul: district picker, Kadıköy map, its quests and levels. |
@@ -126,9 +127,9 @@ This explains how the game is put together, so you can find things and change th
 
 ## 7. UI building blocks
 
-- **Dialogs** render into `#dlg` via `dlgRender()`, chosen by `DLG.kind`. `game.js` handles the core kinds and falls through to `dlgTeach || dlgBye || dlgCatTrust || dlgTrain || dlgDesk || dlgDoor || dlgWho || dlgHint || dlg2`.
+- **Dialogs** render into `#dlg` via `dlgRender()`, which draws `DIALOGS[DLG.kind]` (registered with `dialog()` next to each kind's code; the core kinds are in `game.js`). See §10.
 - **Boss** renders into `#battle` instead (`renderBattle`). **Panels** (Kese, journal, log) use `sheet(html)` → `#sheet`.
-- **Actions:** every button is `data-act="g-…"`, handled in `gameAct(a, t)`. Training actions `g-tr*` go to `trainAct`.
+- **Actions:** every button is `data-act="g-…"`, handled in `gameAct(a, t)`: registered prefixes and actions first (`g-tr*` → `trainAct`, `g-bag-*` → `bagAct`, `g-set-*`/`g-sv-*` → `svAct`, book, loop, road, bag and settings actions), then the core switch. See §10.
 - **Keys:**
   - World keys: `worldKeys` in `game8.js`.
   - Dialog keys: `navKey`. Arrows move focus spatially, Enter/Space picks, 1–9 picks options, Esc backs out.
@@ -153,3 +154,44 @@ Only when the Node server has `DATABASE_URL`; without it the server keeps its in
 - **Tables:** `players` (token_hash, code_hash, save, save_rev, paid_usd), `sessions` (extra browsers), `usage` (player × UTC day: usd, free_usd), `ip_usage` (ip × day), `budget` (day), `payments` (scaffold for Stripe; nothing writes it yet), `migrations`.
 - **Client API for a later UI:** `window.ekAccount.me()` → `{saved, creditsLeft}`; `saveCode()` → `{saved, code?}`; `rotate()` → `{saved, code}`; `restore(code)` → `{ok}` or `{ok:false, error:'invalid'|'slow down'|'offline'}` (clears the local copy; reload afterwards).
 - **Tests:** `tests/server_accounts.js` (mocked upstreams, throwaway DB) and `tests/standalone_accounts.py` (Playwright against the server).
+
+## 10. Extension points (`hooks.js`)
+
+**Never reassign a top-level function to change what it does** (`fn = function…`, `const f0 = fn; fn = …`). The build fails on it (`check_reassign` in `build.py`; `manifest.json` `"reassign_allow"` is empty). Extend through one of these instead; `tests/hooks_check.py` pins what is registered and checks every hook point is reached.
+
+- **Hooks.** `hooks.on(name, fn, { order, id })` adds a handler; lower `order` runs first, ties keep registration (file) order. `emit` runs them all (a throw is logged, not raised), `first` returns the first result that isn't `undefined`/`null`/`false`, `filter` threads a value through them. `hooks.list()` shows `{ name: [ids] }`.
+- **Dialog kinds.** `dialog(kind, render, { sbk })`: `dlgRender()` draws `render(D)` for `DLG.kind`. A kind registers once; `{ replace: true }` takes one over on purpose (the bag takes `pmenu`). `sbk: [[name, () => DLG, run?]]` adds storybook states; the storybook (`game16.js`, `sbkCollect`) appends them when it opens.
+- **Actions.** `action(name, fn)` / `actionPrefix(prefix, fn)`; `fn(a, t, v)` with `v = t.dataset.v`. `gameAct` tries prefixes, then names (a later registration of the same name runs first), then its own switch. Return `false` to pass the action on (the bag's `g-book` / `g-music` and the settings' `g-close` only act inside their own card).
+- **`DECOR_PAINT[k] = fn(x, R, d, X, Y)`** paints a decor item of kind `k` in `paintStatic` (`decor2` in `game3.js`, `decor3` in `game5.js`, `decor4` in `game7.js`).
+
+| Hook | Kind | Called from | Handlers today (id, order) |
+|---|---|---|---|
+| `nextSetup` | first () | `nextSetup` (`game2.js`), after its guards | `book:ending` (−20), `loop:morning` (−10) |
+| `openNpc` | first (n) | `openNpc` (`game.js`), after the cat/desk/meet/ride checks | `book:moment` (−20), `story:beg` (−10, the q2b word steps) |
+| `npcOpened` | emit (n, DLG) | end of `openNpc` | `story:beg` (−10, starts word steps), `book:vouch` (says the vouch line) |
+| `npcTurn` | first (D, text) | `npcTurn` (`game.js`): a scene with its own rules takes the line; else `npcAsk` (the AI) | `story:beg` (−20), `opening:hello` (−10, Ayşe's first talk and the bakery) |
+| `npcTurn:after` | emit (D, result) | end of `npcTurn` | `story:beg` (keeps a beginner's word chips) |
+| `npcPrompt` | filter ({role, memory}, n, q) | the prompt in `npcAsk`: `role` after "Stay in character.", `memory` after the level line (starts with `relPrompt`) | `story:npcx` (role), `book:canon` (memory) |
+| `questWin:before` / `questWon` | emit (D, ctx) / (D, win, ctx) | start / end of `questWin` | `book:page` (both: the quest's page), `opening:q1slim` |
+| `objective` | filter (o) | end of `objective()` (the old body is `objectiveBase`) | `opening:firstwords` (−10), `book:objective`, `road:walk` |
+| `npcMarker` | first (id, ob) | `npcMarker`, before the ★ daily check | — |
+| `npcMenu` | filter (buttons[], n) | end of the person menu (`dlgMenu`) | — |
+| `gateCard` | first (D) | the `gate` dialog | `book:vouch` (−10), `loop:fgate` |
+| `hud:before` / `hud:after` | emit | around `hudDraw` in `hud()` | `book:pages` (−20), `story:fill` (−10) / `book:endpill` |
+| `day` | emit (dkey) | `hud()`, the first time it sees a new local day in a session | — |
+| `identity` | emit | `setPlayerName` | `story:fill` |
+| `dlg:before` / `dlg:after` | emit | around `dlgDraw` in `dlgRender()` | `settings:bigtext` (−20), `bag:focus` (−10) / `bag:fit` |
+| `bagTiles` | filter (pockets[]) | `bagPockets()` (`bag.js`) | — |
+| `morningRows` | filter (rows[]) | `morningRows` (`loop.js`), before the cut to 3 | — |
+| `tile:exit` | first (x, y) | top of `mapExit` (`game15.js`) | `road:edges` |
+| `tile` | first (x, y) | top of `onTile` (`game4.js`) | `road:page` |
+| `keyBlocked` | emit (p) | `keyStep` (`game8.js`) when the step is blocked | `road:edges` (walk off the edge) |
+| `thing` | first (k) | top of `openThing` (`game3.js`) | `road:walk` (Erol: walk the road) |
+| `teach` | first (n) | top of `teachNext` (`story_engine.js`) | `road:pieces` |
+| `look` | first (x, y) | top of `objAt` (`game3.js`) | `road:look` |
+| `paint` | emit (ctx, map) | `paintStatic` (not for the `'trees'` layer) | `road:paint` |
+| `drawSpots` | filter (items[], x, cx, cy) | end of `drawSpots` (`game4.js`) | `road:goats` |
+| `travel:arrive` | emit (area, how) | `travel` (`'ride'`), `enterMap` (`'door'`), `roadArrived` (`'walk'`) | — |
+
+Folded instead of hooked (one override each): `teachNext` (the `story_engine.js` version is the only one; the old one is `teachLegacy` in `game10.js`), `dlgTeach` (only the `story_engine.js` one; an area's `others` text, e.g. `MAPS.road.others`), `dlgHint` (knows walk objectives with an `exit`), `nextHop` (knows the road), `bookHtml` (only the `book.js` one); `gossip` is gone (`bookPrompt` says who heard what).
+

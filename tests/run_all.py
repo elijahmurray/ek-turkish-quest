@@ -7,7 +7,7 @@ os.chdir(ROOT)
 
 REGRESSION = [12, 18, 19, 21, 22, 23, 24, 25, 26, 30, 31, 35, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48]
 # non-shoot checks: script, and the line its output must contain
-CHECKS = [('world_snapshot', 'WORLD OK'), ('registry_check', 'REGISTRY OK')]
+CHECKS = [('world_snapshot', 'WORLD OK'), ('registry_check', 'REGISTRY OK'), ('hooks_check', 'HOOKS OK')]
 
 def run(cmd):
     r = subprocess.run(cmd, capture_output=True, text=True)

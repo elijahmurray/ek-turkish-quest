@@ -9,6 +9,9 @@ Checks (the build fails on any of them):
 - a top-level *.js file is neither listed nor in NOT_GAME;
 - the same top-level name (`function X`, `const/let/var X`) is declared in two files of the shared block
   scope (app.js + game files), unless manifest.json "dup_allow" lists it;
+- a top-level function (app.js + game files) is reassigned anywhere (`fn = function…`, `fn = (…) =>`, `fn = x =>`), the old
+  way of wrapping it: use the hooks, dialog() and action() registries in hooks.js instead. manifest.json
+  "reassign_allow" lists exceptions (empty);
 - `node --check` fails on the game block wrapped in a function.
 """
 import datetime, json, os, re, shutil, subprocess, sys, tempfile
@@ -65,6 +68,25 @@ def check_duplicates(m, texts):
     if dups: raise BuildError('duplicate top-level names across files (rename, or patch the original):\n  ' + '\n  '.join(dups))
 
 
+def check_reassign(m, texts):
+    """No top-level function is wrapped by reassigning it: extend it through hooks.js (hooks, dialog(), action())."""
+    files = [m['app'], *m['game']]
+    fns = set()
+    for name in files:
+        for line in texts[name].split('\n'):
+            r = DECL.match(line)
+            if r and r.group(1): fns.add(r.group(1))
+    allow = set(m.get('reassign_allow', []))
+    names = '|'.join(sorted((re.escape(f) for f in fns - allow), key=len, reverse=True))
+    if not names: return
+    rx = re.compile(r'(?<![\w$.\'"-])(?<!const )(?<!let )(?<!var )(' + names + r')\s*=(?![=>])\s*(?:async\s+)?(?:function\b|\(|[A-Za-z_$][\w$]*\s*=>)')
+    hits = []
+    for name in files:
+        for i, line in enumerate(texts[name].split('\n'), 1):
+            for r in rx.finditer(line): hits.append(f'{r.group(1)}: {name}:{i}')
+    if hits: raise BuildError('top-level functions reassigned (wrap them with hooks.on / dialog() / action() from hooks.js instead):\n  ' + '\n  '.join(hits))
+
+
 def where(text, line):
     """Map a 1-based line in built text to (file, line) using the @@file banners. None if before any banner."""
     rx = re.compile(r'^/\* @@file (\S+?)(?::(\d+))? \*/$')
@@ -106,6 +128,7 @@ def build(game=None, stamp=True, out='index.html'):
     check_unlisted(m)
     texts = {n: _read(n) for n in [m['template'], m['core'], m['app'], *m['game']]}
     check_duplicates(m, texts)
+    check_reassign(m, texts)
     game_block = '\n'.join(banner(n, texts[n]) for n in m['game'])
     check_syntax(game_block)
     app = texts[m['app']]

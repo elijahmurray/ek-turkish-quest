@@ -14,7 +14,7 @@
 const POCKETS = [];
 function definePocket(p) { const i = POCKETS.findIndex(x => x.id === p.id); if (i >= 0) POCKETS.splice(i, 1); POCKETS.push(p); POCKETS.sort((a, b) => a.order - b.order); }
 /* a game pack can add or reorder pockets through the bagTiles hook once the hook registry exists (S1) */
-const bagPockets = () => (typeof hooks !== 'undefined' && hooks && hooks.filter ? hooks.filter('bagTiles', POCKETS.slice()) : POCKETS.slice());
+const bagPockets = () => hooks.filter('bagTiles', POCKETS.slice());
 const pocketOf = id => bagPockets().find(p => p.id === id) || bagPockets()[0];
 let BAG_LAST = 'words', BAGF = null; /* the pocket you used last (not saved); what the keyboard highlights after the next render */
 
@@ -294,39 +294,26 @@ function hudChips() {
   return out.length ? `<div class="hchips">${out.slice(0, 2).join('')}</div>` : '';
 }
 
-/* ---- hooks: later files wrap earlier ones ---- */
-{
-  const d20 = dlg2;
-  dlg2 = function (D) {
-    if (D.kind === 'pmenu') { Object.assign(D, bagState(BAG_LAST)); } /* old callers (the book's Esc) land in the bag */
-    if (D.kind === 'bag') return dlgBagFrame(D);
-    return d20(D);
-  };
-  const ga0 = gameAct;
-  gameAct = function (a, t) {
-    const v = t && t.dataset ? t.dataset.v : undefined;
-    if (a.startsWith('g-bag-')) { bagAct(a, v, t); return; }
-    switch (a) {
-      case 'g-pmenu': if (DLG && DLG.kind === 'bag') bagClose(); else bagOpen(); return;
-      case 'g-sozdex': bagOpen('words', 'words'); return;
-      case 'g-phr': bagOpen('words', 'phr'); return;
-      case 'g-nazar': trainStart(); return;
-      case 'g-book': if (DLG && DLG.kind === 'bag') { openBook({ from: 'bag' }); return; } break;
-      case 'g-music': if (DLG && DLG.kind === 'bag') { musicToggle(); BAGF = { sel: '[data-act="g-music"]' }; dlgRender(); return; } break;
-    }
-    return ga0(a, t);
-  };
-  /* after every render of the bag: fit the list to the box (measured once per screen size), then put the keyboard highlight back */
-  const dr0 = dlgRender;
-  dlgRender = function () {
-    const d = $('#dlg'), a = document.activeElement;
-    if (DLG && DLG.kind === 'bag' && !BAGF && d && a && d.contains(a) && a.dataset && a.dataset.act) BAGF = { sel: `[data-act="${a.dataset.act}"]${a.dataset.v != null ? `[data-v="${cssq(a.dataset.v)}"]` : ''}` };
-    dr0.apply(this, arguments);
-    if (!DLG || DLG.kind !== 'bag') { BAGF = null; return; }
-    if (bagFit()) dr0.apply(this, arguments);
-    bagFocusAfter();
-  };
-}
+/* ---- hooks (hooks.js) ---- */
+dialog('bag', dlgBagFrame);
+dialog('pmenu', D => { Object.assign(D, bagState(BAG_LAST)); return dlgBagFrame(D); }, { replace: true }); /* old callers (the book's Esc) land in the bag */
+actionPrefix('g-bag-', (a, t, v) => { bagAct(a, v, t); });
+action('g-pmenu', () => { if (DLG && DLG.kind === 'bag') bagClose(); else bagOpen(); });
+action('g-sozdex', () => { bagOpen('words', 'words'); });
+action('g-phr', () => { bagOpen('words', 'phr'); });
+action('g-nazar', () => { trainStart(); });
+action('g-book', () => { if (DLG && DLG.kind === 'bag') { openBook({ from: 'bag' }); return; } return false; });
+action('g-music', () => { if (DLG && DLG.kind === 'bag') { musicToggle(); BAGF = { sel: '[data-act="g-music"]' }; dlgRender(); return; } return false; });
+/* around every render of the bag: remember the keyboard highlight, fit the list to the box (measured once per screen size), then put the highlight back */
+hooks.on('dlg:before', () => {
+  const d = $('#dlg'), a = document.activeElement;
+  if (DLG && DLG.kind === 'bag' && !BAGF && d && a && d.contains(a) && a.dataset && a.dataset.act) BAGF = { sel: `[data-act="${a.dataset.act}"]${a.dataset.v != null ? `[data-v="${cssq(a.dataset.v)}"]` : ''}` };
+}, { order: -10, id: 'bag:focus' });
+hooks.on('dlg:after', () => {
+  if (!DLG || DLG.kind !== 'bag') { BAGF = null; return; }
+  if (bagFit()) dlgDraw();
+  bagFocusAfter();
+}, { id: 'bag:fit' });
 function bagFit() {
   const D = DLG, grid = $('#dlg .bg-body .bg-grid:not(.seen)'), rows = $('#dlg .bg-body .bg-rows:not(.list)');
   const el = grid || rows; if (!el || D.card) return false;

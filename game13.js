@@ -68,6 +68,7 @@ function trainSaid(text) {
   if (sim < .45 && a.length < 2) { toast('Didn’t catch that — try again.'); return; }
   D.phase = 'res'; D.res = { ok: sim >= .7, v: text, close: sim >= .55 }; trainGrade(sim >= .7);
 }
+dialog('train', dlgTrain); dialog('desk', dlgDesk); dialog('door', dlgDoor); dialog('who', dlgWho); dialog('name', dlgWho); dialog('nhint', dlgHint);
 function dlgTrain(D) {
   if (D.kind !== 'train') return '';
   const u = D.u, n = D.ids.length, pct = Math.round(100 * Math.min(D.i + (D.phase === 'ask' ? 0 : 1), n) / n);
@@ -144,9 +145,9 @@ function dlgWho(D) {
 const cleanWho = v => String(v || '').replace(/[<>"`{}\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
 function setPlayerName(name, from) {
   const g = game(), nm = cleanWho(name), fr = cleanWho(from);
-  if (!nm) return false;
-  g.name = nm; if (fr) g.from = fr; else delete g.from;
-  persistGame(); applyIdentity(); return true;
+  if (nm) { g.name = nm; if (fr) g.from = fr; else delete g.from; persistGame(); applyIdentity(); }
+  hooks.emit('identity'); /* who-you-are changed: story tokens refill (story_engine.js) */
+  return !!nm;
 }
 function askName(then) {
   if (DLG && DLG.timer) clearTimeout(DLG.timer);
@@ -179,10 +180,11 @@ function hintBtn() {
   const o = objective(); b.hidden = !!DLG || !pillOn() || !!o.done;
 }
 function openHint() { if (DLG) return; const o = objective(); DLG = { kind: 'nhint', o }; dlgRender(); sfx('calm'); IDLE = 0; hintBtn(); }
+/* "Beni götür" walks you to the person, or (a walk objective with an exit tile, road.js) to the end of the lane */
 function dlgHint(D) {
   if (D.kind !== 'nhint') return '';
-  const o = D.o;
-  return `<div class="nzrow">${NAZAR}<div><p class="story" style="margin:0"><b>Nazarın parlıyor…</b> Your nazar glows.</p><p class="story" style="margin:6px 0 0">${esc(o.text)}</p></div></div><div class="row end">${o.npc && !o.done ? '<button class="btn alt" data-act="g-hintgo">Beni götür</button>' : ''}<button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+  const o = D.o, go = o.exit && !o.npc ? 'g-hintexit' : o.npc && !o.done ? 'g-hintgo' : '';
+  return `<div class="nzrow">${NAZAR}<div><p class="story" style="margin:0"><b>Nazarın parlıyor…</b> Your nazar glows.</p><p class="story" style="margin:6px 0 0">${esc(o.text)}</p></div></div><div class="row end">${go ? `<button class="btn alt" data-act="${go}">Beni götür</button>` : ''}<button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
 }
 
 /* people stroll around their spot now and then */

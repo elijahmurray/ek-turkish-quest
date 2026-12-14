@@ -198,37 +198,47 @@ function bossPick(v) {
   }, ok ? 900 : 1600);
 }
 
-/* dialog kinds */
-function dlg2(D) {
-  if (D.kind === 'cut') return dlgCut(D);
-  if (D.kind === 'wild') return dlgWild(D);
-  if (D.kind === 'note') return dlgNote(D);
-  if (D.kind === 'pmenu') return dlgPMenu();
-  if (D.kind === 'imap') return dlgIMap();
-  if (D.kind === 'import') return dlgImport(D);
-  const su = dlgSetup(D); if (su) return su;
-  const n = D.n, showEn = !!S.settings.showEn;
-  const head = n ? `<div class="dh">${portrait(n)}<div><b>${esc(n.name)}</b><small>${esc(n.sub)}</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>` : '';
-  if (D.kind === 'career') return `<p class="lead">Choose your path</p><h2 style="font-size:26px;margin:2px 0 8px">Who are you in Turkey?</h2><p class="note" style="margin:0 0 10px">Hikâyeni biraz değiştirir · It changes some quests and the words you find.</p>
+/* dialog kinds (dialog() in hooks.js) */
+dialog('cut', D => dlgCut(D)); dialog('wild', D => dlgWild(D)); dialog('note', D => dlgNote(D));
+dialog('pmenu', () => dlgPMenu()); dialog('imap', () => dlgIMap()); dialog('import', D => dlgImport(D));
+const dlgHead2 = n => n ? `<div class="dh">${portrait(n)}<div><b>${esc(n.name)}</b><small>${esc(n.sub)}</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>` : '';
+dialog('career', D => {
+  const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
+  return `<p class="lead">Choose your path</p><h2 style="font-size:26px;margin:2px 0 8px">Who are you in Turkey?</h2><p class="note" style="margin:0 0 10px">Hikâyeni biraz değiştirir · It changes some quests and the words you find.</p>
     <div class="careers">${Object.entries(CAREERS).map(([k, c]) => `<button data-act="g-career" data-v="${k}"><canvas class="pt" width="16" height="20" data-npc="me-${k}"></canvas><b>${esc(c.t)}</b><small>${esc(c.en)}</small><span>${esc(c.blurb)}</span></button>`).join('')}</div>`;
-  if (D.kind === 'catjoin') return `<div class="dh"><canvas class="pt cat" width="18" height="12" data-cat="1"></canvas><div><b>Tarçın</b><small>a ginger street cat</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
+});
+function dlgCatJoin(D) {
+  const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
+  return `<div class="dh"><canvas class="pt cat" width="18" height="12" data-cat="1"></canvas><div><b>Tarçın</b><small>a ginger street cat</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
     <p class="story">The cat opens one eye. Your nazar glows — and somehow you understand her.</p>${line('Miyav! Nazarın parlıyor… Seninle geliyorum. Ben Tarçın.', 'Meow! Your nazar is glowing… I’m coming with you. I’m Tarçın.', showEn)}
     <div class="opts"><button data-act="g-catjoin"><b>Hoş geldin, Tarçın!</b><small>Welcome, Tarçın!</small></button></div>`;
-  if (D.kind === 'cat') { const h = nearestOrbHint(), l = rnd(CAT_LINES); return `<div class="dh"><canvas class="pt cat" width="18" height="12" data-cat="1"></canvas><div><b>Tarçın</b><small>your guide</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
-    ${line(...(h || l), showEn)}<p class="note">Next: ${esc(objective().text)}</p><div class="opts"><button data-act="g-sozdex"><b>Kelimelerim · My words</b><small>${Object.keys(game().words || {}).length}/${myWords().length} caught</small></button><button data-act="g-stones"><b>Ek stones</b><small>${runeCount()} grammar stones</small></button><button data-act="g-close"><b>Hadi gidelim</b><small>Let’s go</small></button></div>`; }
-  if (D.kind === 'catch') { const w = D.w; return `<div class="catch r${w.r}"><p class="lead">${['', 'Your nazar glows', 'A rare word!', 'A legendary word!'][w.r]}</p><div class="cw">${esc(w.tr)}</div>${spk(w.tr)}<p style="margin:6px 0">${esc(w.en)}</p>
-    <p class="note">+${[0, 10, 25, 60][w.r]} XP · it joins your drills. Practice it to tame it, and win Ek stones to make it evolve.</p><div class="row"><button class="btn co" data-act="g-close">Harika!</button><button class="btn alt" data-act="g-sozdex">Word index</button></div></div>`; }
-  if (D.kind === 'bossintro') return `${head}${line('Mektup mu? Önce sizi biraz tanımam lazım. Hazır mısınız?', 'A letter? First I need to get to know you a little. Are you ready?', showEn)}
+}
+dialog('cat', D => {
+  const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
+  const h = nearestOrbHint(), l = rnd(CAT_LINES); return `<div class="dh"><canvas class="pt cat" width="18" height="12" data-cat="1"></canvas><div><b>Tarçın</b><small>your guide</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
+    ${line(...(h || l), showEn)}<p class="note">Next: ${esc(objective().text)}</p><div class="opts"><button data-act="g-sozdex"><b>Kelimelerim · My words</b><small>${Object.keys(game().words || {}).length}/${myWords().length} caught</small></button><button data-act="g-stones"><b>Ek stones</b><small>${runeCount()} grammar stones</small></button><button data-act="g-close"><b>Hadi gidelim</b><small>Let’s go</small></button></div>`;
+});
+dialog('catch', D => {
+  const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
+  const w = D.w; return `<div class="catch r${w.r}"><p class="lead">${['', 'Your nazar glows', 'A rare word!', 'A legendary word!'][w.r]}</p><div class="cw">${esc(w.tr)}</div>${spk(w.tr)}<p style="margin:6px 0">${esc(w.en)}</p>
+    <p class="note">+${[0, 10, 25, 60][w.r]} XP · it joins your drills. Practice it to tame it, and win Ek stones to make it evolve.</p><div class="row"><button class="btn co" data-act="g-close">Harika!</button><button class="btn alt" data-act="g-sozdex">Word index</button></div></div>`;
+});
+dialog('bossintro', D => {
+  const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
+  return `${head}${line('Mektup mu? Önce sizi biraz tanımam lazım. Hazır mısınız?', 'A letter? First I need to get to know you a little. Are you ready?', showEn)}
     <p class="note">He’ll ask about you — your name, where you’re from, your work, Nermin, and why Istanbul: everything the village taught you. Wrong answers cost a heart. Win him over — fill his İKNA bar — and he writes your letter.</p><div class="row"><button class="btn co" data-act="g-boss">Hazırım!</button><button class="btn alt" data-act="g-close">Henüz değil <small>Not yet</small></button></div>`;
-  if (D.kind === 'boss') {
-    const c = D.cur, bar = `<div class="bossbar"><span>Şüphe</span><i>${[...Array(6)].map((_, i) => `<b class="${i < D.hp ? 'on' : ''}"></b>`).join('')}</i></div><div class="hearts">${[...Array(3)].map((_, i) => `<b class="${i < D.hearts ? 'on' : ''}"></b>`).join('')}</div>`;
+});
+dialog('boss', D => {
+  const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
+  const c = D.cur, bar = `<div class="bossbar"><span>Şüphe</span><i>${[...Array(6)].map((_, i) => `<b class="${i < D.hp ? 'on' : ''}"></b>`).join('')}</i></div><div class="hearts">${[...Array(3)].map((_, i) => `<b class="${i < D.hearts ? 'on' : ''}"></b>`).join('')}</div>`;
     if (D.phase === 'lost') return `${head}${bar}${line('Hmm… Henüz ikna olmadım. Biraz daha çalışın, sonra gelin.', 'Hmm… I’m not convinced yet. Study a bit more, then come back.', showEn)}<div class="row"><button class="btn co" data-act="g-boss">Try again</button><button class="btn alt" data-act="g-train">Train first</button></div>`;
     return `${head}${bar}<div class="timer" ${D.phase === 'ask' ? '' : 'data-off'}><i style="animation-name:${D.k % 2 ? 'tdrain' : 'tdrain2'}"></i></div>${line(c.q, c.en, showEn)}
       <div class="opts">${c.opts.map(o => `<button data-act="g-bpick" data-v="${esc(o)}" class="${D.phase !== 'ask' ? (o === c.right ? 'ok' : o === D.pick ? 'no' : '') : ''} ${D.phase === 'hit' && o === c.right ? 'hit' : ''}" ${D.phase !== 'ask' ? 'disabled' : ''}><b>${esc(o)}</b></button>`).join('')}</div>`;
-  }
-  if (D.kind === 'rune') { const id = D.id; return `<div class="catch r3">${gem(id, 64)}<p class="lead">Ek stone earned</p><div class="cw" style="font-size:26px">${esc(RUNES[id])}</div><p style="margin:6px 0">${esc(ruleName(id))}</p><p class="note">${esc(E.RULE[id].a)}</p><button class="btn co wide" data-act="g-close">Harika!</button></div>`; }
-  return null;
-}
+});
+dialog('rune', D => {
+  const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
+  const id = D.id; return `<div class="catch r3">${gem(id, 64)}<p class="lead">Ek stone earned</p><div class="cw" style="font-size:26px">${esc(RUNES[id])}</div><p style="margin:6px 0">${esc(ruleName(id))}</p><p class="note">${esc(E.RULE[id].a)}</p><button class="btn co wide" data-act="g-close">Harika!</button></div>`;
+});
 function paintCats() { document.querySelectorAll('canvas[data-cat]').forEach(c => { const x = c.getContext('2d'); x.clearRect(0, 0, 18, 12); x.drawImage(catSprite('right', 0), 0, 0); }); }
 
 /* sheets: word index and stones */
@@ -273,6 +283,7 @@ const STARTS = {
 };
 function nextSetup() {
   const g = game(); if (DLG || !$('#gwrap') || !g.intro || (W && W.sbk)) return;
+  if (hooks.first('nextSetup')) return; /* the book's ending (book.js), the morning card (loop.js) */
   const sb = storyNext();
   // No setup screens: who you are and your level come from the first conversation (game18.js); your path after the first quest.
   if (sb) { DLG = { kind: 'cut', b: sb, i: 0 }; dlgRender(); const p = sb.pages[0]; if (p[0] !== 'nar') say(p[1]); return; } else if (!g.career && qDone('q2b')) DLG = { kind: 'career' }; /* after the bread, back at Ayşe's table: not in the middle of the first visit */ else { tip('move'); return; }
@@ -306,16 +317,11 @@ function placementDone() {
   SES.place = { pass, miss };
 }
 const placementLine = () => { const p = SES.place; if (!p) return ''; return `<div class="reward" style="margin-top:14px"><b>${p.pass.length} Ek stone${p.pass.length === 1 ? '' : 's'} earned</b>${p.pass.length ? `<div class="row" style="gap:4px;margin:6px 0">${p.pass.map(k => gem(k, 26)).join('')}</div><span>You already know: ${p.pass.map(k => esc(ruleName(k))).join(', ')}.</span>` : ''}<span>${p.miss.length ? `Training now targets <b>${p.miss.slice(0, 4).map(k => esc(ruleName(k))).join(' · ')}</b>${p.miss.length > 4 ? `, then ${p.miss.length - 4} more` : ''}. Win those stones in the stone trials.` : 'You aced everything. Talk to people — that’s your edge now.'}</span></div>`; };
-function dlgSetup(D) {
-  const z = dlgLiman(D); if (z) return z;
-  const th = dlgThing(D); if (th) return th;
-  if (D.kind === 'start') return `<p class="lead">Before you set off</p><h2 style="font-size:26px;margin:2px 0 8px">How much Turkish do you know?</h2><p class="note" style="margin:0 0 10px">This sets how villagers talk to you and where training starts. You can change it later.</p>
-    <div class="opts">${Object.entries(STARTS).filter(([k]) => !(game().imported && k === 'new')).map(([k, o]) => `<button data-act="g-start" data-v="${k}"><b>${esc(o.t)}</b><small>${esc(o.d)}</small></button>`).join('')}</div>`;
-  if (D.kind === 'place') return `<p class="lead">Skip what you know</p><h2 style="font-size:26px;margin:2px 0 8px">Let’s find your level</h2><p class="note" style="margin:0 0 10px">Two quick ways to start where you actually are. Do one, both, or neither.</p>
+dialog('start', () => `<p class="lead">Before you set off</p><h2 style="font-size:26px;margin:2px 0 8px">How much Turkish do you know?</h2><p class="note" style="margin:0 0 10px">This sets how villagers talk to you and where training starts. You can change it later.</p>
+    <div class="opts">${Object.entries(STARTS).filter(([k]) => !(game().imported && k === 'new')).map(([k, o]) => `<button data-act="g-start" data-v="${k}"><b>${esc(o.t)}</b><small>${esc(o.d)}</small></button>`).join('')}</div>`);
+dialog('place', () => `<p class="lead">Skip what you know</p><h2 style="font-size:26px;margin:2px 0 8px">Let’s find your level</h2><p class="note" style="margin:0 0 10px">Two quick ways to start where you actually are. Do one, both, or neither.</p>
     <div class="opts"><button data-act="g-place-test"><b>Test out of grammar</b><small>~3 min, 26 quick taps. Every rule you pass becomes an Ek stone, and training skips it.</small></button>
     <button data-act="g-import"><b>Import my words</b><small>Paste your Duolingo or Anki list. Words you know go straight to review, not lessons.</small></button>
-    <button data-act="g-close"><b>Just play</b><small>Start the story now. You can test out later from the Ek stones screen.</small></button></div>`;
-  return null;
-}
+    <button data-act="g-close"><b>Just play</b><small>Start the story now. You can test out later from the Ek stones screen.</small></button></div>`);
 
 function seenList() { const g = game(), s = Object.keys(g.seenW || {}).filter(tr => !caught(tr) && WDX[tr]); return s.length ? `<p class="lead" style="margin:8px 0 4px">Seen — catch these next time</p><div class="wildl">${s.map(tr => `<span>${esc(tr)} <i>${esc(WDX[tr].en)}</i></span>`).join('')}</div>` : ''; }

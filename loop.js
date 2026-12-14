@@ -142,7 +142,7 @@ function morningRows() {
   if (r) rows.push(['words', `${r} kelimen huzursuz`, `${r} of your word${r > 1 ? 's' : ''} got restless — calm them for +XP`]);
   if (o && !o.done && o.npc && NPC[o.npc]) { const n = NPC[o.npc]; rows.push(['npc', `${n.name} seni bekliyor`, `${n.name} is waiting for you`, n.id]); }
   rows.push(['tea', 'Çayların doldu', `Your energy is full again (${EMAX}/${EMAX})`]);
-  return rows.slice(0, 3);
+  return hooks.filter('morningRows', rows).slice(0, 3);
 }
 function morningMaybe() {
   if (MORN_CHECKED || DLG || !$('#gwrap') || (W && W.sbk)) return false;
@@ -164,19 +164,13 @@ function dlgMorning(D) {
     <div class="row end"><button class="btn co" data-act="g-morn">Devam ▶</button></div>`;
 }
 
-/* ---- hooks: later files wrap earlier ones ---- */
-{
-  const ns0 = nextSetup; nextSetup = function () { if (morningMaybe()) return; return ns0(); };
-  const d20 = dlg2; dlg2 = function (D) { if (D.kind === 'morning') return dlgMorning(D); return d20(D); };
-  const ga0 = gameAct; gameAct = function (a, t) {
-    switch (a) {
-      case 'g-morn': sfx('close'); closeDlg(); return;
-      case 'g-offtrain': sfx('select'); trainStart(); return;
-      case 'g-offideas': { const D = DLG; if (!D) return; AIREST = aiResetAt().getTime(); D.offline = 1; D.err = ''; D.errOut = 0; D.ideas = 1; if (D.hello) D.opts = [fillChip(D.hello.stage === 'from' ? 'from' : 'who')]; else if (D.beg) D.opts = begChips(D); else if (D.q && D.q.opts) D.opts = D.q.opts.map(o => ({ tr: o[0], en: o[1] })); sfx('select'); dlgRender(); return; }
-    }
-    return ga0(a, t);
-  };
-}
+/* ---- hooks (hooks.js) ---- */
+hooks.on('nextSetup', () => morningMaybe(), { order: -10, id: 'loop:morning' }); /* after the book's ending (book.js, -20) */
+hooks.on('gateCard', D => fgateHtml(D), { order: 0, id: 'loop:fgate' });
+dialog('morning', dlgMorning, { sbk: [['Morning · welcome back', () => ({ kind: 'morning', who: 'ayse', rows: [['words', '2 kelimen huzursuz', '2 of your words got restless — calm them for +XP'], ['npc', 'Hasan seni bekliyor', 'Hasan is waiting for you', 'hasan'], ['tea', 'Çayların doldu', `Your energy is full again (${EMAX}/${EMAX})`]] })]] });
+action('g-morn', () => { sfx('close'); closeDlg(); });
+action('g-offtrain', () => { sfx('select'); trainStart(); });
+action('g-offideas', () => { const D = DLG; if (!D) return; AIREST = aiResetAt().getTime(); D.offline = 1; D.err = ''; D.errOut = 0; D.ideas = 1; if (D.hello) D.opts = [fillChip(D.hello.stage === 'from' ? 'from' : 'who')]; else if (D.beg) D.opts = begChips(D); else if (D.q && D.q.opts) D.opts = D.q.opts.map(o => ({ tr: o[0], en: o[1] })); sfx('select'); dlgRender(); });
 
 /* ---- styles for the cards above ---- */
 (() => {

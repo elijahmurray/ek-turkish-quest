@@ -59,6 +59,7 @@ function travel(id) {
   if (id === 'liman' && !g.arrived2) { g.arrived2 = 1; persistGame(); DLG = { kind: 'arrive' }; setTimeout(() => dlgRender(), 300); }
   else { toast(`Welcome to ${m.name}!`); setTimeout(nextSetup, 500); }
   hud();
+  hooks.emit('travel:arrive', id, 'ride');
 }
 
 /* chapter 2 quests (B1) */
@@ -213,14 +214,14 @@ function dailyFor(id) {
 function markDaily(q) { const g = game(); if (!g.daily || g.daily.k !== dkey()) g.daily = { k: dkey(), done: [] }; if (!g.daily.done.includes(q.id)) g.daily.done.push(q.id); }
 
 /* dialogs for chapter 2 */
-function dlgLiman(D) {
+/* the ride, Limanlı's arrival card and the end of chapter 2 (dialog() in hooks.js) */
+dialog('ride', D => {
   const showEn = !!S.settings.showEn, n = D.n;
-  const head = n ? `<div class="dh">${portrait(n)}<div><b>${esc(n.name)}</b><small>${esc(n.sub)}</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>` : '';
-  if (D.kind === 'ride') { const rk = D.to === 'liman' && CURMAP === 'kadikoy' ? 'liman2' : D.to; return `${dhead(n)}${line(RIDE[rk][0], RIDE[rk][1], showEn)}<div class="chs"><button class="ch" data-act="g-travel" data-v="${D.to}"><b>${esc(RIDE[rk][2])}</b><small>Go to ${esc(MAPS[D.to].name)}</small></button><button class="ch" data-act="g-close"><b>Biraz sonra.</b><small>In a bit.</small></button></div>`; }
-  if (D.kind === 'arrive') return `<div class="plate solo">Chapter 2 · Limanlı</div><p class="story">Gulls, ferry horns, fishmongers shouting prices. Nobody here slows down for you. From this harbor, the ferry sails to Istanbul… if you can talk your way on.</p><p class="story">First: a room at Zeynep’s pansiyon. Later, look for <b class="mk y">★</b> daily requests around town.</p><div class="row end"><button class="btn co" data-act="g-close">Hadi bakalım ▶</button></div>`;
-  if (D.kind === 'chapter2') return `<div class="chap"><p class="lead">Chapter 2 complete</p><h2>Limanlı → İstanbul</h2><p>You talked your way onto the Istanbul ferry. Tomorrow at seven, the Bosphorus.</p><div class="journey">${journey()}</div><p class="note">Selim, Nermin’s brother, is waiting in Kadıköy.</p><button class="btn co wide" data-act="g-travel" data-v="kadikoy">Board the ferry ▶</button></div>`;
-  return null;
-}
+  const rk = D.to === 'liman' && CURMAP === 'kadikoy' ? 'liman2' : D.to; return `${dhead(n)}${line(RIDE[rk][0], RIDE[rk][1], showEn)}<div class="chs"><button class="ch" data-act="g-travel" data-v="${D.to}"><b>${esc(RIDE[rk][2])}</b><small>Go to ${esc(MAPS[D.to].name)}</small></button><button class="ch" data-act="g-close"><b>Biraz sonra.</b><small>In a bit.</small></button></div>`;
+});
+dialog('arrive', () => `<div class="plate solo">Chapter 2 · Limanlı</div><p class="story">Gulls, ferry horns, fishmongers shouting prices. Nobody here slows down for you. From this harbor, the ferry sails to Istanbul… if you can talk your way on.</p><p class="story">First: a room at Zeynep’s pansiyon. Later, look for <b class="mk y">★</b> daily requests around town.</p><div class="row end"><button class="btn co" data-act="g-close">Hadi bakalım ▶</button></div>`);
+dialog('chapter2', () => `<div class="chap"><p class="lead">Chapter 2 complete</p><h2>Limanlı → İstanbul</h2><p>You talked your way onto the Istanbul ferry. Tomorrow at seven, the Bosphorus.</p><div class="journey">${journey()}</div><p class="note">Selim, Nermin’s brother, is waiting in Kadıköy.</p><button class="btn co wide" data-act="g-travel" data-v="kadikoy">Board the ferry ▶</button></div>`);
+DECOR_PAINT.fishbox = DECOR_PAINT.ferry = DECOR_PAINT.parasol = decor2;
 function decor2(x, R, d, X, Y) {
   if (d.k === 'fishbox') { x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(X + 1, Y + 13, 14, 2); R(X + 1, Y + 7, 14, 7, '#a8774a'); R(X + 1, Y + 10, 14, 1, '#7c5333'); R(X + 2, Y + 5, 12, 3, '#e6f6ff');
     [[3, 4, '#9fb3c8'], [8, 5, '#b8c8d8'], [5, 6, '#c9a8a8']].forEach(([a, b, cl]) => { R(X + a, Y + b, 5, 2, cl); R(X + a + 5, Y + b - 1, 1, 1, cl); R(X + a + 5, Y + b + 2, 1, 1, cl); R(X + a, Y + b, 1, 1, '#2a2233'); R(X + a + 1, Y + b, 3, 1, shade(cl, 1.25)); }); }
@@ -265,15 +266,10 @@ function bumpRel(id, pts) {
   if (after >= 3 && !r.idiom && IDIOMS[id]) { r.idiom = 1; learnPhrases([IDIOMS[id].slice(0, 2)]); return IDIOMS[id]; }
   return null;
 }
-function gossip(id) {
-  const out = [];
-  for (const [k, r] of Object.entries(game().rel || {})) if (k !== id && NPC[k]) for (const nt of (r.notes || []).slice(-2)) out.push(`${NPC[k].name} heard: ${nt}`);
-  return out.slice(-4);
-}
 function relPrompt(n) {
-  const r = rel(n.id), h = hearts(n.id), notes = r.notes.slice(-6), gos = gossip(n.id);
+  const r = rel(n.id), h = hearts(n.id), notes = r.notes.slice(-6); /* who heard what from you: bookPrompt (book.js) */
   return `Your relationship with the learner: ${['a stranger', 'an acquaintance', 'getting friendly', 'a friend', 'a good friend', 'a close friend'][h]}${h >= 3 ? ' — be warm and informal with them, tease them a little' : ''}.
-${notes.length ? `What you remember about them from before:\n- ${notes.join('\n- ')}\nYou may bring one of these up naturally if it fits. Don't list them.` : 'You haven’t really talked before.'}${gos.length ? `\nThings other people in town know about them (word travels fast here): ${gos.join('; ')}. Once in a while you can mention one, like small-town gossip.` : ''}`;
+${notes.length ? `What you remember about them from before:\n- ${notes.join('\n- ')}\nYou may bring one of these up naturally if it fits. Don't list them.` : 'You haven’t really talked before.'}`;
 }
 function idiomCard(n, i) { return `<div class="idiom"><p class="lead">${esc(n ? n.name : '')} teaches you a saying</p><div class="row" style="flex-wrap:nowrap"><b class="trl" style="flex:1">${esc(i[0])}</b>${spk(i[0])}</div><small>“${esc(i[1])}”</small><p class="note" style="margin:4px 0 0">${esc(i[2])} · added to your deck</p></div>`; }
 function peopleHtml() {
@@ -331,6 +327,7 @@ const LOOK = {
   boat: ['tekne', 'boat', 'Tekne limana dönüyor.', 'The boat is coming back to the harbor.'],
 };
 function objAt(x, y) {
+  const hk = hooks.first('look', x, y); if (hk) return hk; /* a look tag of an area's own (road.js) */
   if (MAPS[CURMAP].bus !== false && y >= 0 && y <= 4 && (x === 17 || x === 18)) return 'bus';
   for (const d of DECOR) {
     if (d.k === 'ferry' && x >= d.x && x <= d.x + 4 && y >= d.y - 1 && y <= d.y + 2) return 'ferry';
@@ -354,6 +351,7 @@ function placeLook() {
 }
 const hideLook = () => { const el = $('#look'); if (el) el.hidden = true; if (W) W.look = null; };
 function openThing(k) {
+  if (hooks.first('thing', k)) return; /* road.js: Erol says walk */
   hideLook();
   if (k === 'bus') {
     if (CURMAP === 'liman') { DLG = { kind: 'ride', n: NPC.erol2, to: 'village' }; dlgRender(); return; }
@@ -369,8 +367,8 @@ const BLOCK = {
   bus: ['Biletsiz olmaz kardeşim! Önce bir bilet bul.', 'No ticket, no ride, brother! Find a ticket first.'],
   ferry: ['Vapur dolu evlat. Beni ikna etmeden binemezsin!', 'The ferry’s full, kid. You’re not getting on unless you convince me!'],
 };
+dialog('blocked', dlgThing);
 function dlgThing(D) {
-  if (D.kind !== 'blocked') return null;
   const o = objective();
   return `${dhead(D.n)}${line(...BLOCK[D.what], !!S.settings.showEn)}${o && !o.done ? `<p class="hintline">▸ ${esc(o.text)}</p>` : ''}<div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
 }

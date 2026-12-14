@@ -15,7 +15,7 @@ The game works and the tests pass, but finding where a behavior actually lives t
 
 ## Known issues
 
-- **Monkey-patch layering.** Several functions are wrapped two to four times, including `openNpc`, `dlgRender`, `gameAct`, `step`, `draw`, `sfx`, `closeDlg`, `persistGame`, `npcTurn` and `objective`. Behavior depends on build order.
+- **Monkey-patch layering: fixed (refactor S1).** Function reassignment is gone and the build fails on it; later files extend earlier ones through `hooks.js` (hooks, `dialog()`, `action()`), listed in `docs/ARCHITECTURE.md` §10.
 - **CSS override stack.** `template.html` has a dozen appended `<style>` blocks. The type scale at the bottom uses `!important` to beat earlier rules. Some stray sizes remain:
   - 10.5px and 16px in the Kese "tiny cards"
   - 22px for the intro "Hoş geldin!"
@@ -38,7 +38,7 @@ The game works and the tests pass, but finding where a behavior actually lives t
 
 ## Suggested audit order
 
-1. **Map the patch chains.** For each wrapped function, list every layer and fold them into one definition where possible. That is the biggest readability win.
+1. ~~**Map the patch chains.**~~ Done in refactor S1 (`hooks.js`).
 2. **Consolidate the CSS** into one stylesheet that follows `DESIGN.md`'s type scale and tokens, then drop the `!important` overrides. Check with the storybook (`` ` `` key) on a 390px and a desktop viewport.
 3. **Delete dead code** (old boss, legacy views if not wanted, unused files). Run the tests after each removal.
 4. **Add a save version** and one `migrate(g)` function.

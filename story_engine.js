@@ -56,11 +56,12 @@ function storyFill(force) {
      Everyone else meets her in game18.js helloInit, and nothing is ever asked twice. */
   const q1 = QMAP.q1; if (q1) { q1._open = q1._open || q1.open; q1.open = g.name && !g.hiName ? ['Hoş geldin, evladım! Ben Ayşe. Şimdi bir de Türkçe söyle: Adın ne? Nerelisin?', 'Welcome, dear! I’m Ayşe. Now tell me in Turkish: what’s your name? Where are you from?'] : q1._open; }
 }
-{ const h0 = hud; hud = (...a) => { storyFill(); return h0(...a); }; } // cheap: refills only when who-you-are changed
-{ const sp0 = setPlayerName; setPlayerName = (...a) => { const r = sp0(...a); storyFill(true); return r; }; }
+hooks.on('hud:before', () => storyFill(), { order: -10, id: 'story:fill' }); // cheap: refills only when who-you-are changed
+hooks.on('identity', () => storyFill(true), { id: 'story:fill' });
 
 /* ---- per-character lines ---- */
 const vline = (n, key, fb) => (n && VLINES[n.id] && VLINES[n.id][key]) || (VLINES._default && VLINES._default[key]) || fb;
+hooks.on('npcPrompt', (P, n) => { P.role.push(npcxPrompt(n)); return P; }, { id: 'story:npcx' });
 function npcxPrompt(n) {
   const x = n && NPCX[n.id]; if (!x) return '';
   const reg = x.reg === 'siz' ? 'Address the learner formally with "siz" at all times.' : x.reg === 'sen' ? 'Address the learner informally with "sen".' : 'Start with "siz"; switch to "sen" once you are friendly.';
@@ -109,7 +110,6 @@ for (const id of Object.keys(AMB)) {
 }
 
 /* ---- teaching ---- */
-const teachOld = teachNext;
 function tradeNext(n) {
   const list = n && TRADE[n.id]; if (!list || !list.length) return null;
   const g = game(), D = g.tradeDay || (g.tradeDay = {}), I = g.tradeI || (g.tradeI = {});
@@ -119,9 +119,12 @@ function tradeNext(n) {
   const tr = storyTok(t.tr), en = storyTok(t.en); learnPhrases([[tr, en]]);
   return { trade: 1, tr, en, hook: t.hook ? fillDeep(t.hook) : null };
 }
-teachNext = function (n) {
+/* what a villager with nothing else for you teaches: a lesson piece for the quest you're on (PIECES), the older TEACH lists
+   (teachLegacy, game10.js), or their word of the day. The `teach` hook goes first (road.js: the road's own pieces). */
+function teachNext(n) {
+  const ht = hooks.first('teach', n); if (ht) return ht;
   const o = objective(), q = o.q, g = game();
-  if (!n || !q || o.done || o.gated || o.travel || !PIECES[q.id]) return PIECES[q && q.id] ? tradeNext(n) : (teachOld(n) || tradeNext(n));
+  if (!n || !q || o.done || o.gated || o.travel || !PIECES[q.id]) return PIECES[q && q.id] ? tradeNext(n) : (teachLegacy(n) || tradeNext(n));
   if (questState(q) !== 'open' || q.npc === n.id || q.side) return tradeNext(n); // never before the quest is offered; never by the person you'll say it to
   if (tier() >= 2 || g.imported) return tradeNext(n); // they know this already: a word from this person's life instead
   const P = PIECES[q.id], fits = p => !p.career || p.career === (g.career || 'ent'), have = [...taughtOf(q), ...P.map((p, k) => fits(p) ? -1 : k).filter(k => k >= 0)];
@@ -138,16 +141,17 @@ teachNext = function (n) {
   const p = P[i], tr = storyTok(p.tr), en = storyTok(p.en); learnPhrases([[tr, en]]);
   const total = P.filter(fits).length, k = taughtOf(q).filter(x => fits(P[x] || {})).length;
   return { tr, en, who: NPC[q.npc] ? NPC[q.npc].name : '', k, total, hook: p.hook && p.hook[n.id] ? fillDeep(p.hook[n.id]) : null };
-};
-dlgTeach = function (D) {
+}
+dialog('teach', dlgTeach);
+function dlgTeach(D) {
   if (D.kind !== 'teach') return '';
   const t = D.t, n = D.n, showEn = !!S.settings.showEn || tier() === 0;
   const speak = t.point ? t.line : t.hook; if (speak && !D.said) { D.said = 1; setTimeout(() => say(speak[0]), 60); }
   if (t.point) return `${dhead(n)}${line(t.line[0], t.line[1], showEn)}<div class="row end">${NPC[t.to] ? `<button class="btn alt" data-act="g-tgo" data-v="${t.to}">Yolu göster <small>Show me</small></button>` : ''}<button class="btn co" data-act="g-tnext">Devam ▶</button></div>`;
   const label = t.trade ? `<p class="tl">Günün kelimesi · ${esc(n.name)}’s word of the day</p>` : `<p class="tl">${esc(n.name)} teaches you</p>`;
-  const foot = t.trade ? '' : `<p class="tn">For ${esc(t.who)} · piece ${t.k} of ${t.total}${t.k < t.total ? ' — others in town know the rest' : ' — that’s all of them. Go try!'}</p>`;
+  const foot = t.trade ? '' : `<p class="tn">For ${esc(t.who)} · piece ${t.k} of ${t.total}${t.k < t.total ? ` — others ${(MAPS[CURMAP] && MAPS[CURMAP].others) || 'in town'} know the rest` : ' — that’s all of them. Go try!'}</p>`;
   return `${dhead(n)}${t.hook ? line(t.hook[0], t.hook[1], showEn) : ''}${label}<div class="tcard"><b class="trl">${esc(t.tr)}</b><small>${esc(t.en)}</small>${spk(t.tr.replace(/___|…/g, ''))}</div>${foot}<div class="row end"><button class="btn co" data-act="g-tnext">Devam ▶</button></div>`;
-};
+}
 
 /* ================= what the player produces grows (docs/GAME_DESIGN.md): word-level quest steps =================
    The q2 bakery (game18.js breadInit/breadLocal) made general. A quest with `steps` (story.js) runs, for a beginner
@@ -200,23 +204,21 @@ async function begTurn(text) {
   const k = begNo(st, t); if (k) D.beg.used.push(k);
   D.hint = 0; D.opts = begChips(D); npc(k ? st.no[k] : st.miss || q.nudge);
 }
-{ const nt1 = npcTurn; npcTurn = function (text) {
-  const D = DLG; if (begLocal(D, text)) return begTurn(text);
-  const r = nt1.apply(this, arguments);
+/* a beginner's line in a quest with steps is checked here (before Ayşe's first talk and the bakery, game18.js) */
+const BEGT = new WeakSet(); /* the turns begTurn took, so npcTurn:after leaves their chips alone */
+hooks.on('npcTurn', (D, text) => { if (!begLocal(D, text)) return; const r = begTurn(text); BEGT.add(r); return r; }, { order: -20, id: 'story:beg' });
+hooks.on('npcTurn:after', (D, r) => {
   /* the AI answered a beginner's line: keep their word chips for this step rather than the AI's sentence ideas */
-  if (D && D.beg && r && r.then) r.then(() => { if (DLG === D && D.kind === 'quest' && !D.ended && !D.busy) { D.opts = begChips(D); dlgRender(); } });
-  return r;
-}; }
-{ const on1 = openNpc; openNpc = function (n) {
+  if (D && D.beg && r && r.then && !BEGT.has(r)) r.then(() => { if (DLG === D && D.kind === 'quest' && !D.ended && !D.busy) { D.opts = begChips(D); dlgRender(); } });
+}, { id: 'story:beg' });
+hooks.on('openNpc', n => {
   /* a react quest (q2b) with steps: a beginner answers in a word instead of picking a formula */
   const q = !DLG && n && !n.cat && !n.desk && !needsMeet(n) ? QUESTS.find(x => x.npc === n.id && x.react && x.steps && questState(x) === 'open') : null;
   if (q && begOn() && !QUESTS.find(x => x.giver === n.id && questState(x) === 'give') && !(objective().travel && objective().npc === n.id)) {
     W.pl.path = []; W.pl.pend = null; const a = q.steps[0].ask || q.open;
     DLG = { kind: 'quest', n, q, msgs: [{ who: 'npc', tr: storyTok(a[0]), en: storyTok(a[1]) }], opts: [], draft: '' }; begInit(DLG);
-    sfx('talk'); dlgRender(); if (S.settings.auto) say(DLG.msgs[0].tr); return;
+    sfx('talk'); dlgRender(); if (S.settings.auto) say(DLG.msgs[0].tr); return true;
   }
-  const r = on1.apply(this, arguments), D = DLG;
-  if (D && D.kind === 'quest' && D.q && D.q.steps && !D.beg && begInit(D)) dlgRender();
-  return r;
-}; }
+}, { order: -10, id: 'story:beg' });
+hooks.on('npcOpened', () => { const D = DLG; if (D && D.kind === 'quest' && D.q && D.q.steps && !D.beg && begInit(D)) dlgRender(); }, { order: -10, id: 'story:beg' });
 

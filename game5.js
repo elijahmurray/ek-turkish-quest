@@ -198,13 +198,14 @@ function dlgIMap() {
       return `<button class="dist ${open ? '' : 'soon'} ${here === d.id ? 'here' : ''}" ${open && here !== d.id ? `data-act="g-travel" data-v="${d.id}"` : 'disabled'}><span class="n">${i + 1}</span><span class="tx"><b>${esc(d.name)} · ${esc(d.theme)}</b><small>${esc(d.en)} — ${esc(d.desc)}</small>${p ? `<small class="pg">Level ${'I'.repeat(t)} · quests ${p.qd}/${p.qn} · words calm ${p.wc}/${p.wn}</small>` : ''}</span><span class="st">${here === d.id ? 'You’re here' : open ? 'Go ▶' : 'Soon'}</span></button>`; }).join('')}</div>
     ${CURMAP !== 'liman' ? '<div class="row end"><button class="btn alt" data-act="g-travel" data-v="liman">Back to Limanlı</button></div>' : ''}`;
 }
-function nextHop(from, to) { if (from === to) return null; if (from === 'village') return 'liman'; if (from === 'liman') return to; return to === 'village' ? 'liman' : to; }
+function nextHop(from, to) { if (from === to) return null; if (from === 'road') return to === 'village' ? 'village' : 'liman'; if (from === 'village') return 'liman'; if (from === 'liman') return to; return to === 'village' ? 'liman' : to; }
 function hopNpc(from, to) { return from === 'village' ? 'erol' : from === 'liman' ? (to === 'village' ? 'erol2' : 'necati') : 'kenan'; }
 const HOPTXT = { liman: 'Take the dolmuş to Limanlı — Erol is at the bus stop', village: 'Ride back to Çamlıköy — Erol is at the bus stop', kadikoy: 'Take the ferry to Istanbul — Kaptan Necati is at the pier' };
 const hopText = (from, to) => from === 'kadikoy' ? 'Take the ferry back — Kenan is at the pier' : HOPTXT[to];
 Object.assign(RIDE, { kadikoy: ['İstanbul’a mı? Vapura hoş geldin!', 'To Istanbul? Welcome aboard!', 'İstanbul’a gidelim!'], liman2: ['Limanlı’ya mı dönüyorsun? Buyur!', 'Back to Limanlı? Go ahead!', 'Limanlı’ya dönelim.'] });
 RIDE.liman[2] = 'Limanlı’ya gidelim!'; RIDE.village[2] = 'Köye dönelim.';
 
+DECOR_PAINT.bunting = decor3;
 function decor3(x, R, d, X, Y) {
   if (d.k === 'bunting') { const cols = ['#e0533a', '#f1c40f', '#2f9fd0', '#2fa05a', '#ffffff']; for (let k = 0; k < 20 * 16; k += 2) R(X + k, Y - 10 + Math.round(Math.sin(k / 26) * 3), 2, 1, '#5b3a24'); for (let k = 4, c = 0; k < 20 * 16; k += 10, c++) { const yy = Y - 9 + Math.round(Math.sin(k / 26) * 3); R(X + k, yy, 5, 2, cols[c % 5]); R(X + k + 1, yy + 2, 3, 2, cols[c % 5]); R(X + k + 2, yy + 4, 1, 1, cols[c % 5]); } }
 }

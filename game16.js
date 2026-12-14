@@ -70,7 +70,14 @@ const SBK = [
   ['Tip · first steps', null, () => { TIPQ = ['move']; const el = $('#tip'); if (el) el.hidden = true; showTipNext(); }],
 ];
 let SBI = 0;
+/* states registered with dialog(kind, render, { sbk }) (hooks.js) join the end of the list, once */
+function sbkCollect() {
+  const have = new Set(SBK.map(s => s[0]));
+  for (const R of Object.values(DIALOGS)) for (const s of R.sbk) if (!have.has(s[0])) { SBK.push(s); have.add(s[0]); }
+  return SBK;
+}
 function sbkShow(i) {
+  sbkCollect();
   SBI = (i + SBK.length) % SBK.length;
   const [name, make, run] = SBK[SBI];
   const sh = $('#sheet'); if (sh) sh.hidden = true; const tp = $('#tip'); if (tp) tp.hidden = true; TIPQ = [];

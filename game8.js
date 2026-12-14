@@ -20,6 +20,11 @@ document.addEventListener('visibilitychange', () => { HELD = []; });
 
 /* walking: the newest held direction wins; a step chains straight into the next so holding a key glides */
 function keyStep(p) {
+  const r = keyMove(p); if (r || !W || W.mapGo || DLG) return r;
+  hooks.emit('keyBlocked', p); /* holding a key against something: road.js walks you off the map edge */
+  return r;
+}
+function keyMove(p) {
   const k = HELD[HELD.length - 1]; if (!k || DLG || VIEW !== 'world' || sheetOpen()) return false;
   const v = KDIR[k]; if (!v) return false;
   p.face = faceOf(v);

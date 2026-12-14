@@ -24,6 +24,7 @@ function byeChat() {
   D.rbonus = rankXP(D); if (D.rbonus) addXP(D.rbonus);
   D.kind = 'bye'; D.showLog = 0; D.idiom = null; dlgRender(); sfx('bye'); say('Güle güle!');
 }
+dialog('bye', dlgBye);
 function dlgBye(D) {
   if (D.kind !== 'bye') return '';
   const open = D.q && !D.q.chat && !D.q.daily && !qDone(D.q.id);

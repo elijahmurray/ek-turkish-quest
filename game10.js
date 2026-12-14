@@ -30,8 +30,9 @@ const qStuck = q => !!q && !!(game().stuck || {})[q.id];
 function markStuck(q) { if (!q || !q.id || q.chat || q.daily) return; const g = game(); g.stuck = g.stuck || {}; if (!g.stuck[q.id]) { g.stuck[q.id] = 1; persistGame(); } }
 const taughtOf = q => ((game().taught || {})[q.id] || []);
 /* a villager with nothing for you: point you to whoever is waiting, and teach a piece when you’re new or stuck */
-/* one lesson at a time, on its own card: who teaches you, the phrase, and who it's for */
-function teachNext(n) {
+/* one lesson at a time, on its own card: who teaches you, the phrase, and who it's for.
+   The older TEACH lists; teachNext (story_engine.js) asks this when a quest has no PIECES. */
+function teachLegacy(n) {
   const o = objective(), here = (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP;
   if (!n || !o.q || o.done || o.gated || o.travel || !o.npc || o.npc === n.id || !NPC[o.npc] || (o.q.map || 'village') !== here) return null;
   const who = NPC[o.npc], q = o.q, list = teachFor(q) || [], have = taughtOf(q);
@@ -40,11 +41,6 @@ function teachNext(n) {
   const g = game(); g.taught = g.taught || {}; g.taught[q.id] = [...have, i]; persistGame();
   const [tr, en] = list[i]; learnPhrases([[tr.replace(/___/g, '…'), en]]);
   return { tr, en, who: who.name, k: have.length + 1, total: list.length };
-}
-function dlgTeach(D) {
-  if (D.kind !== 'teach') return '';
-  const t = D.t;
-  return `${dhead(D.n)}<p class="tl">${esc(D.n.name)} teaches you</p><div class="tcard"><b class="trl">${esc(t.tr)}</b><small>${esc(t.en)}</small>${spk(t.tr.replace(/___/g, ''))}</div><p class="tn">For ${esc(t.who)} · piece ${t.k} of ${t.total}${t.k < t.total ? ' — ask around for the rest' : ' — that’s all of them. Go try!'}</p><div class="row end"><button class="btn co" data-act="g-tnext">Devam ▶</button></div>`;
 }
 function townHelp(n) {
   const o = objective(); if (!o.q || o.done || o.gated || o.travel || !o.npc || o.npc === n.id || !NPC[o.npc]) return '';
@@ -89,6 +85,8 @@ function catPlace() {
 }
 const CATSAY = [['Pisi pisi, gel!', 'Here kitty, come!'], ['Merhaba, güzel kedi!', 'Hello, pretty cat!'], ['Korkma, gel buraya.', 'Don’t be scared — come here.']];
 const CATBAD = [['Git buradan!', 'Go away!'], ['Bir çay, lütfen.', 'A tea, please.'], ['Ne kadar?', 'How much?']];
+/* winning the cat over; once she trusts you, her welcome card (game2.js) */
+dialog('catjoin', D => dlgCatTrust(D) || dlgCatJoin(D));
 function dlgCatTrust(D) {
   if (D.kind !== 'catjoin') return '';
   const g = game(), t = g.catT || 0; if (t >= 3 && !D.res) return '';
