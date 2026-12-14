@@ -132,6 +132,82 @@ hooks.on('npcMenu', (b, n) => {
   return b;
 }, { order: -100, id: 'world:links' });
 
+/* ---- the edges you can see: cliffs, wayposts, closed gates ----
+   Every map edge you could walk to is either an exit (a walk link's edge tile) or something you can see you can't
+   pass: trees, a fence, water, or cliff rocks (tile K). Each exit and each stop has a waypost: a link's
+   post: { area: { at: [x, y], dir?: ±1 (a painted signpost pointing that way), tr, en, dx?, dy?, below? (the plate hangs under it) } } and, while the link
+   is closed from that side, lock: { area: [tr, en] } (the waypost says so and a gate stands across the path). */
+function paintCliffs(x) {
+  const R = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
+  for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) {
+    if (TER[j][i] !== 'K') continue;
+    const X = i * 16, Y = j * 16, sea = (TER[j + 1] || [])[i] === 'w';
+    const nb = [TER[j][i - 1], TER[j][i + 1], (TER[j - 1] || [])[i]].find(c => c && c !== 'K' && c !== 'w');
+    R(X, Y, 16, 16, sea ? GP.w : nb === 'q' ? GP.qD : nb === 'g' || nb === 'f' || nb === 'h' || nb === 'T' || nb === 'o' ? GP.gD : GP.sD);
+    R(X + 1, Y + 1, 14, 14, '#8d8579'); R(X, Y + 3, 16, 10, '#8d8579');
+    R(X + 2, Y + 1, 9, 3, '#b5ad9f'); R(X + 1, Y + 4, 4, 2, '#a59d8f'); R(X + 9, Y + 6, 5, 2, '#a59d8f');
+    R(X + 4, Y + 8, 1, 4, '#6d665b'); R(X + 5, Y + 11, 3, 1, '#6d665b'); R(X + 11, Y + 3, 1, 3, '#6d665b');
+    R(X + 1, Y + 13, 14, 2, '#6d665b');
+    if (hrand(i, j, 5) < .5) { R(X + 10, Y + 1, 3, 2, '#6f8d5c'); R(X + 11, Y, 1, 1, '#93b07a'); }
+    if (sea) { R(X, Y + 14, 16, 2, '#e9f6ff'); R(X + 3, Y + 15, 4, 1, '#86c7f0'); }
+  }
+}
+function paintSignpost(x, i, j, dir) {
+  const R = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(a, b, w, h); }, X = i * 16, Y = j * 16;
+  x.fillStyle = 'rgba(30,40,20,.22)'; x.fillRect(X + 4, Y + 13, 9, 2);
+  R(X + 7, Y - 2, 2, 16, '#6b4a2e'); R(X + 7, Y - 2, 1, 16, '#8a6440');
+  const bx = X + 1, by = Y - 6;
+  R(bx, by, 14, 7, '#c99766'); R(bx, by, 14, 1, '#e0b685'); R(bx, by + 6, 14, 1, '#8a6440');
+  if (dir > 0) { R(bx + 14, by + 1, 1, 5, '#c99766'); R(bx + 15, by + 2, 1, 3, '#c99766'); R(bx + 16, by + 3, 1, 1, '#c99766'); }
+  else { R(bx - 1, by + 1, 1, 5, '#c99766'); R(bx - 2, by + 2, 1, 3, '#c99766'); R(bx - 3, by + 3, 1, 1, '#c99766'); }
+  R(bx + 3, by + 2, 8, 1, '#5b3a24'); R(bx + 3, by + 4, 5, 1, '#5b3a24');
+}
+const postsHere = () => linksOf(CURMAP).filter(l => l.post && l.post[CURMAP]).map(l => ({ l, p: l.post[CURMAP], lock: linkWhy(l, CURMAP) && l.lock ? l.lock[CURMAP] : null }));
+hooks.on('paint', x => { paintCliffs(x); postsHere().forEach(({ p }) => { if (p.dir) paintSignpost(x, p.at[0], p.at[1], p.dir); }); }, { order: -10, id: 'world:paint' });
+/* tapping a signpost reads it */
+hooks.on('look', (x, y) => {
+  const h = postsHere().find(({ p }) => p.dir && p.at[0] === x && p.at[1] === y); if (!h) return;
+  const k = 'post:' + h.l.id + ':' + CURMAP; LOOK[k] = [h.p.tr, h.lock ? `${h.lock[0]} · ${h.lock[1]}` : h.p.en, '', '']; return k;
+}, { order: -10, id: 'world:posts' });
+/* a closed walk exit: a wooden gate across the path, right at the edge (side 1 = the east edge, -1 = the west) */
+function drawGate(x, X, Y, side) {
+  const R = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(X + (side < 0 ? 16 - a - w : a), Y + b, w, h); };
+  x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(X + (side < 0 ? 0 : 6), Y + 14, 10, 2);
+  for (let k = -4; k < 14; k += 3) { R(9, k, 6, 3, '#c99766'); R(9, k, 6, 1, '#e0b685'); R(9, k + 2, 6, 1, '#8a6440'); }
+  R(7, -9, 3, 24, '#6b4a2e'); R(7, -9, 1, 24, '#8a6440'); R(7, -10, 3, 1, '#4a3220');
+  R(9, 1, 7, 2, '#5b3a24'); R(9, 9, 7, 2, '#5b3a24');
+}
+hooks.on('drawSpots', (out, x, cx, cy) => {
+  for (const l of linksOf(CURMAP)) {
+    if (l.kind !== 'walk' || !linkWhy(l, CURMAP)) continue;
+    for (const [tx, ty] of atList(l, CURMAP)) out.push({ y: ty * 16 + 1, draw: () => drawGate(x, tx * 16 - cx, ty * 16 - cy, tx === 0 ? -1 : 1) });
+  }
+  return out;
+}, { order: -10, id: 'world:gates' });
+/* the waypost labels: a small plate over each signpost or stop on screen (draw() calls placePosts) */
+function placePosts() {
+  const wrap = $('#gwrap'); if (!wrap || !W || !W.cam) return;
+  let box = $('#wps'); if (!box) { box = document.createElement('div'); box.id = 'wps'; box.setAttribute('aria-hidden', 'true'); wrap.append(box); }
+  const P = postsHere(), key = CURMAP + '|' + P.map(h => h.l.id + (h.lock ? '!' : '')).join(',');
+  if (box.dataset.k !== key) {
+    box.dataset.k = key;
+    box.innerHTML = P.map(h => `<div class="wp${h.lock ? ' locked' : ''}${h.p.below ? ' below' : ''}"><b>${esc(h.p.tr)}</b><small>${h.lock ? `${esc(h.lock[0])} · ${esc(h.lock[1])}` : esc(h.p.en)}</small></div>`).join('');
+  }
+  const hide = !!DLG || VIEW !== 'world';
+  if (box.hidden !== hide) box.hidden = hide;
+  if (hide) return;
+  const ww = wrap.clientWidth, wh = wrap.clientHeight;
+  [...box.children].forEach((el, k) => {
+    const h = P[k]; if (!h) return;
+    const sx = (h.p.at[0] * 16 + 8 + (h.p.dx || 0) - W.cam.x) * W.U / W.dpr, sy = (h.p.at[1] * 16 + (h.p.below ? 18 : -8) + (h.p.dy || 0) - W.cam.y) * W.U / W.dpr;
+    const on = sx > -20 && sx < ww + 20 && sy > 60 && sy < wh;
+    el.style.visibility = on ? '' : 'hidden'; if (!on) return;
+    const half = el.offsetWidth / 2, cxp = Math.max(half + 4, Math.min(ww - half - 4, sx));
+    el.style.transform = `translate(${Math.round(cxp - half)}px, ${Math.round(sy)}px)` + (h.p.below ? '' : ' translateY(-100%)');
+    el.style.setProperty('--tip', `${Math.round(Math.max(10, Math.min(2 * half - 10, sx - cxp + half)))}px`);
+  });
+}
+
 /* ---- routes ---- */
 function routeTo(from, to, o = {}) {
   from = areaTop(from); to = areaTop(to);
@@ -267,6 +343,8 @@ function worldCheck() {
     SPOTS.filter(s => (s.m || 'village') === id).forEach(s => ok(s.k === 'glow' ? R.has(s.x + ',' + s.y) : near(s.x, s.y), `${id}: spot ${s.w} at ${s.x},${s.y} can't be reached`));
     const R0 = reach(id, false); /* someone may stand on a doorstep: you talk to them there */
     (m.BLD || []).forEach(b => ok(R0.has(b.door + ',' + (b.y + b.h)), `${id}: the door of the building at ${b.x},${b.y} can't be reached`));
+    /* no invisible walls: every edge tile you can walk to is an exit */
+    if (!m.parent) for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if ((x === 0 || y === 0 || x === m.w - 1 || y === m.h - 1) && R0.has(x + ',' + y) && !linkAtTile(id, x, y)) P.push(`${id}: the edge at ${x},${y} is open but leads nowhere (put trees, rocks or a fence there, or make it an exit)`);
     stopsOf(id).forEach(s => ok(s.kind !== 'ferry' || (m.DECOR || []).some(d => d.k === s.decor), `${id}: ferry stop without a ${s.decor} decor`));
   }
   for (const l of LINKS) {

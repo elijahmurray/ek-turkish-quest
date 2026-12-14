@@ -33,9 +33,9 @@ HOOKS = {
     'keyBlocked': ['world:edges'],
     'tile': ['road:page'],
     'teach': ['road:pieces'],
-    'look': ['road:look'],
-    'paint': ['road:paint'],
-    'drawSpots': ['road:goats'],
+    'look': ['world:posts', 'road:look'],
+    'paint': ['world:paint', 'road:paint'],
+    'drawSpots': ['world:gates', 'road:goats'],
     'npcMenu': ['world:links'],
     'travel:arrive': ['road:walked', 'liman:arrive'],
 }

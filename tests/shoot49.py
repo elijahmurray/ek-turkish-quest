@@ -5,7 +5,8 @@
 - walking off the village lane onto the road and back by keys; the Limanlı end "not yet" before q8;
 - Nermin's door: the story the first time, then in and out of the room;
 - the district picker's way back; fast travel from the bag's map (Yolculuk) once both ends are visited;
-- an old save without g.visited is seeded; worldCheck() is clean.
+- an old save without g.visited is seeded; worldCheck() is clean (no open edge leads nowhere);
+- wayposts: the signpost's plate names where the exit goes, says "Henüz değil" and a gate closes the lane until q1.
 Screenshots: shots/world-*.png."""
 import os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -59,12 +60,21 @@ async def main():
         await place(34, 7)
         await press('ArrowRight', 1); await pg.wait_for_timeout(300)
         check((await ev("DLG && DLG.kind")) == 'note' and (await where()) == 'village 34,7', 'the road waits until you’ve met Ayşe (a note, one step back)')
+        await ev("closeDlg()"); await place(32, 7); await pg.wait_for_timeout(300)
+        wp = await ev("[...document.querySelectorAll('#wps .wp')].filter(e => e.style.visibility !== 'hidden').map(e => e.textContent).join(' | ')")
+        check('Sahil yolu → Limanlı' in wp and 'Ayşe Teyze seni bekliyor' in wp, f'the waypost names the road and says not yet: {wp}')
+        check(await ev("objAt(34, 8)") == 'post:road-w:village' and 'Limanlı' in await ev("LOOK[objAt(34, 8)][0]"), 'tapping the signpost reads it')
+        check(await ev("drawSpots(W.fx, 0, 0) && linkWhy(linkById('road-w'), 'village') === 'tooEarly'"), 'a gate stands across the closed lane')
+        await pg.screenshot(path='shots/world-gate-village.png')
         await ev("closeDlg(); openThing('bus')"); await pg.wait_for_timeout(200)
         check(await ev("DLG && DLG.kind === 'blocked' && DLG.what === 'bus' && DLG.n.id === 'erol'"), 'the bus: no ticket yet')
         await ev(SETUP); await pg.wait_for_timeout(300)
 
         # ---- routes before q8: the road is a stroll, Limanlı is not yet
         check(await hops('village', 'road') == 'road-w', f'village → road on foot: {await hops("village", "road")}')
+        await place(32, 7); await pg.wait_for_timeout(300)
+        wp = await ev("[...document.querySelectorAll('#wps .wp')].map(e => e.textContent).join(' | ')")
+        check('Henüz' not in wp and 'the coast road to Limanlı' in wp, f'after Ayşe the waypost is open: {wp}')
         check(await hops('village', 'liman') is None, 'no way to Limanlı before q8')
         check(await hops('road', 'village') == 'road-w', 'road → village')
         await place(46, 7, 'right', 'road')

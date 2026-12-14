@@ -29,7 +29,7 @@ const RW = 48, RH = 28;
 const ROAD = {
   cinar: [15, 11], stall: [18, 11], cesme: [22, 12], durak: [10, 12], figs: [12, 12], trough: [29, 11], hay: [29, 10],
   herd: [[24, 10, 'r'], [25, 9, 'l'], [28, 10, 'l'], [27, 11, 'r']], goatHill: [29, 3], bench: [32, 2], page: [32, 3],
-  signW: [2, 6], signE: [45, 6],
+  signW: [2, 6], signE: [45, 6], /* the wayposts (world/links.js) */
 };
 /* the terrain, the people (RNPCS) and the solid landmarks are in world/areas/road.js; its two edges are walk links (world/links.js) */
 /* tall grass, things to search, a glow in the cove */
@@ -103,12 +103,10 @@ hooks.on('look', (x, y) => {
       if (eq(xy, ROAD.cesme)) return 'cesme';
       if (eq(xy, ROAD.durak)) return 'durak';
       if (eq(xy, ROAD.figs)) return 'incirs';
-      if (eq(xy, ROAD.signW) || eq(xy, ROAD.signE)) return 'tabela';
       if (eq(xy, ROAD.trough)) return 'yalak';
       if (ROAD.herd.some(h => h[0] === x && h[1] === y) || (eq(xy, ROAD.goatHill) && !qDone('rq3')) || (eq(xy, ROAD.hay) && qDone('rq3'))) return 'keci';
       if ((TER[y] || [])[x] === 'K') return 'cliff';
     }
-    if ((CURMAP === 'village' && x === 34 && y === 8) || (CURMAP === 'liman' && x === 1 && y === 6)) return 'tabela';
 }, { id: 'road:look' });
 
 /* ---- painting: cliffs and landmarks on top of the normal static layer ---- */
@@ -116,30 +114,9 @@ function rpaint(x) {
   const R = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
   return R;
 }
-function paintSignpost(x, i, j, dir) {
-  const R = rpaint(x), X = i * 16, Y = j * 16;
-  x.fillStyle = 'rgba(30,40,20,.22)'; x.fillRect(X + 4, Y + 13, 9, 2);
-  R(X + 7, Y - 2, 2, 16, '#6b4a2e'); R(X + 7, Y - 2, 1, 16, '#8a6440');
-  const bx = X + 1, by = Y - 6;
-  R(bx, by, 14, 7, '#c99766'); R(bx, by, 14, 1, '#e0b685'); R(bx, by + 6, 14, 1, '#8a6440');
-  if (dir > 0) { R(bx + 14, by + 1, 1, 5, '#c99766'); R(bx + 15, by + 2, 1, 3, '#c99766'); R(bx + 16, by + 3, 1, 1, '#c99766'); }
-  else { R(bx - 1, by + 1, 1, 5, '#c99766'); R(bx - 2, by + 2, 1, 3, '#c99766'); R(bx - 3, by + 3, 1, 1, '#c99766'); }
-  R(bx + 3, by + 2, 8, 1, '#5b3a24'); R(bx + 3, by + 4, 5, 1, '#5b3a24');
-}
 function paintRoad(x) {
   const R = rpaint(x), T = MAPS.road.TER, h = (a, b, s) => hrand(a, b, s);
-  /* cliffs */
-  for (let j = 0; j < RH; j++) for (let i = 0; i < RW; i++) {
-    if (T[j][i] !== 'K') continue;
-    const X = i * 16, Y = j * 16, sea = (T[j + 1] || [])[i] === 'w' || j >= 19;
-    R(X, Y, 16, 16, sea ? '#3f91d2' : '#dcc285');
-    R(X + 1, Y + 1, 14, 14, '#8d8579'); R(X, Y + 3, 16, 10, '#8d8579');
-    R(X + 2, Y + 1, 9, 3, '#b5ad9f'); R(X + 1, Y + 4, 4, 2, '#a59d8f'); R(X + 9, Y + 6, 5, 2, '#a59d8f');
-    R(X + 4, Y + 8, 1, 4, '#6d665b'); R(X + 5, Y + 11, 3, 1, '#6d665b'); R(X + 11, Y + 3, 1, 3, '#6d665b');
-    R(X + 1, Y + 13, 14, 2, '#6d665b');
-    if (h(i, j, 5) < .5) { R(X + 10, Y + 1, 3, 2, '#6f8d5c'); R(X + 11, Y, 1, 1, '#93b07a'); }
-    if (sea) { R(X, Y + 14, 16, 2, '#e9f6ff'); R(X + 3, Y + 15, 4, 1, '#86c7f0'); }
-  }
+  /* cliffs (tile K) are painted on every map by world.js (paintCliffs) */
   /* the plane tree: a wide mottled trunk, a huge crown over the tea tables */
   { const X = ROAD.cinar[0] * 16, Y = ROAD.cinar[1] * 16;
     x.fillStyle = 'rgba(30,50,20,.2)'; for (let k = -34; k <= 42; k++) { const hh = Math.round(4 * Math.sqrt(Math.max(0, 1 - ((k - 4) / 38) ** 2))); x.fillRect(X + k, Y + 13 - hh, 1, hh * 2 + 1); }
@@ -191,9 +168,9 @@ function paintRoad(x) {
     const HX = ROAD.hay[0] * 16, HY = ROAD.hay[1] * 16;
     R(HX + 2, HY + 8, 12, 6, '#d9b45a'); R(HX + 3, HY + 7, 10, 1, '#e8c870'); for (let k = 3; k < 14; k += 2) R(HX + k, HY + 9 + (k % 3), 1, 3, '#b8923a');
   }
-  paintSignpost(x, ...ROAD.signW, -1); paintSignpost(x, ...ROAD.signE, 1);
+  /* the signposts at both ends are the walk links' wayposts (world/links.js) */
 }
-hooks.on('paint', (x, map) => { if (map === 'road') paintRoad(x); else if (map === 'village') paintSignpost(x, 34, 8, 1); else if (map === 'liman') paintSignpost(x, 1, 6, -1); }, { id: 'road:paint' });
+hooks.on('paint', (x, map) => { if (map === 'road') paintRoad(x); }, { id: 'road:paint' });
 
 /* ---- moving things: the goats, and an arrow where the objective leaves the map ---- */
 function drawGoat(x, X, Y, c, face, t, k) {

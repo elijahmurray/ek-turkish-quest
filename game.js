@@ -520,7 +520,7 @@ function draw() {
   }
   people.sort((a, b) => a.y - b.y).forEach(p => p.draw());
   const c = W.ctx; c.imageSmoothingEnabled = false; c.drawImage(W.fb, 0, 0, W.vw * W.U, W.vh * W.U);
-  placeLook();
+  placeLook(); placePosts();
 }
 /* the HUD; `hud:before` / `hud:after` run around it (book.js, story_engine.js) */
 function hud() { const dk = dayTick(); if (dk) hooks.emit('day', dk); hooks.emit('hud:before'); hudDraw(); hooks.emit('hud:after'); }
