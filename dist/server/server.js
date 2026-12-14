@@ -40,6 +40,30 @@ const page = () => fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'ut
 const STATIC = { '/og.png': ['og.png', 'image/png'], '/icon-192.png': ['icon-192.png', 'image/png'], '/icon-512.png': ['icon-512.png', 'image/png'], '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'], '/favicon.ico': ['icon-192.png', 'image/png'], '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'] };
 // absolute URLs for the share tags: link previews need https://host/og.png, so fill __ORIGIN__ from the request
 const originOf = req => { const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost').split(',')[0].trim().replace(/[^\w.:-]/g, ''); const proto = String(req.headers['x-forwarded-proto'] || (host.startsWith('localhost') ? 'http' : 'https')).split(',')[0].trim() === 'http' ? 'http' : 'https'; return proto + '://' + host; };
+// Player feedback: logged as one JSON line starting with [feedback] (search Railway logs for it), and posted to
+// EK_FEEDBACK_WEBHOOK if set (a Slack or Discord incoming-webhook URL). 5 per IP per hour; 8 KB max.
+const FB_WEBHOOK = process.env.EK_FEEDBACK_WEBHOOK || '', fbHits = new Map();
+function feedback(req, res) {
+  const ip = ipOf(req), now = Date.now(), h = (fbHits.get(ip) || []).filter(t => now - t < 3600e3);
+  const done = (code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
+  if (h.length >= 5) return done(429, { error: 'slow down' });
+  if (!/application\/json/.test(req.headers['content-type'] || '')) return done(415, { error: 'json only' });
+  let body = ''; req.on('data', c => { body += c; if (body.length > 8192) req.destroy(); });
+  req.on('end', async () => {
+    let d; try { d = JSON.parse(body); } catch (e) { return done(400, { error: 'bad json' }); }
+    const clip = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').slice(0, n);
+    const text = clip(d.text, 2000).trim(); if (!text) return done(400, { error: 'empty' });
+    h.push(now); fbHits.set(ip, h);
+    const ctx = d.ctx && typeof d.ctx === 'object' ? Object.fromEntries(Object.entries(d.ctx).slice(0, 20).map(([k, v]) => [clip(k, 30), clip(v, 200)])) : {};
+    const item = { at: new Date().toISOString(), kind: clip(d.kind, 20), text, email: clip(d.email, 120), ctx, host: clip(req.headers.host, 80) };
+    console.log('[feedback] ' + JSON.stringify(item));
+    if (FB_WEBHOOK) {
+      const msg = `*${item.kind}* · Lv ${ctx.level || '?'} · ${ctx.map || ''} ${ctx.quest || ''} · ${ctx.screen || ''}${item.email ? ' · ' + item.email : ''}\n${text}${ctx.lastError ? '\n_error: ' + ctx.lastError + '_' : ''}`;
+      fetch(FB_WEBHOOK, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: msg, content: msg.slice(0, 1900) }) }).catch(e => console.error('feedback webhook:', e.message));
+    }
+    done(200, { ok: true });
+  });
+}
 const server = http.createServer(async (req, res) => {
   // share card, icons and manifest (dist/public); everything else that isn't /api/ gets the game page
   const pub = STATIC[req.url.split('?')[0]];
@@ -49,6 +73,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     return res.end(JSON.stringify(b));
   }
+  if (req.method === 'POST' && req.url === '/api/feedback') return feedback(req, res);
   if (acc && req.url.startsWith('/api/') && await acc.handle(req, res)) return;
   if (req.method === 'GET' && req.url.startsWith('/api/tts?')) return tts.handle(req, res);
   if (req.method === 'POST' && req.url === '/api/sample') {

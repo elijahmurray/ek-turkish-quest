@@ -205,6 +205,7 @@ function dlgPMenu() {
     ['g-talkp', 'Hayal', 'Practice talks (café, dinner…)'],
     ['g-music', 'Müzik', S.settings.music === 0 ? 'Off · press N' : 'On · press N'],
     ['g-settings', 'Ayarlar', 'Settings & backup'],
+    ...(fbOn() ? [['g-fb', 'Geri bildirim', 'Tell us what to fix or keep']] : []),
   ];
   if (g.newPhr) { g.newPhr = 0; persistGame(); setTimeout(hud, 0); } // opening the bag clears the +N badge
   return `<div class="dh"><div class="plate">Çanta<small>Lv ${level()} · ${energy()}/${EMAX} energy</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div><div class="pm">${tiles.map(([a, t, s]) => `<button data-act="${a}"><b>${esc(t)}</b><small>${esc(s)}</small></button>`).join('')}</div>`;

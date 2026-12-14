@@ -22,3 +22,7 @@ python3 build.py               # index.html (artifact build)
 python3 build_standalone.py    # dist/ (GitHub Pages / Railway)
 python3 tests/run_all.py       # engine + browser regressions
 ```
+
+## Feedback
+
+Players can send feedback from the bag (Geri bildirim). Each message is logged as a `[feedback] {json}` line in the server logs, and posted to `EK_FEEDBACK_WEBHOOK` (a Slack or Discord incoming-webhook URL) when that variable is set.
