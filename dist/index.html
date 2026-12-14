@@ -497,6 +497,12 @@ details.en summary::-webkit-details-marker{display:none}details.en[open] summary
 .lk{position:relative;display:flex;flex-direction:column;align-items:center;background:#fdf3dc;border:3px solid #5b3a24;border-radius:6px;padding:3px 10px 4px;box-shadow:0 3px 0 rgba(40,24,12,.35);color:#3b2a20;line-height:1.1;white-space:nowrap;animation:lkIn .18s ease-out}
 .lk b{font-size:16px}.lk small{font-size:11px;color:#8a6e55}
 .lk::after{content:'';position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#5b3a24}
+#wps{position:absolute;left:0;top:0;width:100%;height:0;z-index:5;pointer-events:none}#wps[hidden]{display:none}
+.wp{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;background:#fdf3dc;border:2px solid #5b3a24;border-radius:5px;padding:2px 8px 3px;box-shadow:0 2px 0 rgba(40,24,12,.3);color:#3b2a20;line-height:1.1;white-space:nowrap}
+.wp b{font-size:14px;font-weight:800}.wp small{font-size:11px;font-weight:500;color:#735a44}
+.wp.locked{background:#f3e2bd}.wp.locked small{color:#8a3a22;font-weight:700}
+.wp::after{content:"";position:absolute;left:var(--tip,50%);bottom:-7px;transform:translateX(-50%);border:5px solid transparent;border-top-color:#5b3a24}
+.wp.below::after{bottom:auto;top:-7px;border-top-color:transparent;border-bottom-color:#5b3a24;border-width:0 5px 5px}
 @keyframes lkIn{from{transform:translateY(4px);opacity:0}}
 #gloss{--bg:#fdf3dc;--ink:#3b2a20;--mute:#8a6e55;--soft:#f3e2bd;--line:#e0c896;background:#fdf3dc;color:#3b2a20;border:3px solid #5b3a24;border-radius:8px;box-shadow:0 4px 0 rgba(40,24,12,.35)}
 #gloss .btn{border-radius:6px;border:3px solid #5b3a24;box-shadow:0 2px 0 #5b3a24;min-height:38px;background:#3a68b0;color:#fff}#gloss .btn.line{background:#f3e2bd;color:#3b2a20}
@@ -1762,7 +1768,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 
 </script>
 <script>
-const EK_BUILD = '2026-12-14 07:22 · 8be7d7e';
+const EK_BUILD = '2026-12-14 08:28 · 9ce0d59';
 /* @@file app.js */
 {
 const E = EK;
@@ -2715,35 +2721,8 @@ const DECOR_PAINT = {};
 /* @@file game.js */
 /* ================= World: Çamlıköy (chapter 1) ================= */
 let MW = 22, MH = 28;
-let TER = [...Array(MH)].map(() => Array(MW).fill('g'));
-const tfill = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (j >= 0 && j < MH && i >= 0 && i < MW) TER[j][i] = c; };
+let TER = [], BLD = [], SOLID = []; /* the current map (useMap, world.js); the areas are in world/areas/*.js */
 const hrand = (i, j, k = 0) => { let h = (i * 73856093) ^ (j * 19349663) ^ (k * 83492791); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-(function buildMap() {
-  for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) if (hrand(i, j, 7) < .07) TER[j][i] = 'f';
-  tfill(0, 0, MW, 1, 'T'); tfill(0, 0, 1, 22, 'T'); tfill(MW - 1, 0, 1, 22, 'T');
-  [[1, 1], [2, 1], [3, 1], [6, 1], [7, 1], [8, 1], [13, 1], [14, 1], [1, 2], [20, 1], [20, 2], [1, 8], [1, 9], [20, 9], [20, 10], [1, 14], [20, 14], [20, 15], [7, 2]].forEach(([x, y]) => TER[y][x] = 'T');
-  tfill(17, 0, 2, 9, 'r');
-  tfill(3, 7, 14, 1, 'p'); tfill(4, 6, 1, 1, 'p'); tfill(11, 6, 1, 1, 'p');
-  tfill(10, 7, 1, 15, 'p');
-  tfill(3, 13, 16, 3, 'q');
-  tfill(8, 9, 5, 4, 'q');
-  [[8, 9], [12, 9], [8, 11], [12, 11]].forEach(([x, y]) => TER[y][x] = 't');
-  TER[15][14] = 'F';
-  tfill(2, 17, 6, 4, 'G'); tfill(7, 18, 3, 1, 'p');
-  [[12, 18], [13, 20], [8, 21], [12, 21], [18, 21], [20, 20], [7, 4], [15, 3]].forEach(([x, y]) => TER[y][x] = 'o');
-  tfill(0, 22, MW, 2, 's'); tfill(0, 24, MW, 4, 'w'); tfill(15, 22, 2, 5, 'd');
-})();
-let BLD = [
-  { x: 2, y: 3, w: 4, h: 3, roof: '#c84b31', wall: '#f4ead6', door: 4 },
-  { x: 9, y: 3, w: 5, h: 3, roof: '#3d6db5', wall: '#efe8d8', door: 11, flag: 1 },
-  { x: 2, y: 10, w: 4, h: 3, roof: '#a65530', wall: '#f6e4c4', door: 4, sign: '#7a4a2a', chimney: 1 },
-  { x: 15, y: 10, w: 4, h: 3, roof: '#2f8f6f', wall: '#eef0e6', door: 17, sign: '#2f8f6f' },
-  { x: 14, y: 17, w: 3, h: 3, roof: '#c84b31', wall: '#f4ead6', door: 15 },
-  { x: 18, y: 17, w: 3, h: 3, roof: '#b5583e', wall: '#efe2cf', door: 19 },
-];
-let SOLID = [...Array(MH)].map((_, j) => [...Array(MW)].map((_, i) => 'Towt F'.includes(TER[j][i]) && TER[j][i] !== ' '));
-BLD.forEach(b => { for (let j = b.y; j < b.y + b.h; j++) for (let i = b.x; i < b.x + b.w; i++) SOLID[j][i] = true; });
-for (let j = 1; j <= 4; j++) { SOLID[j][17] = true; SOLID[j][18] = true; }
 
 let NPCS = [
   { id: 'ayse', x: 4, y: 6, name: 'Ayşe Teyze', sub: 'your host', where: 'outside the red-roofed house, west along the lane', look: { scarf: '#e0533a', shirt: '#9b59b6', pants: '#3f7a4f', skin: '#f2c49c' }, role: 'a warm, talkative village grandmother (teyze) hosting the learner in her home' },
@@ -2866,7 +2845,7 @@ function objectiveBase() {
   const live = q => ['give', 'open', 'gated'].includes(questState(q));
   const local = QUESTS.filter(q => (q.map || 'village') === CM && live(q) && !q.career && !q.side);
   const far = QUESTS.find(q => (q.map || 'village') !== CM && live(q) && !q.career && !q.side);
-  if (!local.length && far) { const hop = nextHop(CM, far.map || 'village'); return { q: far, text: hopText(CM, hop), npc: hopNpc(CM, hop), travel: 1, to: hop }; }
+  if (!local.length && far) { const h = routeHint(CM, far.map || WORLD_START); if (h) return { q: far, ...h }; }
   const order = [...QUESTS.filter(q => !q.career), ...QUESTS.filter(q => q.career)]; /* the main thread first; career side stories after */
   for (const q of order) {
     const s = questState(q);
@@ -2977,8 +2956,7 @@ function drawMarker(x, ox, oy, m, t) {
   else { x.fillRect(X + 1, Y + 4, 1, 1); x.fillRect(X + 3, Y + 4, 1, 1); x.fillRect(X + 5, Y + 4, 1, 1); }
 }
 const GP = { g: '#7cbd4a', gD: '#62a23b', gL: '#9bd462', gT: '#4f8a30', p: '#d6ae70', pD: '#bb9157', pL: '#e6c58e', q: '#dcd2bd', qD: '#bcb098', qL: '#f0e9d8', r: '#73767d', s: '#f2dda3', sD: '#dcc285', w: '#3f91d2', wD: '#2f78b8', wL: '#86c7f0', d: '#a8774a', dD: '#7c5333', dL: '#c99766', trunk: '#7a5233', leaf: '#3f8f3a', leafD: '#2c6a2c', leafL: '#5cb14a', leafH: '#91d76a', ol: '#93b07a', olD: '#6f8d5c', olL: '#bdd2a2', G1: '#88c756', G2: '#7aba49' };
-let DECOR = [{ k: 'cart', x: 6, y: 12 }, { k: 'crates', x: 19, y: 12 }, { k: 'bench', x: 16, y: 15 }, { k: 'lamp', x: 5, y: 8 }, { k: 'lamp', x: 15, y: 8 }, { k: 'boat', x: 12, y: 25 }, ...[2, 3, 4, 5, 6].map(x => ({ k: 'fence', x, y: 16 }))];
-DECOR.forEach(d => { if (d.k !== 'boat') SOLID[d.y][d.x] = true; });
+let DECOR = [];
 const isGrass = (i, j) => j >= 0 && j < MH && i >= 0 && i < MW && 'gfToh'.includes(TER[j][i]);
 // paintStatic('trees') paints only the trees, for the front layer draw() uses to put canopies over people behind them.
 function paintStatic(only) {
@@ -3000,7 +2978,8 @@ function paintMap(only) {
       }
     });
   };
-  // ground
+  // ground (the bus stop's road gets lane marks)
+  const BUSX = stopsOf(CURMAP, 'bus');
   for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) {
     const X = i * 16, Y = j * 16, t = TER[j][i];
     if ('gfToh'.includes(t)) {
@@ -3019,7 +2998,7 @@ function paintMap(only) {
       [[0, 0, 7, 7], [8, 0, 8, 7], [0, 8, 7, 8], [8, 8, 8, 8]].forEach(([a, b, w, h]) => { const xx = X + ((a + off) % 16); R(xx, Y + b, Math.min(w, X + 16 - xx), h - 1, GP.q); R(xx, Y + b, Math.min(w, X + 16 - xx), 1, GP.qL); });
       fringe(X, Y, i, j);
     }
-    if (t === 'r') { R(X, Y, 16, 16, GP.r); for (let k = 0; k < 8; k++) R(X + (hrand(i, j, k) * 16 | 0), Y + (hrand(j, i, k) * 16 | 0), 1, 1, '#82858c'); if (i === 17) { for (let k = 0; k < 16; k += 8) R(X + 15, Y + k + 1, 2, 4, '#f1e8c8'); R(X, Y, 1, 16, '#9a9da3'); } if (i === 18) R(X + 15, Y, 1, 16, '#9a9da3'); }
+    if (t === 'r') { R(X, Y, 16, 16, GP.r); for (let k = 0; k < 8; k++) R(X + (hrand(i, j, k) * 16 | 0), Y + (hrand(j, i, k) * 16 | 0), 1, 1, '#82858c'); const lane = BUSX.find(s => i >= s.x && i < s.x + s.w); if (lane && i === lane.x) { for (let k = 0; k < 16; k += 8) R(X + 15, Y + k + 1, 2, 4, '#f1e8c8'); R(X, Y, 1, 16, '#9a9da3'); } if (lane && i === lane.x + lane.w - 1) R(X + 15, Y, 1, 16, '#9a9da3'); }
     if (t === 's') { R(X, Y, 16, 16, GP.s); for (let k = 0; k < 6; k++) R(X + (hrand(i, j, k) * 15 | 0), Y + (hrand(j, i, k) * 15 | 0), 1, 1, GP.sD); if (hrand(i, j, 99) < .25) { R(X + 6, Y + 9, 2, 1, '#ffd6d0'); R(X + 6, Y + 8, 1, 1, '#ffffff'); } fringe(X, Y, i, j); }
     if (t === 'w' || t === 'd') {
       R(X, Y, 16, 16, j > 25 ? GP.wD : GP.w);
@@ -3039,7 +3018,7 @@ function paintMap(only) {
   for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) { const t = TER[j][i]; if ('ToTtF'.includes(t)) objs.push({ j, f: () => obj(t, i, j) }); }
   BLD.forEach(b => objs.push({ j: b.y + b.h - 1, f: () => house(b) }));
   DECOR.forEach(d => { if (!d.tier || dtier(CURMAP) >= d.tier) objs.push({ j: d.y, f: () => decor(d) }); });
-  if (MAPS[CURMAP].bus !== false) objs.push({ j: 4, f: bus });
+  stopsOf(CURMAP, 'bus').forEach(s => objs.push({ j: s.y + s.h - 1, f: () => bus(s) }));
   objs.sort((a, b) => a.j - b.j).forEach(o => o.f());
   function obj(t, i, j) {
     const X = i * 16, Y = j * 16;
@@ -3094,14 +3073,14 @@ function paintMap(only) {
     if (DECOR_PAINT[d.k]) DECOR_PAINT[d.k](x, R, d, X, Y);
     if (d.k === 'boat') { R(X - 2, Y + 6, 22, 7, '#2a6fb0'); R(X - 1, Y + 5, 20, 2, '#ffffff'); R(X + 1, Y + 13, 16, 1, '#1f5a92'); R(X - 2, Y + 8, 22, 1, '#e74c3c'); R(X + 7, Y - 6, 1, 12, '#7a5233'); R(X + 8, Y - 5, 6, 7, '#f6f1e6'); R(X + 8, Y - 5, 6, 1, '#ffffff'); }
   }
-  function bus() {
-    const bx = 17 * 16 + 2, by = 1 * 16 + 2;
+  function bus(s) {
+    const bx = s.x * 16 + 2, by = (s.y + 1) * 16 + 2, sx = (s.x - 1) * 16, sy = (s.y + 6) * 16;
     x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(bx + 3, by + 5, 30, 60);
     R(bx - 1, by - 1, 30, 62, '#3a3f4a'); R(bx, by, 28, 60, '#f7f4ec'); R(bx, by + 22, 28, 5, '#2f8fc2'); R(bx, by + 27, 28, 1, '#f2c230');
     R(bx + 3, by + 3, 22, 13, '#3a4a5c'); R(bx + 4, by + 4, 6, 3, '#6a8aa8'); R(bx + 3, by + 31, 22, 6, '#3a4a5c'); R(bx + 3, by + 40, 22, 6, '#3a4a5c'); R(bx + 4, by + 32, 4, 2, '#6a8aa8'); R(bx + 4, by + 41, 4, 2, '#6a8aa8');
     R(bx + 3, by + 53, 22, 4, '#3a4a5c'); R(bx + 2, by + 58, 5, 2, '#ffe27a'); R(bx + 21, by + 58, 5, 2, '#ffe27a');
     [[-3, 8], [28, 8], [-3, 46], [28, 46]].forEach(([a, b]) => R(bx + a, by + b, 3, 9, '#222'));
-    R(16 * 16 + 2, 6 * 16 + 2, 1, 12, '#8a8a8a'); R(16 * 16, 6 * 16 - 1, 7, 6, '#1f5aa6'); R(16 * 16 + 1, 6 * 16, 5, 4, '#2f8fc2'); R(16 * 16 + 3, 6 * 16 + 1, 1, 2, '#ffffff');
+    R(sx + 2, sy + 2, 1, 12, '#8a8a8a'); R(sx, sy - 1, 7, 6, '#1f5aa6'); R(sx + 1, sy, 5, 4, '#2f8fc2'); R(sx + 3, sy + 1, 1, 2, '#ffffff');
   }
   return c;
 }
@@ -3262,7 +3241,7 @@ function draw() {
   }
   people.sort((a, b) => a.y - b.y).forEach(p => p.draw());
   const c = W.ctx; c.imageSmoothingEnabled = false; c.drawImage(W.fb, 0, 0, W.vw * W.U, W.vh * W.U);
-  placeLook();
+  placeLook(); placePosts();
 }
 /* the HUD; `hud:before` / `hud:after` run around it (book.js, story_engine.js) */
 function hud() { const dk = dayTick(); if (dk) hooks.emit('day', dk); hooks.emit('hud:before'); hudDraw(); hooks.emit('hud:after'); }
@@ -3293,7 +3272,7 @@ function openNpc(n) {
   if (n.cat) { DLG = { kind: 'catjoin' }; dlgRender(); sfx('meow'); return; }
   if (n.desk) { if (!g.nhouse) { g.nhouse = 1; persistGame(); nextSetup(); return; } DLG = { kind: 'desk', n }; dlgRender(); sfx('door'); return; }
   if (needsMeet(n)) { openMeet(n); return; } // before you've met Ayşe: a hello and the way to her house (game18.js)
-  const ob = objective(); if (ob.travel && ob.npc === n.id) { DLG = { kind: 'ride', n, to: ob.to }; dlgRender(); say(RIDE[ob.to][0]); return; }
+  const ob = objective(); if (ob.travel && ob.npc === n.id) { const l = linkBetween(areaTop(), ob.to); if (l) { useLink(l, areaTop(), 'npc'); return; } }
   if (hooks.first('openNpc', n)) return; /* a scene that takes over this person (book.js moments, story_engine.js word steps) */
   const give = QUESTS.find(q => q.giver === n.id && questState(q) === 'give');
   const q = QUESTS.find(q => q.npc === n.id && ['open', 'gated'].includes(questState(q)));
@@ -3361,7 +3340,7 @@ function dlgMenu(D) {
     ${n.trainer ? `<button data-act="g-sub" data-v="practice"><b>Çalışalım</b><small>${wildWords().length ? `Kelimelerin seni özledi · ` : ''}train, stone trials, listen & repeat</small></button>` : ''}
     ${REST[n.id] && !(game().rest || {})[n.id] && energy() < EMAX ? `<button data-act="g-rest"><b>${esc(REST[n.id][0])}</b><small>${esc(REST[n.id][1])} · +${REST[n.id][2]} energy</small></button>` : ''}
     ${SAMPLE && !chatDone(n.id) ? `<button data-act="g-chat"><b>Sohbet et · Chat</b><small>Optional — ${esc(chatTopic(n.id).goal.replace(/^./, c => c.toLowerCase()))} · +${chatTopic(n.id).xp} XP</small></button>` : ''}
-    ${n.id === 'erol' && qDone('q8') && dolmusOk() ? `<button data-act="g-travel" data-v="liman"><b>Limanlı’ya gidelim!</b><small>Ride the dolmuş to Limanlı</small></button>` : ''}${n.id === 'erol2' ? `<button data-act="g-travel" data-v="village"><b>Köye dönelim.</b><small>Ride back to Çamlıköy</small></button>` : ''}${(n.id === 'necati' && qDone('l6')) || n.id === 'kenan' ? `<button data-act="g-imap"><b>${n.id === 'kenan' ? 'Haritaya bakalım' : 'İstanbul’a gidelim!'}</b><small>Choose a district</small></button>` : ''}${hooks.filter('npcMenu', [], n).join('')}
+    ${hooks.filter('npcMenu', [], n).join('')}
     </div>`;
 }
 function dlgQuest(D) {
@@ -3627,7 +3606,7 @@ function gameAct(a, t) {
     case 'g-nhint': openHint(); break;
     case 'g-sbk': openStorybook(); break;
     case 'g-mute': muteToggle(); break;
-    case 'g-hintgo': { const o = DLG && DLG.o; closeDlg(); if (o && o.npc) { const n2 = NPC[o.npc]; if (n2) walkToNpc(n2); } break; }
+    case 'g-hintgo': { const o = DLG && DLG.o; closeDlg(); if (o && o.npc && NPC[o.npc]) walkToNpc(NPC[o.npc]); break; }
     case 'g-sub': DLG.sub = t.dataset.v || ''; dlgRender(); break;
     case 'g-music': musicToggle(); dlgRender(); break;
     case 'g-rnext': DLG.rshown = 1; dlgRender(); break;
@@ -3678,7 +3657,7 @@ function gameAct(a, t) {
     case 'g-hands': closeDlg(); startHands(); break;
     case 'g-daily': go('today'); break;
     case 'g-bag': openBag(); break;
-    case 'g-quest': { const o = objective(); if (o.npc && !o.done) { const n = NPC[o.npc]; toast(`${n.name}: ${n.where}`); walkToNpc(n); } else if (o.done) openBag(); break; }
+    case 'g-quest': { const o = objective(); if (o.done) openBag(); else goObjective(o); break; }
     case 'g-chapter': DLG.kind = DLG.q && DLG.q.id === 'l6' ? 'chapter2' : 'chapter'; dlgRender(); break;
     case 'g-travel': travel(t.dataset.v); break;
     case 'g-imap': DLG = { kind: 'imap' }; dlgRender(); break;
@@ -3692,7 +3671,7 @@ function gameAct(a, t) {
     case 'g-rest': { const n2 = DLG.n; if (restEnergy(n2.id, REST[n2.id][2])) { toast(`${REST[n2.id][0]}… +${REST[n2.id][2]} energy`); sfx('heal'); } dlgRender(); break; }
     case 'g-talkp': closeDlg(); go('talk'); break;
     case 'g-settings': closeDlg(); go('me'); break;
-    case 'g-next': { closeDlg(); const o = objective(); if (o.npc && !o.done) { const n = NPC[o.npc]; toast(`${n.name}: ${n.where}`); walkToNpc(n); } break; }
+    case 'g-next': { closeDlg(); goObjective(objective()); break; }
     case 'g-adapt': adapt(+t.dataset.v); openBag(); break;
   }
 }
@@ -3702,6 +3681,752 @@ function worldKey(e) {
   if (DLG) return false;
   return worldKeys(e);
 }
+
+/* @@file world.js */
+/* ================= the world registry: areas, links between them, routes, fast travel (refactor S2) =================
+   Loaded right after game.js (it needs the `let` map globals TER/BLD/SOLID/NPCS/DECOR/MW/MH declared there);
+   the area files (world/areas/*.js) and the link graph (world/links.js) come right after this one.
+
+   defineArea({ id, name, desc, grid, legend?, buildings, decor, npcs, spawn, stops, doors, obj?, parent?, bg?, paint?,
+                song?, sub?, others?, picker?, seen?, resources?, solid: { extra, walk } })
+     writes MAPS[id] in the shape the rest of the game reads (TER, SOLID, BLD, NPCS, DECOR, OBJ, spawn, w, h, bus…).
+     - grid: the terrain rows as strings (tools/map_dump.py prints them); legend maps a grid letter to a tile code.
+     - SOLID is one standard rule (areaRuleSolid) plus `solid.extra` (also solid) and `solid.walk` (walkable after all).
+       Wild-word spots mark their own cell when they are placed.
+     - stops: [{ kind: 'bus', x, y, w, h }] (the dolmuş: drawn, looked at and solid from this), [{ kind: 'ferry', decor: 'ferry' }].
+     - doors: { 'x,y': [title, text, 'nap'?] }, what a building's door says (keyed by the building's top-left corner).
+     - seen(g): true if an old save has already been here (seeds g.visited for fast travel).
+   link({ id, kind: 'ride'|'ferry'|'door'|'walk', from, to, … }) adds an edge to the one link graph (LINKS):
+     - npc: { area: npcId } who takes you (ride, ferry); stop: the stop kind you tap ('bus', 'ferry'); picker: the
+       district picker opens instead of a ride from the stop; lines: { to: RIDE key }; menu: { area: [tr, en] };
+     - at: { area: [x, y] } the doorstep (door), or a tile code inside ('D'); { area: [[x, y], …] } the edge tiles (walk);
+     - spawn: { area: [x, y, face] } where you land; hint: { area: text } the objective line from that side;
+     - blocked(from) → a reason key or null (BLOCK[key] for rides, note(key) → [tr, en] for walks); first(from, how) → true
+       when it showed something instead (Nermin's door the first time); fast: usable for fast travel; cost / pri: routing.
+   routeTo(from, to) (app.js already has a `route`, the hash router) is a fewest-hops search over open links (then cost, then pri); objective() uses routeHint().
+   Arriving anywhere (goArea: travel / enterMap / walking off an edge) marks g.visited and emits travel:arrive. */
+const MAPS = {};
+let CURMAP = 'village';
+const WORLD_START = 'village';
+const LINKS = [];
+const SOLID_TILES = 'TowtFKXW', WALK_DECOR = ['boat', 'ferry', 'bunting', 'hen', 'fence2'];
+
+/* ---- areas ---- */
+function areaRuleSolid(m) {
+  const S = m.TER.map(r => Array.from(r, c => SOLID_TILES.includes(c)));
+  const put = (x, y, w, h) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (S[j] && i >= 0 && i < S[j].length) S[j][i] = true; };
+  (m.BLD || []).forEach(b => put(b.x, b.y, b.w, b.h));
+  (m.stops || []).forEach(s => { if (s.kind === 'bus') put(s.x, s.y + 1, s.w, s.h - 1); }); /* the bus itself; its top row is the road leaving the map */
+  (m.DECOR || []).forEach(d => { if (!WALK_DECOR.includes(d.k) && !d.tier) put(d.x, d.y, 1, 1); });
+  (m.OBJ || []).forEach(o => { if (!o.walk) put(o.x, o.y, o.w, o.h); });
+  return S;
+}
+function defineArea(a) {
+  const lg = a.legend || {}, TER = a.grid.map(r => Array.from(r, c => lg[c] || c));
+  const m = { TER, BLD: a.buildings || [], NPCS: a.npcs || [], DECOR: a.decor || [], name: a.name, desc: a.desc, spawn: a.spawn,
+    w: TER[0].length, h: TER.length, bus: (a.stops || []).some(s => s.kind === 'bus'), stops: a.stops || [], doors: a.doors || {}, resources: a.resources || {} };
+  if (a.obj) m.OBJ = a.obj;
+  for (const k of ['parent', 'bg', 'paint', 'song', 'sub', 'others', 'picker', 'seen', 'stub']) if (a[k] !== undefined) m[k] = a[k];
+  m.SOLID = areaRuleSolid(m);
+  const sol = a.solid || {};
+  (sol.extra || []).forEach(([x, y]) => { m.SOLID[y][x] = true; });
+  (sol.walk || []).forEach(([x, y]) => { m.SOLID[y][x] = false; });
+  m.id = a.id;
+  MAPS[a.id] = m;
+  return m;
+}
+function useMap(id) { const m = MAPS[id] || MAPS[WORLD_START]; CURMAP = MAPS[id] ? id : WORLD_START; TER = m.TER; BLD = m.BLD; SOLID = m.SOLID; NPCS = m.NPCS; DECOR = m.DECOR; MW = m.w || 22; MH = m.h || 28; }
+/* an interior counts as the area it is in (Nermin's house is in the village) */
+const areaTop = (id = CURMAP) => (MAPS[id] && MAPS[id].parent) || id;
+const stopsOf = (id = CURMAP, kind) => ((MAPS[id] || {}).stops || []).filter(s => !kind || s.kind === kind);
+const busStopAt = (x, y) => stopsOf(CURMAP, 'bus').find(s => x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h) || null;
+
+/* ---- links ---- */
+function link(l) { l.ends = [l.from, l.to]; LINKS.push(l); return l; }
+const otherEnd = (l, a) => (a === l.from ? l.to : l.from);
+const linkWhy = (l, from) => (l.blocked && l.blocked(from)) || null;
+const linkById = id => LINKS.find(l => l.id === id) || null;
+const linksOf = id => LINKS.filter(l => l.ends.includes(id));
+const linkBetween = (a, b) => LINKS.find(l => l.ends.includes(a) && l.ends.includes(b)) || null;
+const rideLine = (l, to) => RIDE[(l && l.lines && l.lines[to]) || to] || RIDE[to];
+const atList = (l, id) => { const a = l.at && l.at[id]; return !a || typeof a === 'string' ? [] : Array.isArray(a[0]) ? a : [a]; };
+/* the link whose edge (walk) or inside tile (door) is at x,y on this map */
+function linkAtTile(id, x, y) {
+  return LINKS.find(l => l.ends.includes(id) && ((l.kind === 'walk' && atList(l, id).some(([a, b]) => a === x && b === y)) ||
+    (l.kind === 'door' && typeof l.at[id] === 'string' && MAPS[id].TER[y] && MAPS[id].TER[y][x] === l.at[id]))) || null;
+}
+const doorLinkFor = (id, b) => LINKS.find(l => l.kind === 'door' && l.ends.includes(id) && Array.isArray(l.at[id]) && b.door === l.at[id][0] && b.y + b.h === l.at[id][1]) || null;
+
+/* take a link from `from`: how = 'stop' (tapped the bus/ferry), 'npc' (the driver), 'step' (walked onto it), 'door' */
+function useLink(l, from, how) {
+  const to = otherEnd(l, from), why = linkWhy(l, from);
+  if (l.kind === 'walk' || l.kind === 'door') {
+    if (why) { linkRefuse(l, why); return true; }
+    if (l.first && l.first(from, how)) return true;
+    const sp = (l.spawn || {})[to] || MAPS[to].spawn;
+    if (l.kind === 'door') { goArea(to, { how: 'door', pos: sp, face: sp[2] }); if (MAPS[to].parent) setTimeout(() => toast(MAPS[to].name), 400); }
+    else goArea(to, { how: 'walk', pos: sp, face: sp[2] });
+    return true;
+  }
+  hideLook();
+  const n = NPC[(l.npc || {})[from]];
+  if (why) { DLG = { kind: 'blocked', what: why, n }; dlgRender(); say(BLOCK[why][0]); return true; }
+  if (how === 'stop' && l.picker) { DLG = { kind: 'imap' }; dlgRender(); return true; }
+  DLG = { kind: 'ride', n, to, link: l.id }; dlgRender(); say(rideLine(l, to)[0]); return true;
+}
+/* a closed edge: a note, and one step back onto the map */
+function linkRefuse(l, why, x = W.pl.x, y = W.pl.y) {
+  const p = W.pl, bx = x === 0 ? 1 : x === MW - 1 ? x - 1 : x, by = y === 0 ? 1 : y === MH - 1 ? y - 1 : y;
+  const face = x === 0 ? 'right' : x === MW - 1 ? 'left' : y === 0 ? 'down' : 'up';
+  Object.assign(p, { x: bx, y: by, px: bx * 16, py: by * 16, path: [], pend: null, face }); HELD = [];
+  const n = l.note ? l.note(why) : ['Henüz değil.', 'Not yet.'];
+  DLG = { kind: 'note', t: n[0], tx: n[1] }; dlgRender(); sfx('no');
+}
+/* walking onto an edge tile or a door tile (mapExit → the tile:exit hook) */
+hooks.on('tile:exit', (x, y) => {
+  const l = linkAtTile(CURMAP, x, y); if (!l) return;
+  if (l.kind === 'walk' && linkWhy(l, CURMAP)) { linkRefuse(l, linkWhy(l, CURMAP), x, y); return true; }
+  return useLink(l, CURMAP, 'step');
+}, { id: 'world:links' });
+/* holding a key against the map edge on an exit tile also takes you through */
+hooks.on('keyBlocked', p => {
+  const k = HELD[HELD.length - 1], v = k && KDIR[k]; if (!v) return;
+  const nx = p.x + v[0], ny = p.y + v[1], l = linkAtTile(CURMAP, p.x, p.y);
+  if (l && l.kind === 'walk' && (nx < 0 || ny < 0 || nx >= MW || ny >= MH)) mapExit(p.x, p.y);
+}, { id: 'world:edges' });
+/* stepping onto a doorstep (Nermin's house the first time: the story, not the door) */
+function atDoorstep(x, y) {
+  const l = LINKS.find(l => l.kind === 'door' && Array.isArray(l.at[CURMAP]) && l.at[CURMAP][0] === x && l.at[CURMAP][1] === y);
+  return !!(l && l.first && l.first(CURMAP, 'step'));
+}
+/* the bus or the ferry */
+function openThing(k) {
+  if (hooks.first('thing', k)) return;
+  hideLook();
+  const here = areaTop(), l = LINKS.find(l => l.stop === k && l.ends.includes(here));
+  if (l) useLink(l, here, 'stop');
+}
+/* the people who take you somewhere offer it in their menu */
+hooks.on('npcMenu', (b, n) => {
+  const here = areaTop();
+  for (const l of linksOf(here)) {
+    if (!l.menu || !l.menu[here] || (l.npc || {})[here] !== n.id || linkWhy(l, here)) continue;
+    const [tr, en] = l.menu[here], to = otherEnd(l, here);
+    b.push(l.picker ? `<button data-act="g-imap"><b>${esc(tr)}</b><small>${esc(en)}</small></button>` : `<button data-act="g-travel" data-v="${to}"><b>${esc(tr)}</b><small>${esc(en)}</small></button>`);
+  }
+  return b;
+}, { order: -100, id: 'world:links' });
+
+/* ---- the edges you can see: cliffs, wayposts, closed gates ----
+   Every map edge you could walk to is either an exit (a walk link's edge tile) or something you can see you can't
+   pass: trees, a fence, water, or cliff rocks (tile K). Each exit and each stop has a waypost: a link's
+   post: { area: { at: [x, y], dir?: ±1 (a painted signpost pointing that way), tr, en, dx?, dy?, below? (the plate hangs under it) } } and, while the link
+   is closed from that side, lock: { area: [tr, en] } (the waypost says so and a gate stands across the path). */
+function paintCliffs(x) {
+  const R = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
+  for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) {
+    if (TER[j][i] !== 'K') continue;
+    const X = i * 16, Y = j * 16, sea = (TER[j + 1] || [])[i] === 'w';
+    const nb = [TER[j][i - 1], TER[j][i + 1], (TER[j - 1] || [])[i]].find(c => c && c !== 'K' && c !== 'w');
+    R(X, Y, 16, 16, sea ? GP.w : nb === 'q' ? GP.qD : nb === 'g' || nb === 'f' || nb === 'h' || nb === 'T' || nb === 'o' ? GP.gD : GP.sD);
+    R(X + 1, Y + 1, 14, 14, '#8d8579'); R(X, Y + 3, 16, 10, '#8d8579');
+    R(X + 2, Y + 1, 9, 3, '#b5ad9f'); R(X + 1, Y + 4, 4, 2, '#a59d8f'); R(X + 9, Y + 6, 5, 2, '#a59d8f');
+    R(X + 4, Y + 8, 1, 4, '#6d665b'); R(X + 5, Y + 11, 3, 1, '#6d665b'); R(X + 11, Y + 3, 1, 3, '#6d665b');
+    R(X + 1, Y + 13, 14, 2, '#6d665b');
+    if (hrand(i, j, 5) < .5) { R(X + 10, Y + 1, 3, 2, '#6f8d5c'); R(X + 11, Y, 1, 1, '#93b07a'); }
+    if (sea) { R(X, Y + 14, 16, 2, '#e9f6ff'); R(X + 3, Y + 15, 4, 1, '#86c7f0'); }
+  }
+}
+function paintSignpost(x, i, j, dir) {
+  const R = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(a, b, w, h); }, X = i * 16, Y = j * 16;
+  x.fillStyle = 'rgba(30,40,20,.22)'; x.fillRect(X + 4, Y + 13, 9, 2);
+  R(X + 7, Y - 2, 2, 16, '#6b4a2e'); R(X + 7, Y - 2, 1, 16, '#8a6440');
+  const bx = X + 1, by = Y - 6;
+  R(bx, by, 14, 7, '#c99766'); R(bx, by, 14, 1, '#e0b685'); R(bx, by + 6, 14, 1, '#8a6440');
+  if (dir > 0) { R(bx + 14, by + 1, 1, 5, '#c99766'); R(bx + 15, by + 2, 1, 3, '#c99766'); R(bx + 16, by + 3, 1, 1, '#c99766'); }
+  else { R(bx - 1, by + 1, 1, 5, '#c99766'); R(bx - 2, by + 2, 1, 3, '#c99766'); R(bx - 3, by + 3, 1, 1, '#c99766'); }
+  R(bx + 3, by + 2, 8, 1, '#5b3a24'); R(bx + 3, by + 4, 5, 1, '#5b3a24');
+}
+const postsHere = () => linksOf(CURMAP).filter(l => l.post && l.post[CURMAP]).map(l => ({ l, p: l.post[CURMAP], lock: linkWhy(l, CURMAP) && l.lock ? l.lock[CURMAP] : null }));
+hooks.on('paint', x => { paintCliffs(x); postsHere().forEach(({ p }) => { if (p.dir) paintSignpost(x, p.at[0], p.at[1], p.dir); }); }, { order: -10, id: 'world:paint' });
+/* tapping a signpost reads it */
+hooks.on('look', (x, y) => {
+  const h = postsHere().find(({ p }) => p.dir && p.at[0] === x && p.at[1] === y); if (!h) return;
+  const k = 'post:' + h.l.id + ':' + CURMAP; LOOK[k] = [h.p.tr, h.lock ? `${h.lock[0]} · ${h.lock[1]}` : h.p.en, '', '']; return k;
+}, { order: -10, id: 'world:posts' });
+/* a closed walk exit: a wooden gate across the path, right at the edge (side 1 = the east edge, -1 = the west) */
+function drawGate(x, X, Y, side) {
+  const R = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(X + (side < 0 ? 16 - a - w : a), Y + b, w, h); };
+  x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(X + (side < 0 ? 0 : 6), Y + 14, 10, 2);
+  for (let k = -4; k < 14; k += 3) { R(9, k, 6, 3, '#c99766'); R(9, k, 6, 1, '#e0b685'); R(9, k + 2, 6, 1, '#8a6440'); }
+  R(7, -9, 3, 24, '#6b4a2e'); R(7, -9, 1, 24, '#8a6440'); R(7, -10, 3, 1, '#4a3220');
+  R(9, 1, 7, 2, '#5b3a24'); R(9, 9, 7, 2, '#5b3a24');
+}
+hooks.on('drawSpots', (out, x, cx, cy) => {
+  for (const l of linksOf(CURMAP)) {
+    if (l.kind !== 'walk' || !linkWhy(l, CURMAP)) continue;
+    for (const [tx, ty] of atList(l, CURMAP)) out.push({ y: ty * 16 + 1, draw: () => drawGate(x, tx * 16 - cx, ty * 16 - cy, tx === 0 ? -1 : 1) });
+  }
+  return out;
+}, { order: -10, id: 'world:gates' });
+/* the waypost labels: a small plate over each signpost or stop on screen (draw() calls placePosts) */
+function placePosts() {
+  const wrap = $('#gwrap'); if (!wrap || !W || !W.cam) return;
+  let box = $('#wps'); if (!box) { box = document.createElement('div'); box.id = 'wps'; box.setAttribute('aria-hidden', 'true'); wrap.append(box); }
+  const P = postsHere(), key = CURMAP + '|' + P.map(h => h.l.id + (h.lock ? '!' : '')).join(',');
+  if (box.dataset.k !== key) {
+    box.dataset.k = key;
+    box.innerHTML = P.map(h => `<div class="wp${h.lock ? ' locked' : ''}${h.p.below ? ' below' : ''}"><b>${esc(h.p.tr)}</b><small>${h.lock ? `${esc(h.lock[0])} · ${esc(h.lock[1])}` : esc(h.p.en)}</small></div>`).join('');
+  }
+  const hide = !!DLG || VIEW !== 'world';
+  if (box.hidden !== hide) box.hidden = hide;
+  if (hide) return;
+  const ww = wrap.clientWidth, wh = wrap.clientHeight;
+  [...box.children].forEach((el, k) => {
+    const h = P[k]; if (!h) return;
+    const sx = (h.p.at[0] * 16 + 8 + (h.p.dx || 0) - W.cam.x) * W.U / W.dpr, sy = (h.p.at[1] * 16 + (h.p.below ? 18 : -8) + (h.p.dy || 0) - W.cam.y) * W.U / W.dpr;
+    const on = sx > -20 && sx < ww + 20 && sy > 60 && sy < wh;
+    el.style.visibility = on ? '' : 'hidden'; if (!on) return;
+    const half = el.offsetWidth / 2, cxp = Math.max(half + 4, Math.min(ww - half - 4, sx));
+    el.style.transform = `translate(${Math.round(cxp - half)}px, ${Math.round(sy)}px)` + (h.p.below ? '' : ' translateY(-100%)');
+    el.style.setProperty('--tip', `${Math.round(Math.max(10, Math.min(2 * half - 10, sx - cxp + half)))}px`);
+  });
+}
+
+/* ---- routes ---- */
+function routeTo(from, to, o = {}) {
+  from = areaTop(from); to = areaTop(to);
+  if (!MAPS[from] || !MAPS[to]) return null;
+  if (from === to) return [];
+  const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+  const dist = { [from]: [0, 0, 0] }, via = {}, todo = [from], done = new Set(), V = o.fast ? visitedAreas() : null;
+  while (todo.length) {
+    todo.sort((a, b) => cmp(dist[a], dist[b]));
+    const a = todo.shift(); if (done.has(a)) continue; done.add(a);
+    if (a === to) break;
+    for (const l of linksOf(a)) {
+      const b = otherEnd(l, a);
+      if (!MAPS[b] || MAPS[b].stub || (!o.any && linkWhy(l, a)) || (o.fast && !(l.fast && V[a] && V[b]))) continue;
+      const d = [dist[a][0] + 1, dist[a][1] + (l.cost || 1), dist[a][2] + (l.pri || 0)];
+      if (!dist[b] || cmp(d, dist[b]) < 0) { dist[b] = d; via[b] = { link: l, from: a, to: b }; todo.push(b); }
+    }
+  }
+  if (!dist[to]) return null;
+  const out = []; for (let a = to; a !== from; a = via[a].from) out.unshift(via[a]);
+  return out;
+}
+/* the objective's travel step: who to talk to (ride, ferry) or which tile to walk to (walk, door) */
+function routeHint(from, to) {
+  const r = routeTo(from, to); if (!r || !r.length) return null;
+  const { link: l, from: a, to: next } = r[0], h = (l.hint || {})[a];
+  const text = typeof h === 'function' ? h(to) : h || `${MAPS[next].name}`;
+  if (l.kind === 'walk' || l.kind === 'door') {
+    const t = atList(l, a)[0];
+    return { text, npc: null, exit: t || null, walk: 1, travel: 1, to: next };
+  }
+  return { text, npc: (l.npc || {})[a], travel: 1, to: next };
+}
+/* go where the objective points: its person, or its exit tile */
+function goObjective(o) {
+  if (!o || o.done || !W) return false;
+  if (o.npc && NPC[o.npc]) { const n = NPC[o.npc]; toast(`${n.name}: ${n.where}`); walkToNpc(n); return true; }
+  if (o.exit) { const p = W.pl, [ex, ey] = o.exit, path = pathTo(p.x, p.y, (x, y) => x === ex && y === ey); if (path && path.length) { p.path = path; p.pend = null; W.tap = { x: ex, y: ey, t: W.t }; } return true; }
+  return false;
+}
+/* the nazar hint (dlgHint, game13.js): "Beni götür" walks you to the exit */
+action('g-hintexit', () => { const o = DLG && DLG.o; closeDlg(); goObjective(o); });
+
+/* ---- arriving ---- */
+function fadeEl() { return $('#fade') || (() => { const f = document.createElement('div'); f.id = 'fade'; $('#gwrap').append(f); return f; })(); }
+/* move to an area. how: 'ride' (instant, to its spawn: the dolmuş, the ferry, fast travel), 'door' (a fade), 'walk'
+   (a fade, off one edge onto the next map). travel(id) and enterMap(id, pos, face) are the old names for it. */
+function goArea(to, o = {}) {
+  const g = game(), m = MAPS[to]; if (!m) return;
+  const from = CURMAP, how = o.how || 'ride', pos = o.pos || m.spawn;
+  const land = () => {
+    g.map = to; g.pos = { x: pos[0], y: pos[1] }; useMap(to);
+    visitedAreas()[areaTop(to)] = 1;
+    if (W) {
+      W.st = paintStatic(); W.cat = null;
+      Object.assign(W.pl, { x: pos[0], y: pos[1], px: pos[0] * 16, py: pos[1] * 16, path: [], pend: null, face: o.face || 'down', moving: false });
+      if (how === 'walk') {
+        W.camHold = null; W.camFor = null;
+        const cl = (v, mx) => mx < 0 ? mx / 2 : Math.min(mx, Math.max(0, v));
+        W.cam = { x: cl(pos[0] * 16 + 8 - W.vw / 2, MW * 16 - W.vw), y: cl(pos[1] * 16 + 8 - W.vh / 2, MH * 16 - W.vh) };
+      } else W.cam = { x: pos[0] * 16 - W.vw / 2, y: pos[1] * 16 - W.vh / 2 };
+    }
+    persistGame();
+  };
+  if (how === 'ride') {
+    sfx('travel');
+    if (DLG && DLG.timer) clearTimeout(DLG.timer); DLG = null;
+    land(); sfx('ok');
+    const d = $('#dlg'); if (d) d.hidden = true;
+    hooks.emit('travel:arrive', to, how, from);
+    if (!DLG) { toast(`Welcome to ${m.name}!`); setTimeout(nextSetup, 500); }
+    hud();
+    return;
+  }
+  if (how === 'walk') {
+    if (!W || W.mapGo) return; W.mapGo = 1;
+    const p = W.pl; p.path = []; p.pend = null; W.spotGo = null; W.doorGo = null; hideLook();
+  }
+  const fade = fadeEl(); fade.classList.add('on'); sfx(how === 'walk' ? 'path' : 'door');
+  setTimeout(() => {
+    land(); hud(); if (W) W.mapGo = 0;
+    setTimeout(() => fade.classList.remove('on'), 60);
+    hooks.emit('travel:arrive', to, how, from);
+    if (how === 'walk' && !DLG) { toast(m.name + (m.sub ? ' · ' + m.sub : '')); setTimeout(nextSetup, 350); }
+  }, 180);
+}
+function travel(id) { goArea(id, { how: 'ride' }); }
+function enterMap(id, pos, face) { goArea(id, { how: 'door', pos, face }); }
+
+/* ---- fast travel: places you've been, over open links marked fast ---- */
+function visitedAreas() {
+  const g = game();
+  if (!g.visited) {
+    g.visited = { [WORLD_START]: 1, [areaTop(g.map || WORLD_START)]: 1 };
+    for (const id of Object.keys(MAPS)) if (MAPS[id].seen) { try { if (MAPS[id].seen(g)) g.visited[id] = 1; } catch (e) {} }
+  }
+  return g.visited;
+}
+function fastTargets() {
+  const here = areaTop(), V = visitedAreas();
+  return Object.keys(MAPS).filter(a => a !== here && !MAPS[a].parent && !MAPS[a].stub && V[a]).map(a => ({ a, r: routeTo(here, a, { fast: true }) })).filter(t => t.r && t.r.length);
+}
+const byLine = r => { const B = r.map(h => h.link.by || [h.link.kind, h.link.kind]).filter((b, i, A) => A.findIndex(c => c[0] === b[0]) === i); return B.length ? `${B.map(b => b[0]).join(', ')} · ${B.map(b => b[1]).join(', ')}` : ''; };
+dialog('fast', D => {
+  const T = D.demo ? D.demo.map(a => ({ a, r: routeTo(WORLD_START, a, { any: 1 }) || [] })) : fastTargets();
+  return `<div class="dh"><div class="plate">Yolculuk<small>Travel to a place you’ve been</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
+    ${T.length ? `<div class="opts">${T.map(t => `<button data-act="g-fast" data-v="${t.a}"><b>${esc(MAPS[t.a].name)}</b><small>${esc(byLine(t.r) || MAPS[t.a].desc || '')}</small></button>`).join('')}</div>` : '<p class="note">Henüz bir yere gitmedin. · You haven’t been anywhere else yet.</p>'}`;
+}, { sbk: [['World · fast travel (Yolculuk)', () => ({ kind: 'fast', demo: ['liman', 'kadikoy'] })]] });
+action('g-fast', (a, t, v) => {
+  if (!v) { DLG = { kind: 'fast' }; dlgRender(); sfx('flip'); return; }
+  if (!fastTargets().some(x => x.a === v)) { toast('Not from here'); return; }
+  closeDlg(); travel(v);
+});
+
+/* ---- worldCheck(): the world data hangs together (tests/registry_check.py) ---- */
+function worldCheck() {
+  const P = [], ok = (c, m) => { if (!c) P.push(m); };
+  const walk = (id, x, y) => { const m = MAPS[id]; return !!(m && m.SOLID[y] && x >= 0 && x < m.w && m.SOLID[y][x] === false); };
+  /* tiles reachable from the spawn, people counted as obstacles */
+  const reach = (id, people = true) => {
+    const m = MAPS[id], seen = new Set(), [sx, sy] = m.spawn, q = [[sx, sy]], npc = new Set(people ? (m.NPCS || []).map(n => n.x + ',' + n.y) : []);
+    seen.add(sx + ',' + sy);
+    while (q.length) { const [x, y] = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = x + dx, b = y + dy, k = a + ',' + b; if (seen.has(k) || !walk(id, a, b) || npc.has(k)) continue; seen.add(k); q.push([a, b]); } }
+    return seen;
+  };
+  for (const id of Object.keys(MAPS)) {
+    const m = MAPS[id];
+    ok(m.TER.length === m.h && m.TER.every(r => r.length === m.w), `${id}: grid rows are not all ${m.w} wide`);
+    ok(walk(id, m.spawn[0], m.spawn[1]), `${id}: spawn ${m.spawn} is not walkable`);
+    if (m.parent) ok(MAPS[m.parent], `${id}: parent ${m.parent} is not an area`);
+    const R = reach(id), near = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => R.has((x + dx) + ',' + (y + dy)));
+    (m.NPCS || []).forEach(n => ok(near(n.x, n.y), `${id}: ${n.id} at ${n.x},${n.y} can't be reached from the spawn`));
+    SPOTS.filter(s => (s.m || 'village') === id).forEach(s => ok(s.k === 'glow' ? R.has(s.x + ',' + s.y) : near(s.x, s.y), `${id}: spot ${s.w} at ${s.x},${s.y} can't be reached`));
+    const R0 = reach(id, false); /* someone may stand on a doorstep: you talk to them there */
+    (m.BLD || []).forEach(b => ok(R0.has(b.door + ',' + (b.y + b.h)), `${id}: the door of the building at ${b.x},${b.y} can't be reached`));
+    /* no invisible walls: every edge tile you can walk to is an exit */
+    if (!m.parent) for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if ((x === 0 || y === 0 || x === m.w - 1 || y === m.h - 1) && R0.has(x + ',' + y) && !linkAtTile(id, x, y)) P.push(`${id}: the edge at ${x},${y} is open but leads nowhere (put trees, rocks or a fence there, or make it an exit)`);
+    stopsOf(id).forEach(s => ok(s.kind !== 'ferry' || (m.DECOR || []).some(d => d.k === s.decor), `${id}: ferry stop without a ${s.decor} decor`));
+  }
+  for (const l of LINKS) {
+    const tag = `link ${l.id}`;
+    ok(['ride', 'ferry', 'door', 'walk'].includes(l.kind), `${tag}: unknown kind ${l.kind}`);
+    for (const id of l.ends) {
+      if (!ok2(MAPS[id], `${tag}: ${id} is not an area`)) continue;
+      const m = MAPS[id], to = otherEnd(l, id);
+      if (l.npc) ok(NPC[l.npc[id]] && (m.NPCS || []).some(n => n.id === l.npc[id]), `${tag}: ${l.npc[id]} is not in ${id}`);
+      if (l.stop) ok(stopsOf(id, l.stop).length, `${tag}: ${id} has no ${l.stop} stop`);
+      if (l.spawn && l.spawn[to]) ok(walk(to, l.spawn[to][0], l.spawn[to][1]), `${tag}: spawn in ${to} is not walkable`);
+      if (l.kind === 'walk') {
+        const T = atList(l, id), R = reach(id);
+        ok(T.length, `${tag}: no edge tiles in ${id}`);
+        T.forEach(([x, y]) => { ok(walk(id, x, y), `${tag}: edge ${x},${y} in ${id} is not walkable`); ok(x === 0 || y === 0 || x === m.w - 1 || y === m.h - 1, `${tag}: ${x},${y} is not on the edge of ${id}`); ok(R.has(x + ',' + y), `${tag}: edge ${x},${y} in ${id} can't be reached`); });
+      }
+      if (l.kind === 'door') {
+        const a = l.at[id];
+        if (typeof a === 'string') ok(m.TER.some(r => r.includes(a)), `${tag}: no ${a} tile in ${id}`);
+        else ok(Array.isArray(a) && (m.BLD || []).some(b => b.door === a[0] && b.y + b.h === a[1]), `${tag}: no building door above ${a} in ${id}`);
+      }
+    }
+  }
+  /* every area is reachable from the start when every link is open */
+  for (const id of Object.keys(MAPS)) if (!MAPS[id].stub && !MAPS[id].parent) ok(routeTo(WORLD_START, id, { any: 1 }), `${id} can't be reached from ${WORLD_START}`);
+  for (const id of Object.keys(MAPS)) if (MAPS[id].parent) ok(LINKS.some(l => l.ends.includes(id)), `${id} has no way in`);
+  QUESTS.forEach(q => ok(MAPS[q.map || WORLD_START], `quest ${q.id}: map ${q.map} is not an area`));
+  return P;
+  function ok2(c, m) { ok(c, m); return !!c; }
+}
+
+/* @@file world/areas/village.js */
+/* Çamlıköy (chapter 1): the village, its lane, the square, the football field, the east side (Nermin's old house,
+   the olive grove, the farm) and the beach. The terrain is the final grid (tools/map_dump.py); the people are game.js's
+   village table (NPCS), plus Fadime and Yusuf (game7.js) and anyone a later file adds. */
+defineArea({
+  id: 'village', name: 'Çamlıköy', desc: 'Çamlıköy, a small Aegean village', spawn: [17, 7], song: 'village', resources: {},
+  npcs: NPCS,
+  grid: [
+    'TTTTTTTTTTTTTTTTTrrTTTTTTTTTTTTTTTTT',
+    'TTTThhTTTggggTTggrrgTTgTTgggggTgggTT',
+    'TThhhhgTgggggggggrrfTTggggggggggggTT',
+    'TggggfgggggggfgogrrggTTgggfggggggggT',
+    'TgggfggoggfggggggrrggTgfgggggggfgfgT',
+    'TggggfgggggfggggfrrfgTggggfpfggggggT',
+    'TgggpfgggggpfggggrrgggggggfpgggggggT',
+    'Tggpppppppppppppprrppppppppppppppppp',
+    'TTfgggggggpgggggfrrhhggggggggpgfgggT',
+    'TTgggfhhtqqqthhhggggTTggoggogpghhogT',
+    'TggggghhqqqqqhhgggggTTgghhhggpghhgTT',
+    'TgggfghhtqqqthhggfgggTggoggogpgggogT',
+    'TgggggghqqqqqgggggfggTgggggggpgwwwgT',
+    'TggqqqqqqqqqqqqqqqqggpppoppoppgwwwgT',
+    'TTgqqqqqqqqqqqqqqqqgTTghhhgggpgggggT',
+    'TggqqqqqqqqqqqFqqqqfTTfhhhgogpghhogT',
+    'TgggggggfgpgggggfggggggggggggpgfgggT',
+    'TgGGGGGGggpggggggfgfgTTvvvvvpggggggT',
+    'TfGGGGGppppfoggggggggTgvvvvvpfgggggT',
+    'TgGGGGGGgfphhhgggggggTgvvvvvpgggggTT',
+    'TgGGGGGGggphhogggggfoTTvvvvvpggggggT',
+    'TgggggggogpfogggggogggggggggggggfggT',
+    'KssssssssssssssddssssssssssssssssssK',
+    'KssssssssssssssddssssssssssssssssssK',
+    'KwwwwwwwwwwwwwwddwwwwwwwwwwwwwwwwwwK',
+    'wwwwwwwwwwwwwwwddwwwwwwwwwwwwwwwwwww',
+    'wwwwwwwwwwwwwwwddwwwwwwwwwwwwwwwwwww',
+    'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+  ],
+  buildings: [
+    { x: 2, y: 3, w: 4, h: 3, roof: '#c84b31', wall: '#f4ead6', door: 4 },
+    { x: 9, y: 3, w: 5, h: 3, roof: '#3d6db5', wall: '#efe8d8', door: 11, flag: 1 },
+    { x: 2, y: 10, w: 4, h: 3, roof: '#a65530', wall: '#f6e4c4', door: 4, sign: '#7a4a2a', chimney: 1 },
+    { x: 15, y: 10, w: 4, h: 3, roof: '#2f8f6f', wall: '#eef0e6', door: 17, sign: '#2f8f6f' },
+    { x: 14, y: 17, w: 3, h: 3, roof: '#c84b31', wall: '#f4ead6', door: 15 },
+    { x: 18, y: 17, w: 3, h: 3, roof: '#b5583e', wall: '#efe2cf', door: 19 },
+    { x: 25, y: 3, w: 4, h: 3, roof: '#8a7a6a', wall: '#d9cfbf', door: 27, old: 1 },
+    { x: 30, y: 17, w: 4, h: 3, roof: '#c84b31', wall: '#f4ead6', door: 31, chimney: 1 },
+  ],
+  decor: [
+    { k: 'cart', x: 6, y: 12 },
+    { k: 'crates', x: 19, y: 12 },
+    { k: 'bench', x: 16, y: 15 },
+    { k: 'lamp', x: 5, y: 8 },
+    { k: 'lamp', x: 15, y: 8 },
+    { k: 'boat', x: 12, y: 25 },
+    { k: 'fence', x: 2, y: 16 },
+    { k: 'fence', x: 3, y: 16 },
+    { k: 'fence', x: 4, y: 16 },
+    { k: 'fence', x: 5, y: 16 },
+    { k: 'fence', x: 6, y: 16 },
+    { k: 'hive', x: 32, y: 4 },
+    { k: 'hive', x: 33, y: 4 },
+    { k: 'hive', x: 33, y: 6 },
+    { k: 'hen', x: 25, y: 21 },
+    { k: 'hen', x: 27, y: 21 },
+    { k: 'fence2', x: 23, y: 16 },
+    { k: 'bench', x: 26, y: 8 },
+  ],
+  stops: [{ kind: 'bus', x: 17, y: 0, w: 2, h: 5 }],
+  doors: {
+    '2,3': ['Ayşe Teyze’nin evi', 'Your room is upstairs.', 'nap'],
+    '9,3': ['Muhtarlık', 'Kapalı. Muhtar Bey dışarıda. · Closed — the muhtar is outside.'],
+    '2,10': ['Çay bahçesi', 'Hasan Amca serves tea out front.'],
+    '15,10': ['Fırın', 'It smells amazing in there. Mehmet Usta sells at the door.'],
+    '30,17': ['Fadime Nine’nin evi', 'The door is open a crack. Something is simmering on the stove.'],
+  },
+  solid: { extra: [[34, 8]] }, /* the signpost at the lane's east end */
+});
+useMap('village');
+
+/* @@file world/areas/liman.js */
+/* Limanlı (chapter 2): a harbor town. The lane comes in from the coast road at the west edge (0,7). */
+const LNPCS = [
+  { id: 'erol2', x: 16, y: 5, name: 'Erol', sub: 'dolmuş driver', where: 'by the dolmuş at the top of the road', look: NPC.erol.look, role: NPC.erol.role },
+  { id: 'zeynep', x: 4, y: 6, name: 'Zeynep', sub: 'runs the pansiyon', where: 'outside the white pansiyon, west along the lane', look: { hair: '#2b1b14', shirt: '#2fa0c8', pants: '#efe6d2', skin: '#e9b896', long: 1 }, role: 'the friendly, quick-talking owner of a small seaside guesthouse (pansiyon), in her thirties' },
+  { id: 'selin', x: 12, y: 6, name: 'Selin', sub: 'pharmacist', where: 'at the eczane with the green sign, top of town', look: { hair: '#6b3a1f', shirt: '#ffffff', pants: '#3a6f8f', skin: '#f2c49c', long: 1 }, role: 'a calm, precise pharmacist (eczacı) who explains things clearly' },
+  { id: 'nuri', x: 4, y: 12, name: 'Nuri Hoca', sub: 'kıraathane · your trainer', where: 'at the kıraathane on the west side of the square', look: { hair: '#c9c9cf', shirt: '#7a6a55', pants: '#44403c', skin: '#e2a87f', stache: '#cfcfd4', tie: '#3d6db5' }, role: 'a retired Turkish teacher (Nuri Hoca) who spends his days at the kıraathane playing tavla and gently correcting grammar', trainer: 1 },
+  { id: 'cem', x: 16, y: 12, name: 'Cem', get sub() { return ({ ent: 'café owner · angel investor', mus: 'runs the harbor bar', chef: 'runs the meyhane' })[game().career || 'ent']; }, where: 'outside his place on the east side of the square', look: { hair: '#1a1a1a', shirt: '#2c3e50', pants: '#7f6a55', skin: '#e0ac85', stache: '#1a1a1a' },
+    get role() { return ({ ent: 'a former founder in his forties who now runs a coworking café and makes angel investments; sharp, asks pointed questions', mus: 'the owner of a live-music bar on the harbor, picky about who gets the stage', chef: 'the owner of a busy harbor meyhane (tavern), demanding but fair' })[game().career || 'ent']; } },
+  { id: 'fatma', x: 9, y: 16, name: 'Fatma Hanım', sub: 'fishmonger', where: 'at the fish stall at the bottom of the square', look: { scarf: '#f1c40f', shirt: '#c0392b', apron: '#3a7bd5', pants: '#4a4a55', skin: '#e2a87f' }, role: 'a loud, funny fishmonger at the harbor market who loves a good haggle and calls everyone “canım”' },
+  { id: 'burak', x: 13, y: 20, name: 'Burak', sub: 'ferry deckhand', where: 'on the quay near the pier', look: { cap: '#e74c3c', hair: '#2b1b14', shirt: '#f2f2f2', pants: '#2f4a7a', skin: '#d99c74' }, role: 'a chatty young guy in his early twenties who works on the ferries, speaks fast and uses a lot of slang' },
+  { id: 'necati', x: 16, y: 25, name: 'Kaptan Necati', sub: 'ferry captain', where: 'at the end of the pier, by the Istanbul ferry', look: { cap: '#1f3a6b', hair: '#d9d9de', shirt: '#1f3a6b', pants: '#1f2a3a', skin: '#d99c74', stache: '#d9d9de' }, role: 'a gruff but kind old ferry captain (kaptan) who has sailed for forty years and does not suffer fools' },
+];
+
+defineArea({
+  id: 'liman', name: 'Limanlı', desc: 'Limanlı, a busy little harbor town on the Aegean', spawn: [17, 7], song: 'liman', resources: {},
+  npcs: LNPCS, seen: g => !!(g.arrived2 || g.walked || qDone('l1')),
+  grid: [
+    'TTTTTTTTTTTTTTTTTrrTTT',
+    'TTThhhhTghhhhToggrrgTT',
+    'ThhhhhhgTggfggTfgrrfTT',
+    'TgggggggggggggfggrrgTT',
+    'TgggggggofgfgggogrrggT',
+    'TggggggggggggggggrrgfT',
+    'TggggggggggggggggrrogT',
+    'ppppppppppppppppprrhhT',
+    'ThhhhhhgggphhggggrrhhT',
+    'TqqqqqqqqqqqqqqqqqqqqT',
+    'TqqqqqqqqqqqqqqqqqqqqT',
+    'TqqqqqqqqqqqqqqqqqqqqT',
+    'TqqqqqqqqqFqqqqqqqqqqT',
+    'TqqqqqtqqqqqqqqqqqqqqT',
+    'TqqtqqqqqqqqqqqqqqqqqT',
+    'TqqqqqqqqqqqqqqqqqqqqT',
+    'TqqqqqqqqqqqqqqqqqqqqT',
+    'TqqqqqqqqqqqqqqqqqqqqT',
+    'KqqqqqqqqqqqqqqqqqqqqK',
+    'Kqqqqqqqqqqqqqqqqqqqqq',
+    'KqqqqqqqqqqqqqqqqqqqqK',
+    'KwwwwwwwwwwwwwwddwwwwK',
+    'wwwwwwwwwwwwwwwddwwwww',
+    'wwwwwwwwwwwwwwwddwwwww',
+    'wwwwwwwwwwwwwwwddwwwww',
+    'wwwwwwwwwwwwwwwddwwwww',
+    'wwwwwwwwwwwwwwwwwwwwww',
+    'wwwwwwwwwwwwwwwwwwwwww',
+  ],
+  buildings: [
+    { x: 2, y: 3, w: 5, h: 3, roof: '#2f6fc2', wall: '#fbfbf7', door: 4, sign: '#2f6fc2' },
+    { x: 10, y: 3, w: 4, h: 3, roof: '#3a8f5a', wall: '#f2f4ee', door: 12, sign: '#2fa05a', cross: 1 },
+    { x: 2, y: 9, w: 4, h: 3, roof: '#a65530', wall: '#f6e4c4', door: 4, sign: '#7a4a2a', chimney: 1 },
+    { x: 14, y: 9, w: 5, h: 3, roof: '#d9822b', wall: '#fbf3e4', door: 16, sign: '#d9822b', cup: 1 },
+  ],
+  decor: [
+    { k: 'lamp', x: 7, y: 8 },
+    { k: 'lamp', x: 14, y: 8 },
+    { k: 'fishbox', x: 8, y: 16 },
+    { k: 'fishbox', x: 10, y: 16 },
+    { k: 'parasol', x: 18, y: 13 },
+    { k: 'parasol', x: 14, y: 13 },
+    { k: 'crates', x: 12, y: 16 },
+    { k: 'cart', x: 6, y: 16 },
+    { k: 'bench', x: 6, y: 19 },
+    { k: 'bench', x: 10, y: 19 },
+    { k: 'lamp', x: 3, y: 18 },
+    { k: 'lamp', x: 19, y: 18 },
+    { k: 'boat', x: 5, y: 23 },
+    { k: 'boat', x: 10, y: 24 },
+    { k: 'ferry', x: 17, y: 22 },
+  ],
+  stops: [{ kind: 'bus', x: 17, y: 0, w: 2, h: 5 }, { kind: 'ferry', decor: 'ferry' }],
+  solid: { extra: [[1, 6]] }, /* the signpost by the west lane */
+});
+
+/* @@file world/areas/kadikoy.js */
+/* Kadıköy (chapter 3, Istanbul): the market district, reached by ferry. Its decor with a `tier` appears at Level II. */
+const KNPCS = [
+  { id: 'selim', x: 13, y: 18, name: 'Selim Bey', sub: 'Nermin’s brother · your trainer', where: 'on the quay by the benches', trainer: 1, look: { hair: '#d9d9de', shirt: '#7a4a6a', pants: '#3a3a44', skin: '#e9b896', stache: '#d9d9de', tie: '#e9a920' }, role: 'Selim, the learner’s great-uncle (Nermin’s younger brother), a warm retired literature teacher in Kadıköy who loves food, markets and long dinners' },
+  { id: 'gul', x: 4, y: 15, name: 'Gül Abla', sub: 'manav · greengrocer', where: 'at the fruit and vegetable stall', look: { scarf: '#2fa05a', shirt: '#e67e22', apron: '#f4f1ea', pants: '#4a4a55', skin: '#e2a87f' }, role: 'a quick, cheerful greengrocer (manav) who weighs everything by the half kilo and loves to give cooking tips' },
+  { id: 'can', x: 15, y: 5, name: 'Can', sub: 'kahveci · coffee shop', where: 'outside the coffee shop at the top of the market', look: { hair: '#1a1a1a', shirt: '#2c2c34', apron: '#8a5a36', pants: '#3a4a6a', skin: '#d9a07a' }, role: 'a young, trendy barista who owns a specialty coffee shop and has opinions about everything' },
+  { id: 'mert', x: 19, y: 5, name: 'Mert', sub: 'market · cashier', where: 'at the supermarket door, top right', look: { cap: '#2f8f6f', hair: '#4a3326', shirt: '#2f8f6f', pants: '#2f3546', skin: '#f2c49c' }, role: 'a polite, slightly bored supermarket cashier who asks the usual checkout questions' },
+  { id: 'nur', x: 4, y: 11, name: 'Nur Hanım', sub: 'esnaf lokantası', where: 'at the lokanta on the west side', look: { hair: '#5a3a24', shirt: '#c0392b', apron: '#f4f1ea', pants: '#3a3a44', skin: '#e9b896', long: 1 }, role: 'the proud owner of a traditional home-cooking restaurant (esnaf lokantası) who recommends today’s dishes' },
+  { id: 'hatice', x: 11, y: 11, name: 'Hatice Teyze', sub: 'peynirci · cheese & olives', where: 'at the cheese shop in the middle of the market', look: { scarf: '#9b59b6', shirt: '#f3efe6', apron: '#e9a920', pants: '#4a4a55', skin: '#e2a87f' }, role: 'an elderly cheese and olive seller (peynirci) who insists that customers taste before they buy' },
+  { id: 'emre', x: 17, y: 11, name: 'Emre', sub: 'büfe · döner', where: 'at the döner stand on the east side', look: { hat: '#fbfbfb', hair: '#1a1a1a', shirt: '#fff6e8', pants: '#2f3546', skin: '#d99c74', stache: '#1a1a1a' }, role: 'a fast-talking döner maker at a busy street büfe who calls everyone “abi” or “abla”' },
+  { id: 'kenan', x: 14, y: 21, name: 'Kenan', sub: 'iskele · ferry pier', where: 'at the ferry pier', look: { cap: '#1f3a6b', hair: '#4a3326', shirt: '#f2f2f2', pants: '#1f3a6b', skin: '#d99c74' }, role: 'the friendly ticket man at the Kadıköy ferry pier' },
+];
+
+defineArea({
+  id: 'kadikoy', name: 'Kadıköy', desc: 'Kadıköy, a lively market neighborhood on the Asian side of Istanbul, full of food shops', spawn: [15, 21], song: 'kadikoy', resources: {},
+  npcs: KNPCS, picker: 'istanbul', seen: () => qDone('k1'),
+  grid: [
+    'TTTTTTTTTTTTTTTTTTTTTT',
+    'TTgggTggfgTggggggggggT',
+    'TghhhggggggggggggggggT',
+    'TghhhggggfgTgggggggggT',
+    'TghhgghhhgggggggggfggT',
+    'TTgggghhhgfggggggggggT',
+    'TfggggfgfggggggfggggTT',
+    'TqqqqqqqqqqqqqqqqqqqqT',
+    'TqqqqqqqqqqqqqqqqqqqqT',
+    'TqqqqqqqqqqqqqqqqqqqqT',
+    'TqqqqqqqqqqqqqqqqqqqqT',
+    'TqqqqqqqqqqqqqqqqqqqqT',
+    'TqqqqqqqqqqqqqqqqqqqqT',
+    'TqqqqqqqqqqqqFqqqqqqqT',
+    'TqqqqqqqtqqqqqqqqqqqqT',
+    'TqqqqqqqqqqqqqqqqqqqqT',
+    'TqqqqqqqqqqqqtqqqqqqqT',
+    'TqqqqqqqqqqqqqqqqqqqqT',
+    'TqqqqqqqqqqqqqqqqqqqqT',
+    'KqqqqqqqqqqqqqqqqqqqqK',
+    'KqqqqqqqqqqqqqqqqqqqqK',
+    'KqqqqqqqqqqqqqqqqqqqqK',
+    'KwwwwwwwwwwwwwwddwwwwK',
+    'wwwwwwwwwwwwwwwddwwwww',
+    'wwwwwwwwwwwwwwwddwwwww',
+    'wwwwwwwwwwwwwwwddwwwww',
+    'wwwwwwwwwwwwwwwddwwwww',
+    'wwwwwwwwwwwwwwwwwwwwww',
+  ],
+  buildings: [
+    { x: 13, y: 2, w: 4, h: 3, roof: '#6b4a33', wall: '#f3e9d8', door: 15, sign: '#6b4a33', cup: 1 },
+    { x: 17, y: 2, w: 4, h: 3, roof: '#2f8f6f', wall: '#eef0e6', door: 19, sign: '#2f8f6f' },
+    { x: 2, y: 8, w: 5, h: 3, roof: '#c84b31', wall: '#f6e4c4', door: 4, sign: '#7a4a2a', chimney: 1 },
+    { x: 9, y: 8, w: 4, h: 3, roof: '#e9a920', wall: '#fbf3e4', door: 11, sign: '#e9a920' },
+    { x: 15, y: 8, w: 4, h: 3, roof: '#d0453a', wall: '#fff6e8', door: 17, sign: '#d0453a' },
+  ],
+  decor: [
+    { k: 'crates', x: 3, y: 15 },
+    { k: 'crates', x: 5, y: 15 },
+    { k: 'cart', x: 6, y: 16 },
+    { k: 'bench', x: 11, y: 18 },
+    { k: 'bench', x: 7, y: 19 },
+    { k: 'lamp', x: 8, y: 7 },
+    { k: 'lamp', x: 20, y: 18 },
+    { k: 'lamp', x: 1, y: 18 },
+    { k: 'parasol', x: 19, y: 13 },
+    { k: 'bench', x: 8, y: 3 },
+    { k: 'boat', x: 6, y: 24 },
+    { k: 'ferry', x: 17, y: 22 },
+    { k: 'bunting', x: 1, y: 7, tier: 2 },
+    { k: 'bunting', x: 1, y: 12, tier: 2 },
+    { k: 'fishbox', x: 20, y: 15, tier: 2 },
+    { k: 'parasol', x: 15, y: 15, tier: 2 },
+  ],
+  stops: [{ kind: 'ferry', decor: 'ferry' }],
+});
+
+/* @@file world/areas/nhouse.js */
+/* inside Nermin's old house: a small room with her desk (painted by paintNermin, game15.js) */
+defineArea({
+  id: 'nhouse', name: 'Nermin’in evi', desc: 'Nermin’s old house in Çamlıköy', spawn: [5, 7], parent: 'village', bg: '#2a1c12', paint: paintNermin, song: 'village', resources: {},
+  npcs: [],
+  grid: [
+    'XXXXXXXXXXXX',
+    'XWWWWWWWWWWX',
+    'XWWWWWWWWWWX',
+    'XkkkkkkkkkkX',
+    'XkkkkkkkkkkX',
+    'XkkkkkkkkkkX',
+    'XkkkkkkkkkkX',
+    'XkkkkkkkkkkX',
+    'XXXXXDXXXXXX',
+  ],
+  obj: [
+    { k: 'desk', x: 2, y: 3, w: 2, h: 1 }, { k: 'bed', x: 9, y: 3, w: 2, h: 2 }, { k: 'plant', x: 10, y: 7, w: 1, h: 1 },
+    { k: 'teatable', x: 1, y: 7, w: 1, h: 1 }, { k: 'rug', x: 4, y: 5, w: 4, h: 2, walk: 1 },
+    { k: 'window', x: 5, y: 1, w: 2, h: 1, wall: 1 }, { k: 'shelf', x: 8, y: 1, w: 2, h: 2, wall: 1 }, { k: 'photo', x: 2, y: 1, w: 1, h: 1, wall: 1 },
+  ],
+});
+
+/* @@file world/areas/road.js */
+/* the coast road (Sahil yolu) between Çamlıköy and Limanlı: pines on the hills, olive groves, a winding dirt road,
+   the beach and the sea; tile K is a cliff rock. Landmarks, goats, look tags and painting are in road.js (ROAD). */
+const RNPCS = [
+  { id: 'sukriye', x: 19, y: 12, name: 'Şükriye Nine', sub: 'çay ocağı · knew Nermin', where: 'at the tea stand under the big plane tree, halfway along the coast road',
+    look: { scarf: '#7a4f9a', shirt: '#3a6f5a', apron: '#efe6d2', pants: '#4a4a55', skin: '#e2a87f' },
+    role: 'Şükriye Nine, 82, keeps the little çay ocağı under the plane tree on the coast road, as her mother did before her; slow, sharp-eyed and funny, she has watched the whole valley walk past for seventy years; speaks sen and calls the learner "kuzum" or "yavrum"; says "Otur, otur", "Tavşan kanı!", "Yol uzun, çay sıcak"; talks about tea, the road, the weather and who walked by today; she and Nermin were girls together: Nermin walked this road every morning to the middle school in Limanlı, stopped for a glass of tea and wrote words in her notebook' },
+  { id: 'davut', x: 26, y: 10, name: 'Çoban Davut', sub: 'shepherd · çoban', where: 'with his goats on the slope above the road, past the çeşme',
+    look: { cap: '#4a3a2a', hair: '#cfcfd4', shirt: '#6b5a44', pants: '#3a3a44', skin: '#c98d66', stache: '#cfcfd4' },
+    role: 'Davut, 66, the shepherd whose black goats graze the slope above the coast road and block Erol’s dolmuş every morning; a man of very few words, dry and kind; speaks sen and calls the learner "evlat"; says "Hı.", "Olur.", "Keçi bu, ne yaparsın"; talks about his goats, the hills, the weather, cheese and his granddaughter Elif; knows Nermin only as the lady from Çamlıköy who waved at his father’s goats from the road' },
+  { id: 'lena', x: 36, y: 12, name: 'Lena', sub: 'turist · lost', where: 'on the road just before the bend up to Limanlı, frowning at a paper map',
+    look: { hair: '#d9b25a', shirt: '#e0533a', pants: '#3a5a7a', skin: '#f4d0b0', long: 1, pack: '#2f8f6f' },
+    role: 'Lena, 26, a backpacker from Hamburg on her first trip to Turkey, walking the coast with a paper map and a phrasebook; cheerful, a little lost, brave about speaking; speaks slow, simple, careful Turkish with siz (sen once you are friends) and sometimes searches for a word; says "Pardon…", "Bir dakika…", "Doğru mu?"; talks about her trip, her map, Turkish food and how hard (and how fun) Turkish is; she is a learner like the player and is happy to meet one; knows nothing about Nermin' },
+  { id: 'ismail', x: 27, y: 17, name: 'İsmail Dayı', sub: 'fisherman at the cove', where: 'down in the little cove below the road, fishing off the rocks', stay: 1,
+    look: { cap: '#2f4a6b', hair: '#d9d9de', shirt: '#e9e2cf', pants: '#4a5a6a', skin: '#c98d66', stache: '#d9d9de' },
+    role: 'İsmail Dayı, 70, a retired harbor worker from Limanlı who fishes from the rocks of the little cove every day and rarely catches anything; calm, patient and a bit of a philosopher; speaks sen and calls the learner "evladım"; says "Sabır", "Deniz ne verirse", "Rast gele"; talks about the sea, fish, the wind and forty years at the Limanlı harbor; knows Nermin only from what Şükriye tells everyone: the storyteller walked this road to school as a girl' },
+  { id: 'elif', x: 11, y: 12, name: 'Elif', sub: 'kid · sells figs', where: 'by the bus stop at the start of the coast road, with a basket of figs',
+    look: { hair: '#3a2418', shirt: '#f1c40f', pants: '#7a4f9a', skin: '#e9b896', kid: 1, long: 1 },
+    role: 'Elif, 9, Davut’s granddaughter, who sells figs from a basket at the bus stop on the coast road; bossy, quick and very good at counting money; speaks sen in short kid sentences and calls the learner "abi" (a man) or "abla" (a woman); says "İncir! Taze incir!", "Tanesi beş lira!", "Bal gibi!"; talks about figs, numbers, her grandfather’s goats and Ali from Çamlıköy, who she says cheats at football; knows Nermin only as "the old lady from the stories"; never formal' },
+];
+
+defineArea({
+  id: 'road', name: 'Sahil yolu', sub: 'the coast road', others: 'on the road', spawn: [1, 7], song: 'road', resources: {},
+  desc: 'the coast road (Sahil yolu) between the village of Çamlıköy and the harbor town of Limanlı on the Aegean: pines and olive groves on the hills, goats on the slope, a çay stand under a big plane tree, an old stone çeşme, a quiet cove with fishing rocks, the sea all along',
+  npcs: RNPCS, seen: g => !!(g.walked || g.rsec),
+  grid: [
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'TTTTTggTTTTTTTTTTTTTTgTTggTgfgfggfgggTTTgTTTTTTT',
+    'TTTTTTTgTTTTTTfgTTTTgTTTfTggggggggggTTTTgTTgTTTT',
+    'TTfTgfgTTggTTggTTTTgTgTgTTgfggggggggTggTgTTggfTT',
+    'TTgTgfTTggTgggTTTTTgggTTTTgggggpgggfTgggggggggTT',
+    'TggggTgggggggggggggTTgggTggggggpgggfggggTgTfggfT',
+    'TggggggggggggogoggggggggggggghhpggggooggoggggggT',
+    'ppppppppppgggggogogggfggfgggghhpgggggopppppppppp',
+    'ppppppppppgggggggoggggggggggghhpggggggpppppppppp',
+    'ooggogggppgggggggggggoggggggggggghhhogppoggggggT',
+    'Tghhhhgoppggggggggggggggggggggggghhhggppghhhhgoo',
+    'oghhhhggppgggqqqqqqqggggggggggggggggggppghhhhggT',
+    'Toggggogppgggqtqtqqqgggggggggggggoggggppgggogggo',
+    'ogggggggppppppppppppppppppppppppppppppppggggfgoT',
+    'Toggfgggppppppppppppppppppppppppppppppppgggggggo',
+    'TgggggggggggggggggggKKKKqKKKKKggggggggggggggggoT',
+    'KsssssssssssssssssssKssKsssssKsssssssssssssssssK',
+    'KsssssssssssssssssssKssKsssssKsssssssssssssssssK',
+    'KsssssssssssssssssssKssssssssKsssssssssssssssssK',
+    'KwwwwwwwwwwwwwwwwwwwKwwwwwwwwKwwwwwwwwwwwwwwwwwK',
+    'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+    'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+    'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+    'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+    'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+    'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+    'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+    'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+  ],
+  decor: [
+    { k: 'bench', x: 32, y: 2 },
+    { k: 'boat', x: 25, y: 21 },
+  ],
+  stops: [],
+  solid: { extra: [ /* the goats, the plane tree's crown, the tea stand, the çeşme, the bus stop, Elif's figs, the trough, the signposts */
+    [29, 3], [2, 6], [45, 6], [13, 9], [14, 9], [15, 9], [16, 9], [17, 9], [25, 9], [13, 10], [14, 10], [15, 10], [16, 10], [17, 10], [18, 10], [19, 10],
+    [24, 10], [28, 10], [29, 10], [15, 11], [18, 11], [19, 11], [27, 11], [29, 11], [10, 12], [12, 12], [22, 12]] },
+});
+
+/* @@file world/links.js */
+/* the world's link graph: every way from one area to another (see world.js for the fields).
+   post / lock: the waypost at each end (a painted signpost when it has a `dir`) and what it says while closed.
+   Everything a link reads from other files (RIDE, BLOCK, ROAD_TXT, dolmusOk, qDone) is read when it's used, not now.
+
+     Nermin's house ─door─ Çamlıköy ─walk─ Sahil yolu ─walk─ Limanlı ─ferry─ Kadıköy (İstanbul picker)
+                              └──────────ride (Erol's dolmuş)─────────┘                                    */
+
+/* Erol's dolmuş: after q8, and only once you've walked the coast road (dolmusOk, road.js) */
+link({ id: 'dolmus', kind: 'ride', from: 'village', to: 'liman', stop: 'bus', npc: { village: 'erol', liman: 'erol2' },
+  blocked: from => from !== 'village' ? null : !qDone('q8') ? 'bus' : !dolmusOk() ? 'walk' : null,
+  lines: { liman: 'liman', village: 'village' }, by: ['Dolmuşla', 'by dolmuş'],
+  menu: { village: ['Limanlı’ya gidelim!', 'Ride the dolmuş to Limanlı'], liman: ['Köye dönelim.', 'Ride back to Çamlıköy'] },
+  hint: { village: 'Take the dolmuş to Limanlı — Erol is at the bus stop', liman: 'Ride back to Çamlıköy — Erol is at the bus stop' },
+  post: { village: { at: [18, 4], dx: -8, tr: 'Dolmuş → Limanlı', en: 'minibus to Limanlı' }, liman: { at: [18, 4], dx: -8, tr: 'Dolmuş → Çamlıköy', en: 'minibus to the village' } },
+  fast: true, cost: 1 });
+
+/* the Istanbul ferry: Kaptan Necati after l6; from the pier the district picker opens */
+link({ id: 'ferry', kind: 'ferry', from: 'liman', to: 'kadikoy', stop: 'ferry', picker: 'istanbul', npc: { liman: 'necati', kadikoy: 'kenan' },
+  blocked: from => from === 'liman' && !qDone('l6') ? 'ferry' : null,
+  lines: { kadikoy: 'kadikoy', liman: 'liman2' }, by: ['Vapurla', 'by ferry'],
+  menu: { liman: ['İstanbul’a gidelim!', 'Choose a district'], kadikoy: ['Haritaya bakalım', 'Choose a district'] },
+  hint: { liman: 'Take the ferry to Istanbul — Kaptan Necati is at the pier', kadikoy: 'Take the ferry back — Kenan is at the pier' },
+  post: { liman: { at: [19, 22], dy: 2, tr: 'Vapur → İstanbul', en: 'ferry to Istanbul' }, kadikoy: { at: [19, 22], dy: 2, tr: 'Vapur → Limanlı', en: 'ferry back to Limanlı' } },
+  fast: true, cost: 1 });
+
+/* Nermin's old house: the first time you reach the door, the story (the nhouse beat) instead of the room */
+link({ id: 'nhouse-door', kind: 'door', from: 'village', to: 'nhouse', at: { village: [27, 6], nhouse: 'D' },
+  spawn: { nhouse: [5, 7, 'up'], village: [27, 6, 'down'] },
+  hint: { village: 'Nermin’in evine gir · Go into Nermin’s old house', nhouse: 'Dışarı çık · Step outside' },
+  first: (from, how) => {
+    const g = game(); if (from !== 'village' || g.nhouse) return false;
+    g.nhouse = 1; persistGame(); if (how === 'step') setTimeout(nextSetup, 200); else nextSetup(); return true;
+  } });
+
+/* the coast road, on foot: the village lane's east end ↔ the road's west end (after meeting Ayşe) */
+link({ id: 'road-w', kind: 'walk', from: 'village', to: 'road', at: { village: [[35, 7]], road: [[0, 7], [0, 8]] },
+  spawn: { road: [1, 7, 'right'], village: [34, 7, 'left'] },
+  blocked: from => from === 'village' && !qDone('q1') ? 'tooEarly' : null, note: k => ROAD_TXT[k], by: ['Yürüyerek', 'on foot'],
+  hint: { village: 'Limanlı’ya yürü · Walk the coast road to Limanlı (east, past the beehives)', road: 'Köye yürü · Walk west, back to Çamlıköy' },
+  post: { village: { at: [34, 8], dir: 1, below: 1, tr: 'Sahil yolu → Limanlı', en: 'the coast road to Limanlı' }, road: { at: [2, 6], dir: -1, tr: '← Çamlıköy', en: 'back to the village' } },
+  lock: { village: ['Henüz değil', 'Not yet — Ayşe Teyze seni bekliyor'] },
+  fast: true, cost: 2 });
+/* … and the road's east end ↔ Limanlı's west lane (after q8) */
+link({ id: 'road-e', kind: 'walk', from: 'road', to: 'liman', at: { road: [[47, 7], [47, 8]], liman: [[0, 7]] },
+  spawn: { liman: [1, 7, 'right'], road: [46, 7, 'left'] },
+  blocked: from => from === 'road' && !qDone('q8') ? 'notYet' : null, note: k => ROAD_TXT[k], by: ['Yürüyerek', 'on foot'],
+  hint: { road: 'Limanlı’ya yürü · Walk east to Limanlı, up the bend', liman: 'Sahil yoluna yürü · Walk west onto the coast road' },
+  post: { road: { at: [45, 6], dir: 1, tr: 'Limanlı →', en: 'the harbor town' }, liman: { at: [1, 6], dir: -1, tr: '← Sahil yolu · Çamlıköy', en: 'the coast road to the village' } },
+  lock: { road: ['Henüz değil', 'Not yet — Çamlıköy needs you first'] },
+  fast: true, cost: 2 });
 
 /* @@file game2.js */
 /* ================= v4: careers, words, Ek stones, Tarçın, boss ================= */
@@ -4034,68 +4759,19 @@ function seenList() { const g = game(), s = Object.keys(g.seenW || {}).filter(tr
 
 /* @@file game3.js */
 /* ================= Chapter 2: Limanlı ================= */
-const MAPS = { village: { TER, BLD, SOLID, NPCS, DECOR, name: 'Çamlıköy', desc: 'Çamlıköy, a small Aegean village', spawn: [17, 7] } };
-let CURMAP = 'village';
-const LNPCS = [
-  { id: 'erol2', x: 16, y: 5, name: 'Erol', sub: 'dolmuş driver', where: 'by the dolmuş at the top of the road', look: NPC.erol.look, role: NPC.erol.role },
-  { id: 'zeynep', x: 4, y: 6, name: 'Zeynep', sub: 'runs the pansiyon', where: 'outside the white pansiyon, west along the lane', look: { hair: '#2b1b14', shirt: '#2fa0c8', pants: '#efe6d2', skin: '#e9b896', long: 1 }, role: 'the friendly, quick-talking owner of a small seaside guesthouse (pansiyon), in her thirties' },
-  { id: 'selin', x: 12, y: 6, name: 'Selin', sub: 'pharmacist', where: 'at the eczane with the green sign, top of town', look: { hair: '#6b3a1f', shirt: '#ffffff', pants: '#3a6f8f', skin: '#f2c49c', long: 1 }, role: 'a calm, precise pharmacist (eczacı) who explains things clearly' },
-  { id: 'nuri', x: 4, y: 12, name: 'Nuri Hoca', sub: 'kıraathane · your trainer', where: 'at the kıraathane on the west side of the square', look: { hair: '#c9c9cf', shirt: '#7a6a55', pants: '#44403c', skin: '#e2a87f', stache: '#cfcfd4', tie: '#3d6db5' }, role: 'a retired Turkish teacher (Nuri Hoca) who spends his days at the kıraathane playing tavla and gently correcting grammar', trainer: 1 },
-  { id: 'cem', x: 16, y: 12, name: 'Cem', get sub() { return ({ ent: 'café owner · angel investor', mus: 'runs the harbor bar', chef: 'runs the meyhane' })[game().career || 'ent']; }, where: 'outside his place on the east side of the square', look: { hair: '#1a1a1a', shirt: '#2c3e50', pants: '#7f6a55', skin: '#e0ac85', stache: '#1a1a1a' },
-    get role() { return ({ ent: 'a former founder in his forties who now runs a coworking café and makes angel investments; sharp, asks pointed questions', mus: 'the owner of a live-music bar on the harbor, picky about who gets the stage', chef: 'the owner of a busy harbor meyhane (tavern), demanding but fair' })[game().career || 'ent']; } },
-  { id: 'fatma', x: 9, y: 16, name: 'Fatma Hanım', sub: 'fishmonger', where: 'at the fish stall at the bottom of the square', look: { scarf: '#f1c40f', shirt: '#c0392b', apron: '#3a7bd5', pants: '#4a4a55', skin: '#e2a87f' }, role: 'a loud, funny fishmonger at the harbor market who loves a good haggle and calls everyone “canım”' },
-  { id: 'burak', x: 13, y: 20, name: 'Burak', sub: 'ferry deckhand', where: 'on the quay near the pier', look: { cap: '#e74c3c', hair: '#2b1b14', shirt: '#f2f2f2', pants: '#2f4a7a', skin: '#d99c74' }, role: 'a chatty young guy in his early twenties who works on the ferries, speaks fast and uses a lot of slang' },
-  { id: 'necati', x: 16, y: 25, name: 'Kaptan Necati', sub: 'ferry captain', where: 'at the end of the pier, by the Istanbul ferry', look: { cap: '#1f3a6b', hair: '#d9d9de', shirt: '#1f3a6b', pants: '#1f2a3a', skin: '#d99c74', stache: '#d9d9de' }, role: 'a gruff but kind old ferry captain (kaptan) who has sailed for forty years and does not suffer fools' },
-];
+/* MAPS, useMap and travel are in world.js; Limanlı's map and people (LNPCS) are in world/areas/liman.js */
 LNPCS.forEach(n => { NPC[n.id] = n; });
-(function buildLiman() {
-  const keep = TER; TER = [...Array(MH)].map(() => Array(MW).fill('g'));
-  for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) if (hrand(i, j, 11) < .07) TER[j][i] = 'f';
-  tfill(0, 0, MW, 1, 'T'); tfill(0, 0, 1, 18, 'T'); tfill(MW - 1, 0, 1, 18, 'T');
-  [[1, 1], [2, 1], [7, 1], [8, 2], [13, 1], [14, 2], [20, 1], [20, 2], [20, 3]].forEach(([x, y]) => TER[y][x] = 'T');
-  [[8, 4], [15, 4], [19, 6], [14, 1]].forEach(([x, y]) => TER[y][x] = 'o');
-  tfill(17, 0, 2, 9, 'r');
-  tfill(1, 7, 16, 1, 'p'); tfill(10, 8, 1, 1, 'p');
-  tfill(1, 9, 20, 9, 'q');
-  tfill(0, 18, MW, 3, 'q');
-  tfill(0, 21, MW, 7, 'w'); tfill(15, 21, 2, 5, 'd');
-  TER[12][10] = 'F'; TER[13][6] = 't'; TER[14][3] = 't';
-  const L = TER; TER = keep;
-  const B = [
-    { x: 2, y: 3, w: 5, h: 3, roof: '#2f6fc2', wall: '#fbfbf7', door: 4, sign: '#2f6fc2' },
-    { x: 10, y: 3, w: 4, h: 3, roof: '#3a8f5a', wall: '#f2f4ee', door: 12, sign: '#2fa05a', cross: 1 },
-    { x: 2, y: 9, w: 4, h: 3, roof: '#a65530', wall: '#f6e4c4', door: 4, sign: '#7a4a2a', chimney: 1 },
-    { x: 14, y: 9, w: 5, h: 3, roof: '#d9822b', wall: '#fbf3e4', door: 16, sign: '#d9822b', cup: 1 },
-  ];
-  const D = [{ k: 'lamp', x: 7, y: 8 }, { k: 'lamp', x: 14, y: 8 }, { k: 'fishbox', x: 8, y: 16 }, { k: 'fishbox', x: 10, y: 16 }, { k: 'parasol', x: 18, y: 13 }, { k: 'parasol', x: 14, y: 13 },
-    { k: 'crates', x: 12, y: 16 }, { k: 'cart', x: 6, y: 16 }, { k: 'bench', x: 6, y: 19 }, { k: 'bench', x: 10, y: 19 }, { k: 'lamp', x: 3, y: 18 }, { k: 'lamp', x: 19, y: 18 },
-    { k: 'boat', x: 5, y: 23 }, { k: 'boat', x: 10, y: 24 }, { k: 'ferry', x: 17, y: 22 }];
-  const SO = [...Array(MH)].map((_, j) => [...Array(MW)].map((_, i) => 'Towt F'.includes(L[j][i]) && L[j][i] !== ' '));
-  B.forEach(b => { for (let j = b.y; j < b.y + b.h; j++) for (let i = b.x; i < b.x + b.w; i++) SO[j][i] = true; });
-  for (let j = 1; j <= 4; j++) { SO[j][17] = true; SO[j][18] = true; }
-  D.forEach(d => { if (!['boat', 'ferry'].includes(d.k)) SO[d.y][d.x] = true; });
-  MAPS.liman = { TER: L, BLD: B, SOLID: SO, NPCS: LNPCS, DECOR: D, name: 'Limanlı', desc: 'Limanlı, a busy little harbor town on the Aegean', spawn: [17, 7] };
-})();
-function useMap(id) { const m = MAPS[id] || MAPS.village; CURMAP = MAPS[id] ? id : 'village'; TER = m.TER; BLD = m.BLD; SOLID = m.SOLID; NPCS = m.NPCS; DECOR = m.DECOR; MW = m.w || 22; MH = m.h || 28; }
 const trainerId = () => CURMAP === 'liman' ? 'nuri' : CURMAP === 'kadikoy' ? 'selim' : 'desk';
 const trainerPlace = () => CURMAP === 'liman' ? 'Nuri Hoca’s kıraathane' : CURMAP === 'kadikoy' ? 'Selim Bey’s bench on the quay' : 'Nermin’s old house' || 'Hasan Amca’s tea garden';
 const TRIALS2 = ['past', 'future', 'abil', 'dik', 'conditional', 'causative'];
 const trialList = () => qDone('q8') ? [...TRIALS, ...TRIALS2] : TRIALS;
 const RIDE = { liman: ['Limanlı’ya mı? Atla, kalkıyoruz!', 'To Limanlı? Hop in, we’re leaving!'], village: ['Köye mi dönüyoruz? Atla bakalım!', 'Back to the village? Hop in!'] };
 
-function travel(id) {
-  const g = game(), m = MAPS[id]; if (!m) return; sfx('travel');
-  if (DLG && DLG.timer) clearTimeout(DLG.timer); DLG = null;
-  g.map = id; g.pos = { x: m.spawn[0], y: m.spawn[1] };
-  useMap(id);
-  if (W) { W.st = paintStatic(); Object.assign(W.pl, { x: g.pos.x, y: g.pos.y, px: g.pos.x * 16, py: g.pos.y * 16, path: [], pend: null, face: 'down', moving: false }); W.cat = null; W.cam = { x: g.pos.x * 16 - W.vw / 2, y: g.pos.y * 16 - W.vh / 2 }; }
-  persistGame(); sfx('ok');
-  const d = $('#dlg'); if (d) d.hidden = true;
-  if (id === 'liman' && !g.arrived2) { g.arrived2 = 1; persistGame(); DLG = { kind: 'arrive' }; setTimeout(() => dlgRender(), 300); }
-  else { toast(`Welcome to ${m.name}!`); setTimeout(nextSetup, 500); }
-  hud();
-  hooks.emit('travel:arrive', id, 'ride');
-}
+/* the first time you reach Limanlı (by dolmuş, on foot or by fast travel): the chapter 2 card */
+hooks.on('travel:arrive', (to, how) => {
+  const g = game(); if (to !== 'liman' || g.arrived2 || how === 'door') return;
+  g.arrived2 = 1; persistGame(); DLG = { kind: 'arrive' }; setTimeout(() => dlgRender(), 300);
+}, { id: 'liman:arrive' });
 
 /* chapter 2 quests (B1) */
 const LQ = [
@@ -4252,7 +4928,7 @@ function markDaily(q) { const g = game(); if (!g.daily || g.daily.k !== dkey()) 
 /* the ride, Limanlı's arrival card and the end of chapter 2 (dialog() in hooks.js) */
 dialog('ride', D => {
   const showEn = !!S.settings.showEn, n = D.n;
-  const rk = D.to === 'liman' && CURMAP === 'kadikoy' ? 'liman2' : D.to; return `${dhead(n)}${line(RIDE[rk][0], RIDE[rk][1], showEn)}<div class="chs"><button class="ch" data-act="g-travel" data-v="${D.to}"><b>${esc(RIDE[rk][2])}</b><small>Go to ${esc(MAPS[D.to].name)}</small></button><button class="ch" data-act="g-close"><b>Biraz sonra.</b><small>In a bit.</small></button></div>`;
+  const L = rideLine(D.link ? LINKS.find(l => l.id === D.link) : linkBetween(areaTop(), D.to), D.to); return `${dhead(n)}${line(L[0], L[1], showEn)}<div class="chs"><button class="ch" data-act="g-travel" data-v="${D.to}"><b>${esc(L[2])}</b><small>Go to ${esc(MAPS[D.to].name)}</small></button><button class="ch" data-act="g-close"><b>Biraz sonra.</b><small>In a bit.</small></button></div>`;
 });
 dialog('arrive', () => `<div class="plate solo">Chapter 2 · Limanlı</div><p class="story">Gulls, ferry horns, fishmongers shouting prices. Nobody here slows down for you. From this harbor, the ferry sails to Istanbul… if you can talk your way on.</p><p class="story">First: a room at Zeynep’s pansiyon. Later, look for <b class="mk y">★</b> daily requests around town.</p><div class="row end"><button class="btn co" data-act="g-close">Hadi bakalım ▶</button></div>`);
 dialog('chapter2', () => `<div class="chap"><p class="lead">Chapter 2 complete</p><h2>Limanlı → İstanbul</h2><p>You talked your way onto the Istanbul ferry. Tomorrow at seven, the Bosphorus.</p><div class="journey">${journey()}</div><p class="note">Selim, Nermin’s brother, is waiting in Kadıköy.</p><button class="btn co wide" data-act="g-travel" data-v="kadikoy">Board the ferry ▶</button></div>`);
@@ -4363,7 +5039,7 @@ const LOOK = {
 };
 function objAt(x, y) {
   const hk = hooks.first('look', x, y); if (hk) return hk; /* a look tag of an area's own (road.js) */
-  if (MAPS[CURMAP].bus !== false && y >= 0 && y <= 4 && (x === 17 || x === 18)) return 'bus';
+  if (busStopAt(x, y)) return 'bus';
   for (const d of DECOR) {
     if (d.k === 'ferry' && x >= d.x && x <= d.x + 4 && y >= d.y - 1 && y <= d.y + 2) return 'ferry';
     if (d.k === 'boat' && (x === d.x || x === d.x + 1) && (y === d.y || y === d.y - 1)) return 'boat';
@@ -4385,19 +5061,7 @@ function placeLook() {
   el.style.transform = `translate(${Math.round(sx)}px, ${Math.round(sy)}px) translate(-50%, -100%)`;
 }
 const hideLook = () => { const el = $('#look'); if (el) el.hidden = true; if (W) W.look = null; };
-function openThing(k) {
-  if (hooks.first('thing', k)) return; /* road.js: Erol says walk */
-  hideLook();
-  if (k === 'bus') {
-    if (CURMAP === 'liman') { DLG = { kind: 'ride', n: NPC.erol2, to: 'village' }; dlgRender(); return; }
-    if (qDone('q8')) { DLG = { kind: 'ride', n: NPC.erol, to: 'liman' }; dlgRender(); say(RIDE.liman[0]); return; }
-    DLG = { kind: 'blocked', what: 'bus', n: NPC.erol }; dlgRender(); say(BLOCK.bus[0]); return;
-  }
-  if (k === 'ferry') {
-    if (qDone('l6') || CURMAP === 'kadikoy') { DLG = { kind: 'imap' }; dlgRender(); return; }
-    DLG = { kind: 'blocked', what: 'ferry', n: NPC.necati }; dlgRender(); say(BLOCK.ferry[0]); return;
-  }
-}
+/* the bus and the ferry: openThing (world.js) takes the link at that stop, or says why not (BLOCK) */
 const BLOCK = {
   bus: ['Biletsiz olmaz kardeşim! Önce bir bilet bul.', 'No ticket, no ride, brother! Find a ticket first.'],
   ferry: ['Vapur dolu evlat. Beni ikna etmeden binemezsin!', 'The ferry’s full, kid. You’re not getting on unless you convince me!'],
@@ -4528,8 +5192,8 @@ const GRASS = {
   liman: [[3, 1, 4, 2], [1, 2, 2, 1], [9, 1, 4, 1], [1, 8, 6, 1], [11, 8, 2, 1], [19, 7, 2, 2]],
 };
 const GPOOL = { village: ['deniz', 'bayrak', 'ışık'], liman: ['martı', 'dalga', 'liman'] };
+/* the tall grass (GRASS) is already `h` in the area grids (world/areas/*.js); the spots make their cell solid */
 (function placeSpots() {
-  for (const [id, rects] of Object.entries(GRASS)) { const T = MAPS[id].TER; for (const [x, y, w, h] of rects) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if ('gf'.includes(T[j][i])) T[j][i] = 'h'; }
   for (const s of SPOTS) if (s.k !== 'glow') MAPS[s.m].SOLID[s.y][s.x] = true;
 })();
 const fledToday = tr => (game().fled || {})[tr] === dkey();
@@ -4718,42 +5382,8 @@ const DISTRICTS = [
   { id: 'sisli', name: 'Şişli', theme: 'Sağlık', en: 'Health & emergencies', desc: 'Doctors, symptoms, pharmacies, getting help fast.', soon: 1 },
   { id: 'levent', name: 'Levent', theme: 'İş', en: 'Work', desc: 'Meetings, emails, colleagues, talking about your job.', soon: 1 },
 ];
-const KNPCS = [
-  { id: 'selim', x: 13, y: 18, name: 'Selim Bey', sub: 'Nermin’s brother · your trainer', where: 'on the quay by the benches', trainer: 1, look: { hair: '#d9d9de', shirt: '#7a4a6a', pants: '#3a3a44', skin: '#e9b896', stache: '#d9d9de', tie: '#e9a920' }, role: 'Selim, the learner’s great-uncle (Nermin’s younger brother), a warm retired literature teacher in Kadıköy who loves food, markets and long dinners' },
-  { id: 'gul', x: 4, y: 15, name: 'Gül Abla', sub: 'manav · greengrocer', where: 'at the fruit and vegetable stall', look: { scarf: '#2fa05a', shirt: '#e67e22', apron: '#f4f1ea', pants: '#4a4a55', skin: '#e2a87f' }, role: 'a quick, cheerful greengrocer (manav) who weighs everything by the half kilo and loves to give cooking tips' },
-  { id: 'can', x: 15, y: 5, name: 'Can', sub: 'kahveci · coffee shop', where: 'outside the coffee shop at the top of the market', look: { hair: '#1a1a1a', shirt: '#2c2c34', apron: '#8a5a36', pants: '#3a4a6a', skin: '#d9a07a' }, role: 'a young, trendy barista who owns a specialty coffee shop and has opinions about everything' },
-  { id: 'mert', x: 19, y: 5, name: 'Mert', sub: 'market · cashier', where: 'at the supermarket door, top right', look: { cap: '#2f8f6f', hair: '#4a3326', shirt: '#2f8f6f', pants: '#2f3546', skin: '#f2c49c' }, role: 'a polite, slightly bored supermarket cashier who asks the usual checkout questions' },
-  { id: 'nur', x: 4, y: 11, name: 'Nur Hanım', sub: 'esnaf lokantası', where: 'at the lokanta on the west side', look: { hair: '#5a3a24', shirt: '#c0392b', apron: '#f4f1ea', pants: '#3a3a44', skin: '#e9b896', long: 1 }, role: 'the proud owner of a traditional home-cooking restaurant (esnaf lokantası) who recommends today’s dishes' },
-  { id: 'hatice', x: 11, y: 11, name: 'Hatice Teyze', sub: 'peynirci · cheese & olives', where: 'at the cheese shop in the middle of the market', look: { scarf: '#9b59b6', shirt: '#f3efe6', apron: '#e9a920', pants: '#4a4a55', skin: '#e2a87f' }, role: 'an elderly cheese and olive seller (peynirci) who insists that customers taste before they buy' },
-  { id: 'emre', x: 17, y: 11, name: 'Emre', sub: 'büfe · döner', where: 'at the döner stand on the east side', look: { hat: '#fbfbfb', hair: '#1a1a1a', shirt: '#fff6e8', pants: '#2f3546', skin: '#d99c74', stache: '#1a1a1a' }, role: 'a fast-talking döner maker at a busy street büfe who calls everyone “abi” or “abla”' },
-  { id: 'kenan', x: 14, y: 21, name: 'Kenan', sub: 'iskele · ferry pier', where: 'at the ferry pier', look: { cap: '#1f3a6b', hair: '#4a3326', shirt: '#f2f2f2', pants: '#1f3a6b', skin: '#d99c74' }, role: 'the friendly ticket man at the Kadıköy ferry pier' },
-];
+/* Kadıköy's map and people (KNPCS) are in world/areas/kadikoy.js */
 KNPCS.forEach(n => { NPC[n.id] = n; });
-(function buildKadikoy() {
-  const keep = TER; TER = [...Array(MH)].map(() => Array(MW).fill('g'));
-  for (let j = 0; j < 7; j++) for (let i = 0; i < MW; i++) if (hrand(i, j, 21) < .08) TER[j][i] = 'f';
-  tfill(0, 0, MW, 1, 'T'); tfill(0, 0, 1, 19, 'T'); tfill(MW - 1, 0, 1, 19, 'T');
-  [[1, 1], [5, 1], [10, 1], [1, 5], [11, 3], [20, 6]].forEach(([x, y]) => TER[y][x] = 'T');
-  tfill(1, 7, 20, 12, 'q'); tfill(0, 19, MW, 3, 'q');
-  tfill(0, 22, MW, 6, 'w'); tfill(15, 22, 2, 5, 'd');
-  TER[13][13] = 'F'; TER[14][8] = 't'; TER[16][13] = 't';
-  const L = TER; TER = keep;
-  const B = [
-    { x: 13, y: 2, w: 4, h: 3, roof: '#6b4a33', wall: '#f3e9d8', door: 15, sign: '#6b4a33', cup: 1 },
-    { x: 17, y: 2, w: 4, h: 3, roof: '#2f8f6f', wall: '#eef0e6', door: 19, sign: '#2f8f6f' },
-    { x: 2, y: 8, w: 5, h: 3, roof: '#c84b31', wall: '#f6e4c4', door: 4, sign: '#7a4a2a', chimney: 1 },
-    { x: 9, y: 8, w: 4, h: 3, roof: '#e9a920', wall: '#fbf3e4', door: 11, sign: '#e9a920' },
-    { x: 15, y: 8, w: 4, h: 3, roof: '#d0453a', wall: '#fff6e8', door: 17, sign: '#d0453a' },
-  ];
-  const D = [{ k: 'crates', x: 3, y: 15 }, { k: 'crates', x: 5, y: 15 }, { k: 'cart', x: 6, y: 16 }, { k: 'bench', x: 11, y: 18 }, { k: 'bench', x: 7, y: 19 }, { k: 'lamp', x: 8, y: 7 }, { k: 'lamp', x: 20, y: 18 }, { k: 'lamp', x: 1, y: 18 },
-    { k: 'parasol', x: 19, y: 13 }, { k: 'bench', x: 8, y: 3 }, { k: 'boat', x: 6, y: 24 }, { k: 'ferry', x: 17, y: 22 },
-    { k: 'bunting', x: 1, y: 7, tier: 2 }, { k: 'bunting', x: 1, y: 12, tier: 2 }, { k: 'fishbox', x: 20, y: 15, tier: 2 }, { k: 'parasol', x: 15, y: 15, tier: 2 }];
-  const SO = [...Array(MH)].map((_, j) => [...Array(MW)].map((_, i) => 'Towt F'.includes(L[j][i]) && L[j][i] !== ' '));
-  B.forEach(b => { for (let j = b.y; j < b.y + b.h; j++) for (let i = b.x; i < b.x + b.w; i++) SO[j][i] = true; });
-  D.forEach(d => { if (!['boat', 'ferry', 'bunting'].includes(d.k) && !d.tier) SO[d.y][d.x] = true; });
-  MAPS.kadikoy = { TER: L, BLD: B, SOLID: SO, NPCS: KNPCS, DECOR: D, name: 'Kadıköy', desc: 'Kadıköy, a lively market neighborhood on the Asian side of Istanbul, full of food shops', spawn: [15, 21], bus: false };
-})();
-
 /* district levels */
 const dtier = id => (game().dtier || {})[id] || 1;
 const KWORDS = () => WORDS.filter(w => w.d === 'kadikoy' && (!w.career || w.career === (game().career || 'ent')));
@@ -4789,7 +5419,6 @@ SPOTS.push(
 GRASS.kadikoy = [[2, 2, 3, 2], [6, 4, 3, 2], [2, 4, 2, 1]];
 GPOOL.kadikoy = ['kaşık', 'tatlı', 'demet'];
 (function placeK() {
-  const T = MAPS.kadikoy.TER; for (const [x, y, w, h] of GRASS.kadikoy) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if ('gf'.includes(T[j][i])) T[j][i] = 'h';
   for (const s of SPOTS) if (s.m === 'kadikoy' && s.k !== 'glow') MAPS.kadikoy.SOLID[s.y][s.x] = true;
 })();
 
@@ -4906,12 +5535,13 @@ function dlgIMap() {
   return `<div class="dh"><div class="plate">İstanbul<small>Choose a district — the numbers are the order I’d learn them in</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
     <div class="imap">${DISTRICTS.map((d, i) => { const t = dtier(d.id), open = !d.soon && qDone('l6'), p = open ? tierProgress(d.id) : null;
       return `<button class="dist ${open ? '' : 'soon'} ${here === d.id ? 'here' : ''}" ${open && here !== d.id ? `data-act="g-travel" data-v="${d.id}"` : 'disabled'}><span class="n">${i + 1}</span><span class="tx"><b>${esc(d.name)} · ${esc(d.theme)}</b><small>${esc(d.en)} — ${esc(d.desc)}</small>${p ? `<small class="pg">Level ${'I'.repeat(t)} · quests ${p.qd}/${p.qn} · words calm ${p.wc}/${p.wn}</small>` : ''}</span><span class="st">${here === d.id ? 'You’re here' : open ? 'Go ▶' : 'Soon'}</span></button>`; }).join('')}</div>
-    ${CURMAP !== 'liman' ? '<div class="row end"><button class="btn alt" data-act="g-travel" data-v="liman">Back to Limanlı</button></div>' : ''}`;
+    ${pickerBack(here)}`;
 }
-function nextHop(from, to) { if (from === to) return null; if (from === 'road') return to === 'village' ? 'village' : 'liman'; if (from === 'village') return 'liman'; if (from === 'liman') return to; return to === 'village' ? 'liman' : to; }
-function hopNpc(from, to) { return from === 'village' ? 'erol' : from === 'liman' ? (to === 'village' ? 'erol2' : 'necati') : 'kenan'; }
-const HOPTXT = { liman: 'Take the dolmuş to Limanlı — Erol is at the bus stop', village: 'Ride back to Çamlıköy — Erol is at the bus stop', kadikoy: 'Take the ferry to Istanbul — Kaptan Necati is at the pier' };
-const hopText = (from, to) => from === 'kadikoy' ? 'Take the ferry back — Kenan is at the pier' : HOPTXT[to];
+/* the picker's way back: the far end of each ferry into the picker, from anywhere else (the bag's map opens it too) */
+function pickerBack(here) {
+  const back = LINKS.filter(l => l.picker).map(l => MAPS[l.from].picker ? l.to : l.from).filter((a, i, A) => a !== here && MAPS[a] && A.indexOf(a) === i);
+  return back.length ? `<div class="row end">${back.map(a => `<button class="btn alt" data-act="g-travel" data-v="${a}">Back to ${esc(MAPS[a].name)}</button>`).join('')}</div>` : '';
+}
 Object.assign(RIDE, { kadikoy: ['İstanbul’a mı? Vapura hoş geldin!', 'To Istanbul? Welcome aboard!', 'İstanbul’a gidelim!'], liman2: ['Limanlı’ya mı dönüyorsun? Buyur!', 'Back to Limanlı? Go ahead!', 'Limanlı’ya dönelim.'] });
 RIDE.liman[2] = 'Limanlı’ya gidelim!'; RIDE.village[2] = 'Köye dönelim.';
 
@@ -4995,36 +5625,7 @@ function layoutTip() {
 
 /* @@file game7.js */
 /* ================= a bigger Çamlıköy: the east side — Nermin’s old house, the olive grove, the farm ================= */
-(function growVillage() {
-  const V = MAPS.village, T = V.TER, S = V.SOLID, W0 = 22, W1 = 36;
-  for (let j = 0; j < 28; j++) for (let i = W0; i < W1; i++) { T[j][i] = hrand(i, j, 7) < .07 ? 'f' : 'g'; S[j][i] = false; }
-  const set = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) T[j][i] = c; };
-  set(W0, 0, W1 - W0, 1, 'T'); set(W1 - 1, 0, 1, 22, 'T');
-  [[23, 1], [24, 1], [30, 1], [34, 1], [34, 2], [22, 3], [22, 17], [34, 10], [34, 19], [22, 20]].forEach(([x, y]) => T[y][x] = 'T');
-  // open the old east wall at the lane, the square and the beach
-  [[21, 6], [21, 7], [21, 8], [21, 13], [21, 16], [21, 21], [20, 7], [19, 7]].forEach(([x, y]) => T[y][x] = 'g');
-  set(19, 7, 11, 1, 'p'); set(27, 5, 1, 2, 'p'); set(29, 8, 1, 9, 'p'); set(21, 13, 8, 1, 'p');
-  // olive grove with tall grass
-  for (let j = 9; j <= 15; j += 2) for (let i = 23; i <= 33; i += 3) if (!(i === 29)) T[j][i + (j % 4 ? 1 : 0)] = 'o';
-  set(24, 10, 3, 1, 'h'); set(31, 9, 2, 2, 'h'); set(23, 14, 3, 2, 'h'); set(31, 15, 2, 1, 'h');
-  set(31, 12, 3, 2, 'w');
-  // farm garden
-  set(23, 17, 5, 4, 'v'); set(28, 17, 1, 4, 'p');
-  set(W0, 22, W1 - W0, 2, 's'); set(W0, 24, W1 - W0, 4, 'w');
-  for (let j = 0; j < 28; j++) for (let i = 19; i < W1; i++) S[j][i] = 'Towt F'.includes(T[j][i]) && T[j][i] !== ' ';
-  const B = [
-    { x: 25, y: 3, w: 4, h: 3, roof: '#8a7a6a', wall: '#d9cfbf', door: 27, old: 1 },
-    { x: 30, y: 17, w: 4, h: 3, roof: '#c84b31', wall: '#f4ead6', door: 31, chimney: 1 },
-  ];
-  V.BLD.push(...B);
-  // the original buildings and decor in the opened strip
-  V.BLD.forEach(b => { for (let j = b.y; j < b.y + b.h; j++) for (let i = b.x; i < b.x + b.w; i++) S[j][i] = true; });
-  V.DECOR.push({ k: 'hive', x: 32, y: 4 }, { k: 'hive', x: 33, y: 4 }, { k: 'hive', x: 33, y: 6 }, { k: 'hen', x: 25, y: 21 }, { k: 'hen', x: 27, y: 21 }, { k: 'fence2', x: 23, y: 16 }, { k: 'bench', x: 26, y: 8 });
-  V.DECOR.forEach(d => { if (!['boat', 'ferry', 'bunting', 'hen', 'fence2'].includes(d.k) && d.x >= 19) S[d.y][d.x] = true; });
-  for (let j = 1; j <= 4; j++) { S[j][17] = true; S[j][18] = true; }
-  SPOTS.filter(s => s.m === 'village' && s.k !== 'glow').forEach(s => { S[s.y][s.x] = true; });
-  V.w = W1; V.h = 28;
-})();
+/* the east side's terrain, houses and decor are in world/areas/village.js; Nermin's door is a link (world/links.js) */
 const VNPCS = [
   { id: 'fadime', x: 31, y: 20, name: 'Fadime Nine', sub: 'farmer · knew Nermin', where: 'at the farm in the southeast', look: { scarf: '#c0392b', shirt: '#6b8e23', apron: '#f4f1ea', pants: '#4a4a55', skin: '#e2a87f' }, role: 'an elderly farmer (Fadime Nine) who grew up with Nermin; generous, always feeding people, fond of proverbs' },
   { id: 'yusuf', x: 31, y: 5, name: 'Yusuf', sub: 'arıcı · beekeeper', where: 'by the beehives on the hill, east of the lane', look: { hat: '#f1e6c8', hair: '#3a2a1e', shirt: '#e9d8a6', pants: '#6b5a3a', skin: '#d99c74' }, role: 'a shy young beekeeper (arıcı) who sells thyme honey and knows every flower on the hill' },
@@ -5065,10 +5666,6 @@ STORY.push({ id: 'nhouse', n: 'ayse', when: () => !!game().nhouse && CURMAP === 
   ['nar', '<span class="trl" style="font-size:20px">“Kelimeler insanı insana bağlar.”</span><br><span class="mute">Words bind people to one another.</span>'],
   ['nar', 'One word on the page glows: <b>hasret</b> — longing for someone or somewhere you love. It slips into your pouch.'] ],
   after: () => { catchWord('hasret', 'story'); hud(); } });
-function atDoorstep(x, y) {
-  const g = game(); if (CURMAP !== 'village' || x !== 27 || y !== 6 || g.nhouse) return false;
-  g.nhouse = 1; persistGame(); setTimeout(nextSetup, 200); return true;
-}
 DECOR_PAINT.hive = DECOR_PAINT.hen = DECOR_PAINT.fence2 = decor4;
 function decor4(x, R, d, X, Y) {
   if (d.k === 'hive') { x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(X + 2, Y + 13, 12, 3); R(X + 3, Y + 3, 10, 10, '#e9c46a'); R(X + 3, Y + 6, 10, 1, '#b8862f'); R(X + 3, Y + 9, 10, 1, '#b8862f'); R(X + 2, Y + 1, 12, 3, '#8a5a36'); R(X + 7, Y + 10, 2, 2, '#3b2a20'); R(X + 3, Y + 12, 10, 1, '#8a5a36'); }
@@ -5630,17 +6227,11 @@ function dlgDesk(D) {
 }
 
 /* buildings: every door does something — even if it’s just “locked” */
-const DOORS = {
-  'village:2,3': ['Ayşe Teyze’nin evi', 'Your room is upstairs.', 'nap'],
-  'village:9,3': ['Muhtarlık', 'Kapalı. Muhtar Bey dışarıda. · Closed — the muhtar is outside.'],
-  'village:2,10': ['Çay bahçesi', 'Hasan Amca serves tea out front.'],
-  'village:15,10': ['Fırın', 'It smells amazing in there. Mehmet Usta sells at the door.'],
-  'village:30,17': ['Fadime Nine’nin evi', 'The door is open a crack. Something is simmering on the stove.'],
-};
+/* what each door says is the area's `doors` (world/areas/*.js); a door that leads somewhere is a link (world/links.js) */
 const LOCKED = [['Kapı kilitli.', 'The door is locked.'], ['Kimse yok mu?', 'Nobody home?'], ['İçeride biri horluyor…', 'Someone’s snoring inside…']];
 function openDoor(b) {
-  if (b.old && CURMAP === 'village') return enterNermin();
-  const d = DOORS[`${CURMAP}:${b.x},${b.y}`], l = LOCKED[(b.x + b.y) % LOCKED.length];
+  const go = doorLinkFor(CURMAP, b); if (go) { useLink(go, CURMAP, 'door'); return; }
+  const d = (MAPS[CURMAP].doors || {})[`${b.x},${b.y}`], l = LOCKED[(b.x + b.y) % LOCKED.length];
   DLG = { kind: 'door', d: d || [l[0], l[1]], nap: d && d[2] === 'nap' }; dlgRender(); sfx('door');
 }
 function dlgDoor(D) {
@@ -5827,17 +6418,7 @@ const starIcon = (s = 12, c = '#5b3a24') => pxIcon(STAR_PX, c, s);
 
 /* @@file game15.js */
 /* ================= inside Nermin's house: a small room you walk into, with her desk ================= */
-(function buildNermin() {
-  const T = ['XXXXXXXXXXXX', 'XWWWWWWWWWWX', 'XWWWWWWWWWWX', 'Xkkkkkkkkkkx', 'Xkkkkkkkkkkx', 'Xkkkkkkkkkkx', 'Xkkkkkkkkkkx', 'Xkkkkkkkkkkx', 'XXXXXDXXXXXX'].map(r => [...r.replace(/x/g, 'X')]);
-  const S = T.map(r => r.map(c => c === 'X' || c === 'W'));
-  const OBJ = [
-    { k: 'desk', x: 2, y: 3, w: 2, h: 1 }, { k: 'bed', x: 9, y: 3, w: 2, h: 2 }, { k: 'plant', x: 10, y: 7, w: 1, h: 1 },
-    { k: 'teatable', x: 1, y: 7, w: 1, h: 1 }, { k: 'rug', x: 4, y: 5, w: 4, h: 2, walk: 1 },
-    { k: 'window', x: 5, y: 1, w: 2, h: 1, wall: 1 }, { k: 'shelf', x: 8, y: 1, w: 2, h: 2, wall: 1 }, { k: 'photo', x: 2, y: 1, w: 1, h: 1, wall: 1 },
-  ];
-  OBJ.forEach(o => { if (!o.walk) for (let j = o.y; j < o.y + o.h; j++) for (let i = o.x; i < o.x + o.w; i++) S[j][i] = true; });
-  MAPS.nhouse = { TER: T, BLD: [], SOLID: S, NPCS: [], DECOR: [], OBJ, name: 'Nermin’in evi', desc: 'Nermin’s old house in Çamlıköy', spawn: [5, 7], w: 12, h: 9, bus: false, parent: 'village', bg: '#2a1c12', paint: paintNermin };
-})();
+/* the room's grid and objects are in world/areas/nhouse.js; this is its painter and its look tags */
 Object.assign(LOOK, { desk: ['masa', 'desk', '', ''], bed: ['yatak', 'bed', '', ''], plant: ['saksı', 'flower pot', '', ''], teatable: ['sehpa', 'side table', '', ''], rug: ['kilim', 'woven rug', '', ''], window: ['pencere', 'window', '', ''], shelf: ['kitaplık', 'bookshelf', '', ''], photo: ['fotoğraf', 'photo', '', ''] });
 NPC.desk.x = 3; NPC.desk.y = 3; NPC.desk.map = 'nhouse';
 const roomObjAt = (x, y) => (MAPS[CURMAP].OBJ || []).find(o => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
@@ -5867,25 +6448,9 @@ function paintNermin(x, R) {
     if (o.k === 'rug') { R(X + 2, Y + 2, W2 - 4, 28, '#b5482d'); R(X + 4, Y + 4, W2 - 8, 24, '#c95a38'); for (let k = 8; k < W2 - 8; k += 8) { R(X + k, Y + 9, 4, 4, '#3a68b0'); R(X + k + 1, Y + 10, 2, 2, '#f0c27a'); R(X + k, Y + 19, 4, 4, '#2a8f7a'); } R(X + 4, Y + 15, W2 - 8, 2, '#f0c27a'); }
   }
 }
-/* walking in and out: doors swap maps with a quick fade */
-function enterMap(id, pos, face) {
-  const g = game(), fade = $('#fade') || (() => { const f = document.createElement('div'); f.id = 'fade'; $('#gwrap').append(f); return f; })();
-  fade.classList.add('on'); sfx('door');
-  setTimeout(() => {
-    g.map = id; g.pos = { x: pos[0], y: pos[1] }; useMap(id);
-    if (W) { W.st = paintStatic(); Object.assign(W.pl, { x: pos[0], y: pos[1], px: pos[0] * 16, py: pos[1] * 16, path: [], pend: null, face: face || 'down', moving: false }); W.cat = null; W.cam = { x: pos[0] * 16 - W.vw / 2, y: pos[1] * 16 - W.vh / 2 }; }
-    persistGame(); hud(); setTimeout(() => fade.classList.remove('on'), 60);
-    hooks.emit('travel:arrive', id, 'door');
-  }, 180);
-}
-function enterNermin() {
-  const g = game(); if (!g.nhouse) { g.nhouse = 1; persistGame(); nextSetup(); return; }
-  enterMap('nhouse', [5, 7], 'up'); setTimeout(() => toast('Nermin’in evi'), 400);
-}
+/* walking in and out of the room is the nhouse-door link (world/links.js); enterMap and goArea are in world.js */
 function mapExit(x, y) {
-  if (hooks.first('tile:exit', x, y)) return true; /* walking off a map edge (road.js) */
-  if (CURMAP === 'nhouse' && TER[y][x] === 'D') { enterMap('village', [27, 6], 'down'); return true; }
-  return false;
+  return !!hooks.first('tile:exit', x, y); /* a link's edge or door tile (world.js), or another handler's */
 }
 
 /* @@file game16.js */
@@ -7713,11 +8278,11 @@ function storyCheck() {
      11. Doors, the cat, tips
      ===================================================================== */
   /* the west building with the chimney is the bakery; the east one is the bakkal; tea is served in the square (P7) */
-  Object.assign(DOORS, {
-    'village:2,3': ['Ayşe Teyze’nin evi', 'Your room is upstairs. The whole house smells of börek.', 'nap'],
-    'village:9,3': ['Muhtarlık', 'Kapalı. Muhtar Bey dışarıda. · Closed — the muhtar is outside.'],
-    'village:2,10': ['Fırın', 'It smells amazing in there. Mehmet Usta sells at the door.'],
-    'village:15,10': ['Bakkal', 'Hüseyin has a bit of everything on the shelves.'],
+  Object.assign(MAPS.village.doors, {
+    '2,3': ['Ayşe Teyze’nin evi', 'Your room is upstairs. The whole house smells of börek.', 'nap'],
+    '9,3': ['Muhtarlık', 'Kapalı. Muhtar Bey dışarıda. · Closed — the muhtar is outside.'],
+    '2,10': ['Fırın', 'It smells amazing in there. Mehmet Usta sells at the door.'],
+    '15,10': ['Bakkal', 'Hüseyin has a bit of everything on the shelves.'],
   });
   /* Tarçın: dry, vain, a little sarcastic, and she only promises what the game delivers (P10) */
   CAT_LINES.splice(0, CAT_LINES.length,
@@ -8364,8 +8929,7 @@ const LIM_CARDS = {
       the chapter itself. Please also (a) show the objective text K3CARD.endObj instead of game.js:161's
       "calm more of its words, or try another district" once seen.k_sofra is set, and (b) optionally follow the cut
       with a chapter card like 'chapter2' using K3CARD.end (lead/h2/p/note), button "Tamam ▶" closes.
-   4. HOPTXT back from Kadıköy: hopText() (game5.js:204) hard-codes 'Take the ferry back — Kenan is at the pier'.
-      Please read HOPTXT.back (set below) instead.
+   4. (done) The ferry's objective lines both ways are the ferry link's `hint` (world/links.js), set below.
    5. AMBIENT POOLS. AMB keeps its one-pair shape (current engine). K3AMB[id] = [{ tr, en, after?, time? }] holds 3–4
       rotating lines per NPC, some gated on progress (after: quest id) or time of day ('morning' | 'evening').
       Pick by day hash like ENCPOOL; fall back to AMB[id].
@@ -8820,7 +9384,7 @@ Object.assign(RIDE, {
   kadikoy: ['İstanbul’a mı, evlat? Bin bakalım, kalkıyoruz.', 'To Istanbul, kid? On you get, we’re casting off.', 'İstanbul’a gidelim!'],
   liman2: ['Limanlı’ya mı? Buyurun, vapur birazdan kalkıyor.', 'To Limanlı? Go ahead, the ferry leaves shortly.', 'Limanlı’ya dönelim.'],
 });
-Object.assign(HOPTXT, { kadikoy: 'Take the ferry to Istanbul. Kaptan Necati is at the pier.', back: 'Take the ferry back. Kenan is at the pier.' });
+Object.assign(linkById('ferry').hint, { liman: 'Take the ferry to Istanbul. Kaptan Necati is at the pier.', kadikoy: 'Take the ferry back. Kenan is at the pier.' });
 
 /* @@file story_pages.js */
 /* ================= Nermin's book: the pages, the say-it-yourself moments, quest reasons, the second letter, the epilogue.
@@ -9372,23 +9936,7 @@ CANON.push(
    New canon: as a girl Nermin walked this road every morning to the middle school in Limanlı and stopped for tea at the
    stand under the plane tree, where Şükriye's mother sold tea. */
 
-const RNPCS = [
-  { id: 'sukriye', x: 19, y: 12, name: 'Şükriye Nine', sub: 'çay ocağı · knew Nermin', where: 'at the tea stand under the big plane tree, halfway along the coast road',
-    look: { scarf: '#7a4f9a', shirt: '#3a6f5a', apron: '#efe6d2', pants: '#4a4a55', skin: '#e2a87f' },
-    role: 'Şükriye Nine, 82, keeps the little çay ocağı under the plane tree on the coast road, as her mother did before her; slow, sharp-eyed and funny, she has watched the whole valley walk past for seventy years; speaks sen and calls the learner "kuzum" or "yavrum"; says "Otur, otur", "Tavşan kanı!", "Yol uzun, çay sıcak"; talks about tea, the road, the weather and who walked by today; she and Nermin were girls together: Nermin walked this road every morning to the middle school in Limanlı, stopped for a glass of tea and wrote words in her notebook' },
-  { id: 'davut', x: 26, y: 10, name: 'Çoban Davut', sub: 'shepherd · çoban', where: 'with his goats on the slope above the road, past the çeşme',
-    look: { cap: '#4a3a2a', hair: '#cfcfd4', shirt: '#6b5a44', pants: '#3a3a44', skin: '#c98d66', stache: '#cfcfd4' },
-    role: 'Davut, 66, the shepherd whose black goats graze the slope above the coast road and block Erol’s dolmuş every morning; a man of very few words, dry and kind; speaks sen and calls the learner "evlat"; says "Hı.", "Olur.", "Keçi bu, ne yaparsın"; talks about his goats, the hills, the weather, cheese and his granddaughter Elif; knows Nermin only as the lady from Çamlıköy who waved at his father’s goats from the road' },
-  { id: 'lena', x: 36, y: 12, name: 'Lena', sub: 'turist · lost', where: 'on the road just before the bend up to Limanlı, frowning at a paper map',
-    look: { hair: '#d9b25a', shirt: '#e0533a', pants: '#3a5a7a', skin: '#f4d0b0', long: 1, pack: '#2f8f6f' },
-    role: 'Lena, 26, a backpacker from Hamburg on her first trip to Turkey, walking the coast with a paper map and a phrasebook; cheerful, a little lost, brave about speaking; speaks slow, simple, careful Turkish with siz (sen once you are friends) and sometimes searches for a word; says "Pardon…", "Bir dakika…", "Doğru mu?"; talks about her trip, her map, Turkish food and how hard (and how fun) Turkish is; she is a learner like the player and is happy to meet one; knows nothing about Nermin' },
-  { id: 'ismail', x: 27, y: 17, name: 'İsmail Dayı', sub: 'fisherman at the cove', where: 'down in the little cove below the road, fishing off the rocks', stay: 1,
-    look: { cap: '#2f4a6b', hair: '#d9d9de', shirt: '#e9e2cf', pants: '#4a5a6a', skin: '#c98d66', stache: '#d9d9de' },
-    role: 'İsmail Dayı, 70, a retired harbor worker from Limanlı who fishes from the rocks of the little cove every day and rarely catches anything; calm, patient and a bit of a philosopher; speaks sen and calls the learner "evladım"; says "Sabır", "Deniz ne verirse", "Rast gele"; talks about the sea, fish, the wind and forty years at the Limanlı harbor; knows Nermin only from what Şükriye tells everyone: the storyteller walked this road to school as a girl' },
-  { id: 'elif', x: 11, y: 12, name: 'Elif', sub: 'kid · sells figs', where: 'by the bus stop at the start of the coast road, with a basket of figs',
-    look: { hair: '#3a2418', shirt: '#f1c40f', pants: '#7a4f9a', skin: '#e9b896', kid: 1, long: 1 },
-    role: 'Elif, 9, Davut’s granddaughter, who sells figs from a basket at the bus stop on the coast road; bossy, quick and very good at counting money; speaks sen in short kid sentences and calls the learner "abi" (a man) or "abla" (a woman); says "İncir! Taze incir!", "Tanesi beş lira!", "Bal gibi!"; talks about figs, numbers, her grandfather’s goats and Ali from Çamlıköy, who she says cheats at football; knows Nermin only as "the old lady from the stories"; never formal' },
-];
+/* the cast (RNPCS: where they stand, how they look, who they are) is in world/areas/road.js, with the map */
 RNPCS.forEach(n => { NPC[n.id] = n; });
 
 /* ---------- quests on the road (side: none of them blocks Limanlı) ---------- */
@@ -9736,7 +10284,7 @@ function tokScan(obj, seen) {
 }
 {
   const seen = new Set(), roots = [QUESTS, NPCS, ENC, ENCPOOL, PIECES, TRADE, VLINES, NPCX, TEACH, NUDGE, AMB, REST, IDIOMS, STORY, MYCHATS];
-  for (const name of ['BOSS2', 'DAILY', 'K3CARD', 'K3AMB', 'LIM_CARDS', 'LIM_AMB', 'LIM_NUDGE_OPEN', 'HOPTXT', 'CATSAY', 'CAT_LINES', 'RIDE', 'LNPCS', 'KNPCS', 'VNPCS', 'CAREER_Q4', 'DISTRICTS']) { try { const v = eval(name); if (v) roots.push(v); } catch (e) {} }
+  for (const name of ['BOSS2', 'DAILY', 'K3CARD', 'K3AMB', 'LIM_CARDS', 'LIM_AMB', 'LIM_NUDGE_OPEN', 'CATSAY', 'CAT_LINES', 'RIDE', 'LNPCS', 'KNPCS', 'VNPCS', 'CAREER_Q4', 'DISTRICTS']) { try { const v = eval(name); if (v) roots.push(v); } catch (e) {} }
   for (const r of roots) tokScan(r, seen);
 }
 let TOKKEY = null;
@@ -10358,15 +10906,16 @@ new MutationObserver(() => { if (!KB || !DLG || DLG.kind !== 'moment' || DLG.til
 
 /* @@file road.js */
 /* ================= the coast road (Sahil yolu): a walkable route between Çamlıköy and Limanlı =================
-   Content (people, quests, pages, lines) is in story_road.js; this is the engine side. It plugs in through hooks.js:
-   tile:exit / keyBlocked (the map edges), objective (walk, don't ride), thing (Erol at the bus), teach (road pieces),
-   tile (the hill page), look (look tags), paint (cliffs and landmarks), drawSpots (goats, the exit arrow), g-hintexit.
+   Content (quests, pages, lines) is in story_road.js; the map and its cast are world/areas/road.js; its two edges are the
+   road-w / road-e walk links (world/links.js). This is the engine side, through hooks.js: travel:arrive (g.walked),
+   teach (road pieces), tile (the hill page), look (look tags), paint (cliffs and landmarks), drawSpots (goats, the exit arrow).
    - MAPS.road, 48×28: pines on the hills (north), olive groves, a winding dirt road, the beach and the sea (south);
      a çay stand under a plane tree, a çeşme, a bus stop, Davut's goats, a cove with cliffs, a bench on the hilltop.
-   - Walking between maps: the village lane's east end (35,7) ↔ the road's west end; the road's east end ↔ Limanlı's
-     lane (0,7). A short fade, a footstep jingle, the right spawn and facing, the camera snapped and clamped.
+   - Walking between maps (goArea in world.js): the village lane's east end (35,7) ↔ the road's west end; the road's
+     east end ↔ Limanlı's lane (0,7). A short fade, a footstep jingle, the right spawn and facing, the camera clamped.
    - The dolmuş is fast travel once you've walked into Limanlı (or reached it before the road existed): dolmusOk().
-     Until then, after q8 the objective pill, the nazar hint and an arrow at the lane's end send you walking.
+     Until then the dolmuş link is closed ('walk'), so after q8 the objective pill, the nazar hint and an arrow at the
+     lane's end send you walking.
    - Before q8 the road is open for a stroll, but the Limanlı end is "not yet".
    - Secrets: the hidden page on the hilltop (step in front of the bench), a glow word in the cove's far corner.
    Save fields: g.walked (walked into Limanlı on foot), g.walkOld (had already been there by dolmuş), g.rsec (found the
@@ -10387,130 +10936,35 @@ const RW = 48, RH = 28;
 const ROAD = {
   cinar: [15, 11], stall: [18, 11], cesme: [22, 12], durak: [10, 12], figs: [12, 12], trough: [29, 11], hay: [29, 10],
   herd: [[24, 10, 'r'], [25, 9, 'l'], [28, 10, 'l'], [27, 11, 'r']], goatHill: [29, 3], bench: [32, 2], page: [32, 3],
-  signW: [2, 6], signE: [45, 6],
+  signW: [2, 6], signE: [45, 6], /* the wayposts (world/links.js) */
 };
-(function buildRoad() {
-  const T = [...Array(RH)].map((_, j) => [...Array(RW)].map((_, i) => hrand(i, j, 23) < .07 ? 'f' : 'g'));
-  const set = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (j >= 0 && j < RH && i >= 0 && i < RW) T[j][i] = c; };
-  const at = (x, y, c) => set(x, y, 1, 1, c);
-  /* hills: pines thick at the top, thinning out toward the road; olives on the lower slopes */
-  set(0, 0, RW, 1, 'T');
-  const dens = [1, .8, .66, .5, .3, .12];
-  for (let j = 1; j <= 5; j++) for (let i = 0; i < RW; i++) if (hrand(i, j, 31) < dens[j]) T[j][i] = 'T';
-  for (let j = 6; j <= 11; j++) for (let i = 0; i < RW; i++) if (hrand(i, j, 37) < .08) T[j][i] = 'o';
-  /* hilltop clearing with a path down to the road */
-  set(27, 1, 9, 4, 'g'); [[28, 1, 'f'], [33, 1, 'f'], [27, 3, 'f'], [35, 4, 'f'], [30, 1, 'f']].forEach(([x, y, c]) => at(x, y, c));
-  set(29, 5, 5, 7, 'g'); set(31, 4, 1, 9, 'p');
-  /* landmarks along the road: cleared ground */
-  set(9, 9, 30, 4, 'g'); set(0, 9, 8, 4, 'g'); set(40, 9, 8, 4, 'g');
-  [[1, 9], [4, 9], [7, 10], [1, 12], [6, 12], [40, 9], [46, 10], [43, 12], [13, 6], [21, 9], [36, 9], [9, 10], [33, 12]].forEach(([x, y]) => at(x, y, 'o'));
-  at(...ROAD.signW, 'g'); at(...ROAD.signE, 'g'); set(0, 6, 3, 1, 'g'); set(45, 6, 3, 1, 'g');
-  /* the road: in at the west (y 7–8), down to the coast, along it (y 13–14), up the bend and out east (y 7–8) */
-  set(0, 7, 10, 2, 'p'); set(8, 7, 2, 8, 'p'); set(8, 13, 32, 2, 'p'); set(38, 7, 2, 8, 'p'); set(38, 7, 10, 2, 'p');
-  /* the coast: a grass verge, a beach, the sea */
-  set(0, 15, RW, 1, 'g'); set(0, 16, RW, 3, 's'); set(0, 19, RW, RH - 19, 'w');
-  /* the cove: cliffs all round, stone steps down, a hidden corner behind a rock */
-  set(20, 15, 1, 5, 'K'); set(29, 15, 1, 5, 'K'); set(21, 15, 8, 1, 'K'); at(24, 15, 'q'); set(21, 16, 8, 3, 's'); at(23, 16, 'K'); at(23, 17, 'K');
-  /* the çay garden: two tea tables in the plane tree's shade */
-  set(13, 11, 7, 2, 'q'); at(14, 12, 't'); at(16, 12, 't');
-  const S = T.map(r => r.map(c => 'TowtFK'.includes(c)));
-  const solid = (x, y) => { if (S[y] && x >= 0 && x < RW) S[y][x] = true; };
-  for (let j = 9; j <= 10; j++) for (let i = 13; i <= 17; i++) solid(i, j); /* under the plane tree's crown */
-  [ROAD.cinar, ROAD.stall, [19, 11], [18, 10], [19, 10], ROAD.cesme, ROAD.durak, ROAD.figs, ROAD.trough, ROAD.hay, ROAD.goatHill, ROAD.signW, ROAD.signE, ...ROAD.herd].forEach(([x, y]) => solid(x, y));
-  const D = [{ k: 'bench', x: ROAD.bench[0], y: ROAD.bench[1] }, { k: 'boat', x: 25, y: 21 }];
-  solid(...ROAD.bench);
-  MAPS.road = { TER: T, BLD: [], SOLID: S, NPCS: RNPCS, DECOR: D, name: 'Sahil yolu', w: RW, h: RH, bus: false, spawn: [1, 7],
-    desc: 'the coast road (Sahil yolu) between the village of Çamlıköy and the harbor town of Limanlı on the Aegean: pines and olive groves on the hills, goats on the slope, a çay stand under a big plane tree, an old stone çeşme, a quiet cove with fishing rocks, the sea all along' };
-})();
+/* the terrain, the people (RNPCS) and the solid landmarks are in world/areas/road.js; its two edges are walk links (world/links.js) */
 /* tall grass, things to search, a glow in the cove */
 GRASS.road = [[2, 10, 4, 2], [33, 9, 3, 2], [41, 10, 4, 2], [29, 6, 2, 3]];
 GPOOL.road = ['yol', 'tepe', 'rüzgâr', 'keçi', 'zeytin'];
 {
-  const T = MAPS.road.TER; for (const [x, y, w, h] of GRASS.road) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if ('gf'.includes(T[j][i])) T[j][i] = 'h';
   const RS = [{ m: 'road', k: 'rock', x: 34, y: 2, w: 'kaya' }, { m: 'road', k: 'rock', x: 26, y: 16, w: 'koy' }, { m: 'road', k: 'pot', x: 23, y: 12, w: 'çeşme' },
     { m: 'road', k: 'glow', x: 21, y: 16, w: 'sıla', hint: 'in the far corner of the cove on the coast road' }];
   SPOTS.push(...RS); RS.forEach(s => { if (s.k !== 'glow') MAPS.road.SOLID[s.y][s.x] = true; });
   ORBS.push({ w: 'sıla', x: 21, y: 16, m: 'road', hint: 'in the far corner of the cove on the coast road' }, { w: 'ufuk', x: 32, y: 3, m: 'road', hint: 'on top of the hill above the coast road' });
 }
-/* open the village lane's east end and Limanlı's west lane onto the road */
-{
-  const V = MAPS.village; for (let i = 30; i <= 35; i++) { V.TER[7][i] = 'p'; V.SOLID[7][i] = false; }
-  V.SOLID[8][34] = true; /* signpost */
-  const L = MAPS.liman; L.TER[7][0] = 'p'; L.SOLID[7][0] = false; L.SOLID[6][1] = true; if (L.TER[6][1] !== 'g') L.TER[6][1] = 'g';
-}
 BK_CH.splice(1, 0, 'road'); /* the book: Çamlıköy, the coast road, Limanlı, Kadıköy */
 
-/* ---- walking between maps ---- */
-const RX = {
-  village: [{ at: (x, y) => x === 35 && y === 7, to: 'road', pos: [1, 7], face: 'right', gate: () => qDone('q1'), note: () => ROAD_TXT.tooEarly }],
-  road: [{ at: (x, y) => x === 0 && (y === 7 || y === 8), to: 'village', pos: [34, 7], face: 'left' }, { at: (x, y) => x === RW - 1 && (y === 7 || y === 8), to: 'liman', pos: [1, 7], face: 'right', gate: () => qDone('q8'), note: () => ROAD_TXT.notYet }],
-  liman: [{ at: (x, y) => x === 0 && y === 7, to: 'road', pos: [RW - 2, 7], face: 'left' }],
-};
+/* ---- walking: the dolmuş is fast travel once you've walked into Limanlı (or reached it before the road existed) ---- */
 function dolmusOk() { const g = game(); return !!(g.walked || g.arrived2 || qDone('l1')); }
-function roadExitAt(x, y) { return (RX[CURMAP] || []).find(e => e.at(x, y)) || null; }
-function roadGo(to, pos, face) {
-  if (!W || W.mapGo) return; W.mapGo = 1;
-  const g = game(), from = CURMAP, p = W.pl; p.path = []; p.pend = null; W.spotGo = null; W.doorGo = null; hideLook();
-  const fade = $('#fade') || (() => { const f = document.createElement('div'); f.id = 'fade'; $('#gwrap').append(f); return f; })();
-  fade.classList.add('on'); sfx('path');
-  setTimeout(() => {
-    g.map = to; g.pos = { x: pos[0], y: pos[1] }; useMap(to);
-    if (W) {
-      W.st = paintStatic(); W.cat = null; W.camHold = null; W.camFor = null;
-      Object.assign(W.pl, { x: pos[0], y: pos[1], px: pos[0] * 16, py: pos[1] * 16, path: [], pend: null, face: face || 'down', moving: false });
-      const cl = (v, m) => m < 0 ? m / 2 : Math.min(m, Math.max(0, v));
-      W.cam = { x: cl(pos[0] * 16 + 8 - W.vw / 2, MW * 16 - W.vw), y: cl(pos[1] * 16 + 8 - W.vh / 2, MH * 16 - W.vh) };
-    }
-    persistGame(); hud(); W.mapGo = 0;
-    setTimeout(() => fade.classList.remove('on'), 60);
-    roadArrived(from, to);
-  }, 180);
-}
-function roadArrived(from, to) {
-  const g = game(); hooks.emit('travel:arrive', to, 'walk');
-  if (to === 'liman' && from === 'road') {
-    if (!g.walked) { g.walked = 1; g.walkOld = g.arrived2 ? 1 : 0; persistGame(); }
-    if (!g.arrived2) { g.arrived2 = 1; persistGame(); DLG = { kind: 'arrive' }; setTimeout(() => dlgRender(), 300); return; }
-  }
-  toast(MAPS[to].name + (to === 'road' ? ' · the coast road' : ''));
-  setTimeout(nextSetup, 350);
-}
-hooks.on('tile:exit', (x, y) => {
-  const e = roadExitAt(x, y); if (!e) return;
-  if (e.gate && !e.gate()) { /* too early (the road before Ayşe, Limanlı before q8): a note, one step back */
-    const p = W.pl, bx = x === 0 ? 1 : x - 1, n = e.note(); Object.assign(p, { x: bx, y, px: bx * 16, py: y * 16, path: [], pend: null, face: x === 0 ? 'right' : 'left' }); HELD = [];
-    DLG = { kind: 'note', t: n[0], tx: n[1] }; dlgRender(); sfx('no'); return true;
-  }
-  roadGo(e.to, e.pos, e.face); return true;
-}, { id: 'road:edges' });
-/* holding a key against the map edge on an exit row also takes you through */
-hooks.on('keyBlocked', p => {
-  const k = HELD[HELD.length - 1], v = k && KDIR[k]; if (!v) return;
-  const e = roadExitAt(p.x, p.y); if (e && (p.x + v[0] < 0 || p.x + v[0] >= MW)) mapExit(p.x, p.y);
-}, { id: 'road:edges' });
-
-/* ---- where to go: walk the road until you've done it once; the dolmuş after that (nextHop in game5.js knows the road) ---- */
-hooks.on('objective', o => {
-  if (!o || !o.travel) return o;
-  const here = (MAPS[CURMAP] && MAPS[CURMAP].parent) || CURMAP;
-  if (here === 'road') { const west = o.to === 'village'; return Object.assign({}, o, { text: west ? 'Köye yürü · Walk west, back to Çamlıköy' : 'Limanlı’ya yürü · Walk east to Limanlı, up the bend', npc: null, exit: west ? [0, 7] : [RW - 1, 7], walk: 1 }); }
-  if (here === 'village' && o.to === 'liman' && !dolmusOk()) return Object.assign({}, o, { text: 'Limanlı’ya yürü · Walk the coast road to Limanlı (east, past the beehives)', npc: null, exit: [35, 7], walk: 1 });
-  return o;
-}, { id: 'road:walk' });
+/* walking into Limanlı for the first time (before its chapter card, liman:arrive in game3.js, sets arrived2) */
+hooks.on('travel:arrive', (to, how, from) => {
+  const g = game(); if (to !== 'liman' || from !== 'road' || how !== 'walk' || g.walked) return;
+  g.walked = 1; g.walkOld = g.arrived2 ? 1 : 0; persistGame();
+}, { order: -10, id: 'road:walked' });
+/* where to go is routeTo() over the links (world.js): the dolmuş link is closed until you've walked, so the objective,
+   the nazar hint and the exit arrow send you along the road */
 /* Erol until you've walked: the dolmuş is full, the coast road is beautiful, he takes your bag */
-BLOCK.walk = ROAD_TXT.busFull;
-hooks.on('thing', k => { if (k === 'bus' && CURMAP === 'village' && qDone('q8') && !dolmusOk()) { hideLook(); DLG = { kind: 'blocked', what: 'walk', n: NPC.erol }; dlgRender(); say(BLOCK.walk[0]); return true; } }, { id: 'road:walk' });
+BLOCK.walk = ROAD_TXT.busFull; /* the dolmuş link's blocked reason after q8 (world/links.js) */
 {
   const d = Object.getOwnPropertyDescriptor(AMB, 'erol'), get0 = d && d.get ? d.get : () => d && d.value;
   Object.defineProperty(AMB, 'erol', { configurable: true, enumerable: true, get: () => qDone('q8') && !dolmusOk() ? ROAD_TXT.erolWalk : get0() });
 }
-/* the nazar hint (dlgHint, game13.js): "Beni götür" walks you to the end of the lane */
-action('g-hintexit', () => {
-  const o = DLG && DLG.o; closeDlg(); if (!o || !o.exit || !W) return;
-  const p = W.pl, [ex, ey] = o.exit, path = pathTo(p.x, p.y, (x, y) => x === ex && y === ey);
-  if (path && path.length) { p.path = path; p.pend = null; W.tap = { x: ex, y: ey, t: W.t }; }
-});
-
 /* ---- lesson pieces for the road's side quests: taught by the other people on the road ---- */
 function roadPiece(n) {
   const g = game();
@@ -10524,7 +10978,6 @@ function roadPiece(n) {
   }
   return null;
 }
-MAPS.road.others = 'on the road'; /* the lesson card: "others on the road know the rest" (dlgTeach, story_engine.js) */
 hooks.on('teach', n => n && CURMAP === 'road' && !(tier() >= 2 || game().imported) ? roadPiece(n) : null, { id: 'road:pieces' });
 
 /* ---- secrets ---- */
@@ -10557,12 +11010,10 @@ hooks.on('look', (x, y) => {
       if (eq(xy, ROAD.cesme)) return 'cesme';
       if (eq(xy, ROAD.durak)) return 'durak';
       if (eq(xy, ROAD.figs)) return 'incirs';
-      if (eq(xy, ROAD.signW) || eq(xy, ROAD.signE)) return 'tabela';
       if (eq(xy, ROAD.trough)) return 'yalak';
       if (ROAD.herd.some(h => h[0] === x && h[1] === y) || (eq(xy, ROAD.goatHill) && !qDone('rq3')) || (eq(xy, ROAD.hay) && qDone('rq3'))) return 'keci';
       if ((TER[y] || [])[x] === 'K') return 'cliff';
     }
-    if ((CURMAP === 'village' && x === 34 && y === 8) || (CURMAP === 'liman' && x === 1 && y === 6)) return 'tabela';
 }, { id: 'road:look' });
 
 /* ---- painting: cliffs and landmarks on top of the normal static layer ---- */
@@ -10570,30 +11021,9 @@ function rpaint(x) {
   const R = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
   return R;
 }
-function paintSignpost(x, i, j, dir) {
-  const R = rpaint(x), X = i * 16, Y = j * 16;
-  x.fillStyle = 'rgba(30,40,20,.22)'; x.fillRect(X + 4, Y + 13, 9, 2);
-  R(X + 7, Y - 2, 2, 16, '#6b4a2e'); R(X + 7, Y - 2, 1, 16, '#8a6440');
-  const bx = X + 1, by = Y - 6;
-  R(bx, by, 14, 7, '#c99766'); R(bx, by, 14, 1, '#e0b685'); R(bx, by + 6, 14, 1, '#8a6440');
-  if (dir > 0) { R(bx + 14, by + 1, 1, 5, '#c99766'); R(bx + 15, by + 2, 1, 3, '#c99766'); R(bx + 16, by + 3, 1, 1, '#c99766'); }
-  else { R(bx - 1, by + 1, 1, 5, '#c99766'); R(bx - 2, by + 2, 1, 3, '#c99766'); R(bx - 3, by + 3, 1, 1, '#c99766'); }
-  R(bx + 3, by + 2, 8, 1, '#5b3a24'); R(bx + 3, by + 4, 5, 1, '#5b3a24');
-}
 function paintRoad(x) {
   const R = rpaint(x), T = MAPS.road.TER, h = (a, b, s) => hrand(a, b, s);
-  /* cliffs */
-  for (let j = 0; j < RH; j++) for (let i = 0; i < RW; i++) {
-    if (T[j][i] !== 'K') continue;
-    const X = i * 16, Y = j * 16, sea = (T[j + 1] || [])[i] === 'w' || j >= 19;
-    R(X, Y, 16, 16, sea ? '#3f91d2' : '#dcc285');
-    R(X + 1, Y + 1, 14, 14, '#8d8579'); R(X, Y + 3, 16, 10, '#8d8579');
-    R(X + 2, Y + 1, 9, 3, '#b5ad9f'); R(X + 1, Y + 4, 4, 2, '#a59d8f'); R(X + 9, Y + 6, 5, 2, '#a59d8f');
-    R(X + 4, Y + 8, 1, 4, '#6d665b'); R(X + 5, Y + 11, 3, 1, '#6d665b'); R(X + 11, Y + 3, 1, 3, '#6d665b');
-    R(X + 1, Y + 13, 14, 2, '#6d665b');
-    if (h(i, j, 5) < .5) { R(X + 10, Y + 1, 3, 2, '#6f8d5c'); R(X + 11, Y, 1, 1, '#93b07a'); }
-    if (sea) { R(X, Y + 14, 16, 2, '#e9f6ff'); R(X + 3, Y + 15, 4, 1, '#86c7f0'); }
-  }
+  /* cliffs (tile K) are painted on every map by world.js (paintCliffs) */
   /* the plane tree: a wide mottled trunk, a huge crown over the tea tables */
   { const X = ROAD.cinar[0] * 16, Y = ROAD.cinar[1] * 16;
     x.fillStyle = 'rgba(30,50,20,.2)'; for (let k = -34; k <= 42; k++) { const hh = Math.round(4 * Math.sqrt(Math.max(0, 1 - ((k - 4) / 38) ** 2))); x.fillRect(X + k, Y + 13 - hh, 1, hh * 2 + 1); }
@@ -10645,9 +11075,9 @@ function paintRoad(x) {
     const HX = ROAD.hay[0] * 16, HY = ROAD.hay[1] * 16;
     R(HX + 2, HY + 8, 12, 6, '#d9b45a'); R(HX + 3, HY + 7, 10, 1, '#e8c870'); for (let k = 3; k < 14; k += 2) R(HX + k, HY + 9 + (k % 3), 1, 3, '#b8923a');
   }
-  paintSignpost(x, ...ROAD.signW, -1); paintSignpost(x, ...ROAD.signE, 1);
+  /* the signposts at both ends are the walk links' wayposts (world/links.js) */
 }
-hooks.on('paint', (x, map) => { if (map === 'road') paintRoad(x); else if (map === 'village') paintSignpost(x, 34, 8, 1); else if (map === 'liman') paintSignpost(x, 1, 6, -1); }, { id: 'road:paint' });
+hooks.on('paint', (x, map) => { if (map === 'road') paintRoad(x); }, { id: 'road:paint' });
 
 /* ---- moving things: the goats, and an arrow where the objective leaves the map ---- */
 function drawGoat(x, X, Y, c, face, t, k) {
@@ -10932,6 +11362,8 @@ definePocket({
   render: () => {
     const here = hereArea(), A = [['village', 'Çamlıköy', 'a small Aegean village', true], ['road', 'Sahil yolu', 'the coast road', !!MAPS.road && (here === 'road' || qDone('q8'))], ['liman', 'Limanlı', 'a harbor town · after the village', qDone('q8')], ['kadikoy', 'İstanbul', 'the city · after Limanlı', qDone('l6')]].filter(a => MAPS[a[0]]);
     const rows = A.map(([m, tr, en, open]) => [qDone('l6') && m === 'kadikoy' ? 'g-imap' : '', open ? (here === m ? pxIcon(SPARK_PX, '#c8352a', 14) : mapIcon(14)) : lockIcon(14), `${tr}${here === m ? ' · Buradasın' : ''}`, `${en}${open ? ` · ${areaCount(m).found}/${areaCount(m).total} kelime` : ' · kilitli · locked'}`]);
+    const ft = fastTargets(); /* fast travel (world.js): places you've been, over open links */
+    if (ft.length) rows.push(['g-fast', mapIcon(14), 'Yolculuk · Travel', ft.map(t => MAPS[t.a].name).join(' · ')]);
     return { html: bagRows(rows), pages: 1 };
   },
 });
