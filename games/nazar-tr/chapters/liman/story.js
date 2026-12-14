@@ -115,7 +115,7 @@ Object.assign(QMAP.l5e, {
   open: ['Bir şirketin varmış, duydum. Anlat bakalım: tam olarak ne yapıyorsunuz?', 'I hear you have a company. Go on, then: what exactly do you do?'],
   opts: [['Küçük işletmeler için bir uygulama yapıyoruz. İşlerini kolaylaştırıyor.', 'We make an app for small businesses. It makes their work easier.', 1], ['Şirketim çok güzel.', 'My company is very nice.', 0], ['Bana para lazım.', 'I need money.', 0]],
   win: ['Güzel, net anlattın! İstanbul’a gidince beni ara. Belki birkaç kişiyle tanıştırırım.', 'Nice, clear pitch! Call me when you get to Istanbul. Maybe I’ll introduce you to a few people.'],
-  nudge: ['Hmm, biraz aç. Kimin için? Ne fark yaratıyor?', 'Hmm, open it up a bit. Who’s it for? What difference does it make?'],
+  nudge: ['Güzel, ama biraz aç. Kimin için? Ne fark yaratıyor?', 'Nice, but open it up a bit. Who’s it for? What difference does it make?'],
   learn: [['Bir uygulama yapıyoruz.', 'We make an app.'], ['Küçük işletmeler için', 'for small businesses'], ['İşlerini kolaylaştırıyor.', 'It makes their work easier.']],
 });
 Object.assign(QMAP.l5m, {
@@ -291,7 +291,7 @@ const LIM_DAILY = [
   { npc: 'necati', title: 'Bir hikâye', goal: 'Kaptan Necati wants a story. Tell him about a journey you made.',
     open: ['Hadi evlat, bir hikâye anlat. Hiç uzun bir yolculuk yaptın mı?', 'Come on, kid, tell me a story. Have you ever made a long journey?'],
     opts: [['Bir kere gemiyle bir adaya gittim. Fırtına çıktı ama çok güzeldi!', 'Once I went to an island by boat. A storm blew up, but it was wonderful!', 1], ['Yolculuk güzel.', 'Travel is nice.', 0], ['Yarın gideceğim.', 'I’ll go tomorrow.', 0]],
-    win: ['Ooo, fırtına ha! Ben de gençken Marsilya’ya gittim. O da başka bir hikâye…', 'Ooh, a storm, eh! I went to Marseille when I was young. That’s another story…'],
+    win: ['Vay, fırtına ha! Ben de gençken Marsilya’ya gittim. O da başka bir hikâye…', 'Wow, a storm, eh! I went to Marseille when I was young. That’s another story…'],
     nudge: ['Nereye gittin? Ne oldu? Anlat!', 'Where did you go? What happened? Tell me!'],
     learn: [['Bir kere … gittim.', 'Once I went to …'], ['Fırtına çıktı.', 'A storm blew up.']] },
   { npc: 'nuri', title: 'Piyango', goal: 'Nuri Hoca’s question of the day: what would you do if you won the lottery?',

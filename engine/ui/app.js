@@ -186,8 +186,13 @@ function bestVoice(lang) {
   return (VOICE[lang] = mine.sort((a, b) => score(b) - score(a))[0] || null);
 }
 try { speechSynthesis.addEventListener('voiceschanged', () => { for (const k in VOICE) delete VOICE[k]; }); } catch (e) {}
+/* Drawn-out sounds ("Aa,", "Ooo!", "Hmm…", "Hıh") are read letter by letter by the voices and sound wrong, so the
+   spoken copy drops them (the text on screen keeps whatever the line says, e.g. an AI reply). */
+function spoken(text) {
+  return String(text).replace(/(^|[\s"“‘(])(?:a{2,}h*|o{2,}h*|e{3,}|u{2,}|ı{2,}|i{3,}|h+m{2,}|m{2,}|hı+h+|ı+hı+)(?![\p{L}])[\s,!.…?]*/giu, '$1').replace(/^\s+/, '').trim();
+}
 function say(text, o = {}) {
-  text = plainStars(text); if (!text) return Promise.resolve();
+  text = spoken(plainStars(text)); if (!text) return Promise.resolve();
   const lang = o.lang || 'tr', rate = (o.slow || S.settings.slow) ? .72 : .95, gen = ++SPGEN;
   return new Promise(res => {
     const fb = () => {

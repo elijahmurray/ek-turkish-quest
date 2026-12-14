@@ -345,7 +345,7 @@ const RULES = [
   a: '-DI is the eyewitness past: I saw it happen. -mIş is the “apparently / turns out” past: you heard it, inferred it, or just noticed the result. Like adding “apparently” to the sentence.',
   r: '-DI takes the short endings (geldim, geldin, geldi, geldik, geldiniz, geldiler). -mIş takes the normal ones (gelmişim, gelmişsin, gelmiş…). Put -DI after -iyor for “was …ing”: geliyordum.',
   fx: [['-DI', 'I saw it happen'], ['-mIş', 'heard, inferred, surprised'], ['-iyordu', 'was …ing']],
-  ex: [['Dün onu gör*düm*.', 'I saw him yesterday.'], ['Aa, yağmur yağ*mış*!', 'Oh, it rained! (the street is wet)'], ['Ahmet’in şirketi satıl*mış*.', 'Apparently Ahmet’s company was sold.'], ['Seni arı*yordum*.', 'I was looking for you.']],
+  ex: [['Dün onu gör*düm*.', 'I saw him yesterday.'], ['Bak, yağmur yağ*mış*!', 'Look, it rained! (the street is wet)'], ['Ahmet’in şirketi satıl*mış*.', 'Apparently Ahmet’s company was sold.'], ['Seni arı*yordum*.', 'I was looking for you.']],
   p: '-mIş is everywhere in gossip, news and stories — and in sudden discoveries: Kapı açıkmış! = The door was open (I just noticed).' },
 { id: 'future', g: 'verbs', t: 'Future -(y)AcAK',
   a: 'Plain English “will / going to”. The one twist: its k softens to ğ when a vowel ending follows.',

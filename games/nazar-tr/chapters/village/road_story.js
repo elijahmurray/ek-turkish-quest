@@ -170,7 +170,7 @@ Object.assign(ENCPOOL, {
     { sit: 'Lena proudly tells you she ordered her first tea in Turkish.', line: ['İlk kez Türkçe çay söyledim!', 'I ordered tea in Turkish for the first time!'], opts: ['Helal olsun!', 'Geçmiş olsun.', 'Hoş bulduk!'], gloss: 'Well done, respect!', tip: '“Helal olsun”: respect, you earned it.' },
     { sit: 'The olive pollen makes Lena sneeze.', line: ['Hapşu! Pardon!', 'Achoo! Sorry!'], opts: ['Çok yaşayın!', 'Kolay gelsin!', 'Afiyet olsun!'], gloss: 'Bless you! (lit. live long)', tip: 'After a sneeze: “Çok yaşa(yın)!” — with siz, “yaşayın”.' },
     { sit: 'The strap of Lena’s backpack has just snapped.', line: ['Ah, çantam koptu!', 'Oh no, my bag strap broke!'], opts: ['Geçmiş olsun!', 'Maşallah!', 'Hayırlı olsun!'], gloss: 'Oh no, sorry about that!', tip: '“Geçmiş olsun” is for any small mishap.' },
-    { sit: 'Lena is eating a fig she bought from Elif.', line: ['Mmm, incir çok tatlı!', 'Mmm, the fig is so sweet!'], opts: ['Afiyet olsun!', 'Eline sağlık!', 'Kolay gelsin!'], gloss: 'Enjoy!', tip: '“Afiyet olsun” to someone eating. “Eline sağlık” is for whoever made the food.' },
+    { sit: 'Lena is eating a fig she bought from Elif.', line: ['Bu incir çok tatlı!', 'This fig is so sweet!'], opts: ['Afiyet olsun!', 'Eline sağlık!', 'Kolay gelsin!'], gloss: 'Enjoy!', tip: '“Afiyet olsun” to someone eating. “Eline sağlık” is for whoever made the food.' },
     { sit: 'Lena reads an email and gasps: she got the job she wanted back home.', line: ['Yeni işi aldım!', 'I got the new job!'], opts: ['Hayırlı olsun!', 'Geçmiş olsun.', 'Afiyet olsun!'], gloss: 'Congratulations! (may it bring luck)', tip: '“Hayırlı olsun” greets anything new: a job, a home.', once: 1 },
   ],
   ismail: [

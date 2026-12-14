@@ -25,7 +25,7 @@ const QUESTS = [
     nudge: ['Günaydın! Ekmek mi istersiniz? Kaç tane?', 'Good morning! Would you like bread? How many?'],
     learn: [['Buyurun.', 'Here you go / go ahead.'], ['İki ekmek alabilir miyim?', 'Can I get two loaves?'], ['Ne kadar?', 'How much?']] },
   { id: 'q2b', npc: 'ayse', after: ['q2'], lv: 1, xp: 30, title: 'Ekmekler', react: 1,
-    open: ['Aa, ekmekleri almışsın! Sağ ol, evladım.', 'Oh, you got the bread! Thanks, dear.'], opts: [['Rica ederim!', 'You’re welcome!', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Geçmiş olsun.', 'Get well soon.', 0]],
+    open: ['Ekmekleri almışsın! Sağ ol, evladım.', 'You got the bread! Thanks, dear.'], opts: [['Rica ederim!', 'You’re welcome!', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Geçmiş olsun.', 'Get well soon.', 0]],
     why: '“Rica ederim” is the answer to thanks.', learn: [['Rica ederim.', 'You’re welcome.']] },
   { id: 'q3', npc: 'hasan', after: ['q2'], lv: 1, xp: 80, title: 'Çay ve Nermin', goal: 'Order a tea, then ask Hasan Amca whether he knew Nermin.', success: 'the learner ordered tea in Turkish AND asked whether he knew Nermin (e.g. Nermin’i tanıyor musunuz?)',
     open: ['Hoş geldin! Otur, otur. Ne içersin?', 'Welcome! Sit, sit. What’ll you drink?'],

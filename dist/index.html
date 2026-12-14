@@ -885,6 +885,17 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
 .boot .bootc .note{font-size:14px;font-weight:500;color:#8a6e55;margin:0}
 .boot .bootc .btn{margin-top:14px;min-height:40px;font-size:15px;font-weight:800;background:#f3e2bd;color:#5b3a24;border:2px solid #5b3a24;border-radius:8px}
 .boot .bootc .btn small{font-weight:500;color:#8a6e55;margin-left:4px}
+/* Home-screen app (and notched phones): the page fills the real screen (dvh, not 100vh/100%, which leaves a band at
+   the bottom in iOS standalone), the world's controls stay out from under the status bar, notch and home bar, and
+   anything showing behind the page is the game's own dark color, never white. */
+@supports (height:100dvh){html,body{height:100dvh}}
+html:has(body.inworld){background:#0b1222}
+@media (display-mode:standalone){html{background:#0b1222}}
+body.inworld{background:#0b1222}
+#hud{top:calc(10px + env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}
+#gq{bottom:calc(10px + env(safe-area-inset-bottom));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}
+.tip{bottom:calc(10px + env(safe-area-inset-bottom))}
+#dlg{padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 </style>
 <script>
 window.EK_STORAGE = "ek";
@@ -1434,7 +1445,7 @@ const RULES = [
   a: '-DI is the eyewitness past: I saw it happen. -mIş is the “apparently / turns out” past: you heard it, inferred it, or just noticed the result. Like adding “apparently” to the sentence.',
   r: '-DI takes the short endings (geldim, geldin, geldi, geldik, geldiniz, geldiler). -mIş takes the normal ones (gelmişim, gelmişsin, gelmiş…). Put -DI after -iyor for “was …ing”: geliyordum.',
   fx: [['-DI', 'I saw it happen'], ['-mIş', 'heard, inferred, surprised'], ['-iyordu', 'was …ing']],
-  ex: [['Dün onu gör*düm*.', 'I saw him yesterday.'], ['Aa, yağmur yağ*mış*!', 'Oh, it rained! (the street is wet)'], ['Ahmet’in şirketi satıl*mış*.', 'Apparently Ahmet’s company was sold.'], ['Seni arı*yordum*.', 'I was looking for you.']],
+  ex: [['Dün onu gör*düm*.', 'I saw him yesterday.'], ['Bak, yağmur yağ*mış*!', 'Look, it rained! (the street is wet)'], ['Ahmet’in şirketi satıl*mış*.', 'Apparently Ahmet’s company was sold.'], ['Seni arı*yordum*.', 'I was looking for you.']],
   p: '-mIş is everywhere in gossip, news and stories — and in sudden discoveries: Kapı açıkmış! = The door was open (I just noticed).' },
 { id: 'future', g: 'verbs', t: 'Future -(y)AcAK',
   a: 'Plain English “will / going to”. The one twist: its k softens to ğ when a vowel ending follows.',
@@ -1788,7 +1799,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 </script>
 <script>
 const PACK = {"id": "nazar-tr", "version": "0.6.0", "storage": "ek", "start": {"area": "village", "pos": [17, 7]}, "branding": {"name": "Nazar", "title": "Nazar · Türkçe konuşarak öğren", "description": "A cozy pixel-art village where you learn Turkish by talking to the people who live there. Free to play.", "shortDescription": "A cozy pixel-art village where you learn Turkish by talking. Free to play.", "shareTitle": "Nazar · Learn Turkish by talking", "ogAlt": "Nazar: a pixel-art Turkish village with the evil-eye bead logo", "search": "A Turkish speaking and conversation trainer. You explore a pixel-art Turkish village, level up a character and finish quests by talking to villagers in Turkish, role-play conversations with an AI partner, drill by listening, tapping and speaking instead of typing, follow a daily three-step path with XP and streaks, run a hands-free Pimsleur-style audio lesson, and look up plain-English grammar rules and a suffix-building lab. Mobile-first app in Iznik-tile blue, coral and turquoise. Like Duolingo, Pimsleur or Anki, but conversation-focused.", "themeColor": "#0b1222", "public": "public/", "copy": "branding/copy.js", "logo": "branding/logo.js"}, "lang": {"target": "tr", "bcp47": "tr-TR", "nameEn": "Turkish", "nameSelf": "Türkçe", "support": "en", "core": "lang/core.js", "tts": {"voices": {"tr": "tr-TR-Chirp3-HD-Aoede", "en": "en-US-Chirp3-HD-Aoede"}}}, "chapters": ["village", "liman", "istanbul"], "areas": ["village", "nhouse", "road", "liman", "kadikoy"]};
-const EK_BUILD = '2026-12-14 13:13 · d8bae4c';
+const EK_BUILD = '2026-12-14 18:13 · 7d3361e*';
 /* @@file engine/ui/app.js */
 {
 const E = EK;
@@ -1978,8 +1989,13 @@ function bestVoice(lang) {
   return (VOICE[lang] = mine.sort((a, b) => score(b) - score(a))[0] || null);
 }
 try { speechSynthesis.addEventListener('voiceschanged', () => { for (const k in VOICE) delete VOICE[k]; }); } catch (e) {}
+/* Drawn-out sounds ("Aa,", "Ooo!", "Hmm…", "Hıh") are read letter by letter by the voices and sound wrong, so the
+   spoken copy drops them (the text on screen keeps whatever the line says, e.g. an AI reply). */
+function spoken(text) {
+  return String(text).replace(/(^|[\s"“‘(])(?:a{2,}h*|o{2,}h*|e{3,}|u{2,}|ı{2,}|i{3,}|h+m{2,}|m{2,}|hı+h+|ı+hı+)(?![\p{L}])[\s,!.…?]*/giu, '$1').replace(/^\s+/, '').trim();
+}
 function say(text, o = {}) {
-  text = plainStars(text); if (!text) return Promise.resolve();
+  text = spoken(plainStars(text)); if (!text) return Promise.resolve();
   const lang = o.lang || 'tr', rate = (o.slow || S.settings.slow) ? .72 : .95, gen = ++SPGEN;
   return new Promise(res => {
     const fb = () => {
@@ -3026,7 +3042,7 @@ const QUESTS = [
     nudge: ['Günaydın! Ekmek mi istersiniz? Kaç tane?', 'Good morning! Would you like bread? How many?'],
     learn: [['Buyurun.', 'Here you go / go ahead.'], ['İki ekmek alabilir miyim?', 'Can I get two loaves?'], ['Ne kadar?', 'How much?']] },
   { id: 'q2b', npc: 'ayse', after: ['q2'], lv: 1, xp: 30, title: 'Ekmekler', react: 1,
-    open: ['Aa, ekmekleri almışsın! Sağ ol, evladım.', 'Oh, you got the bread! Thanks, dear.'], opts: [['Rica ederim!', 'You’re welcome!', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Geçmiş olsun.', 'Get well soon.', 0]],
+    open: ['Ekmekleri almışsın! Sağ ol, evladım.', 'You got the bread! Thanks, dear.'], opts: [['Rica ederim!', 'You’re welcome!', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Geçmiş olsun.', 'Get well soon.', 0]],
     why: '“Rica ederim” is the answer to thanks.', learn: [['Rica ederim.', 'You’re welcome.']] },
   { id: 'q3', npc: 'hasan', after: ['q2'], lv: 1, xp: 80, title: 'Çay ve Nermin', goal: 'Order a tea, then ask Hasan Amca whether he knew Nermin.', success: 'the learner ordered tea in Turkish AND asked whether he knew Nermin (e.g. Nermin’i tanıyor musunuz?)',
     open: ['Hoş geldin! Otur, otur. Ne içersin?', 'Welcome! Sit, sit. What’ll you drink?'],
@@ -4935,7 +4951,7 @@ const CAREER_Q4 = { ent: ['Bir teknoloji şirketim var. Yazılım yapıyoruz.', 
 QUESTS.splice(QUESTS.findIndex(q => q.id === 'q6'), 0,
   { id: 'qc_ent', career: 'ent', npc: 'huseyin', after: ['q5'], lv: 2, xp: 100, title: 'İşler nasıl?', goal: 'Ask Hüseyin how business is going, and suggest an idea.', success: 'the learner asked about his business (e.g. İşler nasıl?) and suggested something',
     open: ['Ah, işler bu ara biraz yavaş…', 'Ah, business is a bit slow these days…'], opts: [['İşler nasıl? İnternetten de satabilirsiniz!', 'How’s business? You could sell online too!', 1], ['Geçmiş olsun.', 'Sorry to hear that.', 0], ['Ekmek var mı?', 'Is there bread?', 0]],
-    win: ['Vay, iyi fikir! Bana yardım eder misin?', 'Wow, good idea! Will you help me?'], nudge: ['Hıh… Peki sen ne düşünüyorsun?', 'Hmm… So what do you think?'],
+    win: ['Vay, iyi fikir! Bana yardım eder misin?', 'Wow, good idea! Will you help me?'], nudge: ['Bilmem… Peki sen ne düşünüyorsun?', 'I don’t know… So what do you think?'],
     learn: [['İşler nasıl?', 'How’s business?'], ['İnternetten satabilirsiniz.', 'You could sell online.']], words: ['şirket'] },
   { id: 'qc_mus', career: 'mus', npc: 'ali', after: ['q4'], lv: 2, xp: 100, title: 'Doğum günü', goal: 'It’s Ali’s birthday. Wish him a happy birthday and offer to play a song.', success: 'the learner wished him a happy birthday (İyi ki doğdun) and offered a song',
     open: ['Abi, bugün benim doğum günüm!', 'Hey, today’s my birthday!'], opts: [['İyi ki doğdun Ali! Sana bir şarkı çalayım mı?', 'Happy birthday, Ali! Shall I play you a song?', 1], ['Geçmiş olsun!', 'Get well soon!', 0], ['Kaç yaşındasın?', 'How old are you?', 0]],
@@ -4943,7 +4959,7 @@ QUESTS.splice(QUESTS.findIndex(q => q.id === 'q6'), 0,
     learn: [['İyi ki doğdun!', 'Happy birthday! (glad you were born)'], ['Şarkı çalayım mı?', 'Shall I play a song?']], words: ['şarkı'] },
   { id: 'qc_chef', career: 'chef', npc: 'mehmet', after: ['q2'], lv: 2, xp: 100, title: 'Gizli tarif', goal: 'Ask Mehmet Usta for his secret recipe.', success: 'the learner politely asked for his recipe (tarif)',
     open: ['Bu börek köyün en iyisi, biliyor musun?', 'This börek is the best in the village, you know?'], opts: [['Tarifinizi öğrenebilir miyim?', 'May I learn your recipe?', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Ne kadar?', 'How much?', 0]],
-    win: ['Hmm… Sana söyleyeyim ama kimseye söyleme!', 'Hmm… I’ll tell you, but don’t tell anyone!'], nudge: ['Bir şey mi istiyorsun, evladım?', 'Do you want something, son?'],
+    win: ['Peki, sana söyleyeyim ama kimseye söyleme!', 'All right, I’ll tell you, but don’t tell anyone!'], nudge: ['Bir şey mi istiyorsun, evladım?', 'Do you want something, son?'],
     learn: [['Tarifinizi öğrenebilir miyim?', 'May I learn your recipe?'], ['Kimseye söyleme!', 'Don’t tell anyone!']], words: ['tarif'] });
 /* q4 (Ali asks what you do): your career's line and his answer, set when you open the quest (the `questPrep` hook, game.js openNpc) */
 hooks.on('questPrep', (q, g) => { if (q.id === 'q4') { const c = CAREER_Q4[g.career || 'ent']; q.opts[0] = [c[0], c[1], 1]; q.win = [c[2], c[3]]; } }, { id: 'careers:q4' });
@@ -5109,7 +5125,7 @@ dialog('bossintro', D => {
 dialog('boss', D => {
   const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
   const c = D.cur, bar = `<div class="bossbar"><span>Şüphe</span><i>${[...Array(6)].map((_, i) => `<b class="${i < D.hp ? 'on' : ''}"></b>`).join('')}</i></div><div class="hearts">${[...Array(3)].map((_, i) => `<b class="${i < D.hearts ? 'on' : ''}"></b>`).join('')}</div>`;
-    if (D.phase === 'lost') return `${head}${bar}${line('Hmm… Henüz ikna olmadım. Biraz daha çalışın, sonra gelin.', 'Hmm… I’m not convinced yet. Study a bit more, then come back.', showEn)}<div class="row"><button class="btn co" data-act="g-boss">Try again</button><button class="btn alt" data-act="g-train">Train first</button></div>`;
+    if (D.phase === 'lost') return `${head}${bar}${line('Henüz ikna olmadım. Biraz daha çalışın, sonra gelin.', 'I’m not convinced yet. Study a bit more, then come back.', showEn)}<div class="row"><button class="btn co" data-act="g-boss">Try again</button><button class="btn alt" data-act="g-train">Train first</button></div>`;
     return `${head}${bar}<div class="timer" ${D.phase === 'ask' ? '' : 'data-off'}><i style="animation-name:${D.k % 2 ? 'tdrain' : 'tdrain2'}"></i></div>${line(c.q, c.en, showEn)}
       <div class="opts">${c.opts.map(o => `<button data-act="g-bpick" data-v="${esc(o)}" class="${D.phase !== 'ask' ? (o === c.right ? 'ok' : o === D.pick ? 'no' : '') : ''} ${D.phase === 'hit' && o === c.right ? 'hit' : ''}" ${D.phase !== 'ask' ? 'disabled' : ''}><b>${esc(o)}</b></button>`).join('')}</div>`;
 });
@@ -5373,7 +5389,7 @@ const LQ = [
     open: ['Duydum ki bir şirketin varmış. Anlat bakalım, tam olarak ne yapıyorsunuz?', 'I heard you have a company. Go on, tell me — what exactly do you do?'],
     opts: [['Yatırım şirketleri için yapay zekâyla veri altyapısı kuruyoruz. Raporları otomatik olarak okuyup düzenliyoruz.', 'We build AI-powered data infrastructure for investment firms. We automatically read and organize their reports.', 1], ['Şirketim çok güzel.', 'My company is very nice.', 0], ['Bana para lazım.', 'I need money.', 0]],
     win: ['Çok ilginç! İstanbul’da seni tanıştırabileceğim birkaç yatırımcı var. Gidince beni ara.', 'Very interesting! There are a few investors in Istanbul I could introduce you to. Call me when you get there.'],
-    nudge: ['Hmm, biraz daha açar mısın? Kimin için, hangi sorunu çözüyor?', 'Hmm, can you open that up a bit? Who is it for, what problem does it solve?'],
+    nudge: ['Güzel, ama biraz daha açar mısın? Kimin için, hangi sorunu çözüyor?', 'Nice, but can you open that up a bit? Who is it for, what problem does it solve?'],
     learn: [['Tam olarak ne yapıyorsunuz?', 'What exactly do you do?'], ['… için … kuruyoruz.', 'We’re building … for …'], ['Gidince beni ara.', 'Call me when you get there.']], words: ['yatırım'] },
   { id: 'l5m', map: 'liman', career: 'mus', npc: 'cem', after: ['l3'], lv: 4, xp: 180, title: 'Sahne', goal: 'Cem runs the harbor bar. Get a Friday slot: say what you play and how long your set is.', success: 'the learner described their music and asked to play or proposed a set',
     open: ['Müzisyenmişsin, öyle mi? Ne tür müzik yapıyorsun?', 'So you’re a musician, huh? What kind of music do you make?'],
@@ -5464,7 +5480,7 @@ const DAILY = [
   { npc: 'necati', title: 'Bir hikâye', goal: 'Kaptan Necati wants a story. Tell him about a trip you took in the past.', success: 'the learner told a short story about a past trip, using the past tense',
     open: ['Hadi evlat, bir hikâye anlat. Hiç uzun bir yolculuk yaptın mı?', 'Come on, kid, tell me a story. Have you ever made a long journey?'],
     opts: [['Geçen yıl Fransa’ya gittim. Arabayla bütün kıyıyı gezdik.', 'Last year I went to France. We drove the whole coast.', 1], ['Yolculuk güzel.', 'Travel is nice.', 0], ['Yarın gideceğim.', 'I’ll go tomorrow.', 0]],
-    win: ['Ooo, güzel! Ben de gençken Marsilya’ya gittim. O da başka bir hikâye…', 'Ooh, nice! I went to Marseille when I was young. That’s another story…'], nudge: ['Nereye gittin? Ne oldu? Anlat!', 'Where did you go? What happened? Tell me!'],
+    win: ['Vay, güzel! Ben de gençken Marsilya’ya gittim. O da başka bir hikâye…', 'Wow, nice! I went to Marseille when I was young. That’s another story…'], nudge: ['Nereye gittin? Ne oldu? Anlat!', 'Where did you go? What happened? Tell me!'],
     learn: [['Hiç … yaptın mı?', 'Have you ever …?'], ['Geçen yıl Fransa’ya gittim.', 'Last year I went to France.']] },
   { npc: 'nuri', title: 'Piyango', goal: 'Nuri Hoca’s question of the day: what would you do if you won the lottery?', success: 'the learner said what they would do, ideally with -sA … -rdI (kazansam … alırdım)',
     open: ['Bugünün sorusu: piyangoyu kazansan ne yapardın?', 'Today’s question: what would you do if you won the lottery?'],
@@ -7096,7 +7112,7 @@ function renderBattle(D) {
   const conv = Math.round(100 * (D.max - D.hp) / D.max), hearts = [0, 1, 2].map(i => heartIcon(i < D.hearts, 16)).join('');
   let box = '';
   if (D.phase === 'start') box = `<p class="bt-say"><b>${esc(D.n.name)}</b> seni sorguya çekiyor! <span>${esc(D.n.name)} starts the interview — convince him.</span></p><div class="bt-row"><button class="btn co" data-act="g-bgo">Başla ▶</button></div>`;
-  else if (D.phase === 'lost') box = `<p class="bt-say">Hmm… Henüz ikna olmadım. <span>I’m not convinced yet. Study a bit more, then come back.</span></p><div class="bt-row"><button class="btn alt" data-act="g-close">Sonra</button><button class="btn alt" data-act="g-train">Practice his questions</button><button class="btn co" data-act="g-boss">Tekrar ▶</button></div>`;
+  else if (D.phase === 'lost') box = `<p class="bt-say">Henüz ikna olmadım. <span>I’m not convinced yet. Study a bit more, then come back.</span></p><div class="bt-row"><button class="btn alt" data-act="g-close">Sonra</button><button class="btn alt" data-act="g-train">Practice his questions</button><button class="btn co" data-act="g-boss">Tekrar ▶</button></div>`;
   else if (D.phase === 'won') box = `<p class="bt-say good">İkna oldu! <span>He’s convinced.</span></p>`;
   else if (D.phase === 'victory') box = `<p class="bt-win">Kazandın!</p><p class="bt-say" style="text-align:center">Tamam, ikna oldum! Mektubunuzu hemen yazıyorum. <span>All right, I’m convinced! I’m writing your letter right away.</span></p><div class="bt-loot"><span class="xp">+${D.gain} XP</span><span>${D.left} heart${D.left === 1 ? '' : 's'} left · +${50 * D.left} bonus</span><span>Muhtar’ın mektubu · the letter</span>${D.rune ? `<span>Ek taşı · ${esc(RUNES[D.rune])}</span>` : ''}</div><div class="bt-row"><button class="btn co" data-act="${isFinale(D.q) ? 'g-chapter' : 'g-close'}">Devam ▶</button></div>`; /* the chapter card only if this fight ends the chapter */
   else {
@@ -7339,7 +7355,7 @@ function openMeet(n) {
 const HELLO = {
   again: ['Pardon, kuzum! Adın ne? Bir daha söyle.', 'Sorry, dear! What’s your name? Say it once more.'],
   notr: ['Anlamadım, kuzum… Türkçe söyler misin?', 'I didn’t understand, dear… Can you say it in Turkish?'],
-  back: ['Aa, geldin mi, kuzum?', 'Oh, you’re back, dear!'],
+  back: ['Geldin mi, kuzum?', 'You’re back, dear!'],
   gender: ['Sana “kızım” mı diyeyim, “oğlum” mu?', 'Should I call you “kızım” (my girl) or “oğlum” (my boy)?'],
   implist: ['Türkçen çok iyi! Kelime listen var mı?', 'Your Turkish is great! Got a word list?'],
   level: ['Peki, Türkçen nasıl?', 'So, how’s your Turkish?'],
@@ -7351,7 +7367,7 @@ const HELLO_LR = {
   new: ['Hiç önemli değil! Ben yardım ederim. Yavaş yavaş öğrenirsin.', 'That doesn’t matter at all! I’ll help you. You’ll learn little by little.'],
   some: ['Aferin! Konuşa konuşa öğrenirsin.', 'Good for you! You learn by talking.'],
   lots: ['Maşallah! O zaman bol bol konuşuruz.', 'Wonderful! Then we’ll talk lots.'],
-  imp: ['Aa, kelimelerini de getirmişsin! Maşallah.', 'Oh, you brought your words with you! Wonderful.'],
+  imp: ['Kelimelerini de getirmişsin! Maşallah.', 'You brought your words with you! Wonderful.'],
   noimp: ['Olsun! Konuşa konuşa öğrenirsin.', 'No matter! You learn by talking.'],
 };
 
@@ -8333,7 +8349,7 @@ let LETTER2 = null, EPILOGUE = null;
   /* =====================================================================
      1. NPCs: role (the AI prompt), sub, register and what they know
      ===================================================================== */
-  Object.assign(NPC.ayse, { sub: 'your host', role: 'Ayşe Teyze, 66, the learner’s host and Nermin’s neighbor and younger friend (Nermin taught her to read as a girl); warm, talkative, bossy about food, quick to cry and quicker to laugh; speaks sen and calls the learner "evladım" or "kuzum"; says "Aa!", "Ay, ne güzel!", "Hadi bakalım", "Ye, ye!"; talks about food, home, family and the village; she was here in the storm, kept Nermin’s pouch and the key to her house, and has a friendly börek rivalry with Mehmet Usta' });
+  Object.assign(NPC.ayse, { sub: 'your host', role: 'Ayşe Teyze, 66, the learner’s host and Nermin’s neighbor and younger friend (Nermin taught her to read as a girl); warm, talkative, bossy about food, quick to cry and quicker to laugh; speaks sen and calls the learner "evladım" or "kuzum"; says "Ay, ne güzel!", "Vay!", "Hadi bakalım", "Ye, ye!"; talks about food, home, family and the village; she was here in the storm, kept Nermin’s pouch and the key to her house, and has a friendly börek rivalry with Mehmet Usta' });
   Object.assign(NPC.muhtar, { sub: 'village head', role: 'Muhtar Rıza Bey, 61, the village head; dignified, a little vain about his stamp (mühür) and his flag, kind underneath; ALWAYS speaks siz, even to children, and calls the learner by name with Bey or Hanım; says "Buyurun", "Efendim?", "Tabii efendim", in full, slightly formal sentences; talks about the village, what it needs and official matters; knew Nermin Hanım as the respected elder and knows her brother Selim Bey in Istanbul; writes letters of introduction on muhtarlık paper with his stamp' });
   Object.assign(NPC.erol, { sub: 'dolmuş driver', role: 'Erol, 42, the cheerful dolmuş driver between Çamlıköy and Limanlı, always five minutes late and always in a hurry; speaks sen, fast but simple, and calls the learner "kardeşim"; says "Atla!", "Hadi hadi!", "Sabır, sabır…"; talks about the road, times, tickets, arabesk on the radio and the goats that block his route; old friends with Kemal; knows Nermin only as the storyteller everyone in the village loved' });
   Object.assign(NPC.mehmet, { sub: 'baker', role: 'Mehmet Usta, 52, the village baker, up at four, proud and gruff before noon and soft after; speaks siz to customers (sen once friendly); says "Buyurun", "Sıcak sıcak!", "Taze taze!", "Afiyet olsun"; talks about bread, simit, prices and the oven; secretly wants an apprentice; jokes that his börek beats Ayşe’s; knows Nermin only as "the lady with the book"' });
@@ -8349,7 +8365,7 @@ let LETTER2 = null, EPILOGUE = null;
   Object.assign(Q('q1'), {
     goal: 'Ayşe Teyze asks your name and where you’re from. Tell her.',
     success: 'the learner said their name and where they are from (any place, or "far away")',
-    open: ['Aa, misafirim geldi! Hoş geldin, evladım. Ben Ayşe. Adın ne? Nerelisin?', 'Oh, my guest is here! Welcome, dear. I’m Ayşe. What’s your name? Where are you from?'],
+    open: ['Merhaba! Misafirim geldi! Hoş geldin, evladım. Ben Ayşe. Adın ne? Nerelisin?', 'Hello! My guest is here! Welcome, dear. I’m Ayşe. What’s your name? Where are you from?'],
     nudge: ['Ay, ne güzel! Peki, adın ne? Nerelisin?', 'Oh, how nice! But what’s your name? Where are you from?'],
   });
   /* “Hoş bulduk” is the right answer to “Hoş geldin”, so it can't be a wrong option (C12) */
@@ -8371,12 +8387,12 @@ let LETTER2 = null, EPILOGUE = null;
   });
 
   Object.assign(Q('q2b'), {
-    open: ['Aa, ekmekler geldi! Hâlâ sıcak. Sağ ol, evladım.', 'Oh, the bread’s here! Still warm. Thank you, dear.'],
+    open: ['Ekmekler geldi! Hâlâ sıcak. Sağ ol, evladım.', 'The bread’s here! Still warm. Thank you, dear.'],
     opts: [['Rica ederim!', 'You’re welcome!', 1], ['Hoş bulduk!', 'Glad to be here!', 0], ['Geçmiş olsun.', 'Get well soon.', 0]],
     why: '“Rica ederim” is how you answer “thank you”.',
     /* stage 1: a beginner isn't picking a formula yet; Ayşe asks what you'll eat, you name a food you've caught */
     stage: 1,
-    steps: [{ ask: ['Aa, ekmekler geldi! Hâlâ sıcak. Sağ ol, evladım. Hadi, sofraya! Ne yersin? Peynir mi, yumurta mı?', 'Oh, the bread’s here! Still warm. Thank you, dear. Come on, to the table! What will you have? Cheese or eggs?'],
+    steps: [{ ask: ['Ekmekler geldi! Hâlâ sıcak. Sağ ol, evladım. Hadi, sofraya! Ne yersin? Peynir mi, yumurta mı?', 'The bread’s here! Still warm. Thank you, dear. Come on, to the table! What will you have? Cheese or eggs?'],
       ok: ['peynir', 'yumurta', 'süt', 'ekmek', 'elma', 'zeytin', 'domates', 'bal', 'börek', 'çay', 'su$', 'ikisi'],
       chips: [['peynir', 'cheese'], ['yumurta', 'egg'], ['süt', 'milk']],
       miss: ['Ne yersin, kuzum? Peynir mi, yumurta mı? Bir kelime yeter!', 'What will you have, dear? Cheese or eggs? One word is enough!'] }],
@@ -8511,7 +8527,7 @@ let LETTER2 = null, EPILOGUE = null;
     open: ['Ah, işler bu ara biraz yavaş… Siz girişimcisiniz, değil mi? Bir fikriniz var mı? İnternet mi, reklam mı?', 'Ah, business is a bit slow these days… You’re an entrepreneur, right? Any ideas? The internet? Ads?'],
     opts: [['İşler nasıl? İnternetten de satabilirsiniz!', 'How’s business? You could sell online too!', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Geçmiş olsun.', 'Get well soon.', 0]],
     win: ['İnternetten satmak mı? Vay, iyi fikir! İnternetten de satabilirim! Bana yardım eder misiniz?', 'Sell online? Oh, good idea! I could sell online too! Will you help me?'],
-    nudge: ['Hıh… Siz ne düşünüyorsunuz?', 'Hmm… What do you think?'],
+    nudge: ['Bilmem… Siz ne düşünüyorsunuz?', 'I don’t know… What do you think?'],
     /* stage 3: one idea word, or the phrase “İnternetten satın!”; the idea word glows in the square for an entrepreneur */
     stage: 3,
     steps: [{ ok: ['internet', 'reklam', 'instagram', 'online', 'indirim', 'satın', 'sat$', 'satabilirsiniz'],
@@ -8543,7 +8559,7 @@ let LETTER2 = null, EPILOGUE = null;
     success: 'the learner asked for his recipe: just "tarif" in answer to his question counts, "Tarifinizi öğrenebilir miyim?" is the polite way',
     open: ['Benim böreğim Ayşe’ninkinden iyi, biliyor musunuz? Ne istersiniz? Börek mi, tarif mi?', 'My börek is better than Ayşe’s, you know? What would you like? A börek, or the recipe?'],
     opts: [['Tarifinizi öğrenebilir miyim?', 'May I learn your recipe?', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Ne kadar?', 'How much?', 0]],
-    win: ['Tarif mi? Hmm… Peki, tarifimi söyleyeyim. Ama Ayşe’ye söylemeyin!', 'The recipe? Hmm… All right, I’ll tell you my recipe. But don’t tell Ayşe!'],
+    win: ['Tarif mi? Peki, tarifimi söyleyeyim. Ama Ayşe’ye söylemeyin!', 'The recipe? All right, I’ll tell you my recipe. But don’t tell Ayşe!'],
     /* stage 1 (it comes right after the bread): one word; “tarif” glows in the square for a chef */
     stage: 1,
     steps: [{ ok: ['tarif'], chips: [['tarif', 'recipe'], ['börek', 'pastry'], ['ekmek', 'bread']],
@@ -8824,7 +8840,7 @@ let LETTER2 = null, EPILOGUE = null;
       help: ['Türkçe söyle, kuzum. Şöyle de:', 'Say it in Turkish, dear. Like this:'],
       bye: ['Güle güle, evladım! Akşam yemeğe gel!', 'Bye, dear! Come for dinner tonight!'],
       gate: ['Daha erken, kuzum. Biraz gez, sonra gel.', 'It’s still early, dear. Look around a bit, then come back.'],
-      meet: ['Aa, misafirim geldi! Gel evladım, gel.', 'Oh, my guest is here! Come in, dear, come in.'],
+      meet: ['Hoş geldin! Misafirim geldi! Gel evladım, gel.', 'Welcome! My guest is here! Come in, dear, come in.'],
       point: ['Bunu {kim} bilir, kuzum. Ona sor!', '{kim} knows that one, dear. Ask!'] },
     muhtar: { busy: ['Kusura bakmayın, şimdi işim var. Sonra konuşalım.', 'I’m sorry, I’m busy just now. Let’s talk later.'],
       help: ['Türkçe deneyelim mi? Şöyle diyebilirsiniz:', 'Shall we try it in Turkish? You can say:'],
@@ -8891,7 +8907,7 @@ let LETTER2 = null, EPILOGUE = null;
     ayse: [
       M('You’ve just finished Ayşe Teyze’s börek. It was amazing.', 'Beğendin mi? Bir tane daha?', 'Did you like it? Another one?', ['Eline sağlık!', 'Kolay gelsin!', 'Geçmiş olsun.'], G.eline, '“Eline sağlık” thanks whoever cooked or made something.'),
       M('Ayşe Teyze is rolling out dough on the kitchen table, flour up to her elbows.', 'Of, bu börek beni yordu!', 'Phew, this börek is wearing me out!', ['Kolay gelsin!', 'Afiyet olsun!', 'Hoş bulduk!'], G.kolay, TIP.kolay),
-      M('You come home in the evening. Ayşe Teyze is at the door.', 'Aa, geldin mi? Hoş geldin!', 'Oh, you’re back? Welcome home!', ['Hoş bulduk!', 'Güle güle!', 'Afiyet olsun!'], 'Glad to be here (the answer to “Hoş geldin”)', 'Answer “Hoş geldin” with “Hoş bulduk.”'),
+      M('You come home in the evening. Ayşe Teyze is at the door.', 'Geldin mi? Hoş geldin!', 'You’re back? Welcome home!', ['Hoş bulduk!', 'Güle güle!', 'Afiyet olsun!'], 'Glad to be here (the answer to “Hoş geldin”)', 'Answer “Hoş geldin” with “Hoş bulduk.”'),
       M('Ayşe Teyze touches the hot pan by mistake.', 'Ay! Elimi yaktım!', 'Ow! I burned my hand!', ['Geçmiş olsun!', 'Eline sağlık!', 'Afiyet olsun!'], G.gecmis, TIP.gecmis, { once: 1 }),
       M('Ayşe Teyze shows you an old photo: young Nermin, laughing, holding a notebook.', 'Bak, bu Nermin. On sekiz yaşında.', 'Look, this is Nermin. Eighteen years old.', ['Ne güzel!', 'Kolay gelsin!', 'Afiyet olsun!'], 'How lovely!', '“Ne güzel!” — how lovely — works for photos, food, news, almost anything nice.', { after: 'q1' }),
       M('Ayşe Teyze and Mehmet Usta are arguing about whose börek is better. They both turn to you.', 'Söyle! Benim böreğim mi, Mehmet’inki mi?', 'Tell us! My börek or Mehmet’s?', ['İkisi de çok güzel!', 'Geçmiş olsun.', 'Hoş bulduk!'], 'They’re both lovely!', 'When two neighbors ask you to pick a side, “İkisi de” — both — keeps the peace.', { after: 'q2' }),
@@ -9214,7 +9230,7 @@ Object.assign(QMAP.l5e, {
   open: ['Bir şirketin varmış, duydum. Anlat bakalım: tam olarak ne yapıyorsunuz?', 'I hear you have a company. Go on, then: what exactly do you do?'],
   opts: [['Küçük işletmeler için bir uygulama yapıyoruz. İşlerini kolaylaştırıyor.', 'We make an app for small businesses. It makes their work easier.', 1], ['Şirketim çok güzel.', 'My company is very nice.', 0], ['Bana para lazım.', 'I need money.', 0]],
   win: ['Güzel, net anlattın! İstanbul’a gidince beni ara. Belki birkaç kişiyle tanıştırırım.', 'Nice, clear pitch! Call me when you get to Istanbul. Maybe I’ll introduce you to a few people.'],
-  nudge: ['Hmm, biraz aç. Kimin için? Ne fark yaratıyor?', 'Hmm, open it up a bit. Who’s it for? What difference does it make?'],
+  nudge: ['Güzel, ama biraz aç. Kimin için? Ne fark yaratıyor?', 'Nice, but open it up a bit. Who’s it for? What difference does it make?'],
   learn: [['Bir uygulama yapıyoruz.', 'We make an app.'], ['Küçük işletmeler için', 'for small businesses'], ['İşlerini kolaylaştırıyor.', 'It makes their work easier.']],
 });
 Object.assign(QMAP.l5m, {
@@ -9390,7 +9406,7 @@ const LIM_DAILY = [
   { npc: 'necati', title: 'Bir hikâye', goal: 'Kaptan Necati wants a story. Tell him about a journey you made.',
     open: ['Hadi evlat, bir hikâye anlat. Hiç uzun bir yolculuk yaptın mı?', 'Come on, kid, tell me a story. Have you ever made a long journey?'],
     opts: [['Bir kere gemiyle bir adaya gittim. Fırtına çıktı ama çok güzeldi!', 'Once I went to an island by boat. A storm blew up, but it was wonderful!', 1], ['Yolculuk güzel.', 'Travel is nice.', 0], ['Yarın gideceğim.', 'I’ll go tomorrow.', 0]],
-    win: ['Ooo, fırtına ha! Ben de gençken Marsilya’ya gittim. O da başka bir hikâye…', 'Ooh, a storm, eh! I went to Marseille when I was young. That’s another story…'],
+    win: ['Vay, fırtına ha! Ben de gençken Marsilya’ya gittim. O da başka bir hikâye…', 'Wow, a storm, eh! I went to Marseille when I was young. That’s another story…'],
     nudge: ['Nereye gittin? Ne oldu? Anlat!', 'Where did you go? What happened? Tell me!'],
     learn: [['Bir kere … gittim.', 'Once I went to …'], ['Fırtına çıktı.', 'A storm blew up.']] },
   { npc: 'nuri', title: 'Piyango', goal: 'Nuri Hoca’s question of the day: what would you do if you won the lottery?',
@@ -10877,7 +10893,7 @@ Object.assign(ENCPOOL, {
     { sit: 'Lena proudly tells you she ordered her first tea in Turkish.', line: ['İlk kez Türkçe çay söyledim!', 'I ordered tea in Turkish for the first time!'], opts: ['Helal olsun!', 'Geçmiş olsun.', 'Hoş bulduk!'], gloss: 'Well done, respect!', tip: '“Helal olsun”: respect, you earned it.' },
     { sit: 'The olive pollen makes Lena sneeze.', line: ['Hapşu! Pardon!', 'Achoo! Sorry!'], opts: ['Çok yaşayın!', 'Kolay gelsin!', 'Afiyet olsun!'], gloss: 'Bless you! (lit. live long)', tip: 'After a sneeze: “Çok yaşa(yın)!” — with siz, “yaşayın”.' },
     { sit: 'The strap of Lena’s backpack has just snapped.', line: ['Ah, çantam koptu!', 'Oh no, my bag strap broke!'], opts: ['Geçmiş olsun!', 'Maşallah!', 'Hayırlı olsun!'], gloss: 'Oh no, sorry about that!', tip: '“Geçmiş olsun” is for any small mishap.' },
-    { sit: 'Lena is eating a fig she bought from Elif.', line: ['Mmm, incir çok tatlı!', 'Mmm, the fig is so sweet!'], opts: ['Afiyet olsun!', 'Eline sağlık!', 'Kolay gelsin!'], gloss: 'Enjoy!', tip: '“Afiyet olsun” to someone eating. “Eline sağlık” is for whoever made the food.' },
+    { sit: 'Lena is eating a fig she bought from Elif.', line: ['Bu incir çok tatlı!', 'This fig is so sweet!'], opts: ['Afiyet olsun!', 'Eline sağlık!', 'Kolay gelsin!'], gloss: 'Enjoy!', tip: '“Afiyet olsun” to someone eating. “Eline sağlık” is for whoever made the food.' },
     { sit: 'Lena reads an email and gasps: she got the job she wanted back home.', line: ['Yeni işi aldım!', 'I got the new job!'], opts: ['Hayırlı olsun!', 'Geçmiş olsun.', 'Afiyet olsun!'], gloss: 'Congratulations! (may it bring luck)', tip: '“Hayırlı olsun” greets anything new: a job, a home.', once: 1 },
   ],
   ismail: [
@@ -13133,7 +13149,7 @@ document.addEventListener('click', e => {
 }, true);
 window.addEventListener('scroll', closeGloss, true);
 
-/* @@file engine/ui/app.js:907 */
+/* @@file engine/ui/app.js:912 */
 /* ---------------- events ---------------- */
 document.addEventListener('click', e => {
   const sp = e.target.closest('[data-say]'); if (sp) { say(sp.dataset.say, { lang: sp.dataset.lang, who: sp.closest('.opts') ? 'me' : undefined }); return; }

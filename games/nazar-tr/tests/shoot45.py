@@ -307,7 +307,7 @@ async def main():
         check(await ev(pg, "DLG.kind") == 'import', 'Kelime listem var opens the import')
         await pg.click('[data-act=g-impsrc][data-v=list]'); await pg.fill('#impText', 'ev — house\nkitap — book\nsu — water'); await pg.click('[data-act=g-import-go]'); await pg.wait_for_timeout(1200)
         await pg.click('[data-act=g-impdone]'); await pg.wait_for_timeout(700)
-        check(await ev(pg, "DLG.kind") == 'reward' and await ev(pg, "game().start") == 'some' and 'kelimelerini' in await ev(pg, "DLG.win[0]"), 'after the import she welcomes you (level from the list)')
+        check(await ev(pg, "DLG.kind") == 'reward' and await ev(pg, "game().start") == 'some' and 'elimelerini' in await ev(pg, "DLG.win[0]"), 'after the import she welcomes you (level from the list)')
         await ctx.close()
 
         print('FAILS', fails)

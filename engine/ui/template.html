@@ -885,6 +885,17 @@ body.inbattle #hud,body.inbattle #gq,body.inbattle #gnz,body.inbattle #tip,body.
 .boot .bootc .note{font-size:14px;font-weight:500;color:#8a6e55;margin:0}
 .boot .bootc .btn{margin-top:14px;min-height:40px;font-size:15px;font-weight:800;background:#f3e2bd;color:#5b3a24;border:2px solid #5b3a24;border-radius:8px}
 .boot .bootc .btn small{font-weight:500;color:#8a6e55;margin-left:4px}
+/* Home-screen app (and notched phones): the page fills the real screen (dvh, not 100vh/100%, which leaves a band at
+   the bottom in iOS standalone), the world's controls stay out from under the status bar, notch and home bar, and
+   anything showing behind the page is the game's own dark color, never white. */
+@supports (height:100dvh){html,body{height:100dvh}}
+html:has(body.inworld){background:#0b1222}
+@media (display-mode:standalone){html{background:#0b1222}}
+body.inworld{background:#0b1222}
+#hud{top:calc(10px + env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}
+#gq{bottom:calc(10px + env(safe-area-inset-bottom));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}
+.tip{bottom:calc(10px + env(safe-area-inset-bottom))}
+#dlg{padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 </style>
 <script>
 /*__CORE__*/

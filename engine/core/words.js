@@ -149,7 +149,7 @@ dialog('bossintro', D => {
 dialog('boss', D => {
   const n = D.n, showEn = !!S.settings.showEn, head = dlgHead2(n);
   const c = D.cur, bar = `<div class="bossbar"><span>Şüphe</span><i>${[...Array(6)].map((_, i) => `<b class="${i < D.hp ? 'on' : ''}"></b>`).join('')}</i></div><div class="hearts">${[...Array(3)].map((_, i) => `<b class="${i < D.hearts ? 'on' : ''}"></b>`).join('')}</div>`;
-    if (D.phase === 'lost') return `${head}${bar}${line('Hmm… Henüz ikna olmadım. Biraz daha çalışın, sonra gelin.', 'Hmm… I’m not convinced yet. Study a bit more, then come back.', showEn)}<div class="row"><button class="btn co" data-act="g-boss">Try again</button><button class="btn alt" data-act="g-train">Train first</button></div>`;
+    if (D.phase === 'lost') return `${head}${bar}${line('Henüz ikna olmadım. Biraz daha çalışın, sonra gelin.', 'I’m not convinced yet. Study a bit more, then come back.', showEn)}<div class="row"><button class="btn co" data-act="g-boss">Try again</button><button class="btn alt" data-act="g-train">Train first</button></div>`;
     return `${head}${bar}<div class="timer" ${D.phase === 'ask' ? '' : 'data-off'}><i style="animation-name:${D.k % 2 ? 'tdrain' : 'tdrain2'}"></i></div>${line(c.q, c.en, showEn)}
       <div class="opts">${c.opts.map(o => `<button data-act="g-bpick" data-v="${esc(o)}" class="${D.phase !== 'ask' ? (o === c.right ? 'ok' : o === D.pick ? 'no' : '') : ''} ${D.phase === 'hit' && o === c.right ? 'hit' : ''}" ${D.phase !== 'ask' ? 'disabled' : ''}><b>${esc(o)}</b></button>`).join('')}</div>`;
 });

@@ -120,7 +120,7 @@ function openMeet(n) {
 const HELLO = {
   again: ['Pardon, kuzum! Adın ne? Bir daha söyle.', 'Sorry, dear! What’s your name? Say it once more.'],
   notr: ['Anlamadım, kuzum… Türkçe söyler misin?', 'I didn’t understand, dear… Can you say it in Turkish?'],
-  back: ['Aa, geldin mi, kuzum?', 'Oh, you’re back, dear!'],
+  back: ['Geldin mi, kuzum?', 'You’re back, dear!'],
   gender: ['Sana “kızım” mı diyeyim, “oğlum” mu?', 'Should I call you “kızım” (my girl) or “oğlum” (my boy)?'],
   implist: ['Türkçen çok iyi! Kelime listen var mı?', 'Your Turkish is great! Got a word list?'],
   level: ['Peki, Türkçen nasıl?', 'So, how’s your Turkish?'],
@@ -132,7 +132,7 @@ const HELLO_LR = {
   new: ['Hiç önemli değil! Ben yardım ederim. Yavaş yavaş öğrenirsin.', 'That doesn’t matter at all! I’ll help you. You’ll learn little by little.'],
   some: ['Aferin! Konuşa konuşa öğrenirsin.', 'Good for you! You learn by talking.'],
   lots: ['Maşallah! O zaman bol bol konuşuruz.', 'Wonderful! Then we’ll talk lots.'],
-  imp: ['Aa, kelimelerini de getirmişsin! Maşallah.', 'Oh, you brought your words with you! Wonderful.'],
+  imp: ['Kelimelerini de getirmişsin! Maşallah.', 'You brought your words with you! Wonderful.'],
   noimp: ['Olsun! Konuşa konuşa öğrenirsin.', 'No matter! You learn by talking.'],
 };
 

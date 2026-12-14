@@ -54,7 +54,7 @@
   /* =====================================================================
      1. NPCs: role (the AI prompt), sub, register and what they know
      ===================================================================== */
-  Object.assign(NPC.ayse, { sub: 'your host', role: 'Ayşe Teyze, 66, the learner’s host and Nermin’s neighbor and younger friend (Nermin taught her to read as a girl); warm, talkative, bossy about food, quick to cry and quicker to laugh; speaks sen and calls the learner "evladım" or "kuzum"; says "Aa!", "Ay, ne güzel!", "Hadi bakalım", "Ye, ye!"; talks about food, home, family and the village; she was here in the storm, kept Nermin’s pouch and the key to her house, and has a friendly börek rivalry with Mehmet Usta' });
+  Object.assign(NPC.ayse, { sub: 'your host', role: 'Ayşe Teyze, 66, the learner’s host and Nermin’s neighbor and younger friend (Nermin taught her to read as a girl); warm, talkative, bossy about food, quick to cry and quicker to laugh; speaks sen and calls the learner "evladım" or "kuzum"; says "Ay, ne güzel!", "Vay!", "Hadi bakalım", "Ye, ye!"; talks about food, home, family and the village; she was here in the storm, kept Nermin’s pouch and the key to her house, and has a friendly börek rivalry with Mehmet Usta' });
   Object.assign(NPC.muhtar, { sub: 'village head', role: 'Muhtar Rıza Bey, 61, the village head; dignified, a little vain about his stamp (mühür) and his flag, kind underneath; ALWAYS speaks siz, even to children, and calls the learner by name with Bey or Hanım; says "Buyurun", "Efendim?", "Tabii efendim", in full, slightly formal sentences; talks about the village, what it needs and official matters; knew Nermin Hanım as the respected elder and knows her brother Selim Bey in Istanbul; writes letters of introduction on muhtarlık paper with his stamp' });
   Object.assign(NPC.erol, { sub: 'dolmuş driver', role: 'Erol, 42, the cheerful dolmuş driver between Çamlıköy and Limanlı, always five minutes late and always in a hurry; speaks sen, fast but simple, and calls the learner "kardeşim"; says "Atla!", "Hadi hadi!", "Sabır, sabır…"; talks about the road, times, tickets, arabesk on the radio and the goats that block his route; old friends with Kemal; knows Nermin only as the storyteller everyone in the village loved' });
   Object.assign(NPC.mehmet, { sub: 'baker', role: 'Mehmet Usta, 52, the village baker, up at four, proud and gruff before noon and soft after; speaks siz to customers (sen once friendly); says "Buyurun", "Sıcak sıcak!", "Taze taze!", "Afiyet olsun"; talks about bread, simit, prices and the oven; secretly wants an apprentice; jokes that his börek beats Ayşe’s; knows Nermin only as "the lady with the book"' });
@@ -70,7 +70,7 @@
   Object.assign(Q('q1'), {
     goal: 'Ayşe Teyze asks your name and where you’re from. Tell her.',
     success: 'the learner said their name and where they are from (any place, or "far away")',
-    open: ['Aa, misafirim geldi! Hoş geldin, evladım. Ben Ayşe. Adın ne? Nerelisin?', 'Oh, my guest is here! Welcome, dear. I’m Ayşe. What’s your name? Where are you from?'],
+    open: ['Merhaba! Misafirim geldi! Hoş geldin, evladım. Ben Ayşe. Adın ne? Nerelisin?', 'Hello! My guest is here! Welcome, dear. I’m Ayşe. What’s your name? Where are you from?'],
     nudge: ['Ay, ne güzel! Peki, adın ne? Nerelisin?', 'Oh, how nice! But what’s your name? Where are you from?'],
   });
   /* “Hoş bulduk” is the right answer to “Hoş geldin”, so it can't be a wrong option (C12) */
@@ -92,12 +92,12 @@
   });
 
   Object.assign(Q('q2b'), {
-    open: ['Aa, ekmekler geldi! Hâlâ sıcak. Sağ ol, evladım.', 'Oh, the bread’s here! Still warm. Thank you, dear.'],
+    open: ['Ekmekler geldi! Hâlâ sıcak. Sağ ol, evladım.', 'The bread’s here! Still warm. Thank you, dear.'],
     opts: [['Rica ederim!', 'You’re welcome!', 1], ['Hoş bulduk!', 'Glad to be here!', 0], ['Geçmiş olsun.', 'Get well soon.', 0]],
     why: '“Rica ederim” is how you answer “thank you”.',
     /* stage 1: a beginner isn't picking a formula yet; Ayşe asks what you'll eat, you name a food you've caught */
     stage: 1,
-    steps: [{ ask: ['Aa, ekmekler geldi! Hâlâ sıcak. Sağ ol, evladım. Hadi, sofraya! Ne yersin? Peynir mi, yumurta mı?', 'Oh, the bread’s here! Still warm. Thank you, dear. Come on, to the table! What will you have? Cheese or eggs?'],
+    steps: [{ ask: ['Ekmekler geldi! Hâlâ sıcak. Sağ ol, evladım. Hadi, sofraya! Ne yersin? Peynir mi, yumurta mı?', 'The bread’s here! Still warm. Thank you, dear. Come on, to the table! What will you have? Cheese or eggs?'],
       ok: ['peynir', 'yumurta', 'süt', 'ekmek', 'elma', 'zeytin', 'domates', 'bal', 'börek', 'çay', 'su$', 'ikisi'],
       chips: [['peynir', 'cheese'], ['yumurta', 'egg'], ['süt', 'milk']],
       miss: ['Ne yersin, kuzum? Peynir mi, yumurta mı? Bir kelime yeter!', 'What will you have, dear? Cheese or eggs? One word is enough!'] }],
@@ -232,7 +232,7 @@
     open: ['Ah, işler bu ara biraz yavaş… Siz girişimcisiniz, değil mi? Bir fikriniz var mı? İnternet mi, reklam mı?', 'Ah, business is a bit slow these days… You’re an entrepreneur, right? Any ideas? The internet? Ads?'],
     opts: [['İşler nasıl? İnternetten de satabilirsiniz!', 'How’s business? You could sell online too!', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Geçmiş olsun.', 'Get well soon.', 0]],
     win: ['İnternetten satmak mı? Vay, iyi fikir! İnternetten de satabilirim! Bana yardım eder misiniz?', 'Sell online? Oh, good idea! I could sell online too! Will you help me?'],
-    nudge: ['Hıh… Siz ne düşünüyorsunuz?', 'Hmm… What do you think?'],
+    nudge: ['Bilmem… Siz ne düşünüyorsunuz?', 'I don’t know… What do you think?'],
     /* stage 3: one idea word, or the phrase “İnternetten satın!”; the idea word glows in the square for an entrepreneur */
     stage: 3,
     steps: [{ ok: ['internet', 'reklam', 'instagram', 'online', 'indirim', 'satın', 'sat$', 'satabilirsiniz'],
@@ -264,7 +264,7 @@
     success: 'the learner asked for his recipe: just "tarif" in answer to his question counts, "Tarifinizi öğrenebilir miyim?" is the polite way',
     open: ['Benim böreğim Ayşe’ninkinden iyi, biliyor musunuz? Ne istersiniz? Börek mi, tarif mi?', 'My börek is better than Ayşe’s, you know? What would you like? A börek, or the recipe?'],
     opts: [['Tarifinizi öğrenebilir miyim?', 'May I learn your recipe?', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Ne kadar?', 'How much?', 0]],
-    win: ['Tarif mi? Hmm… Peki, tarifimi söyleyeyim. Ama Ayşe’ye söylemeyin!', 'The recipe? Hmm… All right, I’ll tell you my recipe. But don’t tell Ayşe!'],
+    win: ['Tarif mi? Peki, tarifimi söyleyeyim. Ama Ayşe’ye söylemeyin!', 'The recipe? All right, I’ll tell you my recipe. But don’t tell Ayşe!'],
     /* stage 1 (it comes right after the bread): one word; “tarif” glows in the square for a chef */
     stage: 1,
     steps: [{ ok: ['tarif'], chips: [['tarif', 'recipe'], ['börek', 'pastry'], ['ekmek', 'bread']],
@@ -545,7 +545,7 @@
       help: ['Türkçe söyle, kuzum. Şöyle de:', 'Say it in Turkish, dear. Like this:'],
       bye: ['Güle güle, evladım! Akşam yemeğe gel!', 'Bye, dear! Come for dinner tonight!'],
       gate: ['Daha erken, kuzum. Biraz gez, sonra gel.', 'It’s still early, dear. Look around a bit, then come back.'],
-      meet: ['Aa, misafirim geldi! Gel evladım, gel.', 'Oh, my guest is here! Come in, dear, come in.'],
+      meet: ['Hoş geldin! Misafirim geldi! Gel evladım, gel.', 'Welcome! My guest is here! Come in, dear, come in.'],
       point: ['Bunu {kim} bilir, kuzum. Ona sor!', '{kim} knows that one, dear. Ask!'] },
     muhtar: { busy: ['Kusura bakmayın, şimdi işim var. Sonra konuşalım.', 'I’m sorry, I’m busy just now. Let’s talk later.'],
       help: ['Türkçe deneyelim mi? Şöyle diyebilirsiniz:', 'Shall we try it in Turkish? You can say:'],
@@ -612,7 +612,7 @@
     ayse: [
       M('You’ve just finished Ayşe Teyze’s börek. It was amazing.', 'Beğendin mi? Bir tane daha?', 'Did you like it? Another one?', ['Eline sağlık!', 'Kolay gelsin!', 'Geçmiş olsun.'], G.eline, '“Eline sağlık” thanks whoever cooked or made something.'),
       M('Ayşe Teyze is rolling out dough on the kitchen table, flour up to her elbows.', 'Of, bu börek beni yordu!', 'Phew, this börek is wearing me out!', ['Kolay gelsin!', 'Afiyet olsun!', 'Hoş bulduk!'], G.kolay, TIP.kolay),
-      M('You come home in the evening. Ayşe Teyze is at the door.', 'Aa, geldin mi? Hoş geldin!', 'Oh, you’re back? Welcome home!', ['Hoş bulduk!', 'Güle güle!', 'Afiyet olsun!'], 'Glad to be here (the answer to “Hoş geldin”)', 'Answer “Hoş geldin” with “Hoş bulduk.”'),
+      M('You come home in the evening. Ayşe Teyze is at the door.', 'Geldin mi? Hoş geldin!', 'You’re back? Welcome home!', ['Hoş bulduk!', 'Güle güle!', 'Afiyet olsun!'], 'Glad to be here (the answer to “Hoş geldin”)', 'Answer “Hoş geldin” with “Hoş bulduk.”'),
       M('Ayşe Teyze touches the hot pan by mistake.', 'Ay! Elimi yaktım!', 'Ow! I burned my hand!', ['Geçmiş olsun!', 'Eline sağlık!', 'Afiyet olsun!'], G.gecmis, TIP.gecmis, { once: 1 }),
       M('Ayşe Teyze shows you an old photo: young Nermin, laughing, holding a notebook.', 'Bak, bu Nermin. On sekiz yaşında.', 'Look, this is Nermin. Eighteen years old.', ['Ne güzel!', 'Kolay gelsin!', 'Afiyet olsun!'], 'How lovely!', '“Ne güzel!” — how lovely — works for photos, food, news, almost anything nice.', { after: 'q1' }),
       M('Ayşe Teyze and Mehmet Usta are arguing about whose börek is better. They both turn to you.', 'Söyle! Benim böreğim mi, Mehmet’inki mi?', 'Tell us! My börek or Mehmet’s?', ['İkisi de çok güzel!', 'Geçmiş olsun.', 'Hoş bulduk!'], 'They’re both lovely!', 'When two neighbors ask you to pick a side, “İkisi de” — both — keeps the peace.', { after: 'q2' }),
