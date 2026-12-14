@@ -29,8 +29,8 @@
       and Emre's TRADE (words of the day). The bible §6 row for k5 should be updated to match.
    9. "Başın sağ olsun" → "Dostlar sağ olsun" is Selim's once-only ENCPOOL moment (bible §7 allows Hasan or Selim).
       Story editor: make sure Writer 1 doesn't also give it to Hasan.
-  10. CANON ADDITION for the editor to confirm: Hatice Teyze (78) faintly remembers young Nermin buying white cheese at
-      this market and asking the name of everything (NPCX.hatice.knows, one MYCHATS topic). No quest depends on it.
+  10. CANON (confirmed in story_pages.js): Hatice Teyze (78) sold Nermin cheese for fifty years and keeps the k7 page;
+      Nur Hanım was Nermin's pupil and keeps the k5 and k8 pages; Mert keeps the k6 page (see CANON and NPCX).
   11. VOICE: Kenan shares Algieba with Kemal (game18.js NPC_VOICE). Every Chirp 3 HD male voice is already taken, so
       this needs a pitch/rate offset or a different voice family.
   12. TESTS: none assert the old Kadıköy copy (checked with run_all). Shared UI strings still say "ask around the
@@ -421,9 +421,9 @@ Object.assign(NPCX, {
   selim: { reg: 'sen', knows: 'She is his big sister (abla). She came to Kadıköy at nineteen on the Limanlı ferry, lived here, raised a son, set tables for everyone and always carried her book of words. He hasn’t seen the book in years; Necati sent word that her grandchild was coming.' },
   gul: { reg: 'sen', knows: 'Only what Selim Hoca tells her: his big sister loved this market and wrote words in a book.' },
   can: { reg: 'sen', knows: 'Nothing about Nermin. Selim Hoca is a regular who drinks Turkish coffee and recites poems.' },
-  mert: { reg: 'siz', knows: 'Nothing about Nermin. Selim Bey is a customer who always buys too much bread.' },
-  nur: { reg: 'siz', knows: 'Only through Selim Bey, a Thursday regular who talks about his sister and the tables she set.' },
-  hatice: { reg: 'sen', knows: 'Faintly, from decades ago: a young woman from the Aegean, Selim’s sister, who bought white cheese here and asked the name of everything.' },
+  mert: { reg: 'siz', knows: 'Not her name: an old lady who gave him a different answer at the till every day and once made him laugh; he found her page under his till after the storm. Selim Bey is a customer who always buys too much bread.' },
+  nur: { reg: 'siz', knows: 'Nermin Hanım was her primary-school teacher; as a girl Nur did her homework at Nermin’s table in her mother’s lokanta. She keeps two of Nermin’s pages and tells the player only at k8. Selim Bey is a Thursday regular.' },
+  hatice: { reg: 'sen', knows: 'Nermin, Selim’s sister from the Aegean, bought cheese at her stall for fifty years: always Ezine, always arguing for it, asking the name of everything. A page of hers blew onto the stall in the storm.' },
   emre: { reg: 'sen', knows: 'Nothing about Nermin. Selim Hoca always asks for extra parsley.' },
   kenan: { reg: 'siz→sen', knows: 'Only that Selim Hoca’s sister came to Istanbul long ago on the Limanlı ferry.' },
 });
@@ -431,6 +431,7 @@ Object.assign(NPCX, {
 /* ---------- story: arrival, Level II, and the end of the current content ---------- */
 Object.assign(STORY.find(s => s.id === 'selim1'), { pages: [
   ['n', 'Sen Nermin’in torunusun! Necati haber verdi. Gel buraya, sarılayım!', 'You’re Nermin’s grandchild! Necati sent word. Come here, let me hug you!'],
+  ['n', 'Muhtarın mektubu mu? “Nermin Hanım’ın torunu, iyi bir insan.” Biliyorum, biliyorum!', 'The muhtar’s letter? “Nermin Hanım’s grandchild, a good person.” I know, I know!'],
   ['n', 'Ben Selim, Nermin’in küçük kardeşi. Bu günü yıllardır bekliyordum.', 'I’m Selim, Nermin’s little brother. I’ve waited years for this day.'],
   ['n', 'Ablam gençken burada, Kadıköy’de yaşadı. Kitabın son sayfaları İstanbul’a uçtu.', 'My sister lived here in Kadıköy when she was young. The book’s last pages flew to Istanbul.'],
   ['n', 'Önce Kadıköy. Burada herkes yemekten konuşur, hem de hızlı! Sen de konuşacaksın.', 'Kadıköy first. Everyone here talks about food, and fast! And so will you.'],
@@ -439,15 +440,13 @@ Object.assign(STORY.find(s => s.id === 'kadikoy2'), { pages: [
   ['n', 'Kadıköy seni sevdi! Esnaf artık seninle gerçekten konuşacak, yavaşlamadan.', 'Kadıköy has taken to you! The shopkeepers will talk to you for real now, no slowing down.'],
   ['n', 'Hatice Teyze bile “Bu çocuk Türkçeyi kaptı” diyor. Ondan iltifat zor çıkar!', 'Even Hatice Teyze says “That one’s got the hang of Turkish.” She doesn’t give compliments easily!'],
   ['nar', '<b>Kadıköy is now Level II.</b> New quests: tasting, complaining politely, planning a dinner. People use idioms now and expect longer answers.'] ] });
+/* the sofra: this cut sets the table and ends with Selim handing you the Sofra page. Then MOMENTS.kadikoy (you read
+   its first line aloud), the page itself (PAGES.k9), LETTER2 and the EPILOGUE, all in story_pages.js. */
 STORY.push({ id: 'k_sofra', n: 'selim', when: () => qDone('k9') && CURMAP === 'kadikoy', pages: [
-  ['nar', 'Saturday night. Selim’s table is full: Gül brought tomatoes, Hatice Teyze cheese, Nur Hanım bread. Emre came late, with döner for everyone.'],
-  ['n', 'Bir dakika, herkes sussun. Nermin’in bir sayfasını okuyacağım.', 'One moment, quiet, everyone. I’m going to read one of Nermin’s pages.'],
-  ['n', '“Sofra” diye yazmış: “Bir sofra kur, kapını aç. Kelimeler kendiliğinden gelir.”', '“Sofra,” she wrote: “Set a table, open your door. The words will come on their own.”'],
-  ['n', 'Ablam bu masada otururdu. Şimdi sen oturuyorsun… Of, yine ağladım. Afiyet olsun!', 'My sister used to sit at this table. Now you’re sitting here… Oh, I’m crying again. Enjoy your meal!'],
-  ['n', 'Nermin hep “Kelimeler insanı insana bağlar” derdi. Bak, işte bu sofra.', 'Nermin always said “Words connect people to people.” Look: this table is exactly that.'],
-  ['n', 'Ama kitap daha bitmedi. Son sayfalar İstanbul’un başka semtlerinde.', 'But the book isn’t finished. The last pages are in other parts of Istanbul.'],
-  ['n', 'Kenan vapurları bilir. Yakında Beyoğlu, Moda… Hepsini birlikte gezeceğiz.', 'Kenan knows the ferries. Soon, Beyoğlu, Moda… We’ll explore them all together.'],
-  ['nar', '<b>The Sofra chapter of Nermin’s book is restored.</b> That’s the story so far. More districts of Istanbul are coming soon. Until then, Kadıköy is yours: its people, its words and Selim’s bench.'] ] });
+  ['nar', 'Saturday night. Selim’s table is full: Gül brought tomatoes, Hatice Teyze cheese, Nur Hanım bread.'],
+  ['nar', 'Can brought coffee, Mert a spare bag, Kenan came from the pier. Emre came late, with döner for all.'],
+  ['n', 'Bir dakika, herkes sussun. Bende Nermin’in bir sayfası var: “Sofra.”', 'One moment, quiet, everyone. I have one of Nermin’s pages: “Sofra.”'],
+  ['n', 'Bu sayfayı ben okumayacağım. Al, yeğenim. Sen oku, yüksek sesle.', 'I won’t be the one to read it. Here, dear. You read it, out loud.'] ] });
 
 /* ---------- the chapter-2 → 3 hand-off card and the end card (ENGINE REQUESTS 2, 3) ---------- */
 const K3CARD = {
@@ -455,8 +454,8 @@ const K3CARD = {
   p: 'You talked your way onto Kaptan Necati’s ferry. Tomorrow at seven: the Bosphorus, and Turkish at full speed.',
   note: 'Selim Bey, Nermin’s little brother, is waiting in Kadıköy. He has never met you.',
   btn: 'Vapura bin ▶', btnEn: 'Board the ferry',
-  endObj: 'Kadıköy is yours. More districts of Istanbul are coming soon.',
-  end: { lead: 'The story so far', h2: 'Sofra', p: 'You crossed the sea with your grandmother’s words and sat at her table in Kadıköy.', note: 'Beyoğlu, Moda and the other districts are coming soon.' },
+  endObj: 'Kadıköy is yours. The blank pages of Nermin’s book are yours to fill.',
+  end: { lead: 'The story so far', h2: 'Sofra', p: 'You crossed the sea with your grandmother’s words and sat at her table in Kadıköy.', note: 'The book’s last pages are blank. They’re yours.' },
 };
 
 /* ---------- districts, ferries, travel hints ---------- */

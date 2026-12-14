@@ -438,3 +438,42 @@ If the gender is unknown, `{abi}` becomes `canım`, and `{oğlum}` becomes `evla
 Every writer also rewrites the `role` string of their NPCs (it's the AI prompt). Make it one sentence that includes register, catchphrases, what they know about Nermin, and topics, taken from §5. Example:
 
 > `'the village baker, 52, proud and gruff before noon; speaks siz to customers (sen once friendly); says "Buyurun", "Sıcak sıcak!"; talks about bread, prices and the oven; knows Nermin only as "the lady with the book"'`
+
+---
+
+## 11. Promises ledger
+
+Every setup in the game, where it pays off, and its status. Add a row whenever you plant something; a promise with no payoff gets cut. Nermin's pages, the three spoken moments, quest reasons, gate vouches, the second letter, the epilogue and the shared canon live in `story_pages.js`.
+
+**New canon from `story_pages.js`** (already in `CANON`): Nermin taught primary school in Kadıköy; the player met her but they never shared enough language to really talk; she named Tarçın; Hatice sold her cheese for fifty years; Nur was her pupil; Selim hates onions (she hid them small); the village saying "the wind took them where they were needed" is her own line, in the second letter.
+
+| Setup | Where it's planted | Payoff | Status |
+|---|---|---|---|
+| Nermin's letter: "find my words" | Intro (`game6.js` `LETTER`) | One readable page per main quest (`PAGES`), handed over by the person who kept it since the storm; the second letter (`LETTER2`) | **Paid** |
+| The scattered book | Letter, pouch cut, Hasan | Village pages tell her childhood and her departure at 19; Limanlı pages her night and ferry; Kadıköy pages her life there; `k9` is the Sofra page | **Paid** |
+| "The wind took them where they were needed" | Village saying (bible §1) | `LETTER2` page 2: it was Nermin's own line. Each page's `found` line says why that person had it | **Paid** |
+| The muhtar's letter | `selim` cut (q7): an introduction, nothing else | Necati reads it (`necati` cut, l6); Selim quotes it (`selim1` cut, k1). Kemal and Erol no longer treat it as a ticket requirement | **Paid** (introduction only) |
+| The archive in Istanbul | Old q3 win (`game.js:64`) | None | **Cut** (q3 win rewritten in `story_village.js`) |
+| Tarçın's "secret" | Old `CAT_LINES` "Bir taş daha bulursan…" | New cat line: "I slept on a page in Kemal's boat." Kemal hands over the q6 page, where Nermin names Tarçın | **Paid** |
+| Hasan as trainer | Old tame cut, q7 gate, `STONEGATE` | Training is at Nermin's desk / Nuri / Selim. Hasan's job is to vouch for you to the muhtar (`GATE_VOUCH.q7`) | **Cut** in story data. Still in engine text: `game2.js:251` (Ek stones sheet says "Hasan Amca in Çamlıköy") and the dead `|| 'Hasan Amca’s tea garden'` in `game3.js:46`: engineering to remove |
+| Career "endings" | Old career pick ("how your journey ends in Istanbul") | Careers are dreams people ask about (`CAREERS.*.goal`). Payoffs that exist: Cem's offer (l5), your promise to Necati (l6), the shared "Hayaller" page (qc_*), Ali and Cem in the epilogue | **Cut as endings**, kept as dreams |
+| "Hoş geldin" → "Hoş bulduk" | q1, Nermin's first page | Kadıköy pier page (k1): she says it herself on arrival; `LETTER2` page 4 | **Paid** |
+| Bread for Ayşe | q2 | Reframed: it's for your welcome dinner (q2 `give`, `QUEST_WHY.q2`); q2b is the thanks | **Paid** |
+| The charger | q5 | Reframed: a photo of Nermin's house for your father, her son; the q5 page is her son's Sunday calls | **Paid** |
+| The bus | q6 | Kemal rides it on Tuesdays (q6 `open`), Erol sells the ticket (q8) | **Paid** |
+| "Başın sağ olsun" (once, about Nermin) | Bible §7 | `MOMENTS.village`: Hasan, after q3; the player says "Dostlar sağ olsun. O benim babaannem." | **Paid** |
+| Necati saw young Nermin | Necati's role | `MOMENTS.limanli` (the player's own reason), then the l6 page: the boy on the page is Necati | **Paid** |
+| Necati sends word to Selim | `necati` cut | `selim1` cut "Necati haber verdi" | **Paid** |
+| Selim "waiting years for the book" | `selim` cut | The k9 page fell on his balcony after the storm; that's how he knew the book was scattered | **Paid** |
+| Kadıköy k2–k8 as errands | Old quests | One arc: Selim shows you her market; everyone you buy from comes to Saturday's sofra (`QUEST_WHY.k2`–`k9`, the `k_sofra` cut) | **Paid** |
+| Hatice "faintly remembers" | `NPCX.hatice` | k7 page and `found`: fifty years of cheese and arguments | **Paid** |
+| Nur and Nermin | — | k5 page plants "the owner's little girl"; k8 `found` reveals Nur was her pupil | **Paid** |
+| Mert, the bored cashier | Mert's script | k6 page: Nermin made "the young cashier" laugh; he finds it was him | **Paid** |
+| Selim's onions | k4 page | Emre's epilogue line ("Selim Hoca’s has onions; don’t tell him!") | **Paid** |
+| Selim reads the Sofra page | Old `k_sofra` cut | Now the player reads it (`MOMENTS.kadikoy`); Selim gives the page, then `LETTER2` | **Paid** |
+| "More districts coming soon" | `k_sofra`, `K3CARD.end` | Reframed: "the blank pages are yours" (`EPILOGUE.close`, `LETTER2` last page, `K3CARD`). `DISTRICTS` still lists the others as `soon` | **Paid** (season-two hook) |
+| Fatma's son moving to Istanbul | Limanlı daily | None yet | **Open**: ok as texture; don't promise a meeting |
+| Selin's shy niece | Limanlı daily | Selin's epilogue line | **Paid** (lightly) |
+| Kemal in Limanlı on Tuesdays | q6 | Not in the Limanlı map | **Open**: never say "see you in Limanlı" until he's there |
+
+**Engine notes for `book.js`** (data is ready): hand each page at its quest's win with the keeper's `found` line; for the three `MOMENTS` gifts (q3, l6, k9) hand the page after the moment instead. Sequence at the end: k9 win → `k_sofra` cut → `MOMENTS.kadikoy` → page k9 → `LETTER2` → `EPILOGUE`. Fill tokens with `storyTok` on every pair (pages, `found`, epilogue, vouches). `MOMENTS.*.accept` entries are lowercase with no punctuation; normalize the player's text the same way.
