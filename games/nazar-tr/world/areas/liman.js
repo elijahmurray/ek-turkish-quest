@@ -26,7 +26,9 @@ defineArea({
       { w: 'imbat', x: 20, y: 9, when: () => qDone('l3'), hint: 'in Limanlı, once you’ve told Burak about your day' },
       { w: 'gurbet', x: 1, y: 17, when: () => Object.keys(game().words || {}).length >= 30, hint: 'in Limanlı, when you’ve caught 30 words' }],
     grass: { rects: [[3, 1, 4, 2], [1, 2, 2, 1], [9, 1, 4, 1], [1, 8, 6, 1], [11, 8, 2, 1], [19, 7, 2, 2]], table: 'grass' },
-    tables: { grass: { respawn: 'step', entries: [{ w: 'martı' }, { w: 'dalga' }, { w: 'liman' }] }, spots: { respawn: 'daily' } },
+    tables: { grass: { respawn: 'step', entries: [{ w: 'martı' }, { w: 'dalga' }, { w: 'liman' },
+      /* culture words (words/culture.js): the harbour's fish, boats and tables */
+      ...['hamsi', 'lüfer', 'meze', 'meyhane', 'kayık', 'kahvehane'].map(w => ({ w }))] }, spots: { respawn: 'daily' } },
     /* daily: { pool: DAILY, … } is set by chapters/liman/quests.js, where DAILY is written */
   },
   npcs: LNPCS, seen: g => !!(chArrived('liman', g) || g.walked || qDone('l1')),

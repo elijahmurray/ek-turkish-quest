@@ -18,6 +18,10 @@
       [
         "Kelime sıklığı: Hermit Dave, FrequencyWords (OpenSubtitles 2018), CC-BY-SA 4.0",
         "Word frequencies: Hermit Dave's FrequencyWords, the Turkish OpenSubtitles 2018 list (opensubtitles.org via opus.nlpl.eu), CC-BY-SA 4.0 · github.com/hermitdave/FrequencyWords"
+      ],
+      [
+        "Kültür kelimeleri: Nazar için elle seçildi ve açıklandı",
+        "Culture words (simit, ayran, vapur, baklava, imece…): chosen and glossed by hand for Nazar"
       ]
     ]
   },
@@ -79,6 +83,7 @@
       "words/freq.js"
     ],
     "pack.words": [
+      "words/culture.js",
       "activities/cat.js",
       "chapters/liman/quests.js"
     ],

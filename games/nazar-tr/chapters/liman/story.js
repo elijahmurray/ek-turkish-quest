@@ -33,30 +33,30 @@ Object.assign(NPC.erol2, {
   role: 'the cheerful dolmuş driver from Çamlıköy, 42, always five minutes late and always in a hurry, now waiting at the Limanlı stop to drive people back to the village; speaks fast, simple sen, says "kardeşim", "Atla!", "Hadi hadi!", "Sabır, sabır…"; talks about the road, the goats that block it, arabesk on the radio and news from the village; knows you are Nermin’s grandchild because the whole village says so, and drove you here himself',
 });
 Object.assign(NPC.zeynep, {
-  role: 'the owner of a small seaside pansiyon, 34, quick, organized, funny and always on the phone; speaks siz to guests and switches to sen once you are friends; says "Rahatınıza bakın", "Hemen hallederim", "Ay, inanmıyorum!"; talks about rooms, breakfast, plans for tomorrow and what you did yesterday, and likes to ask your opinion; about Nermin she knows only what Erol told her: you are her grandchild from Çamlıköy, looking for the pages of her book',
+  role: 'the owner of a small seaside pansiyon, 34, quick, organized, funny and always on the phone; speaks siz to guests and switches to sen once you are friends; says "Rahatınıza bakın", "Hemen hallederim", "Ay, inanmıyorum!"; talks about rooms, breakfast (kahvaltı on the terrace: menemen, pekmez, olives), plans for tomorrow and what you did yesterday, and likes to ask your opinion; about Nermin she knows only what Erol told her: you are her grandchild from Çamlıköy, looking for the pages of her book',
 });
 Object.assign(NPC.selin, {
   role: 'the town pharmacist (eczacı), 37, calm and precise, who explains things clearly and simply; always speaks siz and never switches; says "Geçmiş olsun", "Nasıl yardımcı olabilirim?", "Günde iki kere"; talks about health, sleep, the sun, medicine and her shy niece who wants to practise English; knows nothing about Nermin',
 });
 Object.assign(NPC.nuri, {
-  role: 'a retired Turkish teacher (Nuri Hoca), 72, who plays tavla at the kıraathane all day and corrects grammar with a twinkle; speaks sen, says "evlat", "Aferin!", "Bir el daha?" and always has a question of the day; the only person in Limanlı who names grammar, in plain words ("past tense", "if…"), never jargon; talks about words, tavla and the old days; about Nermin he knows only town gossip: you are the grandchild of the storyteller from Çamlıköy, gathering her book’s pages',
+  role: 'a retired Turkish teacher (Nuri Hoca), 72, who plays tavla at the kıraathane all day and corrects grammar with a twinkle; speaks sen, says "evlat", "Aferin!", "Bir el daha?" and always has a question of the day; the only person in Limanlı who names grammar, in plain words ("past tense", "if…"), never jargon; talks about words, tavla, the kahvehane and the old days; about Nermin he knows only town gossip: you are the grandchild of the storyteller from Çamlıköy, gathering her book’s pages',
 });
 Object.defineProperty(NPC.cem, 'role', { configurable: true, enumerable: true, get() {
   const base = 'speaks sen, short and direct, says "Anlat bakalım" and "Ne fark yaratıyor?"; asks pointed questions and respects a clear answer; knows nothing about Nermin and judges you only by your work';
   return ({
     ent: `a former founder, 44, who now runs a coworking café on the harbor and makes angel investments; ${base}; uses a few business words (yatırım, sunum) and talks about startups, ideas and Istanbul’s investors`,
     mus: `the owner of the live-music bar on the harbor, 44, picky about who gets his stage; ${base}; uses a few stage words (sahne, set, ses kontrolü) and talks about music, Friday nights and Istanbul’s stages`,
-    chef: `the owner of a busy harbor meyhane, 44, demanding but fair; ${base}; uses a few kitchen words (mutfak, meze, deneme) and talks about food, the kitchen rush and Istanbul’s meyhanes`,
+    chef: `the owner of a busy harbor meyhane, 44, demanding but fair; ${base}; uses a few kitchen words (mutfak, meze, deneme) and talks about food, meze, the kitchen rush and Istanbul’s meyhanes`,
   })[game().career || 'ent'];
 } });
 Object.assign(NPC.fatma, {
-  role: 'Fatma Hanım, 56, the loud, funny fishmonger at the harbor market who loves a good haggle; speaks sen and calls everyone "canım"; says "Gel gel gel!", "Taze taze!", "Senin hatırın için…", "Al, bu da benden!"; talks about fish, prices, cooking and her son who is moving to Istanbul, and worries about him out loud; knows nothing about Nermin, only that you are Zeynep’s guest',
+  role: 'Fatma Hanım, 56, the loud, funny fishmonger at the harbor market who loves a good haggle; speaks sen and calls everyone "canım"; says "Gel gel gel!", "Taze taze!", "Senin hatırın için…", "Al, bu da benden!"; talks about fish (hamsi, çipura, lüfer, midye), prices, cooking and her son who is moving to Istanbul, and worries about him out loud; knows nothing about Nermin, only that you are Zeynep’s guest',
 });
 Object.assign(NPC.burak, {
-  role: 'a chatty ferry deckhand, 22, who just got a full-time job and knows everyone on the harbor; speaks fast, friendly sen full of slang ("kanka", "valla", "aynen", "bak şimdi", "Benden!", "Naber?"); talks about the ferries, last night, plans for tonight and how scary Kaptan Necati is; knows nothing about Nermin',
+  role: 'a chatty ferry deckhand, 22, who just got a full-time job and knows everyone on the harbor; speaks fast, friendly sen full of slang ("kanka", "valla", "aynen", "bak şimdi", "Benden!", "Naber?"); talks about the ferries, last night, plans for tonight (midye at the pier, a meyhane) and how scary Kaptan Necati is; knows nothing about Nermin',
 });
 Object.assign(NPC.necati, {
-  role: 'the gruff but kind captain (kaptan) of the Istanbul ferry, 68, forty years at sea; speaks sen, few words, says "evlat", "Vapurumda torpil yok", "Hepsi bu mu?", "Hadi bakalım"; respects courage and a good story, talks about the sea, storms and old Istanbul, and quotes proverbs; as a small boy on his father’s ferry he saw young Nermin cross to Istanbul, always writing in her book, and he knows her brother Selim Bey',
+  role: 'the gruff but kind captain (kaptan) of the Istanbul ferry, 68, forty years at sea; speaks sen, few words, says "evlat", "Vapurumda torpil yok", "Hepsi bu mu?", "Hadi bakalım"; respects courage and a good story, talks about the sea, storms, the lodos and poyraz winds and old Istanbul, and quotes proverbs; as a small boy on his father’s ferry he saw young Nermin cross to Istanbul, always writing in her book, and he knows her brother Selim Bey',
 });
 
 Object.assign(NPCX, {
@@ -87,7 +87,7 @@ Object.assign(QMAP.l2, {
   success: 'the learner asked for two sea bass (levrek) and bargained: said it was expensive, asked for a discount or offered a lower price',
   open: ['Gel gel gel! Balıklar sabah tutuldu. Levreğin kilosu dört yüz lira, canım.', 'Come, come, come! The fish were caught this morning. Sea bass is four hundred lira a kilo, dear.'],
   opts: [['İki tane alacağım ama biraz pahalı. Üç yüz elliye olur mu?', 'I’ll take two, but it’s a bit expensive. Would three-fifty work?', 1], ['Balık çok güzel kokuyor.', 'The fish smells really nice.', 0], ['Kilosu kaç lira?', 'How much is it a kilo?', 0]],
-  win: ['Vay, pazarlıkçı çıktın! Peki, senin hatırın için üç yüz elli. Zeynep’e selam söyle!', 'Well, you turned out to be a haggler! Fine, three-fifty, just for you. Say hi to Zeynep!'],
+  win: ['Vay, pazarlıkçı çıktın! Peki, senin hatırın için üç yüz elli. Yarın çipura da gelir. Zeynep’e selam söyle!', 'Well, you turned out to be a haggler! Fine, three-fifty, just for you. Sea bream comes in tomorrow too. Say hi to Zeynep!'],
   nudge: ['Kaç tane istiyorsun canım? Fiyatı da konuşalım mı?', 'How many do you want, dear? Shall we talk price too?'],
   learn: [['Biraz pahalı.', 'It’s a bit expensive.'], ['Üç yüz elliye olur mu?', 'Would three hundred and fifty work?'], ['İki tane alacağım.', 'I’ll take two.']],
 });
@@ -96,7 +96,7 @@ Object.assign(QMAP.l3, {
   success: 'the learner described at least two things they did yesterday, in the past tense (-DI), ideally linked with sonra',
   open: ['Selam kanka! Dün seni iskelede gördüm valla. Dün ne yaptın?', 'Hey, mate! I saw you at the pier yesterday, I swear. What did you do yesterday?'],
   opts: [['Dün dolmuşla geldim. Sonra pansiyona yerleştim, akşam denize girdim.', 'I came by dolmuş yesterday. Then I checked into the pansiyon, and swam in the evening.', 1], ['Bugün denize gireceğim.', 'I’ll go for a swim today.', 0], ['Her gün yüzerim.', 'I swim every day.', 0]],
-  win: ['Vay, dolu dolu bir gün! Akşam iskelede balık ekmek yiyelim mi? Benden!', 'Wow, a packed day! Fish sandwiches at the pier tonight? My treat!'],
+  win: ['Vay, dolu dolu bir gün! Akşam iskelede balık ekmek ya da midye yiyelim mi? Benden!', 'Wow, a packed day! Fish sandwiches or mussels at the pier tonight? My treat!'],
   nudge: ['Hadi anlat kanka! Önce ne yaptın, sonra?', 'Come on, tell me, mate! What did you do first, and then?'],
   learn: [['Dün dolmuşla geldim.', 'I came by dolmuş yesterday.'], ['Sonra pansiyona yerleştim.', 'Then I checked into the pansiyon.'], ['Akşam denize girdim.', 'In the evening I went for a swim.']],
 });
@@ -146,7 +146,7 @@ Object.assign(QMAP.l6, {
     mus: ['Beni alırsanız Kadıköy’de konser vereceğim. Söz veriyorum!', 'If you take me, I’ll play a concert in Kadıköy. I promise!'],
     chef: ['Beni alırsanız İstanbul’da kendi meyhanemi açacağım. Söz veriyorum!', 'If you take me, I’ll open my own meyhane in Istanbul. I promise!'],
   },
-  win: ['Ha! Peki, ikna oldum. Kaptan köşkünde sana yer var. Yarın sabah yedide burada ol!', 'Ha! Fine, I’m convinced. There’s a spot for you in the wheelhouse. Be here at seven tomorrow!'],
+  win: ['Ha! Peki, ikna oldum. Kaptan köşkünde sana yer var. Yarın sabah yedide burada ol! Lodos çıkmazsa tabii.', 'Ha! Fine, I’m convinced. There’s a spot for you in the wheelhouse. Be here at seven tomorrow! If the lodos doesn’t blow, that is.'],
   nudge: ['Hepsi bu mu? Seni alırsam ne olacak, onu söyle.', 'Is that all? Tell me what happens if I take you.'],
   sgate: ['Vapurumda torpil yok evlat. Önce Nuri Hoca’dan Ek taşlarını topla, sonra konuşuruz.', 'No favours on my ferry, kid. First collect Ek stones from Nuri Hoca, then we’ll talk.'],
   learn: [['Beni alırsanız…', 'If you take me…'], ['Söz veriyorum!', 'I promise!'], ['Size bir çay borcum olur.', 'I’ll owe you a tea.']],

@@ -19,7 +19,9 @@ defineArea({
       { w: 'keyif', x: 10, y: 12, when: () => qDone('q3'), hint: 'after you’ve shared a tea' }, { w: 'yakamoz', x: 15, y: 26, when: () => level() >= 3, hint: 'when your nazar is stronger (Lv 3)' },
       { w: 'hüzün', x: 1, y: 23, when: () => qDone('q6'), hint: 'once you know the bus is leaving' }, { w: 'gönül', x: 13, y: 2, when: () => Object.keys(game().words || {}).length >= 20, hint: 'when you’ve caught 20 words' }],
     grass: { rects: [[6, 9, 2, 3], [7, 12, 1, 1], [13, 9, 2, 3], [15, 9, 1, 1], [11, 19, 3, 1], [11, 20, 2, 1], [2, 2, 4, 1], [4, 1, 2, 1], [19, 8, 2, 1]], table: 'grass' },
-    tables: { grass: { respawn: 'step', entries: [{ w: 'deniz' }, { w: 'bayrak' }, { w: 'ışık' }] }, spots: { respawn: 'daily' } },
+    tables: { grass: { respawn: 'step', entries: [{ w: 'deniz' }, { w: 'bayrak' }, { w: 'ışık' },
+      /* culture words (words/culture.js): Çamlıköy's kitchens, homes and gardens */
+      ...['gözleme', 'tarhana', 'bulgur', 'sarma', 'mantı', 'helva', 'aşure', 'kına', 'kilim', 'yorgan', 'minder', 'tandır', 'bostan'].map(w => ({ w }))] }, spots: { respawn: 'daily' } },
   },
   npcs: NPCS,
   grid: [

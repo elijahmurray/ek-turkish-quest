@@ -18,7 +18,7 @@ QUESTS.push(
     opts: [['Evet! Nermin çocukken nasıl biriydi?', 'Yes! What was Nermin like as a child?', 1], ['Gözlerim kahverengi.', 'My eyes are brown.', 0], ['Çiftlik güzel.', 'The farm is nice.', 0]],
     win: ['Çok meraklıydı! Her duyduğu kelimeyi bir deftere yazardı. Sen de ona benziyorsun.', 'She was so curious! She wrote every word she heard in a notebook. You take after her.'],
     nudge: ['Ne öğrenmek istersin, evladım?', 'What would you like to know, child?'],
-    learn: [['Nasıl biriydi?', 'What was she like?'], ['Çocukken', 'As a child'], ['Ona benziyorsun.', 'You take after her.']], words: ['yumurta'] },
+    learn: [['Nasıl biriydi?', 'What was she like?'], ['Çocukken', 'As a child'], ['Ona benziyorsun.', 'You take after her.']], words: ['yumurta', 'imece'] },
   { id: 'qf2', side: 1, npc: 'yusuf', after: ['q3'], lv: 2, xp: 100, title: 'Bal', goal: 'Buy a jar of honey from Yusuf: ask which honey is best and how much a jar costs.', success: 'the learner asked which honey is best (or what kinds there are) and the price of a jar (kavanoz)',
     open: ['Merhaba… Bal ister misiniz?', 'Hi… Would you like some honey?'],
     opts: [['Evet, hangi bal en iyisi? Bir kavanoz kaç lira?', 'Yes, which honey is best? How much is a jar?', 1], ['Arılardan korkuyorum.', 'I’m afraid of bees.', 0], ['Bal tatlı.', 'Honey is sweet.', 0]],

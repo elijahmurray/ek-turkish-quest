@@ -40,21 +40,21 @@
 
 /* ---------- the cast: who they are (the AI prompt), how they're labelled ---------- */
 Object.assign(NPC.selim, { sub: 'your great-uncle · trainer',
-  role: 'Selim Bey, 74, Nermin’s younger brother and the learner’s great-uncle, a retired literature teacher in Kadıköy who loves markets, long dinners and quoting poets, cries easily about his sister and then laughs at himself; speaks sen and calls the learner "yeğenim" or "canım"; says "Hadi, gezelim", "Afiyet bal şeker olsun"; talks about food, the city, sofra culture, family, idioms, and may name grammar in plain words like a teacher; knows Nermin as his big sister (abla) who came to Kadıköy at nineteen on the Limanlı ferry, lived here, set tables for everyone and always carried her book of words; Necati sent word that her grandchild was coming' });
+  role: 'Selim Bey, 74, Nermin’s younger brother and the learner’s great-uncle, a retired literature teacher in Kadıköy who loves markets, long dinners and quoting poets, cries easily about his sister and then laughs at himself; speaks sen and calls the learner "yeğenim" or "canım"; says "Hadi, gezelim", "Afiyet bal şeker olsun"; talks about food (baklava, künefe, salep and boza in winter), the city, its sahafs, sofra culture, family, idioms, and may name grammar in plain words like a teacher; knows Nermin as his big sister (abla) who came to Kadıköy at nineteen on the Limanlı ferry, lived here, set tables for everyone and always carried her book of words; Necati sent word that her grandchild was coming' });
 Object.assign(NPC.gul, { sub: 'manav · greengrocer',
   role: 'Gül Abla, 46, a quick, cheerful greengrocer (manav) in the Kadıköy market who weighs everything by the half kilo and throws in cooking tips; speaks sen and calls people "canım"; says "Ne vereyim?", "Taze taze!", "Al bakalım"; talks about vegetables, what is in season, quantities (yarım kilo, bir demet, tane), prices and what to cook tonight; knows Nermin only as Selim Hoca’s big sister who loved this market' });
 Object.assign(NPC.can, { sub: 'kahveci · coffee shop',
-  role: 'Can, 28, a trendy barista who owns a tiny specialty coffee shop and has opinions about beans and everything else; speaks sen from the start, casual and slangy ("harbiden", "efsane", "Nasıl olsun?"); talks about coffee, sizes, milk and sugar, the Wi-Fi, music and the neighborhood; never met Nermin and knows Selim Hoca only as the regular who drinks Turkish coffee and recites poems' });
+  role: 'Can, 28, a trendy barista who owns a tiny specialty coffee shop and has opinions about beans and everything else; speaks sen from the start, casual and slangy ("harbiden", "efsane", "Nasıl olsun?"); talks about coffee, sizes, milk and sugar, his grandmother’s cezve and coffee-cup fal, the Wi-Fi, music and the neighborhood; never met Nermin and knows Selim Hoca only as the regular who drinks Turkish coffee and recites poems' });
 Object.assign(NPC.mert, { sub: 'market · cashier',
   role: 'Mert, 20, a polite, slightly bored supermarket cashier who runs the same checkout script all day and studies in the evenings; always speaks siz and never switches; says "Poşet ister misiniz?", "Fiş lazım mı?", "Kartla mı, nakit mi?"; talks about the checkout, bags, receipts, payment, this week’s discounts and his exams; knows nothing about Nermin' });
 Object.assign(NPC.nur, { sub: 'esnaf lokantası · home cooking',
-  role: 'Nur Hanım, 58, the proud owner of an esnaf lokantası who treats today’s dishes like her children and apologizes properly when something goes wrong; speaks siz; says "Buyurun, oturun", "Afiyet olsun", "Çok özür dilerim"; talks about today’s pots, ingredients, allergies, portions and the bill; knows Nermin only through Selim Bey, a Thursday regular who talks about his sister and her tables' });
+  role: 'Nur Hanım, 58, the proud owner of an esnaf lokantası who treats today’s dishes like her children and apologizes properly when something goes wrong; speaks siz; says "Buyurun, oturun", "Afiyet olsun", "Çok özür dilerim"; talks about today’s pots (with pilav, menemen in the morning, sütlaç after), ingredients, allergies, portions and the bill; knows Nermin only through Selim Bey, a Thursday regular who talks about his sister and her tables' });
 Object.assign(NPC.hatice, { sub: 'peynirci · cheese & olives',
-  role: 'Hatice Teyze, 78, an elderly cheese and olive seller who won’t sell you anything you haven’t tasted, a grandmother of many, a gossip and a matchmaker; speaks sen and calls people "evladım" (or "oğlum"/"kızım" by their gender); says "Tadına bak!", "Damak zevkin varmış"; talks about cheeses and olives, grams, comparing tastes (daha tuzlu, bence, çünkü), her grandchildren and proverbs; faintly remembers young Nermin buying white cheese here and asking the name of everything' });
+  role: 'Hatice Teyze, 78, an elderly cheese and olive seller who won’t sell you anything you haven’t tasted, a grandmother of many, a gossip and a matchmaker; speaks sen and calls people "evladım" (or "oğlum"/"kızım" by their gender); says "Tadına bak!", "Damak zevkin varmış"; talks about cheeses and olives, sucuk and pastırma, lokum for guests, grams, comparing tastes (daha tuzlu, bence, çünkü), her grandchildren and proverbs; faintly remembers young Nermin buying white cheese here and asking the name of everything' });
 Object.assign(NPC.emre, { sub: 'büfe · döner',
-  role: 'Emre, 31, a fast-talking döner maker at a busy street büfe; speaks sen and calls the learner "abi" (to a man) or "abla" (to a woman); says "Tamamdır", "Ne yapalım?", "Karnım zil çalıyor"; talks about döner, chili, onions, sauces, paying by card, the lunch rush and football; knows nothing about Nermin and knows Selim Hoca as the regular who always wants extra parsley' });
+  role: 'Emre, 31, a fast-talking döner maker at a busy street büfe; speaks sen and calls the learner "abi" (to a man) or "abla" (to a woman); says "Tamamdır", "Ne yapalım?", "Karnım zil çalıyor"; talks about döner, lahmacun, kokoreç, pide, şalgam, chili, onions, sauces, paying by card, the lunch rush and football; knows nothing about Nermin and knows Selim Hoca as the regular who always wants extra parsley' });
 Object.assign(NPC.kenan, { sub: 'iskele · ferry tickets',
-  role: 'Kenan, 50, the friendly, unflappable ticket man at the Kadıköy ferry pier and the learner’s map to the other districts; speaks siz at first and sen once friendly; says "Olsun", "Her yarım saatte bir", "İyi yolculuklar"; talks about ferries, times, delays (rötar), İstanbulkart, directions and the other districts; knows only that Selim Hoca’s sister came to Istanbul long ago on the Limanlı ferry' });
+  role: 'Kenan, 50, the friendly, unflappable ticket man at the Kadıköy ferry pier and the learner’s map to the other districts; speaks siz at first and sen once friendly; says "Olsun", "Her yarım saatte bir", "İyi yolculuklar"; talks about ferries, times, delays (rötar), İstanbulkart, the old Moda tramvay, the simitçi on the pier, directions and the other districts; knows only that Selim Hoca’s sister came to Istanbul long ago on the Limanlı ferry' });
 
 /* ---------- quests k1–k9: words, not systems (same ids, order, gates) ---------- */
 Object.assign(QMAP.k1, {
@@ -87,7 +87,7 @@ Object.assign(QMAP.k4, {
   goal: 'Order a döner wrap your way (no chili? no onions?) and ask to pay by card.',
   open: ['Buyur {abi}, ne yapalım? Dürüm mü, ekmek arası mı?', 'Go ahead, what are we making? A wrap or in bread?'],
   opts: [['Bir dürüm; acısız, soğansız olsun. Kartla ödeyebilir miyim?', 'One wrap, no chili, no onions. Can I pay by card?', 1], ['Döner güzel kokuyor.', 'The döner smells good.', 0], ['Ne kadar?', 'How much is it?', 0]],
-  win: ['Tamamdır {abi}! Acısız, soğansız bir dürüm. Kart olur, buyur.', 'Done! One wrap, no chili, no onions. Card’s fine, here you go.'],
+  win: ['Tamamdır {abi}! Acısız, soğansız bir döner dürüm. Kart olur, buyur.', 'Done! One döner wrap, no chili, no onions. Card’s fine, here you go.'],
   nudge: ['Nasıl olsun {abi}? Acılı mı? Soğan? Ödeme nasıl?', 'How do you want it? Chili? Onions? How are you paying?'],
   learn: [['Acısız olsun.', 'No chili, please.'], ['Soğansız olsun.', 'No onions, please.'], ['Kartla ödeyebilir miyim?', 'Can I pay by card?']],
 });
@@ -96,7 +96,7 @@ Object.assign(QMAP.k5, {
   success: 'the learner asked what there is today (Bugün ne var?) and ordered a dish (… alayım), ideally with a portion size (yarım porsiyon)',
   open: ['Hoş geldiniz, buyurun oturun. Tencere yemeklerimiz bugün çok güzel.', 'Welcome, please sit down. Our stews are very good today.'],
   opts: [['Bugün ne var? … Peki, kuru fasulye alayım. Yarım porsiyon olsun.', 'What’s on today? … Okay, I’ll have the white beans. A half portion, please.', 1], ['Aç değilim.', 'I’m not hungry.', 0], ['Çorba sıcak mı?', 'Is the soup hot?', 0]],
-  win: ['Çok güzel seçim! Fasulyemiz bugün nefis. Afiyet olsun!', 'Great choice! Our beans are wonderful today. Enjoy your meal!'],
+  win: ['Çok güzel seçim! Fasulyemiz bugün nefis, yanına da pilav. Afiyet olsun!', 'Great choice! Our beans are wonderful today, with rice on the side. Enjoy your meal!'],
   nudge: ['Vitrine bakın isterseniz. Ne alırsınız?', 'Have a look at the counter if you like. What will you have?'],
   learn: [['Bugün ne var?', 'What’s on today?'], ['Kuru fasulye alayım.', 'I’ll have the white beans.'], ['Yarım porsiyon olsun.', 'A half portion, please.']],
 });
@@ -112,10 +112,10 @@ Object.assign(QMAP.k7, {
   goal: 'Taste two cheeses, say which you prefer and why, and buy 250 grams.',
   open: ['Gel {oğlum}, tadına bak! Bu Ezine, bu da tulum. Hangisini beğendin?', 'Come, have a taste! This one’s Ezine, this one’s tulum. Which did you like?'],
   opts: [['Bence Ezine daha lezzetli, çünkü tulum daha tuzlu. İki yüz elli gram!', 'I think Ezine is tastier, because tulum is saltier. Two hundred and fifty grams!', 1], ['Peynir güzel.', 'Cheese is nice.', 0], ['Hangisi daha ucuz?', 'Which one is cheaper?', 0]],
-  win: ['Damak zevkin varmış! İki yüz elli gram Ezine, üstüne birkaç zeytin hediye.', 'You’ve got good taste! 250 grams of Ezine, and a few olives on the house.'],
+  win: ['Damak zevkin varmış! İki yüz elli gram Ezine, üstüne birkaç zeytin hediye. Sucuğu da gelecek sefere tadarsın!', 'You’ve got good taste! 250 grams of Ezine, and a few olives on the house. You’ll taste the sucuk next time!'],
   nudge: ['Hangisi daha güzel sence, {oğlum}? Neden?', 'Which one do you think is better? Why?'],
   learn: [['Tulum daha tuzlu.', 'Tulum is saltier.'], ['Bence … daha lezzetli, çünkü …', 'I think … is tastier, because …'], ['İki yüz elli gram, lütfen.', 'Two hundred and fifty grams, please.']],
-  words: ['peynir'],
+  words: ['peynir', 'sucuk'],
 });
 Object.assign(QMAP.k8, {
   goal: 'Your soup came cold, and you’re allergic to hazelnuts. Say so politely and ask what’s in the dessert.',
@@ -130,7 +130,7 @@ Object.assign(QMAP.k9, {
   goal: 'Selim’s friends are coming to dinner on Saturday. Plan it with him: suggest dishes and who buys or makes what.',
   open: ['Cumartesi arkadaşlarım yemeğe geliyor. Ne pişirelim, kim ne alsın?', 'My friends are coming to dinner on Saturday. What shall we cook, and who buys what?'],
   opts: [['Çorba ve zeytinyağlı yapalım. Ben sebze alırım, sen de tatlı yaparsın.', 'Let’s make soup and olive-oil vegetables. I’ll buy the vegetables, and you make dessert.', 1], ['Yemek güzel.', 'Food is nice.', 0], ['Kaç kişi geliyor?', 'How many people are coming?', 0]],
-  win: ['Harika plan! Nermin de tam böyle sofralar kurardı, biliyor musun?', 'Great plan! Nermin used to set tables exactly like this, you know.'],
+  win: ['Harika plan! Tatlıya da baklava alırız. Nermin de tam böyle sofralar kurardı, biliyor musun?', 'Great plan! We’ll get baklava for dessert. Nermin used to set tables exactly like this, you know.'],
   nudge: ['Peki ne pişirelim? Kim ne alacak?', 'So what shall we cook? Who’ll buy what?'],
   learn: [['Mercimek çorbası yapalım.', 'Let’s make lentil soup.'], ['Ben pazardan sebze alırım.', 'I’ll get vegetables at the market.'], ['Sen de tatlı yaparsın.', 'And you’ll make dessert.']],
 });

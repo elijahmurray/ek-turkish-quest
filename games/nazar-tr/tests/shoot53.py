@@ -100,7 +100,7 @@ async def main():
         if await ev("!!$('#dlg [data-act=g-rnext]')"): await pg.click('#dlg [data-act=g-rnext]'); await pg.wait_for_timeout(300)
         await pg.screenshot(path='shots/pt-1-reward.png')
         rw = await ev("$('#dlg .qd-r') ? $('#dlg .qd-r').textContent : ''")
-        check('+1 kelime: telefon (phone)' in rw, f'reward chip reads "+1 kelime: telefon (phone)": {rw!r}')
+        check('+2 kelime: telefon (phone), kolonya (lemon cologne offered to guests)' in rw, f'reward chip reads "+2 kelime: telefon (phone), kolonya (…)": {rw!r}')
         await ev(Q5); await pg.wait_for_timeout(400)
         await pg.click('#dlg [data-act=g-sugg]:has-text("şarj aleti")'); await pg.wait_for_timeout(800)
         m = json.loads(await me())

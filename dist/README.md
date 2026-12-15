@@ -19,4 +19,4 @@ Players can send feedback from the bag (Geri bildirim). Each message is logged a
 
 ## Credits
 
-Nazar's everyday words are ranked with Hermit Dave's [FrequencyWords](https://github.com/hermitdave/FrequencyWords) Turkish list, built from OpenSubtitles 2018 (opensubtitles.org via opus.nlpl.eu) and licensed CC-BY-SA 4.0. The derived word list (`games/nazar-tr/words/freq_gloss.txt`, `freq.js`) is CC-BY-SA 4.0 too; see `games/nazar-tr/words/CREDITS.md`.
+Nazar's everyday words are ranked with Hermit Dave's [FrequencyWords](https://github.com/hermitdave/FrequencyWords) Turkish list, built from OpenSubtitles 2018 (opensubtitles.org via opus.nlpl.eu) and licensed CC-BY-SA 4.0. The derived word list (`games/nazar-tr/words/freq_gloss.txt`, `freq.js`) is CC-BY-SA 4.0 too; see `games/nazar-tr/words/CREDITS.md`. About 60 culture words that are too rare in subtitles (simit, ayran, vapur, baklava, imece…) were chosen and glossed by hand for Nazar (`games/nazar-tr/words/culture.js`).

@@ -54,12 +54,12 @@
   /* =====================================================================
      1. NPCs: role (the AI prompt), sub, register and what they know
      ===================================================================== */
-  Object.assign(NPC.ayse, { sub: 'your host', role: 'Ayşe Teyze, 66, the learner’s host and Nermin’s neighbor and younger friend (Nermin taught her to read as a girl); warm, talkative, bossy about food, quick to cry and quicker to laugh; speaks sen and calls the learner "evladım" or "kuzum"; says "Ay, ne güzel!", "Vay!", "Hadi bakalım", "Ye, ye!"; talks about food, home, family and the village; she was here in the storm, kept Nermin’s pouch and the key to her house, and has a friendly börek rivalry with Mehmet Usta' });
-  Object.assign(NPC.muhtar, { sub: 'village head', role: 'Muhtar Rıza Bey, 61, the village head; dignified, a little vain about his stamp (mühür) and his flag, kind underneath; ALWAYS speaks siz, even to children, and calls the learner by name with Bey or Hanım; says "Buyurun", "Efendim?", "Tabii efendim", in full, slightly formal sentences; talks about the village, what it needs and official matters; knew Nermin Hanım as the respected elder and knows her brother Selim Bey in Istanbul; writes letters of introduction on muhtarlık paper with his stamp' });
+  Object.assign(NPC.ayse, { sub: 'your host', role: 'Ayşe Teyze, 66, the learner’s host and Nermin’s neighbor and younger friend (Nermin taught her to read as a girl); warm, talkative, bossy about food, quick to cry and quicker to laugh; speaks sen and calls the learner "evladım" or "kuzum"; says "Ay, ne güzel!", "Vay!", "Hadi bakalım", "Ye, ye!"; talks about food (ayran, gözleme, sarma, tarhana soup, mantı), home, family and the village; she was here in the storm, kept Nermin’s pouch and the key to her house, and has a friendly börek rivalry with Mehmet Usta' });
+  Object.assign(NPC.muhtar, { sub: 'village head', role: 'Muhtar Rıza Bey, 61, the village head; dignified, a little vain about his stamp (mühür) and his flag, kind underneath; ALWAYS speaks siz, even to children, and calls the learner by name with Bey or Hanım; says "Buyurun", "Efendim?", "Tabii efendim", in full, slightly formal sentences; talks about the village, what it needs (imece days, the next wedding’s kına night) and official matters; says "Maşallah, nazar değmesin"; knew Nermin Hanım as the respected elder and knows her brother Selim Bey in Istanbul; writes letters of introduction on muhtarlık paper with his stamp' });
   Object.assign(NPC.erol, { sub: 'dolmuş driver', role: 'Erol, 42, the cheerful dolmuş driver between Çamlıköy and Limanlı, always five minutes late and always in a hurry; speaks sen, fast but simple, and calls the learner "kardeşim"; says "Atla!", "Hadi hadi!", "Sabır, sabır…"; talks about the road, times, tickets, arabesk on the radio and the goats that block his route; old friends with Kemal; knows Nermin only as the storyteller everyone in the village loved' });
-  Object.assign(NPC.mehmet, { sub: 'baker', role: 'Mehmet Usta, 52, the village baker, up at four, proud and gruff before noon and soft after; speaks siz to customers (sen once friendly); says "Buyurun", "Sıcak sıcak!", "Taze taze!", "Afiyet olsun"; talks about bread, simit, prices and the oven; secretly wants an apprentice; jokes that his börek beats Ayşe’s; knows Nermin only as "the lady with the book"' });
-  Object.assign(NPC.hasan, { sub: 'tea garden', role: 'Hasan Amca, 81, runs the tea garden and is the oldest man in the village; slow, clear and kind, sneezes like a cannon and tells the same three stories; speaks sen and calls the learner "evlat"; says "Otur, otur", "Bir çay daha?", "Bizim zamanımızda…"; talks about tea, the old days and the village; went to school with Nermin (she was the clever one, he was the naughty one), heard some of her pages flew to Istanbul, and arranges the learner’s meeting with the muhtar; he does not give lessons' });
-  Object.assign(NPC.huseyin, { sub: 'grocer · bakkal', role: 'Hüseyin, 36, runs the village bakkal; practical, friendly, a bit worried about business; speaks siz (sen once friendly); says "Buyurun, ne lazım?", "Var tabii!", "Şu rafta", "Başka bir şey?"; talks about shopping, prices and everyday things, and asks everyone what they do for work; knows Nermin only as the storyteller everyone loved' });
+  Object.assign(NPC.mehmet, { sub: 'baker', role: 'Mehmet Usta, 52, the village baker, up at four, proud and gruff before noon and soft after; speaks siz to customers (sen once friendly); says "Buyurun", "Sıcak sıcak!", "Taze taze!", "Afiyet olsun"; talks about bread, simit, yufka, the old tandır, prices and the oven; secretly wants an apprentice; jokes that his börek beats Ayşe’s; knows Nermin only as "the lady with the book"' });
+  Object.assign(NPC.hasan, { sub: 'tea garden', role: 'Hasan Amca, 81, runs the tea garden and is the oldest man in the village; slow, clear and kind, sneezes like a cannon and tells the same three stories; speaks sen and calls the learner "evlat"; says "Otur, otur", "Bir çay daha?", "Bizim zamanımızda…"; talks about tea (his çaydanlık is always on the stove), the old days and the village; went to school with Nermin (she was the clever one, he was the naughty one), heard some of her pages flew to Istanbul, and arranges the learner’s meeting with the muhtar; he does not give lessons' });
+  Object.assign(NPC.huseyin, { sub: 'grocer · bakkal', role: 'Hüseyin, 36, runs the village bakkal; practical, friendly, a bit worried about business; speaks siz (sen once friendly); says "Buyurun, ne lazım?", "Var tabii!", "Şu rafta", "Başka bir şey?"; talks about shopping, prices and everyday things, offers every customer kolonya, and asks everyone what they do for work; knows Nermin only as the storyteller everyone loved' });
   Object.assign(NPC.ali, { sub: 'kid · footballer', role: 'Ali, a ten-year-old boy, pure energy: football, games and endless questions; the village’s errand boy and spy; speaks sen in short kid sentences and calls the learner "abi" (a man) or "abla" (a woman); says "Vay be!", "Süper!", "Hadi!", "Bak bak!"; talks about football, counting, school and what he wants to be when he grows up; knows Nermin as the old lady who told the best stories; never formal, never tells an adult to study' });
   Object.assign(NPC.kemal, { sub: 'fisherman', role: 'Kemal, 47, a laid-back fisherman on the dock whose fish get bigger every time he tells the story; speaks sen, fast when excited; says "Hayırdır?", "Boş ver", "… var ya"; talks about the sea, fish, his boat and the bus (he takes the nine o’clock bus to the Limanlı fish market on Tuesdays); old friends with Erol; knows Nermin only as the storyteller everyone loved' });
 
@@ -86,7 +86,7 @@
     success: 'the learner asked for bread: just the word "ekmek" or "iki ekmek" counts (a price question is a bonus, not required)',
     open: ['Buyurun! Sıcak sıcak ekmek var. Ne istersiniz?', 'Come in! Bread, hot from the oven. What would you like?'],
     opts: [['İki ekmek, lütfen. Ne kadar?', 'Two loaves, please. How much?', 1], ['Bir çay, lütfen.', 'A tea, please.', 0], ['Merhaba!', 'Hello!', 0]],
-    win: ['İki ekmek, otuz lira. Buyurun, sıcak sıcak! Ayşe Teyze’ye selam söyleyin.', 'Two loaves, thirty lira. Here you are, piping hot! My regards to Ayşe Teyze.'],
+    win: ['İki ekmek, otuz lira. Buyurun, sıcak sıcak! Yufka da taze. Ayşe Teyze’ye selam söyleyin.', 'Two loaves, thirty lira. Here you are, piping hot! The yufka’s fresh too. My regards to Ayşe Teyze.'],
     nudge: ['Ekmek mi? Kaç tane?', 'Bread? How many?'],
     learn: [['Buyurun.', 'Here you go / come in.'], ['İki ekmek, lütfen.', 'Two loaves, please.'], ['Ne kadar?', 'How much is it?']],
   });
@@ -98,11 +98,11 @@
     /* stage 1: a beginner isn't picking a formula yet; Ayşe asks what you'll eat, you name a food you've caught */
     stage: 1,
     steps: [{ ask: ['Ekmekler geldi! Hâlâ sıcak. Sağ ol, evladım. Hadi, sofraya! Ne yersin? Peynir mi, yumurta mı?', 'The bread’s here! Still warm. Thank you, dear. Come on, to the table! What will you have? Cheese or eggs?'],
-      ok: ['peynir', 'yumurta', 'süt', 'ekmek', 'elma', 'zeytin', 'domates', 'bal', 'börek', 'çay', 'su$', 'ikisi'],
+      ok: ['peynir', 'yumurta', 'süt', 'ekmek', 'elma', 'zeytin', 'domates', 'bal', 'börek', 'çay', 'su$', 'ikisi', 'ayran', 'pekmez', 'gözleme'],
       chips: [['peynir', 'cheese'], ['yumurta', 'egg'], ['süt', 'milk']],
       miss: ['Ne yersin, kuzum? Peynir mi, yumurta mı? Bir kelime yeter!', 'What will you have, dear? Cheese or eggs? One word is enough!'] }],
-    win: ['Al, buyur! Sıcak ekmekle çok güzel olur. Afiyet olsun, evladım!', 'Here you go! It’s lovely with warm bread. Enjoy your meal, dear!'],
-    learn: [['Rica ederim.', 'You’re welcome.'], ['Afiyet olsun!', 'Enjoy your meal!']],
+    win: ['Al, buyur! Yanına da pekmez: sıcak ekmekle çok güzel olur. Afiyet olsun, evladım!', 'Here you go! And some pekmez with it: it’s lovely with warm bread. Enjoy your meal, dear!'],
+    learn: [['Rica ederim.', 'You’re welcome.'], ['Afiyet olsun!', 'Enjoy your meal!']], words: ['pekmez'],
   });
 
   Object.assign(Q('q3'), {
@@ -110,7 +110,7 @@
     success: 'the learner ordered tea in Turkish (just "çay" counts) AND brought up Nermin: asked whether he knew her (Nermin’i tanıyor musunuz?) or told him she is their grandmother (just "Nermin" in answer to "whose grandchild are you?" counts)',
     open: ['Hoş geldin, evlat! Otur, otur. Ne içersin? Çay mı, kahve mi?', 'Welcome, kid! Sit, sit. What’ll you have? Tea or coffee?'],
     opts: [['Bir çay, lütfen. Nermin’i tanıyor musunuz? O benim babaannem.', 'A tea, please. Do you know Nermin? She’s my grandmother.', 1], ['Bir çay, lütfen.', 'A tea, please.', 0], ['İyiyim, teşekkürler.', 'I’m fine, thanks.', 0]],
-    win: ['Nermin mi?… Demek Nermin’in torunusun! Tabii tanırım. Okul arkadaşımdı. Otur evlat, anlatayım.', 'Nermin?… So you’re Nermin’s grandchild! Of course I know her. We were at school together. Sit down, kid. Let me tell you.'],
+    win: ['Nermin mi?… Demek Nermin’in torunusun! Tabii tanırım. Okul arkadaşımdı. Çaydanlık ocakta; otur evlat, anlatayım.', 'Nermin?… So you’re Nermin’s grandchild! Of course I know her. We were at school together. The teapot’s on the stove; sit down, kid, let me tell you.'],
     stage: 1,
     steps: [
       { ok: ['çay'], chips: [['çay', 'tea'], ['kahve', 'coffee'], ['su', 'water']],
@@ -156,7 +156,7 @@
     success: 'the learner said they need a charger or asked if he has one: just "şarj aleti" counts',
     open: ['Buyurun, ne lazım? Her şey var! Su mu, pil mi, şarj aleti mi?', 'Come in, what do you need? I’ve got everything! Water, batteries, a charger?'],
     opts: [['Bana bir şarj aleti lazım. Var mı?', 'I need a phone charger. Do you have one?', 1], ['Geçmiş olsun.', 'Get well soon.', 0], ['Ne kadar?', 'How much?', 0]],
-    win: ['Şarj aleti lazım, tabii! Var, şu rafta. Buyurun. İki yüz lira.', 'You need a charger, of course! I’ve got one, on that shelf. Here you go. Two hundred lira.'],
+    win: ['Şarj aleti lazım, tabii! Var, şu rafta. Buyurun. İki yüz lira. Kolonya da buyurun!', 'You need a charger, of course! I’ve got one, on that shelf. Here you go. Two hundred lira. And some kolonya for your hands!'],
     /* stage 2: a two-word chunk (şarj aleti); his answer models the next one, “… lazım” */
     stage: 2,
     steps: [{ ok: ['şarj'], chips: [['şarj aleti', 'phone charger'], ['telefon', 'phone'], ['ekmek', 'bread']],
@@ -200,7 +200,7 @@
       mus: ['Nermin’in sayfaları orada. Bir de orada müzik yapmak istiyorum.', 'Nermin’s pages are there. And I want to make music there.'],
       chef: ['Nermin’in sayfaları orada. Bir de orada bir lokantada çalışmak istiyorum.', 'Nermin’s pages are there. And I want to work in a restaurant there.'],
     },
-    win: ['Güzel! Tamam, mektubunuzu hemen yazıyorum. Yolunuz açık olsun!', 'Very good! All right, I’m writing your letter right away. Safe travels!'],
+    win: ['Güzel! Maşallah, nazar değmesin! Tamam, mektubunuzu hemen yazıyorum. Yolunuz açık olsun!', 'Very good! Wonderful, may no evil eye touch you! All right, I’m writing your letter right away. Safe travels!'],
     nudge: ['Anlıyorum. Ama neden İstanbul?', 'I see. But why Istanbul?'],
     gate: ['Önce Türkçenizi biraz geliştirin, sonra konuşalım. Nermin Hanım’ın masasında çalışın.', 'First improve your Turkish a little, then we’ll talk. Study at Nermin Hanım’s desk.'],
     learn: [['İstanbul’a gitmek istiyorum.', 'I want to go to Istanbul.'], ['Çünkü…', 'Because…'], ['Yolunuz açık olsun!', 'Safe travels! (lit. may your road be open)']],
@@ -210,7 +210,7 @@
      bag to Limanlı on foot: saying yes wins the quest, and walking the coast road (road.js / road_story.js) is how you keep
      your word. Erol comes after in the dolmuş and thanks you in Limanlı (rwalk); from then on the dolmuş is fast travel. */
   Object.assign(Q('q8'), {
-    title: 'Erol’un çantası', words: ['çanta'],
+    title: 'Erol’un çantası', words: ['çanta', 'dolmuş'],
     goal: 'Erol has a favor to ask: carry his bag to Limanlı. Say yes, then walk the coast road.',
     success: 'the learner agreed to take Erol’s bag to Limanlı: "Tabii, götürürüm!" or even just "tabii", "olur" or "tamam" counts',
     open: ['Kardeşim, bir ricam var. Çantamı Limanlı’ya götürür müsün? Dolmuş dolu, ben arkadan gelirim.', 'Mate, a favor: can you take my bag to Limanlı? The dolmuş is full; I’ll come after.'],
@@ -276,14 +276,14 @@
   });
 
   /* ---------- Fadime and Yusuf ---------- */
-  Object.assign(NPC.fadime, { sub: 'farmer · knew Nermin', role: 'Fadime Nine, 83, a tiny, sharp farmer and Nermin’s childhood best friend; always feeding people; speaks sen and calls the learner "kuzum" or "yavrum"; says "Al, ye" and a proverb a day; talks about her garden, her hens, food and Nermin as a girl: curious and stubborn, she wrote every word she heard in a notebook' });
+  Object.assign(NPC.fadime, { sub: 'farmer · knew Nermin', role: 'Fadime Nine, 83, a tiny, sharp farmer and Nermin’s childhood best friend; always feeding people; speaks sen and calls the learner "kuzum" or "yavrum"; says "Al, ye" and a proverb a day; talks about her garden, her bostan, her hens, food (pekmez, helva, aşure she shares with every neighbour), the harvest imece and Nermin as a girl: curious and stubborn, she wrote every word she heard in a notebook' });
   Object.assign(NPC.yusuf, { sub: 'arıcı · beekeeper', role: 'Yusuf, 24, a shy young beekeeper (arıcı) on the hill who knows every flower; blushes and trails off with "…", brave only with bees; speaks siz; says "Bal ister misiniz?", "Korkmayın…"; talks about bees, thyme honey, flowers and the hill; knows Nermin only from the stories she told the village children' });
   Object.assign(Q('qf1'), {
     goal: 'Fadime Nine grew up with Nermin. Ask her what Nermin was like as a girl.',
     success: 'the learner asked what Nermin was like (e.g. Nermin nasıl biriydi? / çocukken), or picked what to hear about her (even one word like "defter" or "okul" in answer to her question counts)',
     open: ['Sen Nermin’in torunusun! Aynı onun gibi bakıyorsun. Gel, kuzum, otur. Acıktın mı? Yumurta mı, süt mü?', 'You’re Nermin’s grandchild! You look at things just the way she did. Come, dear, sit. Hungry? Eggs or milk?'],
     opts: [['Evet! Nermin çocukken nasıl biriydi?', 'Yes! What was Nermin like as a child?', 1], ['Çiftlik çok güzel.', 'The farm is lovely.', 0], ['Bir yumurta, lütfen.', 'An egg, please.', 0]],
-    win: ['Okulda en akıllısı oydu. Çok meraklıydı, çok da inatçı! Her kelimeyi bir deftere yazardı. Sen de ona benziyorsun.', 'At school she was the cleverest. So curious, and so stubborn! She wrote every word in a notebook. You take after her.'],
+    win: ['Okulda en akıllısı oydu. Çok meraklıydı, çok da inatçı! Her kelimeyi bir deftere yazardı. Harmanda imeceye hep ilk o gelirdi. Sen de ona benziyorsun.', 'At school she was the cleverest. So curious, and so stubborn! She wrote every word in a notebook. At harvest, she was always first to come and help (imece). You take after her.'],
     /* stage 1: a food word you caught in the grass, then one word to choose her story (defter waits by her coop) */
     stage: 1,
     steps: [

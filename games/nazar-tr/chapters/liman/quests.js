@@ -16,7 +16,7 @@ const LQ = [
     opts: [['Üç gece kalacağım. Kahvaltı dahil mi?', 'I’ll stay three nights. Is breakfast included?', 1], ['Denizi çok seviyorum.', 'I really love the sea.', 0], ['Dün gece geldim.', 'I arrived last night.', 0]],
     win: ['Dahil tabii! Kahvaltı sekizden ona kadar, terasta. Odanız denize bakıyor, çok beğeneceksiniz.', 'Of course it’s included! Breakfast is eight to ten, on the terrace. Your room faces the sea — you’ll love it.'],
     nudge: ['Peki, kaç gece düşünüyorsunuz? Başka sorunuz var mı?', 'So how many nights are you thinking? Any other questions?'],
-    learn: [['Kaç gece kalacaksınız?', 'How many nights will you stay?'], ['Kahvaltı dahil mi?', 'Is breakfast included?'], ['Oda denize bakıyor.', 'The room faces the sea.']], words: ['pansiyon'], rune: 'future' },
+    learn: [['Kaç gece kalacaksınız?', 'How many nights will you stay?'], ['Kahvaltı dahil mi?', 'Is breakfast included?'], ['Oda denize bakıyor.', 'The room faces the sea.']], words: ['pansiyon', 'kahvaltı'], rune: 'future' },
   { id: 'l2', map: 'liman', npc: 'fatma', giver: 'zeynep', after: ['l1'], lv: 3, xp: 150, title: 'Pazarlık',
     give: ['Bu akşam balık yapacağım. Pazardan iki levrek alır mısınız? Fatma Hanım’la pazarlık yapmayı unutmayın!', 'I’m making fish tonight. Could you get two sea bass from the market? Don’t forget to haggle with Fatma Hanım!'], accept: ['Tamam, hallederim!', 'Okay, I’ll take care of it!'],
     goal: 'Buy two sea bass (levrek) at the market — and talk the price down.', success: 'the learner asked for two sea bass (levrek) and bargained: asked for a discount or offered a lower price',
@@ -24,13 +24,13 @@ const LQ = [
     opts: [['İki levrek alacağım ama biraz pahalı. Üç yüz elliye olur mu?', 'I’ll take two sea bass, but it’s a bit expensive. Would three hundred fifty work?', 1], ['Balık çok güzel kokuyor.', 'The fish smells really nice.', 0], ['Kilosu kaç lira?', 'How much is it a kilo?', 0]],
     win: ['Ah, sen de pazarlıkçı çıktın! Peki, senin hatırın için üç yüz elli. Zeynep’e selam söyle!', 'Ah, you turned out to be a haggler too! Fine, three-fifty, for your sake. Say hi to Zeynep!'],
     nudge: ['Kaç tane istiyorsun? Fiyatı konuşalım mı?', 'How many do you want? Shall we talk price?'],
-    learn: [['Biraz pahalı.', 'It’s a bit expensive.'], ['Üç yüz elliye olur mu?', 'Would three-fifty work?'], ['Selam söyle!', 'Say hi (for me)!']], words: ['levrek', 'pazar'] },
+    learn: [['Biraz pahalı.', 'It’s a bit expensive.'], ['Üç yüz elliye olur mu?', 'Would three-fifty work?'], ['Selam söyle!', 'Say hi (for me)!']], words: ['levrek', 'pazar', 'çipura'] },
   { id: 'l3', map: 'liman', npc: 'burak', after: ['l1'], lv: 4, xp: 160, title: 'Dün ne yaptın?', goal: 'Burak asks about your day yesterday. Tell him at least two things you did.', success: 'the learner described at least two things they did yesterday, in the past tense (-DI)',
     open: ['Selam! Dün seni iskelede gördüm galiba. Dün ne yaptın?', 'Hey! I think I saw you at the pier yesterday. What did you do yesterday?'],
     opts: [['Sabah otobüsle geldim, pansiyona yerleştim, sonra denize girdim.', 'I came by bus in the morning, settled into the guesthouse, then went for a swim.', 1], ['Bugün denize gireceğim.', 'I’ll go for a swim today.', 0], ['Her gün yüzerim.', 'I swim every day.', 0]],
     win: ['Vay, dolu dolu bir gün! Akşam iskelede balık ekmek yiyelim mi? Benden.', 'Wow, a packed day! Shall we have fish sandwiches at the pier tonight? On me.'],
     nudge: ['Hadi anlat! Sabah ne yaptın, sonra?', 'Come on, tell me! What did you do in the morning, and then?'],
-    learn: [['Dün ne yaptın?', 'What did you do yesterday?'], ['Pansiyona yerleştim.', 'I settled into the guesthouse.'], ['Benden!', 'On me! (my treat)']], words: ['iskele'], rune: 'past' },
+    learn: [['Dün ne yaptın?', 'What did you do yesterday?'], ['Pansiyona yerleştim.', 'I settled into the guesthouse.'], ['Benden!', 'On me! (my treat)']], words: ['iskele', 'midye'], rune: 'past' },
   { id: 'l4', map: 'liman', npc: 'selin', after: ['l2', 'l3'], lv: 4, xp: 160, title: 'Eczane', goal: 'You’ve had a headache since yesterday and couldn’t sleep. Explain it to the pharmacist and ask what you should take.', success: 'the learner described the problem (e.g. başım ağrıyor, uyuyamadım) and asked what to take or what to do',
     open: ['İyi günler, buyurun. Nasıl yardımcı olabilirim?', 'Good afternoon, go ahead. How can I help?'],
     opts: [['Dünden beri başım ağrıyor, gece hiç uyuyamadım. Ne almam lazım?', 'I’ve had a headache since yesterday, I couldn’t sleep at all last night. What should I take?', 1], ['Uyumak istiyorum.', 'I want to sleep.', 0], ['Bu ilaç güzel mi?', 'Is this medicine nice?', 0]],
@@ -62,7 +62,7 @@ const LQ = [
     win: ['Ha ha! Peki, ikna oldum. Kaptan köşkünde sana bir yer bulurum. Yarın sabah yedide burada ol!', 'Ha! Fine, I’m convinced. I’ll find you a spot in the wheelhouse. Be here at seven tomorrow morning!'],
     nudge: ['Hepsi bu mu? Seni alırsam ne olacak, onu söyle.', 'Is that all? Tell me what happens if I take you.'],
     sgate: ['Vapurumda torpil yok evlat. Önce Nuri Hoca’dan Ek taşlarını topla, sonra konuşuruz.', 'No favors on my ferry, kid. First collect Ek stones from Nuri Hoca, then we’ll talk.'],
-    learn: [['Beni alırsanız…', 'If you take me…'], ['Bir çay borcum olur.', 'I’ll owe you a tea.'], ['Yarın sabah yedide burada ol!', 'Be here at seven tomorrow morning!']], words: ['vapur'], rune: 'conditional' },
+    learn: [['Beni alırsanız…', 'If you take me…'], ['Bir çay borcum olur.', 'I’ll owe you a tea.'], ['Yarın sabah yedide burada ol!', 'Be here at seven tomorrow morning!']], words: ['vapur', 'lodos'], rune: 'conditional' },
 ];
 QUESTS.push(...LQ);
 Object.assign(ENC, {

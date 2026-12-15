@@ -20,7 +20,9 @@ defineArea({
       { x: 14, y: 6, w: 'hatır', when: () => qDone('k3'), hint: 'in Kadıköy, after your first coffee with Can' },
       { x: 20, y: 20, w: 'nasip', when: () => dtier('kadikoy') >= 2, hint: 'in Kadıköy, once the district reaches Level II' }],
     grass: { rects: [[2, 2, 3, 2], [6, 4, 3, 2], [2, 4, 2, 1]], table: 'grass' },
-    tables: { grass: { respawn: 'step', entries: [{ w: 'kaşık' }, { w: 'tatlı' }, { w: 'demet' }] }, spots: { respawn: 'daily' } },
+    tables: { grass: { respawn: 'step', entries: [{ w: 'kaşık' }, { w: 'tatlı' }, { w: 'demet' }, { w: 'lokum' },
+      /* culture words (words/culture.js): Kadıköy's street food, shops and streets */
+      ...['künefe', 'kumpir', 'kokoreç', 'lahmacun', 'pide', 'salep', 'boza', 'şalgam', 'simitçi', 'sahaf', 'cezve', 'leblebi', 'hamam', 'tramvay', 'fal', 'menemen', 'pastırma'].map(w => ({ w }))] }, spots: { respawn: 'daily' } },
   },
   npcs: KNPCS, picker: 'istanbul', seen: () => qDone('k1'),
   grid: [

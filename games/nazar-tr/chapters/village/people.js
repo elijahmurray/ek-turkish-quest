@@ -14,7 +14,7 @@ const QUESTS = [
   { id: 'q1', npc: 'ayse', lv: 1, xp: 80, title: 'Hoş geldin!', goal: 'Introduce yourself to Ayşe Teyze: your name and where you’re from.', success: 'the learner said their name and where they are from (any place)',
     open: ['Hoş geldin evladım! Ben Ayşe. Adın ne? Nerelisin?', 'Welcome, dear! I’m Ayşe. What’s your name? Where are you from?'],
     opts: [['Merhaba! Çok uzaktan geliyorum.', 'Hello! I come from far away.', 1], ['Hoş bulduk!', 'Glad to be here!', 0], ['Teşekkür ederim.', 'Thank you.', 0]],
-    win: ['Ne güzel! Hoş geldin. Evimiz senin evin.', 'How lovely! Welcome. Our home is your home.'],
+    win: ['Ne güzel! Hoş geldin. Evimiz senin evin. Gel, sana bir ayran yapayım.', 'How lovely! Welcome. Our home is your home. Come, let me make you an ayran.'],
     nudge: ['Hoş bulduk, güzel! Peki adın ne, nerelisin?', 'Glad you’re here! So what’s your name, where are you from?'],
     learn: [['Nerelisin?', 'Where are you from?'], ['Çok uzaktan geliyorum.', 'I come from far away.'], ['Evimiz senin evin.', 'Our home is your home.']] },
   { id: 'q2', npc: 'mehmet', giver: 'ayse', after: ['q1'], lv: 1, xp: 80, title: 'Ekmek', give: ['Evladım, bana bir iyilik yapar mısın? Fırından iki ekmek alır mısın?', 'Dear, could you do me a favor? Could you get two loaves from the bakery?'], accept: ['Tabii, hemen!', 'Sure, right away!'],

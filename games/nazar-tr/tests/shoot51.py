@@ -40,7 +40,7 @@ async def main():
         check(await ev("activityCheck().length") == 0, 'activityCheck is clean: ' + str(await ev("activityCheck()")))
         check(await ev("JSON.stringify(Object.keys(MAPS.village.resources).sort())") == '["glows","grass","orbs","spots","tables"]', 'village resources: spots, glows, orbs, grass, tables')
         check(await ev("SPOTS.filter(s => s.m === 'road').map(s => s.w).join()") == 'kaya,koy,çeşme,sıla', 'road spots come from its area file')
-        check(await ev("GRASS.kadikoy.length === 3 && GPOOL.kadikoy.join() === 'kaşık,tatlı,demet'"), 'Kadıköy grass and pool from its area file')
+        check(await ev("GRASS.kadikoy.length === 3 && GPOOL.kadikoy.slice(0, 4).join() === 'kaşık,tatlı,demet,lokum' && GPOOL.kadikoy.includes('künefe')"), 'Kadıköy grass and pool from its area file (with the culture words, games/nazar-tr/words/culture.js)')
         check(await ev("ORBS.filter(o => o.m === 'liman').length") == 10, 'Limanlı orbs from its area file')
         check(await ev("dailyRes('liman').pool === DAILY && dailyRes('village') === null"), "Limanlı's daily pool is its resources.daily")
 

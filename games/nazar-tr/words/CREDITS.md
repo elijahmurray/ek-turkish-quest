@@ -1,4 +1,6 @@
-# Credits: Nazar's everyday-word list
+# Credits: Nazar's word lists
+
+## Everyday words (`freq_gloss.txt`, `freq.js`)
 
 `freq_gloss.txt` and `freq.js` in this folder rank Nazar's everyday words using:
 
@@ -16,3 +18,11 @@ noise, numbers and one-letter tokens. Then we ranked each word by the summed cou
 **CC-BY-SA 4.0**. The rest of Nazar is not covered by it.
 
 The game credits the list under Ayarlar › Kayıt › Emeği geçenler (`game.json` `branding.credits`).
+
+## Culture words (`culture.js`)
+
+About 60 words of everyday Turkish life (food and drink, the tea garden and the kahvehane, the harbour, Kadıköy's
+street food and shops, customs like imece, kına and nazar) are too rare in film subtitles to reach the list above.
+They were chosen and glossed by hand for Nazar, with no outside source, and are placed in the story: quests give
+them, people talk about them, and the rest wait in their area's tall grass. They are part of Nazar, not of the
+CC-BY-SA files above. The game credits them next to the list.
