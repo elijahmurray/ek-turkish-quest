@@ -71,6 +71,7 @@
     "engine/core/install.js",
     "engine/core/gloss.js",
     "engine/activities/freq.js",
+    "engine/activities/verbs.js",
     {
       "slot": "pack.freq"
     }

@@ -85,7 +85,7 @@ async def main():
         w = await ev("closeDlg(); game().pouch = 999; const w = FREQ.nouns.find(w => w.rank <= freqReach() && fresh(w.tr) && w.topics.includes('food')); startWild(w, 'grass'); wildType(w.tr); w.tr")
         check(await ev(f"DLG.phase === 'caught' && game().words['{w}'].m === 'village'"), f'catching {w}: caught, and it remembers the village ' + await ev(f"JSON.stringify([DLG.phase, game().words['{w}']])"))
         check(await ev(f"wordArea('{w}') === 'village'"), 'the bag files it under the village')
-        check(await ev(f"!areaCount('village').total || myWords().filter(x => !x.gen && wordArea(x.tr) === 'village').length === areaCount('village').total"), "the village's collection goal doesn't count generated words")
+        check(await ev(f"!areaCount('village').total || myWords().filter(x => !x.gen && !x.bonus && wordArea(x.tr) === 'village').length === areaCount('village').total"), "the village's collection goal doesn't count generated words")
         check(await ev(f"myWords().some(x => x.tr === '{w}') && !myWords().some(x => x.gen && !caught(x.tr))"), 'the word list shows caught generated words only')
         check(await ev(f"!!S.cards['z:{w}'] && wforms(WDX['{w}']).length === 4"), 'it trains like any word (its card, its four forms)')
         await ev("closeDlg()")

@@ -691,7 +691,34 @@ function mI(word) {
   for (let i = w.length - 1; i >= 0; i--) if (isV(w[i])) { v = w[i]; break; }
   return 'm' + ({ a: 'ı', ı: 'ı', e: 'i', i: 'i', o: 'u', u: 'u', ö: 'ü', ü: 'ü' })[v];
 }
-return { SUF, PERS, POSS, CASES, NOUNS, VERBS, ROOTS, RULES, RULE, GROUPS, ITEMS, POOL, CAUS, FEATURED, mI, PLAIN,
+/* ---------- sentence frames: a verb is always met in a sentence, never as a bare infinitive (docs/VERBS_ADJECTIVES_DESIGN.md) ----------
+   VFORMS: the forms a verb is practised in. `rule` is the Ek stone that unlocks saying it (null: always open: the command you hear,
+   and "alırım", the promise "I'll get it" every request is answered with); `q` makes it a question with the particle after it,
+   agreeing by vowel harmony (mI), plus a person ending: alır mısın?, alabilir miyim?, aldın mı?. `say`: the player produces it
+   (the others are only heard, from the people who ask). Every form is built here by build(), nothing is hand-written. */
+const VFORMS = {
+  imp: { keys: [], rule: null },
+  aor1: { keys: ['aor', 's1'], rule: null, say: 1 },
+  aor2q: { keys: ['aor'], q: 's2', rule: null },
+  iyor1: { keys: ['iyor', 's1'], rule: 'iyor', say: 1 },
+  iyor2q: { keys: ['iyor'], q: 's2', rule: 'iyor' },
+  di1: { keys: ['di', 's1'], rule: 'past', say: 1 },
+  di2q: { keys: ['di', 's2'], q: 's3', rule: 'past' },
+  acak1: { keys: ['acak', 's1'], rule: 'future', say: 1 },
+  abilq: { keys: ['abil', 'aor'], q: 's1', rule: 'abil', say: 1 },
+};
+/* the question particle after a word, with a person ending: mı → mıyım (I) / mısın (you) / mı (he, she) */
+function qpart(w, p) { const m = mI(w), v = m[1]; return p === 's1' ? m + 'y' + v + 'm' : p === 's2' ? m + 's' + v + 'n' : m; }
+function vform(root, f) { const F = VFORMS[f]; if (!F) return ''; const w = build(root, F.keys).w; return F.q ? w + ' ' + qpart(w, F.q) : w; }
+/* a noun in the case its verb takes: acc only when it's a specific one (def), dat / loc / abl always; null: the bare noun */
+function ncase(root, c, def) { return build(root, c && (c !== 'acc' || def) ? [c] : []).w; }
+/* object + verb, Turkish word order: "Ekmek alırım", "Ekmeği aldım", "Pazara gidiyorum", "Su alabilir miyim?" */
+function frame(vroot, nroot, c, f, def) {
+  const o = nroot ? ncase(nroot, c, def) : '', v = vform(vroot, f), s = (o ? o + ' ' : '') + v;
+  return s[0].toLocaleUpperCase('tr') + s.slice(1) + (VFORMS[f].q ? '?' : f === 'imp' ? '!' : '.');
+}
+
+return { SUF, PERS, POSS, CASES, NOUNS, VERBS, ROOTS, RULES, RULE, GROUPS, ITEMS, POOL, CAUS, FEATURED, mI, PLAIN, VFORMS, qpart, vform, ncase, frame,
   build, options, apply, newState, typedRoot, findRoot, check, answersFor, norm, lc, loose, UNITS, UPOOL, formAlts, causAlts, GLUE, SOUNDS };
 })();
 if (typeof module !== 'undefined') module.exports = EK;

@@ -94,7 +94,10 @@ function bagAreas() {
   const have = new Set(Object.keys(game().words || {}).filter(tr => WDX[tr]).map(wordArea)); have.add(hereArea());
   return Object.keys(MAPS).filter(m => !MAPS[m].parent && have.has(m));
 }
-function areaCount(m) { const ws = myWords().filter(w => !w.gen && (m === 'all' || wordArea(w.tr) === m)); return { found: ws.filter(w => caught(w.tr)).length, total: ws.length }; }
+/* an area's collection: its hand-made words. Bonus words (w.bonus: Nazar's culture words) still spawn and can be caught, but the
+   collection goals don't need them; the bag shows how many you have as "+n bonus" (bonusCount). */
+function areaCount(m) { const ws = myWords().filter(w => !w.gen && !w.bonus && (m === 'all' || wordArea(w.tr) === m)); return { found: ws.filter(w => caught(w.tr)).length, total: ws.length }; }
+function bonusCount(m) { const ws = myWords().filter(w => !w.gen && w.bonus && (m === 'all' || wordArea(w.tr) === m)); return { found: ws.filter(w => caught(w.tr)).length, total: ws.length }; }
 const SRC_TR = { grass: 'uzun ot', spot: 'saklı köşe', glow: 'parıltı', orb: 'parıltı', cat: 'Tarçın', story: 'hikâye', x: 'hediye' };
 function wordWhere(tr) {
   const src = ((game().words || {})[tr] || {}).src, q = typeof QMAP !== 'undefined' && QMAP[src];
@@ -146,7 +149,7 @@ function dlgBagFrame(D) {
 /* ---- pocket 1: Kelimelerim · My words ---- */
 function wordTile(x, i) {
   const r = x.w.r || 1, mark = x.restless ? `<span class="bg-mk">${bangIcon(12)}</span>` : x.isNew ? `<span class="bg-mk">${pxIcon(SPARK_PX, '#d99a1e', 12)}</span>` : '';
-  return `<button class="bg-t r${r} ${x.restless ? 'rs' : ''}" data-act="g-bag-word" data-v="${esc(x.tr)}" data-i="${i}" aria-label="${esc(x.tr)}${x.restless ? ' · huzursuz' : x.isNew ? ' · yeni' : ` · Lv ${x.lv}`}">${mark}${r === 3 ? `<span class="bg-star">${starIcon(11)}</span>` : ''}<b>${esc(x.tr)}</b>${x.isNew ? '<span class="bg-lv">Yeni</span>' : `<span class="bg-lv">Lv ${x.lv}<span class="bg-xp"><i style="width:${Math.round(100 * x.xp)}%"></i></span></span>`}</button>`;
+  return `<button class="bg-t r${r} ${x.restless ? 'rs' : ''}${x.w.bonus ? ' bo' : ''}" data-act="g-bag-word" data-v="${esc(x.tr)}" data-i="${i}" aria-label="${esc(x.tr)}${x.restless ? ' · huzursuz' : x.isNew ? ' · yeni' : ` · Lv ${x.lv}`}">${mark}${r === 3 ? `<span class="bg-star">${starIcon(11)}</span>` : ''}<b>${esc(x.tr)}</b>${x.isNew ? '<span class="bg-lv">Yeni</span>' : `<span class="bg-lv">Lv ${x.lv}<span class="bg-xp"><i style="width:${Math.round(100 * x.xp)}%"></i></span></span>`}</button>`;
 }
 function wordsBody(D) {
   const all = wordsAll(D);
@@ -156,11 +159,11 @@ function wordsBody(D) {
   const rs = D.demo ? 2 : restlessWords().length, here = hereArea();
   const areas = ['all', ...bagAreas()]; if (D.area == null) D.area = !rs && areas.includes(here) && areas.length > 2 && all.some(x => x.area === here) ? here : 'all';
   if (!areas.includes(D.area)) D.area = 'all';
-  const ai = areas.indexOf(D.area), cnt = D.demo ? { found: all.length, total: all.length + 9 } : areaCount(D.area), more = Math.max(0, cnt.total - cnt.found);
+  const ai = areas.indexOf(D.area), cnt = D.demo ? { found: all.length, total: all.length + 9 } : areaCount(D.area), bon = D.demo ? { found: 0 } : bonusCount(D.area), more = Math.max(0, cnt.total - cnt.found);
   const L = wordsShown(D), per = wordsPer(D), items = more ? [...L, null] : L, pages = Math.max(1, Math.ceil(items.length / per));
   const p = Math.min(D.page, pages - 1), list = items.slice(p * per, p * per + per);
   const cap = pouchCap(), nw = D.demo ? 2 : pouchWords().length;
-  const step = `<div class="bg-area"><button class="btn alt" data-act="g-bag-area" data-v="-1" aria-label="Önceki bölge · Previous area" ${ai > 0 ? '' : 'disabled'}>‹</button><b>${D.area === 'all' ? 'Hepsi' : esc(areaName(D.area))} · ${cnt.found} / ${cnt.total}${rs && D.area === 'all' ? ` <span class="bg-rs" title="${rs} huzursuz · restless">${bangIcon(11)}${rs}</span>` : ''}${D.area !== 'all' && !D.demo && goalRec(`area:${D.area}:all`) ? ` <span class="bg-stamp" title="Tamam · Every word here">${stampIcon(14)}</span>` : ''}</b><button class="btn alt" data-act="g-bag-area" data-v="1" aria-label="Sonraki bölge · Next area" ${ai < areas.length - 1 ? '' : 'disabled'}>›</button>${cap || D.demo ? `<span class="bg-new ${nw >= (cap || 5) ? 'full' : ''}" title="New words you haven’t practised yet take a slot">Yeni ${nw}/${cap || 5}</span>` : ''}</div>`;
+  const step = `<div class="bg-area"><button class="btn alt" data-act="g-bag-area" data-v="-1" aria-label="Önceki bölge · Previous area" ${ai > 0 ? '' : 'disabled'}>‹</button><b>${D.area === 'all' ? 'Hepsi' : esc(areaName(D.area))} · ${cnt.found} / ${cnt.total}${bon.found ? ` <span class="bg-bon" title="${bon.found} bonus · kültür kelimesi">+${bon.found} bonus</span>` : ''}${rs && D.area === 'all' ? ` <span class="bg-rs" title="${rs} huzursuz · restless">${bangIcon(11)}${rs}</span>` : ''}${D.area !== 'all' && !D.demo && goalRec(`area:${D.area}:all`) ? ` <span class="bg-stamp" title="Tamam · Every word here">${stampIcon(14)}</span>` : ''}</b><button class="btn alt" data-act="g-bag-area" data-v="1" aria-label="Sonraki bölge · Next area" ${ai < areas.length - 1 ? '' : 'disabled'}>›</button>${cap || D.demo ? `<span class="bg-new ${nw >= (cap || 5) ? 'full' : ''}" title="New words you haven’t practised yet take a slot">Yeni ${nw}/${cap || 5}</span>` : ''}</div>`;
   const tiles = list.map((x, i) => x ? wordTile(x, i) : `<button class="bg-t more" data-act="g-bag-more" data-i="${i}"><b>+${more} daha</b><span class="bg-lv">${more} more</span></button>`).join('');
   return { html: `${step}<div class="bg-grid" data-cols="${bagCols()}" style="--c:${bagCols()}">${tiles}</div>`, pages };
 }
@@ -182,7 +185,7 @@ function wordCard(D) {
       }).join('')}</div>`;
   const L = wordsShown(D), i = L.findIndex(y => y.tr === tr);
   const html = `<div class="bg-wc r${w.r || 1}"><div class="bg-wtop"><b class="bg-w">${esc(tr)}</b>${spk(tr)}</div>
-    <div class="bg-meta"><span>${esc(w.en)} <i class="bg-tag">${w.r === 3 ? 'EFSANEVİ' : w.r === 2 ? 'NADİR' : 'İSİM'}</i></span><span>${esc(D.demo ? areaName(x.area) : wordWhere(tr))}</span></div>
+    <div class="bg-meta"><span>${esc(w.en)} <i class="bg-tag">${w.r === 3 ? 'EFSANEVİ' : w.r === 2 ? 'NADİR' : 'İSİM'}</i>${w.bonus ? '<i class="bg-tag bon">BONUS</i>' : ''}</span><span>${esc(D.demo ? areaName(x.area) : wordWhere(tr))}</span></div>
     <div class="bg-lvrow">${x.isNew ? '<b>Yeni</b>' : `<b>Lv ${x.lv}</b>`}<span class="bg-xp bg-xpl"><i style="width:${Math.round(100 * (x.isNew ? 0 : x.xp))}%"></i></span><span class="bg-due ${x.restless ? 'rs' : ''}" title="${esc(due[1])}">${esc(due[0])}<small class="bg-en">${esc(due[1])}</small></span></div></div>${body}`;
   const foot = `<div class="bg-pg"><button class="btn alt" data-act="g-bag-step" data-v="-1" aria-label="Önceki kelime · Previous word" ${i > 0 ? '' : 'disabled'}>‹</button><button class="btn alt" data-act="g-bag-step" data-v="1" aria-label="Sonraki kelime · Next word" ${i >= 0 && i < L.length - 1 ? '' : 'disabled'}>›</button></div>
     <button class="btn alt" data-act="g-bag-mn" ${SAMPLE || mn || D.card.mn ? '' : 'disabled'}>${D.card.mn ? 'Şekiller<span class="bg-dk"> · Forms</span>' : 'İpucu<span class="bg-dk"> · Memory trick</span>'}</button><button class="btn co" data-act="g-bag-train1" data-v="${esc(tr)}">Çalış ▶</button>`;
@@ -535,6 +538,9 @@ document.addEventListener('keydown', e => {
 #dlg .bag .bg-wtop{display:flex;align-items:center;gap:8px}
 #dlg .bag .bg-w{flex:1;font-size:32px;font-weight:800;color:#3b2a20;line-height:1.1}
 #dlg .bag .bg-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:14px;font-weight:500;color:#735a44}
+#dlg .bag .bg-bon{display:inline-block;padding:0 6px;border-radius:4px;background:#d8efe9;color:#1f6f63;font-size:11px;font-weight:800;letter-spacing:.04em;vertical-align:1px}
+#dlg .bag .bg-t.bo{box-shadow:inset 0 -3px 0 #4fb3a3}
+#dlg .bag .bg-tag.bon{background:#d8efe9;color:#1f6f63}
 #dlg .bag .bg-tag{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:4px;background:#efe2c4;color:#8a6e55;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.06em}
 #dlg .bag .bg-lvrow{display:flex;align-items:center;gap:8px;margin-top:6px}
 #dlg .bag .bg-lvrow>b{font-size:16px;font-weight:800;color:#3b2a20}

@@ -111,6 +111,7 @@ index.html, dist/               the default pack's built pages
 | `core/book.js` | The book engine: pages, page rewards, moments, the ending, vouching gates, shared canon (title from `BRAND.book`). |
 | `core/bag.js`, `core/settings.js` | The bag (pockets, `bagTiles`) and Ayarlar. |
 | `core/install.js` | "Ana ekrana ekle": the add-to-home-screen card on phones in a browser tab (iOS Safari / iOS other / Android, with `beforeinstallprompt`'s one-tap Install), once after a quest at a quiet moment; Later re-asks 3 sessions on; Ayarlar › Kayıt reopens it. Per device in localStorage `<storage>.a2hs`. |
+| `activities/verbs.js` | Verbs and adjectives (`defineVerbs`, `VERB`, `ADJ`, `vSent`, `vUnit`, `catchVerb`, `verbCheck`) and requests (`defineRica`, the `rica` dialog, the `verbs:rica` openNpc handler). Loaded after `freq.js`, before `pack.freq`. |
 | `core/gloss.js` | Tap any Turkish word: local dictionary, background prefetch (`preScan`/`preRun`), the popup; cache in localStorage `<storage>.gloss`. |
 | `runtime/shim.js` | Standalone stand-in for `window.claude` (key in `<storage>.ai`; `window.EK_STORAGE` is set by `build_standalone`). |
 | `runtime/tts-shim.js` | Standalone neural voice (`/api/tts`), browser voice on any error or 429. |
@@ -171,6 +172,7 @@ index.html, dist/               the default pack's built pages
 | `v`, `seed`, `visited` | Save version (`saves.js` migrations), a random 32-bit seed for generated content, the areas you've been to (fast travel) |
 | `act` | Per-activity state: `act.train.rounds`, `act.daily.n`, `act.chat.n`, `act.reactions.n` (goal counters) |
 | `area` | Respawn only: `area[id].spot['x,y'] = { d, w, rv?, used? }` (today's roll), `area[id].rv = { d, w: [] }` (today's review encounters) |
+| `verbs`, `adjs`, `rica` | Verbs and adjectives you own (`{ t, src, n }`: when, from which request, the noun first used); the errand in progress (`{ id, v, o, step: 'do' \| 'report' }`); per-activity counts in `act.verbs` |
 | `goals`, `title` | `goals[id] = { t: done, c?: collected }`; the goal whose title you carry |
 
 - **Settings** in `S.settings` besides the old ones: `big` (text size), `respawn` (words come back every day; default off).
@@ -256,6 +258,7 @@ index.html, dist/               the default pack's built pages
 - **Activities** (`core/activities.js`, `docs/EXTENDING.md` §8): every loop is a `defineActivity` record; the engine reaches them through the hook points (a step, a tap, the world's items, a person's menu and the trainer's practice menu, markers, the bag, the morning card, a new day). Engine: `harvest`, `pouch`, `train`, `trials`, `listen`, `rest`, `chat`, `daily`, `reactions`, `goals`; Nazar: `cat`. Friendship is an engine system (`friendship.js`), not an activity.
 - **Resources** (`world/areas/<id>.js` `resources`, `engine/activities/harvest.js`, EXTENDING §9): spots, glows, orbs, grass, tables, daily requests. The roll: filters → uncaught → review re-encounters (restless and due words first). Respawn is the player's setting (Ayarlar › Oyun, default off).
 - **Culture words** (`games/nazar-tr/words/culture.js`, `w.culture`): ~60 hand-picked words of village and Istanbul life, given by quests, named in people's roles, or waiting in an area's grass; ordinary hand-made words otherwise (they count toward area goals; Kadıköy's carry no `d`, so the district level-up is unchanged).
+- **Verbs and adjectives** (`engine/activities/verbs.js`, Nazar's `words/verbs.js` and `activities/rica.js`; EXTENDING §9b): their own collection (`g.verbs`, `g.adjs`; cards `v:` / `a:`), always in sentences built by `E.frame`, with your own nouns, forms gated by stones; requests (rica): a person asks, you answer with the verb, do it at someone else's, report back. Their own goals (5 / 10 / 20 verbs, a verb in every tense you own, 6 adjectives); they never count toward an area's words. Culture words are a bonus set (`w.bonus`): out of `areaCount`, shown as "+n bonus".
 - **Everyday words** (`engine/activities/freq.js`, the `pack.freq` slot, EXTENDING §9): the pack's frequency list (Nazar: ~1,000 nouns of a reviewed 2,000-word list ranked by OpenSubtitles frequency) keeps the tall grass bringing new words, unlocked by rank as you grow and weighted to the area's `topics` and the open quest's words. Not respawn.
 - **Goals** (`core/goals.js`, EXTENDING §10): area word collections (half / all, with a stamp on the area's tab in Kelimelerim), friendships (3 hearts; friendship events are pack `STORY` beats), activity milestones. Done quietly, collected in Günlük › Hedefler (XP, a title, a stamp); the objective falls back to the next goal when the main thread is done; a morning row.
 
@@ -301,7 +304,7 @@ Only when the Node server has `DATABASE_URL`; without it the server keeps its in
 | Hook | Kind | Called from | Handlers today (id, order) |
 |---|---|---|---|
 | `nextSetup` | first () | `nextSetup` (`words.js`), after its guards | `book:ending` (−20), `loop:morning` (−10) |
-| `openNpc` | first (n) | `openNpc` (`game.js`), after the cat/desk/meet/ride checks | `book:moment` (−20), `story:beg` (−10, the q2b word steps) |
+| `openNpc` | first (n) | `openNpc` (`game.js`), after the cat/desk/meet/ride checks | `book:moment` (−20), `story:beg` (−10, the q2b word steps), `verbs:rica` (0, a request's next step) |
 | `npcOpened` | emit (n, DLG) | end of `openNpc` | `story:beg` (−10, starts word steps), `book:vouch` (says the vouch line) |
 | `npcTurn` | first (D, text) | `npcTurn` (`game.js`): a scene with its own rules takes the line; else `npcAsk` (the AI) | `story:beg` (−20), `opening:hello` (−10, Ayşe's first talk and the bakery) |
 | `npcTurn:after` | emit (D, result) | end of `npcTurn` | `story:beg` (keeps a beginner's word chips) |

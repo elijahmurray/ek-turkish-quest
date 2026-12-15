@@ -81,6 +81,8 @@
     ],
     "pack.freq": [
       "words/freq.js",
+      "words/verbs.js",
+      "activities/rica.js",
       "integrations/whimia.js"
     ],
     "pack.words": [

@@ -5,12 +5,12 @@ function trainIds(max = 8) {
   shuffle(wildWords()).forEach(tr => add('z:' + tr));
   Object.keys(game().seenW || {}).filter(tr => !caught(tr)).forEach(tr => add('n:' + tr));
   dueCards(null).forEach(c => add(c.id));
-  shuffle(Object.keys(S.cards).filter(id => /^(z|p|f|w|n):/.test(id))).forEach(add);
+  shuffle(Object.keys(S.cards).filter(id => /^(z|p|f|w|n|v|a):/.test(id))).forEach(add);
   shuffle(scriptIds()).forEach(add);
   return shuffle(out);
 }
 /* what kind of thing it is, so “longing…” reads as a noun, not a sentence */
-const posOf = (id, u) => id.startsWith('z:') ? (E.loose(u.tr) === E.loose(id.slice(2)) ? 'noun' : 'noun + ending') : id.startsWith('n:') ? 'noun' : u.tr.trim().split(/\s+/).length > 1 ? 'phrase' : 'word';
+const posOf = (id, u) => id.startsWith('v:') ? 'verb · sentence' : id.startsWith('a:') ? 'adjective + noun' : id.startsWith('z:') ? (E.loose(u.tr) === E.loose(id.slice(2)) ? 'noun' : 'noun + ending') : id.startsWith('n:') ? 'noun' : u.tr.trim().split(/\s+/).length > 1 ? 'phrase' : 'word';
 const posTag = (id, u) => `<span class="pos">${posOf(id, u)}</span>`;
 function trainMode(u, id) {
   if (id && id.startsWith('f:')) return 'fix';

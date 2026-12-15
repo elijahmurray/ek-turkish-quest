@@ -22,7 +22,7 @@ function defineFreq(d) {
   FREQ.source = d.source || null;
   FREQ.other = d.other || [];
   for (const [tr, en, pl, ch, topics, rank, o] of d.nouns || []) {
-    if (WDX[tr]) continue; /* the pack's own word wins */
+    if (WDX[tr]) { if (!WDX[tr].topics && topics) WDX[tr].topics = topics.split(','); continue; } /* the pack's own word wins (it borrows the list's topics: verbs and adjectives find their nouns by topic) */
     const w = Wd(tr, en, pl, rank < 600 ? 1 : 2, ch, Object.assign({ gen: 1, rank, topics: topics ? topics.split(',') : [] }, o || {}));
     WORDS.push(w); WDX[tr] = w; FREQ.nouns.push(w);
   }

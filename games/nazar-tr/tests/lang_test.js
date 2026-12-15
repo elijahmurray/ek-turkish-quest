@@ -41,6 +41,14 @@ let bad=0;
 for(const [w,k,keys,exp] of cases){const r=R(w,k); if(!r){console.log('NO ROOT',w);bad++;continue}
  const st=E.build(r,keys); const got=st.w; const joined=st.parts.map(p=>p.m).join('');
  if(got!==exp||joined!==got){bad++;console.log('FAIL',w,keys.join('.'),'got',got,'exp',exp,'parts',st.parts.map(p=>p.m).join('|'))}}
+// sentence frames (verbs in sentences, docs/VERBS_ADJECTIVES_DESIGN.md): E.vform / E.frame, question particles by harmony
+const frames=[['al','aor2q','alır mısın'],['al','abilq','alabilir miyim'],['al','di2q','aldın mı'],['al','iyor2q','alıyor musun'],['ye','acak1','yiyeceğim'],
+['git','iyor1','gidiyorum'],['gör','aor2q','görür müsün'],['oku','di2q','okudun mu'],['iç','abilq','içebilir miyim'],['ye','imp','ye']];
+for(const [w,f,exp] of frames){const got=E.vform(R(w,'verb'),f); if(got!==exp){bad++;console.log('FAIL frame',w,f,'got',got,'exp',exp)}}
+const fr=[[E.frame(R('al','verb'),R('kahve','noun'),'acc','di1',1),'Kahveyi aldım.'],[E.frame(R('git','verb'),R('okul','noun'),'dat','acak1'),'Okula gideceğim.'],
+[E.frame(R('git','verb'),R('İstanbul','noun'),'dat','iyor1'),"İstanbul'a gidiyorum."],[E.frame(R('al','verb'),R('kitap','noun'),'acc','abilq'),'Kitap alabilir miyim?']];
+for(const [got,exp] of fr) if(got!==exp){bad++;console.log('FAIL frame',got,'exp',exp)}
+console.log('frames',frames.length+fr.length);
 console.log('cases',cases.length,'bad',bad);
 // print parts for featured
 for(const [w,k,en] of E.FEATURED){const r=E.ROOTS.find(x=>x.w===w);const st=E.build(r,k);console.log(st.parts.map(p=>p.m).join('·'),'|',en)}

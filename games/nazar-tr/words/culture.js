@@ -43,6 +43,6 @@ const CULTURE_WORDS = [
   Wd('leblebi', 'roasted chickpeas', '', 1, 'M'), Wd('hamam', 'Turkish bath', 'Turkish baths', 1, 'C'),
   Wd('tramvay', 'tram', 'trams', 1, 'C'), Wd('fal', 'fortune, read from the coffee cup', '', 2, 'M'),
   Wd('menemen', 'eggs scrambled with tomato and pepper', '', 1, 'M'), Wd('pastırma', 'spiced cured beef', '', 2, 'M'),
-].map(w => ({ ...w, culture: 1 }));
+].map(w => ({ ...w, culture: 1, bonus: 1 })); /* bonus: they spawn and can be caught, but an area's "every word" goals don't need them (engine/core/bag.js areaCount) */
 WORDS.push(...CULTURE_WORDS);
 CULTURE_WORDS.forEach(w => { WDX[w.tr] = w; });

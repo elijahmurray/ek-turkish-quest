@@ -64,7 +64,7 @@ async def main():
         check('nazar' in json.loads(got) and await ev("caught('nazar') && caught('mektup')"), f'winning the muhtar’s letter gives nazar with mektup ({got})')
         got = await ev("(() => { const q = QMAP.l3; DLG = { kind: 'quest', n: NPC[q.npc], q, msgs: [{ who: 'me', tr: 'x', score: 3 }], opts: [] }; DLG.grade = 'good'; questWin(q.win); const c = DLG.caught; closeDlg(); return JSON.stringify(c); })()")
         check('midye' in json.loads(got), f'Burak’s day out gives midye ({got})')
-        check(await ev("areaCount('village').total >= 30 && areaCount('kadikoy').total >= 40"), 'the area counts include them')
+        check(await ev("bonusCount('village').total >= 5 && bonusCount('kadikoy').total >= 15 && !myWords().some(w => w.culture && !w.bonus)"), 'they are each area’s bonus words (the collection goals don’t need them)')
 
         # ---- people talk about them
         roles = {'ayse': 'ayran', 'hasan': 'çaydanlık', 'huseyin': 'kolonya', 'sukriye': 'semaver', 'davut': 'yayla', 'fatma': 'hamsi', 'necati': 'lodos', 'emre': 'lahmacun', 'hatice': 'sucuk', 'selim': 'baklava', 'can': 'cezve', 'kenan': 'simitçi'}

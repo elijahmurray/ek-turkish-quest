@@ -286,6 +286,7 @@ const poolOf = r => r === 'script' ? scriptIds() : (E.UPOOL[r] || []);
 function unitOf(id) {
   const u = E.UNITS.get(id); if (u) return u;
   if (id.startsWith('z:')) return zUnit(id);
+  if (id.startsWith('v:') || id.startsWith('a:')) return vUnit(id); /* verbs and adjectives: a sentence with your own nouns (engine/activities/verbs.js) */
   if (id.startsWith('s:')) { const l = (S.settings.script || []).find(x => 's:' + hash(x.tr) === id); return l ? { id, rule: 'script', kind: 'sent', tr: l.tr, en: l.en, why: 'A line from your script.' } : null; }
   const c = S.cards[id]; if (!c || !c.d) return null;
   const d = c.d;
