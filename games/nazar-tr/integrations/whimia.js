@@ -24,10 +24,12 @@ const whimiaAllowReturn = raw => whimiaCheck(raw, WHIMIA_DEV);
 const ssGet = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
 const ssSet = (k, v) => { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} };
 
+let WHIMIA_ENTRY = false; /* this page load came through the portal (?from=whimia) */
 function whimiaEntryConsume() {
   if (typeof location === 'undefined' || typeof URLSearchParams === 'undefined') return;
   const q = new URLSearchParams(location.search);
   if (!WHIMIA_FROM.includes(String(q.get('from') || '').toLowerCase())) return;
+  WHIMIA_ENTRY = true;
   ssSet(WHIMIA_SS.from, '1');
   ssSet(WHIMIA_SS.ret, whimiaAllowReturn(q.get('return'))); /* a bad or missing return clears the old one: the fallback applies */
   q.delete('from'); q.delete('return');
@@ -59,6 +61,8 @@ function whimiaArriveHtml(back) {
     <p class="wp-p">Nermin’in nazar boncuğu parlıyor. Whimsia’dan hoş geldin!<small>Nermin’s nazar bead glows as you step through a portal from Whimsia. Welcome!</small></p></div>
     <div class="sv-btns"><button class="btn co" data-tt="go">${back ? 'Devam et ▶<small>Continue</small>' : 'Başla ▶<small>Start</small>'}</button></div>`;
 }
+/* a portal entry always shows the title (its card and the Back button), even in automated runs that skip it otherwise */
+hooks.on('titleWanted', () => WHIMIA_ENTRY || null, { id: 'whimia:title' });
 hooks.on('titleArrive', ({ back }) => {
   if (!whimiaFromTown() || ssGet(WHIMIA_SS.seen)) return null;
   ssSet(WHIMIA_SS.seen, '1'); try { sfx('quest'); } catch (e) {}

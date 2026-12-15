@@ -36,7 +36,13 @@ If the domain is renamed, change `origin` (one line) and rebuild.
   `sessionStorage` (`ek.whimia.from`, `ek.whimia.return`, `ek.whimia.seen`).
 - Direct entry (no `from`) is unchanged.
 
-The arrival card appears only where the title screen does (not in automated runs unless the URL has `?title`).
+A portal entry always shows the title screen, even in automated (Playwright/webdriver) runs that otherwise skip it
+(`titleWanted` hook), so the card and the Back button are there for every arrival. Both Back buttons carry
+`data-act="g-whimia-return"`.
+
+**Seeding a save in a test:** `ek.v1` is `{ cards, settings: { …, game }, log }`, not the game object. Use the game's own
+`const g = game(); …; persistGame();`. Writing `game()` straight into `ek.v1` makes a blob with no `cards`, which Nazar
+ignores, so it starts a new game (Başla).
 
 ## Out of scope
 

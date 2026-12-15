@@ -141,6 +141,28 @@ async def main():
                 check(pg.url == TOWN, f'{tag}: key B in the bag goes back to Whimsia in the same tab ({pg.url})')
             await ctx.close()
 
+        # ---- a portal entry never skips the title, even in an automated run without ?title (fresh and existing save)
+        ctx, pg = await ctx_page()
+        ev = await go(pg, q(TOWN))
+        check(await ev("!!$('#title .tt-arrive')") and await ev("!(DLG && DLG.kind === 'intro')"), 'automation, no ?title: a fresh portal entry shows the arrival card, not the letter')
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(250)
+        check(await ev("!!$('#title [data-tt^=\"out:\"]')") and 'Back to Whimsia' in (await ev("$('#title .tt-ob').textContent")), 'automation, no ?title: the title shows Back to Whimsia')
+        check(await ev("$('#title [data-act=\"g-whimia-return\"]') === $('#title .tt-ob')"), 'the title button carries data-act="g-whimia-return" like the bag one')
+        await ctx.close()
+        ctx, pg = await ctx_page()
+        ev = await go(pg, '')
+        await ev(BASE + "game().xp = 450; persistGame();")  # a real save: S = { cards, settings: { game }, log } in ek.v1
+        await pg.wait_for_timeout(300)
+        ev = await go(pg, q(TOWN))
+        t = await ev("$('#title .tt-arrive') ? $('#title .tt-arrive').textContent : ''")
+        check('Devam et' in t and 'Başla' not in t, 'automation, no ?title: an existing save gets Continue on the arrival card')
+        ev = await go(pg, q(TOWN))  # second portal entry in the same tab: card seen, title + Continue + Back still there
+        check(not await ev("!!$('#title .tt-arrive')") and await ev("!!$('#title .tt-go')") and 'Devam et' in await ev("$('#title .tt-go').textContent") and await ev("!!$('#title .tt-ob')"),
+              'second portal entry: title with Continue and Back (card once per session)')
+        ev = await go(pg, '')
+        check(not await ev("!!$('#title')"), 'a plain reload in an automated run still skips the title')
+        await ctx.close()
+
         # ---- new player: arrival card says Başla, then the letter; a tap on the bag button navigates
         ctx, pg = await ctx_page()
         ev = await go(pg, 'title&' + q(TOWN, 'whimsia'))

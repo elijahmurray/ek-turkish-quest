@@ -321,6 +321,7 @@ Only when the Node server has `DATABASE_URL`; without it the server keeps its in
 | `bagTiles` | filter (pockets[]) | `bagPockets()` (`bag.js`) | `act:bag` (10: activities' `bagTile`) |
 | `settingsSaveRows` | filter (rows[], D) | end of `saveRows` (`settings.js`), Ayarlar › Kayıt | `whimia:save` (the Whimsia note and Back row) |
 | `outLinks` | filter (items[], { where: 'title' \| 'bag', back, opt, D }) | `showTitle` (`opening.js`, under the links) and `bagOuts` (`bag.js`, the bag's top level, never in a card): `{ act, tr, en, key, icon }` buttons; a tap or the key runs `act` | `whimia:out` (Whimsia'ya dön · Back to Whimsia, key B) |
+| `titleWanted` | first () | `titleWanted` (`opening.js`): true shows the title even in automated (webdriver) runs | `whimia:title` (a portal entry never skips the title) |
 | `titleArrive` | first ({ back }) | start of `showTitle` (`opening.js`): HTML of a card the title opens with (its button is `data-tt="go"`) | `whimia:arrive` (the portal arrival card, once per session) |
 | `morningRows` | filter (rows[]) | `morningRows` (`loop.js`), before the cut to 3 | — |
 | `tile:exit` | first (x, y) | `mapExit` (`world/nhouse_paint.js`), after each step | `world:links` (edge and door tiles) |
