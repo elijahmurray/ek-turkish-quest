@@ -252,12 +252,14 @@ defineVerbs({                                   // pack.freq, after the everyday
   topics: { ayran: 'food', … },                 // topics for hand-made nouns the everyday list doesn't have
 });
 defineRica({ id, npc, v, at?, place?, objs, once? | daily?, open?, lead?, thanks?, doAsk?, doForm?, doDone?, done? });   // Nazar: activities/rica.js
+defineRica({ id, npc, adjs: ['taze', 'bayat'], objs, daily: 1, lead?, replies?: { taze: [tr, en], … } });               // "Taze ekmek mi, bayat ekmek mi?"
 ```
 
 - The case is what the object takes: `acc` (Ekmek alırım / Ekmeği aldım: the accusative only with its stone), `dat` / `abl` / `loc` (a place; these verbs need the cases stone). `objs` are nouns that obviously fit; nouns with one of `topics` fit too (the everyday list's topics; hand-made words borrow them).
 - Forms (`E.VFORMS`): `imp`, `aor1` (the promise "alırım", always open), `aor2q` (the ask), `iyor1`, `iyor2q`, `di1`, `di2q`, `acak1`, `abilq`. Add one there, with its stone in `rule` and `say: 1` if the player produces it.
 - Cards: `v:<root>` and `a:<adjective>` (`vUnit`): a sentence with one of your nouns, the same all day. Save: `g.verbs`, `g.adjs` (`{ t, src, n }`), `g.rica` (the errand in progress), `g.act.verbs` (`used` forms, `once`, `day`, `n`).
 - A request: the person asks (heard; the first time the verb is caught), you build the answer from tiles (or type it), the `at` person asks `doAsk` and you build the "do" line (`doForm`: `abilq` in a shop, `iyor1` for a task), then the report back at the person: the first time for each verb, then about one time in three. Without `at` it ends at your answer. A daily request counts toward the daily-request goal; one per person per day. The story always comes first: a person with a quest to give or open doesn't offer one.
+- An adjective request (`adjs`, an opposite pair) asks "*A noun mı, b noun mı?*"; you choose one and build "*A noun, lütfen.*" (the adjective first, either is right). The first time, that adjective is caught (`a:` card) and shows on the noun's word card. Kelimelerim › Fiiller (the bag's third chip, once you own one) lists verbs and adjectives; a verb's card shows the forms row, lit by your stones.
 - `verbCheck()` (shoot58) checks every object exists, enough nouns fit, and every form builds; `activityCheck` checks the nouns too (the `verbs` activity's `resources`).
 
 ## 10. Add a goal

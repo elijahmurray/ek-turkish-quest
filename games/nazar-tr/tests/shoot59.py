@@ -88,7 +88,7 @@ async def main():
         # ---- storybook states, phone and desktop
         for w, hgt in ((390, 844), (1280, 800)):
             await pg.set_viewport_size({'width': w, 'height': hgt})
-            bad = json.loads(await ev("(() => { const out = []; for (const [name, fn] of activity('verbs').sbk) { try { closeDlg(); DLG = fn(); dlgRender(); const d = $('#dlg .dbox'), r = d.getBoundingClientRect(); if (!/mo-|mo-said/.test(d.innerHTML)) out.push(name + ': empty'); if (r.bottom > innerHeight + 1 || r.top < 0) out.push(name + ': off screen'); } catch (e) { out.push(name + ': ' + e.message); } } closeDlg(); return JSON.stringify(out); })()"))
+            bad = json.loads(await ev("(() => { const out = []; for (const [name, fn] of activity('verbs').sbk) { try { closeDlg(); DLG = fn(); dlgRender(); const d = $('#dlg .dbox'), r = d.getBoundingClientRect(); if (d.innerHTML.length < 200) out.push(name + ': empty'); if (r.bottom > innerHeight + 1 || r.top < 0) out.push(name + ': off screen'); } catch (e) { out.push(name + ': ' + e.message); } } closeDlg(); return JSON.stringify(out); })()"))
             check(bad == [], f'storybook states render at {w}px ({bad})')
             await ev("closeDlg(); DLG = activity('verbs').sbk[0][1](); dlgRender(); ''")
             await pg.screenshot(path=f'shots/s59-sbk-{w}.png')

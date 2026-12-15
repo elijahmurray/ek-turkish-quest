@@ -138,7 +138,7 @@ function verbCheck() {
    One errand at a time: g.rica = { id, v, o, step: 'do' | 'report', rep } (a save field). Every line is built by E.frame / E.vform. ================= */
 const RICAS = [];
 function defineRica(r) {
-  if (!r || !r.id || !r.npc || !r.v) throw new Error('defineRica: needs id, npc and v');
+  if (!r || !r.id || !r.npc || !(r.v || r.adjs)) throw new Error('defineRica: needs id, npc and v (a verb) or adjs (an opposite pair)');
   if (RICAS.some(x => x.id === r.id)) throw new Error(`rica "${r.id}" is already defined`);
   RICAS.push(Object.assign({ objs: [] }, r));
 }
@@ -146,11 +146,13 @@ const ricaById = id => RICAS.find(r => r.id === id) || null;
 const lowFirst = s => s ? s[0].toLocaleLowerCase('tr') + s.slice(1) : s;
 const capFirst = s => s ? s[0].toLocaleUpperCase('tr') + s.slice(1) : s;
 /* the nouns this request could be about: its own list, owned, and fitting the verb */
-function ricaObjs(r) { const v = VERB[r.v]; if (!v) return []; const fit = new Set(vObjects(v, true)); return (r.objs.length ? r.objs : [...fit]).filter(t => WDX[t] && caught(t) && fit.has(t)); }
+function ricaObjs(r) {
+  if (r.adjs) { const ok = r.adjs.every(a => ADJ[a]) ? new Set(aNouns(ADJ[r.adjs[0]], true)) : new Set(); return (r.objs.length ? r.objs : [...ok]).filter(t => WDX[t] && caught(t) && ok.has(t)); }
+  const v = VERB[r.v]; if (!v) return []; const fit = new Set(vObjects(v, true)); return (r.objs.length ? r.objs : [...fit]).filter(t => WDX[t] && caught(t) && fit.has(t)); }
 const ricaDone = r => { const a = actPeek('verbs'); return r.once ? !!(a.once || {})[r.id] : (a.day || {})[r.id] === dkey(); };
 function ricaFor(id) {
   if (game().rica) return null;
-  const cs = RICAS.filter(r => r.npc === id && NPC[id] && (!r.at || NPC[r.at]) && VERB[r.v] && !ricaDone(r) && (VERB[r.v].c === 'acc' || hasRune('cases')) && ricaObjs(r).length && (!r.open || r.open()));
+  const cs = RICAS.filter(r => r.npc === id && NPC[id] && (!r.at || NPC[r.at]) && (r.adjs ? r.adjs.every(a => ADJ[a]) : VERB[r.v] && (VERB[r.v].c === 'acc' || hasRune('cases'))) && !ricaDone(r) && ricaObjs(r).length && (!r.open || r.open()));
   if (!cs.length) return null;
   const once = cs.find(r => r.once); if (once) return once;
   if (RICAS.some(r => r.npc === id && r.daily && (actPeek('verbs').day || {})[r.id] === dkey())) return null; /* one daily request per person per day */
@@ -160,12 +162,14 @@ function ricaFor(id) {
 const ricaFree = n => !QUESTS.some(q => (q.giver === n.id && questState(q) === 'give') || (q.npc === n.id && ['open', 'gated'].includes(questState(q)))) && objective().npc !== n.id;
 /* ---- the lines ---- */
 function ricaAskLine(r, o) {
+  if (r.adjs) { const [a, b] = r.adjs, w = WDX[o], q = `${w.tr} ${E.mI(w.tr)}`; return [`${capFirst(a)} ${q}, ${b} ${q}?`, `${capFirst(ADJ[a].en)} ${enNoun(w)} or ${ADJ[b].en} ${enNoun(w)}?`]; }
   const v = VERB[r.v], s = vSent(v, o, 'aor2q'), pw = r.place && WDX[r.place];
   if (!pw) return [s.tr, s.en.replace(/^Will you/, 'Could you')];
   return [capFirst(E.ncase(wroot(pw), 'abl') + ' ' + lowFirst(s.tr)), s.en.replace(/^Will you/, 'Could you').replace(/\?$/, ` from the ${enNoun(pw)}?`)];
 }
 /* tiles: [words], the sentence they make, its English */
 function ricaTiles(r, o, step) {
+  if (r.adjs) { const w = WDX[o], [a, b] = r.adjs; return { adj: 1, words: [capFirst(a), capFirst(b), w.tr, 'lütfen'], need: 3, tr: `${capFirst(a)} ${w.tr}, lütfen.`, en: `${capFirst(ADJ[a].en)} or ${ADJ[b].en} ${enNoun(w)}, please: you choose.` }; }
   const v = VERB[r.v], w = WDX[o], obj = w.tr;
   if (step === 'ask') { const f = E.vform(v.root, 'aor1'); return { f: 'aor1', words: ['Tabii', obj, f], tr: `Tabii, ${obj} ${f}.`, en: `Sure, ${lowFirst(vEn(v, w, 'aor1'))}` }; }
   if (step === 'do') {
@@ -200,13 +204,16 @@ function ricaShow(n, r, o, step) {
   const t = ricaTiles(r, o, step), line = step === 'ask' ? ricaAskLine(r, o) : step === 'do' ? (r.doAsk || ['Buyurun, ne lazım?', 'Here you are. What do you need?']) : ricaReportAsk(r, o);
   W.pl.path = []; W.pl.pend = null;
   DLG = { kind: 'rica', n, r, o, step, line, lead: step === 'ask' ? r.lead : null, t, order: shuffle(t.words.map((_, i) => i)), built: [], miss: 0, phase: 'build', draft: '' };
-  if (step === 'ask' && !verbOwned(r.v)) DLG.newVerb = 1;
+  if (step === 'ask' && r.v && !verbOwned(r.v)) DLG.newVerb = 1;
   sfx('talk'); dlgRender(); say(line[0], { who: n.id });
   return true;
 }
 function ricaTile(i) {
   const D = DLG; if (!D || D.kind !== 'rica' || D.phase !== 'build' || i == null || D.built.includes(i) || !D.t.words[i]) return;
+  if (D.t.adj && D.built.length === 0 && i > 1) { D.miss++; sfx('no'); dlgRender(); return; } /* an adjective first: big or small? */
+  if (D.t.adj && D.built.length === 1 && i < 2) { D.built[0] = i; sfx('select'); dlgRender(); return; } /* changed your mind */
   D.built.push(i); sfx('select');
+  if (D.t.adj && D.built.length === 3) { const ok = D.built[1] === 2 && D.built[2] === 3; if (ok) D.choice = D.r.adjs[D.built[0]]; return ricaCheck(ok); }
   if (D.built.length === D.t.words.length) return ricaCheck(D.built.every((k, j) => k === j));
   dlgRender();
 }
@@ -216,6 +223,7 @@ function ricaTyped(text) {
   const D = DLG; if (!D || D.kind !== 'rica' || D.phase !== 'build') return;
   const t = ' ' + E.loose(String(text || '')).replace(/[^a-z0-9 ]+/g, ' ') + ' '; if (!t.trim()) return;
   const has = w => t.includes(' ' + E.loose(w).slice(0, Math.max(2, Math.min(4, E.loose(w).length))));
+  if (D.t.adj) { const a = D.r.adjs.find(x => t.includes(' ' + E.loose(x) + ' ')); if (a) D.choice = a; return ricaCheck(!!a && has(D.o), text); }
   const needObj = D.step !== 'report' || D.t.words.length > 2, needVerb = !!D.t.f;
   const vr = VERB[D.r.v].root;
   ricaCheck((!needObj || has(D.o)) && (!needVerb || has(vr.w) || (!!vr.yi && has(vr.yi))) && (D.t.words.length > 1 || /evet|tabii|aynen/.test(t)), text);
@@ -223,7 +231,14 @@ function ricaTyped(text) {
 function ricaCheck(ok, typed) {
   const D = DLG, g = game(), r = D.r, v = VERB[r.v];
   if (!ok) { D.miss++; D.built = []; D.order = shuffle(D.order); sfx('no'); dlgRender(); return; }
+  if (D.t.adj) D.t = Object.assign({}, D.t, { tr: `${capFirst(D.choice)} ${D.o}, lütfen.`, en: `${capFirst(ADJ[D.choice].en)} ${enNoun(WDX[D.o])}, please.` });
   D.phase = 'done'; D.said = typed && !D.miss ? String(typed).trim() : D.t.tr; D.xp = D.miss ? 4 : 8; addXP(D.xp);
+  if (D.t.adj) {
+    if (!adjOwned(D.choice)) { catchAdj(D.choice, 'rica:' + r.id, D.o); D.caught = 1; } else if (S.cards['a:' + D.choice]) record('a:' + D.choice, vUnit('a:' + D.choice), D.miss ? 'again' : 'good');
+    if (S.cards['z:' + D.o]) record('z:' + D.o, zUnit('z:' + D.o), 'good');
+    D.reply = (r.replies || {})[D.choice] || r.thanks || ['Buyurun!', 'Here you are!']; ricaFinish(D);
+    persistGame(); sfx('ok'); dlgRender(); hud(); setTimeout(() => { if (DLG === D) say(D.reply[0], { who: r.npc }); }, 450); return;
+  }
   if (D.newVerb) { catchVerb(r.v, 'rica:' + r.id, D.o); D.caught = 1; }
   if (D.t.f) verbUsed(D.t.f);
   if (S.cards['v:' + r.v]) record('v:' + r.v, vUnit('v:' + r.v), D.miss ? 'again' : 'good');
@@ -241,19 +256,19 @@ function ricaCheck(ok, typed) {
 function ricaFinish(D) {
   const g = game(), r = D.r, a = actState('verbs');
   delete g.rica; addXP(20); D.xp += 20; bumpRel(r.npc, 2);
-  const rec = (g.verbs || {})[r.v]; if (rec && !D.skipRep && D.step !== 'ask') rec.rep = (rec.rep || 0) + 1;
+  const rec = r.v && (g.verbs || {})[r.v]; if (rec && !D.skipRep && D.step !== 'ask') rec.rep = (rec.rep || 0) + 1;
   if (r.once) { a.once = a.once || {}; a.once[r.id] = Date.now(); } else { a.day = a.day || {}; a.day[r.id] = dkey(); }
   if (r.daily) markDaily({ id: 'rica:' + r.id });
   a.n = (a.n || 0) + 1; D.finished = 1;
 }
 function dlgRica(D) {
   const n = D.n, r = D.r, v = VERB[r.v], showEn = !!S.settings.showEn || tier() === 0;
-  const vtag = D.step === 'ask' ? `<div class="ri-verb"><span>${D.newVerb ? 'YENİ FİİL · NEW VERB' : 'FİİL · VERB'}</span><b>${esc(E.build(v.root, ['mak']).w)}</b><small>to ${esc(v.base)}</small></div>` : '';
+  const vtag = r.adjs ? `<div class="ri-verb"><span>${r.adjs.some(a => !adjOwned(a)) ? 'YENİ SIFAT · NEW ADJECTIVE' : 'SIFAT · ADJECTIVE'}</span><b>${esc(r.adjs[0])} ↔ ${esc(r.adjs[1])}</b><small>${esc(ADJ[r.adjs[0]].en)} ↔ ${esc(ADJ[r.adjs[1]].en)}</small></div>` : D.step === 'ask' ? `<div class="ri-verb"><span>${D.newVerb ? 'YENİ FİİL · NEW VERB' : 'FİİL · VERB'}</span><b>${esc(E.build(v.root, ['mak']).w)}</b><small>to ${esc(v.base)}</small></div>` : '';
   const head = `${dhead(n)}${D.lead ? line(D.lead[0], D.lead[1], showEn) : ''}${line(D.line[0], D.line[1], showEn)}`;
   if (D.phase === 'done') {
     const go = D.step === 'ask' && r.at && NPC[r.at] ? `<p class="ri-next">${esc(E.ncase({ w: NPC[r.at].name, kind: 'noun', proper: 1 }, 'dat').replace("'", '’'))} git<small>Go to ${esc(NPC[r.at].name)}${NPC[r.at].sub ? ' · ' + esc(NPC[r.at].sub) : ''}</small></p>` : '';
     return `${head}<div class="mo-said"><span>SEN</span><b>${esc(D.said)}</b>${spk(D.t.tr)}</div>${line(D.reply[0], D.reply[1], showEn)}${go}
-      <div class="ri-rw"><span>+${D.xp} XP</span>${D.caught ? `<span>Yeni fiil: ${esc(E.build(v.root, ['mak']).w)}</span>` : ''}${D.finished ? '<span>Rica tamam · Favour done</span>' : ''}</div>
+      <div class="ri-rw"><span>+${D.xp} XP</span>${D.caught ? `<span>${r.adjs ? `Yeni sıfat: ${esc(D.choice)} ${esc(D.o)}` : `Yeni fiil: ${esc(E.build(v.root, ['mak']).w)}`}</span>` : ''}${D.finished ? '<span>Rica tamam · Favour done</span>' : ''}</div>
       <div class="row end"><button class="btn co" data-act="g-rica-ok">Devam ▶</button></div>`;
   }
   const built = D.built.map(k => D.t.words[k]);
@@ -275,13 +290,14 @@ document.addEventListener('input', e => { if (e.target && e.target.id === 'riIn'
 hooks.on('openNpc', n => ricaOpen(n) || undefined, { order: 0, id: 'verbs:rica' });
 /* the storybook's demo states */
 function ricaDemo(step, opt = {}) {
-  const r = ricaById(opt.id || 'bakkal') || RICAS[0]; if (!r || !VERB[r.v] || !E.VFORMS) return null; /* a pack with no requests */
+  const r = ricaById(opt.id || 'bakkal') || RICAS[0]; if (!r || !(VERB[r.v] || r.adjs) || !E.VFORMS) return null; /* a pack with no requests */
   const o = opt.o || r.objs.find(t => WDX[t]) || 'ekmek', n = NPC[step === 'do' ? r.at : r.npc] || NPC[r.npc];
   const t = ricaTiles(r, o, step), line = step === 'ask' ? ricaAskLine(r, o) : step === 'do' ? (r.doAsk || ['Buyurun, ne lazım?', 'Here you are. What do you need?']) : ricaReportAsk(r, o);
-  return Object.assign({ kind: 'rica', n, r, o, step, line, lead: step === 'ask' ? r.lead : null, t, order: t.words.map((_, i) => i).reverse(), built: [], miss: 0, phase: 'build', draft: '', newVerb: step === 'ask' }, opt.D || {});
+  return Object.assign({ kind: 'rica', n, r, o, step, line, lead: step === 'ask' ? r.lead : null, t, order: t.words.map((_, i) => i).reverse(), built: [], miss: 0, phase: 'build', draft: '', newVerb: step === 'ask' && !!r.v }, opt.D || {});
 }
 const RICA_CSS = `
-.dbox .ri-verb{display:flex;align-items:baseline;gap:8px;margin:6px 0 2px}
+.dbox .ri-verb{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:6px 0 2px}
+.dbox .ri-verb>*{white-space:nowrap}
 .dbox .ri-verb span{font-size:11px;font-weight:800;letter-spacing:.06em;color:#8a6e55}
 .dbox .ri-verb b{font-size:16px;font-weight:800;color:#c8442c}
 .dbox .ri-verb small{font-size:14px;font-weight:500;color:#735a44}
@@ -292,6 +308,63 @@ const RICA_CSS = `
 .dbox .ri-in{flex:1;min-width:180px;margin:0}
 .dbox.rica .mo-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}`;
 if (typeof document !== 'undefined') { const st = document.createElement('style'); st.textContent = RICA_CSS; document.head.append(st); }
+
+/* ================= the bag: Kelimelerim › Fiiller (verbs and adjectives you own) and their cards (bag.js asks for these) =================
+   A verb's card: the sentence it's in today (your noun, your best form), its infinitive as a small label, and the forms row:
+   every form you can say, lit when you own its stone (a locked one shows the stone and opens the stones pocket). ================= */
+function cardLv(id) { const c = S.cards[id]; if (!c || !c.reps) return 1; const i = c.ivl || 0; let lv = 2; for (let n = 3; n <= 10; n++) if (i >= LV_IVL[n]) lv = n; return lv; }
+const verbDemoIds = () => ['al', 'ye', 'iç', 'git'].filter(id => VERB[id]);
+function verbShelf(D) {
+  const vs = D.demo ? verbDemoIds() : verbsOwned(), as = D.demo ? ['soğuk', 'taze'].filter(a => ADJ[a]) : adjsOwned();
+  return [...vs.map(id => ({ t: 'verb', id })), ...as.map(id => ({ t: 'adj', id }))];
+}
+const verbChipN = D => D.demo ? 6 : verbsOwned().length + adjsOwned().length;
+function verbsBody(D) {
+  const all = verbShelf(D);
+  if (!all.length) return { html: `<div class="bg-empty">${pxIcon(SPARK_PX, '#d99a1e', 30)}<b>Henüz fiil yok. İnsanların ricalarını dinle.</b><small>No verbs yet. Listen to what people ask of you.</small></div>`, pages: 1 };
+  const per = wordsPer(D), pages = Math.max(1, Math.ceil(all.length / per)), p = Math.min(D.page, pages - 1), list = all.slice(p * per, p * per + per);
+  const top = vSayForms().slice(-1)[0] || 'aor1';
+  const tiles = list.map((x, i) => {
+    if (x.t === 'verb') { const v = VERB[x.id], f = E.vform(v.root, top === 'abilq' ? 'iyor1' : top), lv = cardLv('v:' + x.id);
+      return `<button class="bg-t vb" data-act="g-vb-card" data-v="${esc(x.id)}" data-i="${i}" aria-label="${esc(f)} · ${esc(v.base)}"><b>${esc(f)}</b><span class="bg-lv">${esc(E.build(v.root, ['mak']).w)} · Lv ${lv}</span></button>`; }
+    const a = ADJ[x.id], u = vUnit('a:' + x.id); return `<button class="bg-t ad" data-act="g-vb-card" data-v="a:${esc(x.id)}" data-i="${i}" aria-label="${esc(u ? u.tr : a.id)}"><b>${esc(u ? u.tr : a.id)}</b><span class="bg-lv">${esc(a.id)} ↔ ${esc(a.opp)}</span></button>`;
+  }).join('');
+  const head = `<div class="bg-area"><b>Fiiller ${D.demo ? 4 : verbsOwned().length} / ${VLIST.length} · Sıfatlar ${D.demo ? 2 : adjsOwned().length} / ${Object.keys(ADJ).length}</b></div>`;
+  return { html: `${head}<div class="bg-grid" data-cols="${bagCols()}" style="--c:${bagCols()}">${tiles}</div>`, pages };
+}
+function verbCard(D) {
+  const id = D.card.id;
+  if (id.startsWith('a:')) {
+    const a = ADJ[id.slice(2)]; if (!a) { D.card = null; return verbsBody(D); }
+    const u = vUnit(id) || { tr: a.id, en: a.en }, rec = (game().adjs || {})[a.id] || {}, on = (D.demo ? a.nouns.filter(t => WDX[t]) : aNouns(a)).slice(0, 3), first = on[0] || rec.n || '';
+    return { html: `<div class="bg-wc"><div class="bg-wtop"><b class="bg-w">${esc(u.tr)}</b>${spk(u.tr)}</div>
+      <div class="bg-meta"><span>${esc(u.en)} <i class="bg-tag">SIFAT</i></span><span>${esc(a.id)} ↔ ${esc(a.opp)} · ${esc(a.en)} ↔ ${esc(ADJ[a.opp].en)}</span></div></div>
+      <p class="bg-micro">KELİMELERİNLE · WITH YOUR WORDS</p><div class="bg-forms">${on.map(tr => { const s = aSent(a, tr); return `<div class="bg-fr"><b>${esc(s.tr)}</b><small>${esc(s.en)}</small>${spk(s.tr)}</div>`; }).join('')}
+      ${adjOwned(a.opp) ? '' : `<div class="bg-fr lock">${lockIcon(12)}<b>? ? ? ${esc(first)}</b><small>Karşıtı · its opposite: choose it next time</small></div>`}</div>`,
+      pages: 1, foot: `<button class="btn co" data-act="g-vb-train" data-v="${esc(id)}">Çalış ▶</button>` };
+  }
+  const v = VERB[id]; if (!v) { D.card = null; return verbsBody(D); }
+  const u = vUnit('v:' + id), obj = (u && u.obj) || (D.demo ? 'ekmek' : null), lv = cardLv('v:' + id);
+  const rows = ['imp', 'aor1', 'iyor1', 'di1', 'acak1', 'abilq'].map(f => {
+    const F = E.VFORMS[f], s = vSent(v, obj, f, f === 'di1'), lab = f === 'imp' ? ['rica', 'asking someone'] : VFORM_LABEL[f];
+    if (vFormOpen(f) || (D.demo && f !== 'acak1' && f !== 'abilq')) return `<div class="bg-fr"><b>${esc(s.tr)}</b><small>${esc(s.en)} · ${esc(lab[0])}</small>${spk(s.tr)}</div>`;
+    return `<button class="bg-fr lock" data-act="g-bag-stone" data-v="${F.rule}">${gem(F.rule, 18, false)}<b>? ? ?</b><small>${esc(RUNES[F.rule] || F.rule)} gerek · ${esc(lab[1])}</small></button>`;
+  }).join('');
+  return { html: `<div class="bg-wc"><div class="bg-wtop"><b class="bg-w">${esc(u ? u.tr : v.root.w)}</b>${u ? spk(u.tr) : ''}</div>
+    <div class="bg-meta"><span>${esc(u ? u.en : v.base)} <i class="bg-tag">FİİL</i></span><span>${esc(E.build(v.root, ['mak']).w)} · to ${esc(v.base)} · Lv ${lv}</span></div></div>
+    <p class="bg-micro">ŞEKİLLER · FORMS</p><div class="bg-forms">${rows}</div>`, pages: 1,
+    foot: `<button class="btn co" data-act="g-vb-train" data-v="v:${esc(id)}">Çalış ▶</button>` };
+}
+/* the adjectives you caught that fit a noun: its card's extra forms (soğuk ayran) */
+function nounAdjRows(tr) {
+  const as = adjsOwned().filter(a => aNouns(ADJ[a], false).includes(tr)); if (!as.length) return '';
+  return as.slice(0, 2).map(a => { const s = aSent(a, tr); return `<div class="bg-fr"><b>${esc(s.tr)}</b><small>${esc(s.en)} · sıfat</small>${spk(s.tr)}</div>`; }).join('');
+}
+function verbBagDemo(card) { return { kind: 'bag', pocket: 'words', chip: 'fiil', page: 0, demo: 1, card: card || null }; }
+action('g-vb-card', (a, t, v) => { const D = DLG; if (!D || D.kind !== 'bag') return; D.card = { t: 'verb', id: v }; sfx('select'); dlgRender(); const u = vUnit(v.includes(':') ? v : 'v:' + v); if (u) say(u.tr); });
+action('g-vb-train', (a, t, v) => { sfx('select'); trainStart({ ids: v === 'all' ? shuffle([...verbsOwned().map(x => 'v:' + x), ...adjsOwned().map(x => 'a:' + x)]) : [v] }); });
+const VERB_BAG_CSS = `#dlg .bag .bg-t.vb{box-shadow:inset 0 -3px 0 #c8442c}#dlg .bag .bg-t.ad{box-shadow:inset 0 -3px 0 #3d7be0}`;
+if (typeof document !== 'undefined') { const st = document.createElement('style'); st.textContent = VERB_BAG_CSS; document.head.append(st); }
 
 defineActivity({
   id: 'verbs', name: ['Fiiller ve sıfatlar', 'Verbs and adjectives'], areas: '*', legacy: ['verbs', 'adjs'],
@@ -311,6 +384,10 @@ defineActivity({
     ['Rica · at the shop', () => ricaDemo('do')],
     ['Rica · the report', () => ricaDemo('report')],
     ['Rica · Fatma’s daily request', () => ricaDemo('ask', { id: 'fatma-pisir', o: 'hamsi' })],
+    ['Rica · Mehmet: taze mi, bayat mı?', () => ricaDemo('ask', { id: 'mehmet-taze', o: 'ekmek' })],
+    ['Rica · Gül: an adjective caught', () => ricaDemo('ask', { id: 'gul-buyuk', o: 'karpuz', D: { phase: 'done', choice: 'büyük', said: 'Büyük karpuz, lütfen.', reply: ['Büyük karpuz, tatlı karpuz!', 'A big watermelon, a sweet watermelon!'], xp: 8, caught: 1, finished: 1 } })],
+    ['Bag · Fiiller (verbs and adjectives)', () => verbBagDemo()],
+    ['Bag · a verb card (forms row)', () => verbBagDemo({ t: 'verb', id: 'al' })],
   ],
   resources: () => [...new Set([...VLIST.flatMap(v => v.objs), ...APAIRS.flatMap(([a]) => ADJ[a].nouns)])],
   goals: [

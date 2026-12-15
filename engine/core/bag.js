@@ -182,7 +182,7 @@ function wordCard(D) {
         const needR = rr[k] && !hasRune(rr[k]);
         return needR ? `<button class="bg-fr lock" data-act="g-bag-stone" data-v="${rr[k]}">${gem(rr[k], 18, false)}<b>? ? ?</b><small title="Needs the ${esc(RUNES[rr[k]])}">${esc(RUNES[rr[k]])} gerek</small></button>`
           : `<div class="bg-fr lock">${lockIcon(12)}<b>? ? ?</b><small>${str < k ? 'Biraz daha çalış · practise it more' : ''}</small></div>`;
-      }).join('')}</div>`;
+      }).join('')}${D.demo ? '' : nounAdjRows(tr)}</div>`;
   const L = wordsShown(D), i = L.findIndex(y => y.tr === tr);
   const html = `<div class="bg-wc r${w.r || 1}"><div class="bg-wtop"><b class="bg-w">${esc(tr)}</b>${spk(tr)}</div>
     <div class="bg-meta"><span>${esc(w.en)} <i class="bg-tag">${w.r === 3 ? 'EFSANEVİ' : w.r === 2 ? 'NADİR' : 'İSİM'}</i>${w.bonus ? '<i class="bg-tag bon">BONUS</i>' : ''}</span><span>${esc(D.demo ? areaName(x.area) : wordWhere(tr))}</span></div>
@@ -212,11 +212,13 @@ definePocket({
   badge: () => restlessWords().length,
   title: () => ['Kelimelerim', 'My words'],
   chips: D => [{ id: 'words', tr: 'Kelimeler', en: 'Words', n: D.demo ? bagDemo().length : Object.keys(game().words || {}).filter(tr => WDX[tr]).length },
-    { id: 'phr', tr: 'Sözler', en: 'Phrases', n: D.demo ? 8 : (game().phr || []).length, badge: game().newPhr || 0 }],
-  render: D => D.card && D.card.t === 'word' ? wordCard(D) : D.card && D.card.t === 'more' ? moreCard(D) : D.chip === 'phr' ? phrBody(D) : wordsBody(D),
+    { id: 'phr', tr: 'Sözler', en: 'Phrases', n: D.demo ? 8 : (game().phr || []).length, badge: game().newPhr || 0 },
+    ...(verbChipN(D) || D.chip === 'fiil' ? [{ id: 'fiil', tr: 'Fiiller', en: 'Verbs', n: verbChipN(D) }] : [])], /* verbs and adjectives: engine/activities/verbs.js */
+  render: D => D.card && D.card.t === 'word' ? wordCard(D) : D.card && D.card.t === 'verb' ? verbCard(D) : D.card && D.card.t === 'more' ? moreCard(D) : D.chip === 'phr' ? phrBody(D) : D.chip === 'fiil' ? verbsBody(D) : wordsBody(D),
   primary: D => {
     if (D.forceEmpty) return null;
     if (D.chip === 'phr') return (D.demo || (game().phr || []).length) ? { label: 'Çalış ▶', act: 'g-bag-trainp' } : null;
+    if (D.chip === 'fiil') return verbChipN(D) ? { label: 'Çalış ▶', act: 'g-vb-train', v: 'all' } : null;
     if (!D.demo && !Object.keys(game().words || {}).length) return null;
     const n = wantCount(D); return { label: `Çalış ▶${n ? ` · ${n}` : ''}`, act: 'g-bag-train' };
   },

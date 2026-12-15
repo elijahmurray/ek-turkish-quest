@@ -62,7 +62,7 @@ ACTIONS = ['g-chapter', 'g-morn', 'g-offtrain', 'g-offideas', 'g-book', 'g-gramm
            'g-bkend', 'g-l2', 'g-epi', 'g-epiend', 'g-mtile', 'g-mundo', 'g-msend', 'g-mtiles', 'g-mnext', 'g-hintexit', 'g-pmenu',
            'g-sozdex', 'g-phr', 'g-nazar', 'g-music', 'g-settings', 'g-svn-code', 'g-close', 'g-fast', 'g-catsay', 'g-catjoin',
            'g-tame', 'g-trials', 'g-hands', 'g-rest', 'g-chat', 'g-goal', 'g-goal-all', 'g-whimia-return',
-           'g-rica-tile', 'g-rica-undo', 'g-rica-send', 'g-rica-ok']
+           'g-rica-tile', 'g-rica-undo', 'g-rica-send', 'g-rica-ok', 'g-vb-card', 'g-vb-train']
 PREFIXES = ['g-tr', 'g-bag-', 'g-set-', 'g-sv-']
 
 SPY = r"""(() => {

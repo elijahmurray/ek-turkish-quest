@@ -34,3 +34,30 @@ defineRica({
   doDone: ['Mmm, kokusu çok güzel!', 'Mmm, it smells wonderful!'],
   done: ['Ellerine sağlık! Misafirler bayılacak.', 'Bless your hands! The guests will love it.'],
 });
+
+/* Adjectives (stage 3): shops ask "which kind?" and you choose one of an opposite pair, on a noun you own. The first time you
+   choose one, it is caught (a: card) and shows on that noun's card; the other one waits for another day. One a day each. */
+defineRica({
+  id: 'mehmet-taze', npc: 'mehmet', adjs: ['taze', 'bayat'], daily: 1, open: () => qDone('q2'),
+  objs: ['ekmek', 'simit', 'börek', 'pide', 'yufka'],
+  lead: ['Günaydın! Fırın sıcak sıcak.', 'Morning! The oven’s nice and hot.'],
+  replies: { taze: ['Taze tabii! Daha yeni çıktı.', 'Fresh, of course! It just came out.'], bayat: ['Bayat mı? Ha, kuşlar için! Yarı fiyatına.', 'Stale? Ah, for the birds! Half price.'] },
+});
+defineRica({
+  id: 'mehmet-sicak', npc: 'mehmet', adjs: ['sıcak', 'soğuk'], daily: 1, open: () => qDone('q2'),
+  objs: ['ekmek', 'simit', 'börek', 'süt', 'çay'],
+  lead: ['Buyurun, buyurun!', 'Come in, come in!'],
+  replies: { sıcak: ['Sıcak sıcak, fırından yeni!', 'Piping hot, fresh from the oven!'], soğuk: ['Soğuk mu? Dolapta var, buyurun.', 'Cold? There’s some in the fridge, here you are.'] },
+});
+defineRica({
+  id: 'gul-buyuk', npc: 'gul', adjs: ['büyük', 'küçük'], daily: 1,
+  objs: ['karpuz', 'nar', 'elma', 'domates', 'limon', 'salatalık', 'incir', 'kestane'],
+  lead: ['Gel, gel! Bugün her şey taze!', 'Come, come! Everything’s fresh today!'],
+  replies: { büyük: ['Büyük, tatlı, sulu! Buyurun.', 'Big, sweet and juicy! Here you are.'], küçük: ['Küçük ama çok lezzetli, bak!', 'Small but so tasty, look!'] },
+});
+defineRica({
+  id: 'gul-olgun', npc: 'gul', adjs: ['olgun', 'ham'], daily: 1,
+  objs: ['domates', 'karpuz', 'nar', 'elma', 'incir', 'dut', 'kiraz', 'armut', 'muz', 'üzüm'],
+  lead: ['Bugün ne lazım, canım?', 'What do you need today, dear?'],
+  replies: { olgun: ['Olgun, hemen yenir! Buyurun.', 'Ripe, ready to eat! Here you are.'], ham: ['Ham mı? Birkaç gün bekletirsin, olur.', 'Unripe? Leave it a few days, it’ll be fine.'] },
+});
