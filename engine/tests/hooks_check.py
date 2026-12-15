@@ -28,7 +28,7 @@ HOOKS = {
     'hud:after': ['book:endpill', 'goals:tick'],
     'heart': ['goals:heart'],
     'identity': ['story:fill'],
-    'dlg:before': ['settings:bigtext', 'bag:focus'],
+    'dlg:before': ['settings:bigtext', 'bag:focus', 'install:one-prompt'],
     'dlg:after': ['bag:fit'],
     'tile:exit': ['world:links'],
     'keyBlocked': ['world:edges'],

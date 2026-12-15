@@ -143,6 +143,7 @@ function saveRows(D) {
     rows.push(['g-sv-code', pxIcon2(LOCK_PX, { '#': '#5b3a24', o: '#fdf3dc' }, 16), 'Kayıt kodu', 'Save code · play on another device']);
     rows.push(['g-sv-restore', NAZAR.replace('class="nazar"', 'class="nazar sv-nz"'), 'Kodla devam et', 'Continue with a code']);
   } else rows.push(['g-sv-backup', journalIcon(16), 'Yedek', 'Backup · copy or paste your game']);
+  if (instCan() || D.demo) rows.push(['g-inst', phoneIcon(16), 'Ana ekrana ekle', 'Add to home screen · full screen, one tap']);
   rows.push(['g-sv-new', pageIcon(16), 'Yeni oyun', 'New game · start over']);
   if (fbOn() || D.demo) rows.push(['g-sv-fb', journalIcon(16), 'Bize yaz', 'Write to us · what to fix or keep']);
   if (window.ekStandaloneBox && !window.EK_PROXY && !acct) rows.push(['g-sv-aikey', gearIcon(16), 'Yapay zekâ anahtarı', 'AI key · villagers talk freely']);

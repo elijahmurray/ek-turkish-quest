@@ -51,7 +51,7 @@ function defineArea(a) {
   MAPS[a.id] = m;
   return m;
 }
-function useMap(id) { const m = MAPS[id] || MAPS[WORLD_START]; CURMAP = MAPS[id] ? id : WORLD_START; TER = m.TER; BLD = m.BLD; SOLID = m.SOLID; NPCS = m.NPCS; DECOR = m.DECOR; MW = m.w || 22; MH = m.h || 28; }
+function useMap(id) { SCENEHOLD = null; const m = MAPS[id] || MAPS[WORLD_START]; CURMAP = MAPS[id] ? id : WORLD_START; TER = m.TER; BLD = m.BLD; SOLID = m.SOLID; NPCS = m.NPCS; DECOR = m.DECOR; MW = m.w || 22; MH = m.h || 28; }
 /* an interior counts as the area it is in (Nermin's house is in the village) */
 const areaTop = (id = CURMAP) => (MAPS[id] && MAPS[id].parent) || id;
 const areaName = id => (MAPS[id] && MAPS[id].name) || id;

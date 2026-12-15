@@ -299,7 +299,7 @@ hooks.on('openNpc', n => { const id = momentFor(n); return !!(id && openMoment(n
 hooks.on('npcOpened', () => { if (DLG && DLG.kind === 'gate' && vouchOf(DLG.q)) say(vouchOf(DLG.q).line[0], { who: vouchOf(DLG.q).by }); }, { id: 'book:vouch' });
 hooks.on('nextSetup', () => {
   const g = game();
-  if (!DLG && $('#gwrap') && g.intro && !(W && W.sbk) && endingReady() && !storyNext()) { openEnding(false); return true; }
+  if (!DLG && $('#gwrap') && g.intro && !(W && W.sbk) && !isHeld('ending') && endingReady() && !storyNext()) { openEnding(false); return true; }
 }, { order: -20, id: 'book:ending' });
 hooks.on('objective', o => {
   try {

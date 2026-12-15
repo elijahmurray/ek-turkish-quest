@@ -51,6 +51,7 @@ mark{background:none;color:var(--co);font-weight:700}
 </style>
 </head>
 <body>
+<div id="sbar" aria-hidden="true"></div>
 <style>
 claude-header{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));padding-top:max(8px,env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--bg);flex:none}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;margin-right:auto}
@@ -896,6 +897,19 @@ body.inworld{background:#0b1222}
 #gq{bottom:calc(10px + env(safe-area-inset-bottom));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}
 .tip{bottom:calc(10px + env(safe-area-inset-bottom))}
 #dlg{padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+body.inworld #sheet .sh{bottom:calc(10px + env(safe-area-inset-bottom))}
+/* iOS 26 home-screen app: the layout viewport (100vh, 100dvh, innerHeight) stops about one status-bar height short of
+   the bottom, so a band of page shows under the world. The script below measures the real screen and sets --app-h;
+   html, body and so the world canvas take that height and draw under the home indicator. Bottom UI keeps
+   env(safe-area-inset-bottom), now measured from the true bottom edge. */
+html.fullh,html.fullh body{height:var(--app-h);min-height:var(--app-h)}
+html.fullh body{position:fixed;top:0;left:0;right:0}
+/* the status bar: a solid strip in the theme color exactly as tall as the top inset (0 elsewhere). iOS 26 blurs and
+   darkens whatever is drawn under the status bar, and that soft edge spread onto the HUD's right-hand buttons; a fixed,
+   opaque element at the top edge is what Safari tints the bar from instead, so the bar is a clean dark band and the
+   HUD row below it stays sharp. */
+#sbar{position:fixed;z-index:80;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#0b1222;pointer-events:none}
+html:not(.fullh):not(.stand) #sbar{display:none}
 </style>
 <script>
 window.EK_STORAGE = "ek";
@@ -1095,6 +1109,27 @@ window.EK_STORAGE = "ek";
   };
 })();
 
+</script>
+<script>
+/* full-height home-screen app (see the CSS above). Only on iOS's installed app (navigator.standalone), only when the
+   window spans the whole screen width (not an iPad split view), and only to grow the page, never to shrink it.
+   Re-measured on every resize, rotation and visual-viewport change, and a few times while iOS settles the window. */
+(function () {
+  var de = document.documentElement, st = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (st) de.classList.add('stand');
+  if (window.navigator.standalone !== true) return;
+  function fit() {
+    var sw = screen.width, sh = screen.height, land = innerWidth > innerHeight;
+    var w = land ? Math.max(sw, sh) : Math.min(sw, sh), h = land ? Math.min(sw, sh) : Math.max(sw, sh);
+    var ok = Math.abs(innerWidth - w) <= 2 && h > innerHeight && h - innerHeight <= 120;
+    if (ok) { de.style.setProperty('--app-h', h + 'px'); de.classList.add('fullh'); }
+    else { de.classList.remove('fullh'); de.style.removeProperty('--app-h'); }
+  }
+  fit();
+  addEventListener('resize', fit); addEventListener('orientationchange', function () { setTimeout(fit, 60); setTimeout(fit, 400); });
+  addEventListener('pageshow', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+  document.addEventListener('DOMContentLoaded', fit); setTimeout(fit, 300); setTimeout(fit, 1200);
+})();
 </script>
 <script>
 /* @@file games/nazar-tr/lang/core.js */
@@ -1799,7 +1834,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 </script>
 <script>
 const PACK = {"id": "nazar-tr", "version": "0.6.0", "storage": "ek", "start": {"area": "village", "pos": [17, 7]}, "branding": {"name": "Nazar", "title": "Nazar · Türkçe konuşarak öğren", "description": "A cozy pixel-art village where you learn Turkish by talking to the people who live there. Free to play.", "shortDescription": "A cozy pixel-art village where you learn Turkish by talking. Free to play.", "shareTitle": "Nazar · Learn Turkish by talking", "ogAlt": "Nazar: a pixel-art Turkish village with the evil-eye bead logo", "search": "A Turkish speaking and conversation trainer. You explore a pixel-art Turkish village, level up a character and finish quests by talking to villagers in Turkish, role-play conversations with an AI partner, drill by listening, tapping and speaking instead of typing, follow a daily three-step path with XP and streaks, run a hands-free Pimsleur-style audio lesson, and look up plain-English grammar rules and a suffix-building lab. Mobile-first app in Iznik-tile blue, coral and turquoise. Like Duolingo, Pimsleur or Anki, but conversation-focused.", "themeColor": "#0b1222", "public": "public/", "copy": "branding/copy.js", "logo": "branding/logo.js", "credits": [["Kelime sıklığı: Hermit Dave, FrequencyWords (OpenSubtitles 2018), CC-BY-SA 4.0", "Word frequencies: Hermit Dave's FrequencyWords, the Turkish OpenSubtitles 2018 list (opensubtitles.org via opus.nlpl.eu), CC-BY-SA 4.0 · github.com/hermitdave/FrequencyWords"], ["Kültür kelimeleri: Nazar için elle seçildi ve açıklandı", "Culture words (simit, ayran, vapur, baklava, imece…): chosen and glossed by hand for Nazar"]]}, "lang": {"target": "tr", "bcp47": "tr-TR", "nameEn": "Turkish", "nameSelf": "Türkçe", "support": "en", "core": "lang/core.js", "tts": {"voices": {"tr": "tr-TR-Chirp3-HD-Aoede", "en": "en-US-Chirp3-HD-Aoede"}}}, "chapters": ["village", "liman", "istanbul"], "areas": ["village", "nhouse", "road", "liman", "kadikoy"]};
-const EK_BUILD = '2026-12-15 00:29 · 1eaf800*';
+const EK_BUILD = '2026-12-15 01:07 · cd18974';
 /* @@file engine/ui/app.js */
 {
 const E = EK;
@@ -3566,6 +3601,7 @@ function openNpc(n) {
   if (DLG) return;
   W.pl.path = []; W.pl.pend = null;
   const g = game();
+  if (resumeHeld(n)) return;
   if (n.cat) { DLG = { kind: 'catjoin' }; dlgRender(); sfx('meow'); return; }
   if (n.desk) { if (!g.nhouse) { g.nhouse = 1; persistGame(); nextSetup(); return; } DLG = { kind: 'desk', n }; dlgRender(); sfx('door'); return; }
   if (needsMeet(n)) { openMeet(n); return; } // before you've met Ayşe: a hello and the way to her house (game18.js)
@@ -3589,7 +3625,26 @@ function openNpc(n) {
   hooks.emit('npcOpened', n, DLG);
 }
 const GATE = ['Biraz daha pratik yap, sonra gel!', 'Practice a bit more, then come back!'];
-function closeDlg() { battleOff(); if (DLG && DLG.kind === 'pmenu') sfx('close'); if (DLG && DLG.timer) clearTimeout(DLG.timer); DLG = null; setTimeout(layoutTip, 0); setTimeout(nextSetup, 350); const d = $('#dlg'); if (d) { d.hidden = true; d.innerHTML = ''; } hud(); }
+/* A scene that opens by itself (a story beat, the path choice) and is closed with × is held: nextSetup leaves it alone
+   until you ask for it (talk to its person, or anyone for narration) or change area. The story state is untouched, so its
+   marker stays and it resumes on the page it started. Without this, × reopened the same beat 350 ms later, forever. */
+let SCENEHOLD = null;
+function holdScene(D) {
+  if (!D || (W && W.sbk)) return; /* not the storybook's demo states */
+  const g = game();
+  if (D.kind === 'cut' && D.b && !(g.seen || {})[D.b.id]) SCENEHOLD = { k: 'cut:' + D.b.id, n: D.b.n || null, i: D.i || 0, then: D.then };
+  else if (D.kind === 'career' && !g.career) SCENEHOLD = { k: 'career', n: null };
+  else if ((D.kind === 'letter2' || D.kind === 'epi') && !D.replay && !g.endSeen) SCENEHOLD = { k: 'ending', n: D.kind === 'letter2' && D.n ? D.n.id : null };
+}
+const isHeld = k => !!SCENEHOLD && SCENEHOLD.k === k;
+/* tapping someone releases a held scene (only its own person, when it has one); true when it then opened */
+function resumeHeld(n) {
+  if (!SCENEHOLD || (SCENEHOLD.n && n && SCENEHOLD.n !== n.id)) return false;
+  const h = SCENEHOLD; SCENEHOLD = null; nextSetup();
+  if (DLG && DLG.kind === 'cut' && 'cut:' + DLG.b.id === h.k) { if (h.then) DLG.then = h.then; if (h.i && h.i < DLG.b.pages.length) { DLG.i = h.i; dlgRender(); } }
+  return !!DLG;
+}
+function closeDlg() { holdScene(DLG); battleOff(); if (DLG && DLG.kind === 'pmenu') sfx('close'); if (DLG && DLG.timer) clearTimeout(DLG.timer); DLG = null; setTimeout(layoutTip, 0); setTimeout(nextSetup, 350); const d = $('#dlg'); if (d) { d.hidden = true; d.innerHTML = ''; } hud(); }
 function line(tr, en, showEn) { return `<div class="nl"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><b class="trl" style="flex:1">${esc(tr)}</b>${spk(tr)}</div>${showEn ? `<div class="mute ${isNewbie() ? 'late' : ''}">${esc(en)}</div>` : `<details class="en"><summary>English</summary>${esc(en)}</details>`}</div>`; }
 /* draws DLG with the renderer registered for its kind (dialog() in hooks.js); `dlg:before` / `dlg:after` run around it */
 function dlgRender() { hooks.emit('dlg:before'); dlgDraw(); hooks.emit('dlg:after'); }
@@ -4016,7 +4071,7 @@ function defineArea(a) {
   MAPS[a.id] = m;
   return m;
 }
-function useMap(id) { const m = MAPS[id] || MAPS[WORLD_START]; CURMAP = MAPS[id] ? id : WORLD_START; TER = m.TER; BLD = m.BLD; SOLID = m.SOLID; NPCS = m.NPCS; DECOR = m.DECOR; MW = m.w || 22; MH = m.h || 28; }
+function useMap(id) { SCENEHOLD = null; const m = MAPS[id] || MAPS[WORLD_START]; CURMAP = MAPS[id] ? id : WORLD_START; TER = m.TER; BLD = m.BLD; SOLID = m.SOLID; NPCS = m.NPCS; DECOR = m.DECOR; MW = m.w || 22; MH = m.h || 28; }
 /* an interior counts as the area it is in (Nermin's house is in the village) */
 const areaTop = (id = CURMAP) => (MAPS[id] && MAPS[id].parent) || id;
 const areaName = id => (MAPS[id] && MAPS[id].name) || id;
@@ -5191,9 +5246,9 @@ const STARTS = {
 function nextSetup() {
   const g = game(); if (DLG || !$('#gwrap') || !g.intro || (W && W.sbk)) return;
   if (hooks.first('nextSetup')) return; /* the book's ending (book.js), the morning card (loop.js) */
-  const sb = storyNext();
+  const sb = storyNext(); if (sb && isHeld('cut:' + sb.id)) { tip('move'); return; }
   // No setup screens: who you are and your level come from the first conversation (game18.js); your path after the first quest.
-  if (sb) { DLG = { kind: 'cut', b: sb, i: 0 }; dlgRender(); const p = sb.pages[0]; if (p[0] !== 'nar') say(p[1]); return; } else if (!g.career && qDone('q2b')) DLG = { kind: 'career' }; /* after the bread, back at Ayşe's table: not in the middle of the first visit */ else { tip('move'); return; }
+  if (sb) { DLG = { kind: 'cut', b: sb, i: 0 }; dlgRender(); const p = sb.pages[0]; if (p[0] !== 'nar') say(p[1]); return; } else if (!g.career && qDone('q2b') && !isHeld('career')) DLG = { kind: 'career' }; /* after the bread, back at Ayşe's table: not in the middle of the first visit */ else { tip('move'); return; }
   dlgRender();
 }
 const qlv = q => game().start === 'lots' && !q.map ? Math.min(q.lv, 3) : q.lv;
@@ -11715,7 +11770,7 @@ hooks.on('openNpc', n => { const id = momentFor(n); return !!(id && openMoment(n
 hooks.on('npcOpened', () => { if (DLG && DLG.kind === 'gate' && vouchOf(DLG.q)) say(vouchOf(DLG.q).line[0], { who: vouchOf(DLG.q).by }); }, { id: 'book:vouch' });
 hooks.on('nextSetup', () => {
   const g = game();
-  if (!DLG && $('#gwrap') && g.intro && !(W && W.sbk) && endingReady() && !storyNext()) { openEnding(false); return true; }
+  if (!DLG && $('#gwrap') && g.intro && !(W && W.sbk) && !isHeld('ending') && endingReady() && !storyNext()) { openEnding(false); return true; }
 }, { order: -20, id: 'book:ending' });
 hooks.on('objective', o => {
   try {
@@ -12814,6 +12869,7 @@ function saveRows(D) {
     rows.push(['g-sv-code', pxIcon2(LOCK_PX, { '#': '#5b3a24', o: '#fdf3dc' }, 16), 'Kayıt kodu', 'Save code · play on another device']);
     rows.push(['g-sv-restore', NAZAR.replace('class="nazar"', 'class="nazar sv-nz"'), 'Kodla devam et', 'Continue with a code']);
   } else rows.push(['g-sv-backup', journalIcon(16), 'Yedek', 'Backup · copy or paste your game']);
+  if (instCan() || D.demo) rows.push(['g-inst', phoneIcon(16), 'Ana ekrana ekle', 'Add to home screen · full screen, one tap']);
   rows.push(['g-sv-new', pageIcon(16), 'Yeni oyun', 'New game · start over']);
   if (fbOn() || D.demo) rows.push(['g-sv-fb', journalIcon(16), 'Bize yaz', 'Write to us · what to fix or keep']);
   if (window.ekStandaloneBox && !window.EK_PROXY && !acct) rows.push(['g-sv-aikey', gearIcon(16), 'Yapay zekâ anahtarı', 'AI key · villagers talk freely']);
@@ -13085,6 +13141,114 @@ document.addEventListener('keydown', e => {
 body.ek-big #dlg .dbox:not(.bag){zoom:1.12}
 body.ek-big #dlg .bag .st-main b,body.ek-big #dlg .bag .bg-row b,body.ek-big #dlg .bag .bg-t b,body.ek-big #dlg .bag .bg-ph b{font-size:18px}
 body.ek-big #dlg .bag .st-main small,body.ek-big #dlg .bag .bg-row small,body.ek-big #dlg .bag .bg-ph small{font-size:16px!important}
+`;
+  document.head.append(st);
+})();
+
+/* @@file engine/core/install.js */
+/* ================= "Ana ekrana ekle · Add to home screen": the game plays best installed ================= */
+/* What lives here:
+   - when the page is open in a phone browser (not the installed app, not desktop, not inside the claude.ai frame), one
+     friendly card, at a quiet moment after the first quest (never over the opening), with steps for the platform:
+     iOS Safari (Share › Add to Home Screen), iOS in another browser (its share menu, else open in Safari), Android
+     Chrome (a one-tap Install button from beforeinstallprompt, else the ⋮ menu steps)
+   - "Sonra · Later" asks again a few sessions on, "Tamam" a few more, "Bir daha sorma" never; installing ends it
+   - Ayarlar › Kayıt › "Ana ekrana ekle" reopens the steps any time (on a phone that hasn't installed it)
+   Saves: per device, not per game: localStorage <storage>.a2hs = { n: sessions, next: session to ask at, asks, never }. */
+
+const INST_KEY = PACK.storage + '.a2hs';
+const instLoad = () => { try { return JSON.parse(localStorage.getItem(INST_KEY) || '{}') || {}; } catch (e) { return {}; } };
+const instSave = o => { try { localStorage.setItem(INST_KEY, JSON.stringify(o)); } catch (e) {} };
+const INST = instLoad(); INST.n = (INST.n || 0) + 1; instSave(INST); /* one session per page load */
+const INST_T0 = Date.now();
+let INST_EVT = null, INST_QUIET = 0, INST_NUDGED = false, INST_WAIT = 30000; /* ms into the session before it may ask (tests shorten it) */
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INST_EVT = e; });
+window.addEventListener('appinstalled', () => { INST_EVT = null; INST.never = 1; instSave(INST); });
+
+function instPlatform() {
+  const ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) return /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|YaBrowser|DuckDuckGo|GSA\/|Instagram|FBAN|FBAV|Line\/|Snapchat|TikTok/.test(ua) ? 'ios' : 'ios-other';
+  if (/Android/.test(ua)) return 'android';
+  return null; /* desktop: no prompt */
+}
+const instInstalled = () => window.navigator.standalone === true || ['standalone', 'fullscreen', 'minimal-ui'].some(m => window.matchMedia && matchMedia(`(display-mode: ${m})`).matches);
+/* our own page on a phone, in a browser tab (the claude.ai artifact can't be installed as Nazar) */
+const instCan = () => !!instPlatform() && !instInstalled() && !!window.ekStandaloneBox && window.top === window;
+
+/* the auto card: once a quest is done, after 8 quiet seconds in the world, not in the session the save prompt showed */
+function instDue() {
+  const g = game();
+  return instCan() && !INST.never && (INST.asks || 0) < 4 && INST.n >= (INST.next || 1) && !INST_NUDGED && !!g.intro
+    && Object.values(g.q || {}).includes('done') && Date.now() - INST_T0 > INST_WAIT;
+}
+setInterval(() => {
+  if (typeof W === 'undefined' || !W || W.sbk || VIEW !== 'world' || DLG || $('#title') || sheetOpen() || document.hidden) { INST_QUIET = 0; return; }
+  if (!instDue()) return;
+  if ((INST_QUIET += 1) < 8) return;
+  INST.asks = (INST.asks || 0) + 1; INST.next = INST.n + 3; instSave(INST); /* closed by a reload: ask again 3 sessions on */
+  instOpen();
+}, 1000);
+hooks.on('dlg:before', () => { if (DLG && DLG.kind === 'savenudge') INST_NUDGED = true; }, { id: 'install:one-prompt' });
+
+function instOpen(back) { DLG = { kind: 'install', p: instPlatform() || 'ios', back: back || null }; dlgRender(); sfx('menu'); }
+
+const PHONE_PX = ['.#####.', '#ooooo#', '#ooooo#', '#ooooo#', '#ooooo#', '#ooooo#', '#ooooo#', '#oo#oo#', '.#####.'];
+const SHARE_PX = ['...#...', '..###..', '.#.#.#.', '...#...', '##.#.##', '#.....#', '#.....#', '#######'];
+const phoneIcon = (s = 16) => pxIcon2(PHONE_PX, { '#': '#5b3a24', o: '#9fd0f2' }, s);
+const shareIcon = (s = 14) => pxIcon(SHARE_PX, '#1d6fd6', s);
+const INST_STEPS = {
+  ios: [[`${shareIcon()} <b>Paylaş</b>’a dokun`, 'Tap Share (at the bottom, or under ••• )'], ['<b>Ana Ekrana Ekle</b>’yi seç', 'Choose Add to Home Screen'], ['<b>Ekle</b>’ye dokun', 'Tap Add']],
+  'ios-other': [[`${shareIcon()} <b>Paylaş</b> menüsünü aç`, 'Open this browser’s Share menu'], ['<b>Ana Ekrana Ekle</b>’yi seç', 'Choose Add to Home Screen'], ['Yoksa bu sayfayı <b>Safari</b>’de aç', 'Not there? Open this page in Safari']],
+  android: [['<b>⋮</b> menüsüne dokun', 'Tap the ⋮ menu (top right)'], ['<b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>', 'Add to Home screen, or Install app'], ['<b>Yükle</b>’ye dokun', 'Tap Install']],
+};
+function dlgInstall(D) {
+  const one = D.p === 'android' && (INST_EVT || D.demoEvt), steps = INST_STEPS[D.p] || INST_STEPS.ios;
+  const head = `<div class="dh"><span class="in-pt">${phoneIcon(28)}</span><div class="plate">Ana ekrana ekle<small>Plays best from your home screen</small></div><button class="x" data-act="g-close" aria-label="Kapat · Close">×</button></div>`;
+  const body = one ? `<p class="sv-p"><b>Tam ekran, tek dokunuşla açılır.</b><small>Full screen, no browser bars, one tap to open.</small></p>`
+    : `<p class="sv-p"><b>Tam ekran, tek dokunuşla açılır.</b><small>Full screen, no browser bars, one tap to open.</small></p><ol class="in-steps">${steps.map(s => `<li><span>${s[0]}</span><small>${esc(s[1])}</small></li>`).join('')}</ol>`;
+  const foot = D.back ? `<button class="btn alt" data-act="g-close">‹ Geri<span class="bg-dk"> · Back</span></button>${one ? '<button class="btn co" data-act="g-inst-go">Yükle ▶</button>' : ''}`
+    : `<button class="btn link" data-act="g-inst-never">Bir daha sorma</button><button class="btn alt" data-act="g-inst-later" title="Later">Sonra</button>${one ? '<button class="btn co" data-act="g-inst-go">Yükle ▶</button>' : '<button class="btn co" data-act="g-inst-ok">Tamam ▶</button>'}`;
+  return `${head}${body}<div class="row end in-foot">${foot}</div>`;
+}
+dialog('install', dlgInstall, { sbk: [
+  ['Install · iPhone Safari', () => ({ kind: 'install', p: 'ios' })],
+  ['Install · iPhone, other browser', () => ({ kind: 'install', p: 'ios-other' })],
+  ['Install · Android, one tap', () => ({ kind: 'install', p: 'android', demoEvt: 1 })],
+  ['Install · Android, menu steps', () => ({ kind: 'install', p: 'android' })],
+  ['Install · from Ayarlar', () => ({ kind: 'install', p: 'ios', back: 'settings' })],
+] });
+
+const instLater = gap => { INST.next = INST.n + gap; instSave(INST); };
+action('g-inst-later', () => { instLater(3); sfx('select'); closeDlg(); });
+action('g-inst-ok', () => { instLater(5); sfx('select'); closeDlg(); });
+action('g-inst-never', () => { INST.never = 1; instSave(INST); sfx('select'); closeDlg(); });
+action('g-inst-go', () => {
+  const e = INST_EVT; if (!e) { if (DLG && DLG.kind === 'install') { DLG.demoEvt = 0; dlgRender(); } return; }
+  INST_EVT = null; e.prompt();
+  Promise.resolve(e.userChoice).then(r => { if (r && r.outcome === 'accepted') { INST.never = 1; instSave(INST); toast('Ana ekranda! · On your home screen'); sfx('quest'); } else instLater(5); }, () => {});
+  closeDlg();
+});
+action('g-inst', () => { instOpen('settings'); });
+/* × on the card: the same as Later (from Ayarlar: back to the bag) */
+action('g-close', () => {
+  if (!DLG || DLG.kind !== 'install') return false;
+  if (DLG.back) { bagOpen('settings', 'save', { focus: '[data-act="g-inst"]' }); return; }
+  instLater(3); return false;
+});
+
+(() => {
+  const st = document.createElement('style');
+  st.textContent = `
+#dlg .dbox.install .in-pt svg{width:34px;height:auto;display:block}
+#dlg .in-steps{list-style:none;counter-reset:in;margin:4px 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}
+#dlg .in-steps li{counter-increment:in;position:relative;padding:6px 10px 6px 40px;background:#f3e2bd;border:2px solid #e0c896;border-radius:8px}
+#dlg .in-steps li::before{content:counter(in);position:absolute;left:8px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:#5b3a24;color:#fdf3dc;font-family:var(--px);font-weight:800;font-size:13px;display:grid;place-items:center}
+#dlg .in-steps li span{display:block;font-size:16px;font-weight:600;color:#3b2a20;line-height:1.3}
+#dlg .in-steps li span b{font-weight:800}
+#dlg .in-steps li span svg{vertical-align:-2px}
+#dlg .in-steps li small{display:block;font-size:14px;font-weight:500;color:#735a44;line-height:1.3}
+#dlg .in-foot{flex-wrap:nowrap;gap:8px;align-items:center}#dlg .in-foot .btn{white-space:nowrap}
+#dlg .in-foot .btn.link{background:none;border:0;box-shadow:none;color:#735a44;font-size:14px;font-weight:600;text-decoration:underline;padding:0 4px;margin-right:auto;min-height:44px}
 `;
   document.head.append(st);
 })();

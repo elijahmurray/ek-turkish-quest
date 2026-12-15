@@ -74,7 +74,7 @@ index.html, dist/               the default pack's built pages
 | 15 | `chapters/{village,liman,istanbul}/story.js`, `chapters/*/pages.js`, `story/book.js`, `chapters/village/road_story.js`, `chapters/village/friends.js`, `chapters/*/chapter.js` | `pack.story` |
 | 16 | `engine/core/story_engine.js`, `book.js` | |
 | 17 | `chapters/village/road.js` | `pack.late` |
-| 18 | `engine/core/bag.js`, `settings.js`, `gloss.js` | |
+| 18 | `engine/core/bag.js`, `settings.js`, `install.js`, `gloss.js` | |
 
 ### Engine files (`engine/`)
 
@@ -110,6 +110,7 @@ index.html, dist/               the default pack's built pages
 | `core/story_engine.js` | Reads the story data: tokens (`storyTok`, `storyFill`), word steps, `teachNext`, `dlgTeach`. |
 | `core/book.js` | The book engine: pages, page rewards, moments, the ending, vouching gates, shared canon (title from `BRAND.book`). |
 | `core/bag.js`, `core/settings.js` | The bag (pockets, `bagTiles`) and Ayarlar. |
+| `core/install.js` | "Ana ekrana ekle": the add-to-home-screen card on phones in a browser tab (iOS Safari / iOS other / Android, with `beforeinstallprompt`'s one-tap Install), once after a quest at a quiet moment; Later re-asks 3 sessions on; Ayarlar › Kayıt reopens it. Per device in localStorage `<storage>.a2hs`. |
 | `core/gloss.js` | Tap any Turkish word: local dictionary, background prefetch (`preScan`/`preRun`), the popup; cache in localStorage `<storage>.gloss`. |
 | `runtime/shim.js` | Standalone stand-in for `window.claude` (key in `<storage>.ai`; `window.EK_STORAGE` is set by `build_standalone`). |
 | `runtime/tts-shim.js` | Standalone neural voice (`/api/tts`), browser voice on any error or 429. |
@@ -313,7 +314,7 @@ Only when the Node server has `DATABASE_URL`; without it the server keeps its in
 | `hud:before` / `hud:after` | emit | around `hudDraw` in `hud()` | `book:pages` (−20), `story:fill` (−10) / `book:endpill`, `goals:tick` (10) |
 | `day` | emit (dkey) | `hud()`, the first time it sees a new local day in a session | `act:day` (10: activities' `onDay`) |
 | `identity` | emit | `setPlayerName` | `story:fill` |
-| `dlg:before` / `dlg:after` | emit | around `dlgDraw` in `dlgRender()` | `settings:bigtext` (−20), `bag:focus` (−10) / `bag:fit` |
+| `dlg:before` / `dlg:after` | emit | around `dlgDraw` in `dlgRender()` | `settings:bigtext` (−20), `bag:focus` (−10), `install:one-prompt` / `bag:fit` |
 | `bagTiles` | filter (pockets[]) | `bagPockets()` (`bag.js`) | `act:bag` (10: activities' `bagTile`) |
 | `morningRows` | filter (rows[]) | `morningRows` (`loop.js`), before the cut to 3 | — |
 | `tile:exit` | first (x, y) | `mapExit` (`world/nhouse_paint.js`), after each step | `world:links` (edge and door tiles) |

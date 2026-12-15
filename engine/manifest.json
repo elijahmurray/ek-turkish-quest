@@ -68,6 +68,7 @@
     },
     "engine/core/bag.js",
     "engine/core/settings.js",
+    "engine/core/install.js",
     "engine/core/gloss.js",
     "engine/activities/freq.js",
     {

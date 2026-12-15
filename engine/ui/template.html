@@ -51,6 +51,7 @@ mark{background:none;color:var(--co);font-weight:700}
 </style>
 </head>
 <body>
+<div id="sbar" aria-hidden="true"></div>
 <style>
 claude-header{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));padding-top:max(8px,env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--bg);flex:none}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;margin-right:auto}
@@ -896,7 +897,41 @@ body.inworld{background:#0b1222}
 #gq{bottom:calc(10px + env(safe-area-inset-bottom));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}
 .tip{bottom:calc(10px + env(safe-area-inset-bottom))}
 #dlg{padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+body.inworld #sheet .sh{bottom:calc(10px + env(safe-area-inset-bottom))}
+/* iOS 26 home-screen app: the layout viewport (100vh, 100dvh, innerHeight) stops about one status-bar height short of
+   the bottom, so a band of page shows under the world. The script below measures the real screen and sets --app-h;
+   html, body and so the world canvas take that height and draw under the home indicator. Bottom UI keeps
+   env(safe-area-inset-bottom), now measured from the true bottom edge. */
+html.fullh,html.fullh body{height:var(--app-h);min-height:var(--app-h)}
+html.fullh body{position:fixed;top:0;left:0;right:0}
+/* the status bar: a solid strip in the theme color exactly as tall as the top inset (0 elsewhere). iOS 26 blurs and
+   darkens whatever is drawn under the status bar, and that soft edge spread onto the HUD's right-hand buttons; a fixed,
+   opaque element at the top edge is what Safari tints the bar from instead, so the bar is a clean dark band and the
+   HUD row below it stays sharp. */
+#sbar{position:fixed;z-index:80;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#0b1222;pointer-events:none}
+html:not(.fullh):not(.stand) #sbar{display:none}
 </style>
+<script>
+/* full-height home-screen app (see the CSS above). Only on iOS's installed app (navigator.standalone), only when the
+   window spans the whole screen width (not an iPad split view), and only to grow the page, never to shrink it.
+   Re-measured on every resize, rotation and visual-viewport change, and a few times while iOS settles the window. */
+(function () {
+  var de = document.documentElement, st = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (st) de.classList.add('stand');
+  if (window.navigator.standalone !== true) return;
+  function fit() {
+    var sw = screen.width, sh = screen.height, land = innerWidth > innerHeight;
+    var w = land ? Math.max(sw, sh) : Math.min(sw, sh), h = land ? Math.min(sw, sh) : Math.max(sw, sh);
+    var ok = Math.abs(innerWidth - w) <= 2 && h > innerHeight && h - innerHeight <= 120;
+    if (ok) { de.style.setProperty('--app-h', h + 'px'); de.classList.add('fullh'); }
+    else { de.classList.remove('fullh'); de.style.removeProperty('--app-h'); }
+  }
+  fit();
+  addEventListener('resize', fit); addEventListener('orientationchange', function () { setTimeout(fit, 60); setTimeout(fit, 400); });
+  addEventListener('pageshow', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+  document.addEventListener('DOMContentLoaded', fit); setTimeout(fit, 300); setTimeout(fit, 1200);
+})();
+</script>
 <script>
 /*__CORE__*/
 </script>

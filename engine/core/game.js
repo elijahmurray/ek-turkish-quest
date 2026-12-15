@@ -464,6 +464,7 @@ function openNpc(n) {
   if (DLG) return;
   W.pl.path = []; W.pl.pend = null;
   const g = game();
+  if (resumeHeld(n)) return;
   if (n.cat) { DLG = { kind: 'catjoin' }; dlgRender(); sfx('meow'); return; }
   if (n.desk) { if (!g.nhouse) { g.nhouse = 1; persistGame(); nextSetup(); return; } DLG = { kind: 'desk', n }; dlgRender(); sfx('door'); return; }
   if (needsMeet(n)) { openMeet(n); return; } // before you've met Ayşe: a hello and the way to her house (game18.js)
@@ -487,7 +488,26 @@ function openNpc(n) {
   hooks.emit('npcOpened', n, DLG);
 }
 const GATE = ['Biraz daha pratik yap, sonra gel!', 'Practice a bit more, then come back!'];
-function closeDlg() { battleOff(); if (DLG && DLG.kind === 'pmenu') sfx('close'); if (DLG && DLG.timer) clearTimeout(DLG.timer); DLG = null; setTimeout(layoutTip, 0); setTimeout(nextSetup, 350); const d = $('#dlg'); if (d) { d.hidden = true; d.innerHTML = ''; } hud(); }
+/* A scene that opens by itself (a story beat, the path choice) and is closed with × is held: nextSetup leaves it alone
+   until you ask for it (talk to its person, or anyone for narration) or change area. The story state is untouched, so its
+   marker stays and it resumes on the page it started. Without this, × reopened the same beat 350 ms later, forever. */
+let SCENEHOLD = null;
+function holdScene(D) {
+  if (!D || (W && W.sbk)) return; /* not the storybook's demo states */
+  const g = game();
+  if (D.kind === 'cut' && D.b && !(g.seen || {})[D.b.id]) SCENEHOLD = { k: 'cut:' + D.b.id, n: D.b.n || null, i: D.i || 0, then: D.then };
+  else if (D.kind === 'career' && !g.career) SCENEHOLD = { k: 'career', n: null };
+  else if ((D.kind === 'letter2' || D.kind === 'epi') && !D.replay && !g.endSeen) SCENEHOLD = { k: 'ending', n: D.kind === 'letter2' && D.n ? D.n.id : null };
+}
+const isHeld = k => !!SCENEHOLD && SCENEHOLD.k === k;
+/* tapping someone releases a held scene (only its own person, when it has one); true when it then opened */
+function resumeHeld(n) {
+  if (!SCENEHOLD || (SCENEHOLD.n && n && SCENEHOLD.n !== n.id)) return false;
+  const h = SCENEHOLD; SCENEHOLD = null; nextSetup();
+  if (DLG && DLG.kind === 'cut' && 'cut:' + DLG.b.id === h.k) { if (h.then) DLG.then = h.then; if (h.i && h.i < DLG.b.pages.length) { DLG.i = h.i; dlgRender(); } }
+  return !!DLG;
+}
+function closeDlg() { holdScene(DLG); battleOff(); if (DLG && DLG.kind === 'pmenu') sfx('close'); if (DLG && DLG.timer) clearTimeout(DLG.timer); DLG = null; setTimeout(layoutTip, 0); setTimeout(nextSetup, 350); const d = $('#dlg'); if (d) { d.hidden = true; d.innerHTML = ''; } hud(); }
 function line(tr, en, showEn) { return `<div class="nl"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><b class="trl" style="flex:1">${esc(tr)}</b>${spk(tr)}</div>${showEn ? `<div class="mute ${isNewbie() ? 'late' : ''}">${esc(en)}</div>` : `<details class="en"><summary>English</summary>${esc(en)}</details>`}</div>`; }
 /* draws DLG with the renderer registered for its kind (dialog() in hooks.js); `dlg:before` / `dlg:after` run around it */
 function dlgRender() { hooks.emit('dlg:before'); dlgDraw(); hooks.emit('dlg:after'); }
