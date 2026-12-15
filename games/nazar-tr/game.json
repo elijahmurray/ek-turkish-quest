@@ -80,7 +80,8 @@
       "chapters/village/quests.js"
     ],
     "pack.freq": [
-      "words/freq.js"
+      "words/freq.js",
+      "integrations/whimia.js"
     ],
     "pack.words": [
       "words/culture.js",

@@ -147,7 +147,7 @@ function saveRows(D) {
   rows.push(['g-sv-new', pageIcon(16), 'Yeni oyun', 'New game · start over']);
   if (fbOn() || D.demo) rows.push(['g-sv-fb', journalIcon(16), 'Bize yaz', 'Write to us · what to fix or keep']);
   if (window.ekStandaloneBox && !window.EK_PROXY && !acct) rows.push(['g-sv-aikey', gearIcon(16), 'Yapay zekâ anahtarı', 'AI key · villagers talk freely']);
-  return rows;
+  return hooks.filter('settingsSaveRows', rows, D);
 }
 const buildLine = () => `<button class="st-build" data-act="g-sv-build" title="Sürüm · Build">Sürüm · Build ${esc(typeof EK_BUILD === 'string' ? EK_BUILD : 'dev')}${window.EK_DEPLOY ? ` · live ${esc(window.EK_DEPLOY)}` : ''}</button>`;
 

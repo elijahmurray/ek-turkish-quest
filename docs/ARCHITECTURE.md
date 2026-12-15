@@ -316,6 +316,7 @@ Only when the Node server has `DATABASE_URL`; without it the server keeps its in
 | `identity` | emit | `setPlayerName` | `story:fill` |
 | `dlg:before` / `dlg:after` | emit | around `dlgDraw` in `dlgRender()` | `settings:bigtext` (−20), `bag:focus` (−10), `install:one-prompt` / `bag:fit` |
 | `bagTiles` | filter (pockets[]) | `bagPockets()` (`bag.js`) | `act:bag` (10: activities' `bagTile`) |
+| `settingsSaveRows` | filter (rows[], D) | end of `saveRows` (`settings.js`), Ayarlar › Kayıt | `whimia:save` (optional return to Whimia Town) |
 | `morningRows` | filter (rows[]) | `morningRows` (`loop.js`), before the cut to 3 | — |
 | `tile:exit` | first (x, y) | `mapExit` (`world/nhouse_paint.js`), after each step | `world:links` (edge and door tiles) |
 | `tile` | first (x, y) | `onTile` (`beats.js`), after each step | `road:page`, `act:tile` (10: harvest's tall grass) |
