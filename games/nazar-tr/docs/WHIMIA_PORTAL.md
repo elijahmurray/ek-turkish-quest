@@ -29,7 +29,8 @@ If the domain is renamed, change `origin` (one line) and rebuild.
   (`file:`, `localhost`, `127.0.0.1`), never on the live site.
 - **Arrival card**, once per tab session (`ek.whimia.seen`): the title opens with "Kapıdan geçtin! · Through the portal",
   Nermin's nazar bead glowing. Its button is the title's own: **Başla** (new players → Nermin's letter) or **Devam et**
-  (returning players → straight into their save). Esc shows the title.
+  (returning players → straight into their save), next to its own **Whimsia'ya dön** button. ×, a tap outside the card or
+  Esc closes it to the title (which has the Back button too), so a phone with no keyboard is never stuck.
 - **"Whimsia'ya dön · Back to Whimsia"** (key **B**, tap, `select` sound) on the title screen and at the top level of the
   bag, and the row in Ayarlar › Kayıt. Navigates in the same tab.
 - **Saves:** nothing is written to `ek.v1` or the cloud save; no save is reset or overwritten. Everything Whimsia lives in

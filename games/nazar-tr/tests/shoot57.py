@@ -31,8 +31,8 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
 
-        async def ctx_page(w=390, h=844):
-            ctx = await b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2)
+        async def ctx_page(w=390, h=844, touch=False):
+            ctx = await b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=touch, is_mobile=touch)
             await ctx.route(ORIGIN + '/**', lambda r: r.fulfill(status=200, content_type='text/html', body='<title>Whimsia town</title>town'))
             pg = await ctx.new_page()
             pg.on('pageerror', lambda e: errs.append('PAGEERR ' + str(e)))
@@ -162,6 +162,33 @@ async def main():
         ev = await go(pg, '')
         check(not await ev("!!$('#title')"), 'a plain reload in an automated run still skips the title')
         await ctx.close()
+
+        # ---- a phone with no keyboard (390px touch, taps only): the card has ×, a Back button, and a tap outside closes it
+        for how in ['x', 'outside', 'back']:
+            ctx, pg = await ctx_page(touch=True)
+            ev = await go(pg, q(TOWN))
+            check(await ev("!!$('#title .tt-arrive')"), f'touch/{how}: arrival card up')
+            if how == 'x':
+                box = await ev("(() => { const r = $('#title .tt-arrive .tt-x').getBoundingClientRect(); return [r.width, r.height]; })()")
+                check(box[0] >= 44 and box[1] >= 44, f'touch: the card’s × is a 44px tap target {box}')
+                bb = await ev("(() => { const r = $('#title .tt-arrive [data-act=\"g-whimia-return\"]').getBoundingClientRect(); return [r.width, r.height, r.bottom <= innerHeight]; })()")
+                check(bb[1] >= 44 and bb[2], f'touch: Back to Whimsia on the card is a visible tap target {bb}')
+                await pg.screenshot(path='shots/whimia-arrive-touch.png')
+                await pg.tap('#title .tt-arrive .tt-x')
+            elif how == 'outside':
+                await pg.tap('#title', position={'x': 195, 'y': 40})
+            if how in ('x', 'outside'):
+                await pg.wait_for_timeout(300)
+                check(not await ev("!!$('#title .tt-arrive')") and await ev("!!$('#title .tt-go')") and await ev("!!$('#title .tt-ob')"), f'touch/{how}: the card closes to the title, with Back to Whimsia')
+                check(await ev("!(DLG && DLG.kind === 'intro')") and await ev("!!$('#title')"), f'touch/{how}: closing the card does not start the game')
+                async with pg.expect_navigation(url=TOWN, timeout=4000):
+                    await pg.tap('#title .tt-ob')
+                check(pg.url == TOWN, f'touch/{how}: then a tap on the title’s Back goes to Whimsia')
+            else:
+                async with pg.expect_navigation(url=TOWN, timeout=4000):
+                    await pg.tap('#title .tt-arrive [data-act="g-whimia-return"]')
+                check(pg.url == TOWN, 'touch: a tap on the card’s own Back goes to Whimsia')
+            await ctx.close()
 
         # ---- new player: arrival card says Başla, then the letter; a tap on the bag button navigates
         ctx, pg = await ctx_page()

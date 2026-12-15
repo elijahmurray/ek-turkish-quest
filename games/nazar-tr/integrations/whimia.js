@@ -59,7 +59,7 @@ function whimiaArriveHtml(back) {
   return `<div class="wp-arr"><div class="wp-nz">${NAZAR}</div>
     <h2 class="sv-h">Kapıdan geçtin!<small>Through the portal</small></h2>
     <p class="wp-p">Nermin’in nazar boncuğu parlıyor. Whimsia’dan hoş geldin!<small>Nermin’s nazar bead glows as you step through a portal from Whimsia. Welcome!</small></p></div>
-    <div class="sv-btns"><button class="btn co" data-tt="go">${back ? 'Devam et ▶<small>Continue</small>' : 'Başla ▶<small>Start</small>'}</button></div>`;
+    <div class="sv-btns"><button class="btn alt wp-back" data-act="g-whimia-return" aria-keyshortcuts="B">${WHIMIA_PORT_IC}<span>Whimsia’ya dön<small>Back to Whimsia</small></span></button><button class="btn co" data-tt="go">${back ? 'Devam et ▶<small>Continue</small>' : 'Başla ▶<small>Start</small>'}</button></div>`;
 }
 /* a portal entry always shows the title (its card and the Back button), even in automated runs that skip it otherwise */
 hooks.on('titleWanted', () => WHIMIA_ENTRY || null, { id: 'whimia:title' });
@@ -109,6 +109,9 @@ action('g-whimia-return', () => {
 #title .tt-arrive .wp-p{margin:0 0 4px;font-size:16px;font-weight:800;color:#3b2a20;line-height:1.3}
 #title .tt-arrive .wp-p small{display:block;margin-top:4px;font-size:14px;font-weight:500;color:#735a44}
 #title .tt-arrive .sv-btns{justify-content:center}
+#title .tt-arrive .wp-back{flex-direction:row;gap:8px;text-align:left}
+#title .tt-arrive .wp-back svg{width:18px;height:18px;flex:none;image-rendering:pixelated}
+#title .tt-arrive .wp-back small{display:block}
 @keyframes wpglow{0%,100%{box-shadow:0 0 0 0 rgba(92,228,210,.0),0 0 6px 2px rgba(92,228,210,.45)}50%{box-shadow:0 0 0 6px rgba(92,228,210,.25),0 0 18px 8px rgba(92,228,210,.7)}}
 @media (prefers-reduced-motion:reduce){#title .tt-arrive .wp-nz{animation:none;box-shadow:0 0 12px 4px rgba(92,228,210,.6)}}
 `;

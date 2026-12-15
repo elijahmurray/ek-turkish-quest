@@ -17,7 +17,7 @@ function titleProgress() {
 /* opt.demo ('new' | 'back') and opt.card are for the storybook: nothing real happens there.
    Two hook points let a pack add to it: outLinks (filter, [], { where: 'title', back, opt }) adds buttons under the links
    ({ act, tr, en, key, icon }: a tap or the key runs the action), and titleArrive (first, { back }) returns the HTML of a card
-   the title opens with (its button is data-tt="go"; Esc shows the title). opt.card 'arrive' + opt.arrive show one in the storybook. */
+   the title opens with (its button is data-tt="go"; ×, Esc or a tap outside it shows the title). opt.card 'arrive' + opt.arrive show one in the storybook. */
 function showTitle(next, opt) {
   opt = opt || {};
   const wrap = $('#gwrap'); if (!wrap) { next(); return; }
@@ -39,7 +39,7 @@ function showTitle(next, opt) {
     <div class="tt-links">${acct ? `<button data-tt="restore"><u>Kodum var</u><small>${back ? 'Restore with a code' : 'I have a save code'}</small></button>` : ''}${back ? '<button data-tt="new"><u>Yeni oyun</u><small>New game</small></button>' : ''}</div>${outsHtml()}`;
   };
   const card = () => {
-    if (T.card === 'arrive') return `<div class="tt-card sv tt-arrive">${arrive}</div>`;
+    if (T.card === 'arrive') return `<div class="tt-card sv tt-arrive"><button class="x tt-x" data-tt="back" aria-label="Kapat · Close">×</button>${arrive}</div>`;
     if (T.card === 'restore') return `<div class="tt-card sv">${restoreCardHtml(T, 'tt')}</div>`;
     if (T.card === 'code') return `<div class="tt-card sv">${codeShowHtml(T.code)}<div class="sv-btns"><button class="btn alt" data-tt="copy">Kopyala<small>Copy</small></button><button class="btn co" data-tt="new">Tamam ▶</button></div></div>`;
     return `<div class="tt-card sv">${newGameCardHtml(acct, T, 'tt')}</div>`;
@@ -101,7 +101,7 @@ function showTitle(next, opt) {
       return;
     }
     if (k === 'Escape') { e.preventDefault(); if (T.card) open(''); return; }
-    const oi = T.card ? -1 : OUTS.findIndex(o => o.key && o.key === k.toLowerCase());
+    const oi = T.card && T.card !== 'arrive' ? -1 : OUTS.findIndex(o => o.key && o.key === k.toLowerCase());
     if (oi >= 0) { e.preventDefault(); act('out:' + oi); return; }
     const bs = [...el.querySelectorAll('button, input')].filter(b => !b.disabled), i = bs.indexOf(document.activeElement);
     if (/^Arrow/.test(k)) { e.preventDefault(); const d = k === 'ArrowDown' || k === 'ArrowRight' ? 1 : -1, n = bs[i < 0 ? 0 : (i + d + bs.length) % bs.length]; if (n) { focusEl(n); try { sfx('nav'); } catch (x) {} } return; }
@@ -111,6 +111,7 @@ function showTitle(next, opt) {
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-tt]'); if (b) { e.stopPropagation(); act(b.dataset.tt); return; }
     if (e.target === el && !T.card) go(); /* a tap on the sky starts, as before */
+    else if (T.card === 'arrive' && !e.target.closest('.tt-card')) open(''); /* a tap outside the arrival card shows the title */
   });
   wrap.append(el); paint();
 }

@@ -415,6 +415,9 @@ document.addEventListener('keydown', e => {
 #title .tt-card{background:#fdf3dc;border:4px solid #5b3a24;border-radius:10px;padding:16px;text-align:left;color:#3b2a20;box-shadow:0 6px 0 rgba(0,0,0,.4);cursor:default}
 #title .sv-h{margin:0 0 8px;font-family:var(--px);font-size:20px;font-weight:800;color:#3b2a20;line-height:1.15}
 #title .sv-h small{display:block;font-family:inherit;font-size:14px;font-weight:500;color:#735a44}
+#title .tt-card{position:relative}
+#title .tt-card .tt-x{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;border-radius:8px;background:none;color:#5b3a24;font-size:26px;font-weight:800;line-height:1;cursor:pointer}
+#title .tt-card .tt-x:hover,#title .tt-card .tt-x:focus-visible,#title .tt-card .tt-x.kf{background:rgba(91,58,36,.1)}
 #title .tt-card .btn.co{background:#c8442c;color:#fff}
 #title .tt-card .btn.alt{background:#f3e2bd;color:#3b2a20;border:2px solid #5b3a24}
 body.ek-big #dlg .dbox:not(.bag){zoom:1.12}
