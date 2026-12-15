@@ -41,6 +41,8 @@ HOOKS = {
     'npcMarker': ['act:marker'],
     'bagTiles': ['act:bag'],
     'settingsSaveRows': ['whimia:save'],
+    'outLinks': ['whimia:out'],
+    'titleArrive': ['whimia:arrive'],
     'day': ['act:day'],
     'travel:arrive': ['road:walked', 'chapter:arrive'],
     'questPrep': ['careers:q4'],
@@ -65,7 +67,7 @@ PREFIXES = ['g-tr', 'g-bag-', 'g-set-', 'g-sv-']
 SPY = r"""(() => {
   window.HIT = {};
   for (const name of %s) {
-    const kind = { objective: 'filter', drawSpots: 'filter', npcPrompt: 'filter', npcMenu: 'filter', bagTiles: 'filter', settingsSaveRows: 'filter', morningRows: 'filter' }[name];
+    const kind = { objective: 'filter', drawSpots: 'filter', npcPrompt: 'filter', npcMenu: 'filter', bagTiles: 'filter', settingsSaveRows: 'filter', morningRows: 'filter', outLinks: 'filter' }[name];
     hooks.on(name, kind ? (v => { HIT[name] = (HIT[name] || 0) + 1; return v; }) : (() => { HIT[name] = (HIT[name] || 0) + 1; }), { order: -999, id: 'test:spy' });
   }
   return 1;
@@ -77,7 +79,8 @@ STEPS = [
     ('hud + day', "DAYK = null; hud(); ''"),
     ('dialogs', "DLG = { kind: 'menu', n: NPC.hasan }; dlgRender(); const ok = /data-act=\"g-sub\"|g-rest|g-chat/.test($('#dlg').innerHTML); closeDlg(); ok ? '' : 'menu dialog did not render'"),
     ('bag + bagTiles', "bagOpen(); const ok = DLG && DLG.kind === 'bag'; closeDlg(); ok ? '' : 'bag did not open'"),
-    ('settingsSaveRows', "try { sessionStorage.setItem('ek.whimia.from', '1'); sessionStorage.setItem('ek.whimia.return', 'http://127.0.0.1:4870/town.html'); } catch (e) {} bagOpen('settings', 'save'); const h = $('#dlg').innerHTML; const ok = /Whimia Town/.test(h) && /g-whimia-return/.test(h); closeDlg(); ok ? '' : 'whimia save rows missing'"),
+    ('settingsSaveRows', "try { sessionStorage.setItem('ek.whimia.from', '1'); sessionStorage.setItem('ek.whimia.return', 'http://127.0.0.1:4870/town.html'); } catch (e) {} bagOpen('settings', 'save'); const h = $('#dlg').innerHTML; const ok = /Whimsia/.test(h) && /g-whimia-return/.test(h); closeDlg(); ok ? '' : 'whimia save rows missing'"),
+    ('outLinks + titleArrive (Back to Whimsia in the bag and on the title, the arrival card)', "bagOpen(); const b = /bg-ob[^>]*g-whimia-return|g-whimia-return[^>]*bg-ob/.test($('#dlg').innerHTML); closeDlg(); sessionStorage.removeItem('ek.whimia.seen'); showTitle(() => {}); const t = $('#title'), h = t ? t.innerHTML : ''; if (t) t.remove(); b && /tt-arrive/.test(h) ? '' : 'bag button ' + b + ', arrival card ' + /tt-arrive/.test(h)"),
     ('g-book from the bag (bag action passes to the book outside the bag)', "bagOpen(); gameAct('g-book', document.body); const a = DLG && DLG.kind === 'book' && DLG.from === 'bag'; closeDlg(); gameAct('g-book', document.body); const b = DLG && DLG.kind === 'book' && DLG.from === ''; closeDlg(); a && b ? '' : 'g-book: ' + a + ' ' + b"),
     ('g-close fallthrough (settings action passes to the core switch)', "DLG = { kind: 'note', t: 'a', tx: 'b' }; dlgRender(); gameAct('g-close', document.body); DLG ? 'g-close left the dialog open' : ''"),
     ('morningRows + morning card', "const r = morningRows(); DLG = { kind: 'morning', who: 'ayse', rows: r }; dlgRender(); const ok = !!$('#dlg .morn'); closeDlg(); ok ? '' : 'morning card did not render'"),

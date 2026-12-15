@@ -123,6 +123,8 @@ function wordsPer(D) { const k = fitKey('w'); const rows = BAGFIT[k] || bagGuess
 function rowsPer(kind, h, fixed) { return BAGFIT[fitKey(kind)] || bagGuessRows(h, fixed); }
 
 /* ---- the frame ---- */
+/* buttons a pack adds to the bag's top level (outLinks hook: { act, tr, en, key, icon }), under the pocket strip; never inside a card */
+const bagOuts = D => D.card ? [] : hooks.filter('outLinks', [], { where: 'bag', D });
 function dlgBagFrame(D) {
   const ps = bagPockets(), p = pocketOf(D.pocket), en = D.en || S.settings.showEn;
   const chips = !D.card && p.chips ? p.chips(D) : [];
@@ -134,10 +136,11 @@ function dlgBagFrame(D) {
     ? `<div class="bg-top card"><button class="bg-back" data-act="g-bag-back" aria-label="Geri · Back">‹ Geri</button><b class="bg-ttl">${esc((p.title ? p.title(D) : p.name)[0])}</b><button class="x" data-act="g-bag-x" aria-label="Kapat · Close">×</button></div>`
     : `<div class="bg-top" role="tablist">${ps.map((q, i) => { const on = q.id === p.id, b = q.badge ? q.badge() : 0;
         return `<button class="bg-pk ${on ? 'on' : ''} ${q.id === 'settings' ? 'gear' : ''}" data-act="g-bag-pk" data-v="${q.id}" role="tab" aria-selected="${on}" aria-label="${esc(q.name[0])} · ${esc(q.name[1])}" title="${esc(q.name[0])} · ${esc(q.name[1])} (${i + 1})">${q.icon()}${on ? `<span class="bg-pn">${esc(q.name[0])}<small>${esc(q.name[1])}</small></span>` : ''}${b && !on ? `<i class="newb">${Math.min(99, b)}</i>` : ''}${KB ? `<u class="bg-kh">${i + 1}</u>` : ''}</button>`; }).join('')}<button class="x" data-act="g-bag-x" aria-label="Kapat · Close">×</button></div>`;
+  const outs = bagOuts(D), outRow = outs.length ? `<div class="bg-out">${outs.map(o => `<button class="btn alt bg-ob" data-act="${esc(o.act)}" aria-label="${esc(o.tr)} · ${esc(o.en)}"${o.key ? ` aria-keyshortcuts="${esc(o.key.toUpperCase())}"` : ''}>${o.icon || ''}<span>${esc(o.tr)}<small>${esc(o.en)}</small></span>${o.key && KB ? `<u class="bg-kh">${esc(o.key.toUpperCase())}</u>` : ''}</button>`).join('')}</div>` : '';
   const chipRow = chips.length ? `<div class="bg-chips">${chips.map(c => `<button class="bg-chip ${c.id === D.chip ? 'on' : ''}" data-act="g-bag-chip" data-v="${c.id}">${esc(c.tr)}${c.n != null ? ` <span>${c.n}</span>` : ''}${c.badge ? ` <i class="newb">+${Math.min(99, c.badge)}</i>` : ''}<small>${esc(c.en)}</small></button>`).join('')}</div>` : '';
   const pager = pages > 1 ? `<div class="bg-pg"><button class="btn alt" data-act="g-bag-pg" data-v="-1" aria-label="Önceki sayfa · Previous page" ${D.page > 0 ? '' : 'disabled'}>‹</button><span>${Math.min(D.page, pages - 1) + 1} / ${pages}</span><button class="btn alt" data-act="g-bag-pg" data-v="1" aria-label="Sonraki sayfa · Next page" ${D.page < pages - 1 ? '' : 'disabled'}>›</button></div>` : '<span class="bg-pg"></span>';
   const foot = r.foot != null ? r.foot : `${pager}${prim ? `<button class="btn co" data-act="${prim.act}" ${prim.v != null ? `data-v="${esc(prim.v)}"` : ''}>${prim.label}</button>` : ''}`;
-  return `<div class="bg-flap"><i></i></div>${top}${chipRow}<div class="bg-body ${en ? 'en-on' : ''}">${r.html}</div><div class="bg-foot">${foot}</div>`;
+  return `<div class="bg-flap"><i></i></div>${top}${outRow}${chipRow}<div class="bg-body ${en ? 'en-on' : ''}">${r.html}</div><div class="bg-foot">${foot}</div>`;
 }
 
 /* ---- pocket 1: Kelimelerim · My words ---- */
@@ -406,6 +409,7 @@ document.addEventListener('keydown', e => {
     BAGF = { def: 1 }; sfx('nav'); dlgRender(); return;
   }
   if (k === 't' || k === 'T') { stop(); D.en = D.en ? 0 : 1; dlgRender(); return; }
+  { const o = bagOuts(D).find(x => x.key && x.key === k.toLowerCase()); if (o) { stop(); actRun(o.act, $(`#dlg [data-act="${cssq(o.act)}"]`)); return; } }
   if (k === 'ArrowLeft' || k === 'ArrowRight') {
     const dir = k === 'ArrowRight' ? 1 : -1;
     if (D.card && D.card.t === 'word') { stop(); bagStepWord(dir); return; }
@@ -457,6 +461,11 @@ document.addEventListener('keydown', e => {
 #dlg .bag .bg-flap{flex:none;position:relative;height:10px;margin:0 -12px 8px;background:#8a5a36;border-bottom:3px solid #5b3a24;border-radius:6px 6px 0 0;box-shadow:inset 0 2px 0 #a06b42}
 #dlg .bag .bg-flap i{position:absolute;left:50%;top:4px;width:18px;height:12px;margin-left:-9px;background:#e0b040;border:2px solid #5b3a24;border-radius:2px}
 #dlg .bag .bg-top{flex:none;display:flex;align-items:center;gap:2px;min-height:44px;padding-bottom:6px;border-bottom:2px dashed #e0c896}
+#dlg .bag .bg-out{flex:none;display:flex;justify-content:flex-start;gap:6px;padding:6px 0 0}
+#dlg .bag .bg-ob{position:relative;min-height:44px;padding:4px 12px;gap:8px;font-size:16px;line-height:1.1;text-align:left}
+#dlg .bag .bg-ob svg{width:18px;height:18px;flex:none;image-rendering:pixelated}
+#dlg .bag .bg-ob small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+#dlg .bag .bg-ob .bg-kh{position:static;margin-left:4px}
 #dlg .bag .bg-top .x{margin-left:4px;width:34px;height:34px;flex:none}
 #dlg .bag .bg-pk{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:34px;height:40px;padding:0;border:2px solid transparent;border-radius:6px;background:none;color:#3b2a20}
 #dlg .bag .bg-pk:hover{background:#f3e2bd}

@@ -1,47 +1,51 @@
-# Whimia Town → Nazar (prototype boundary)
+# Whimsia → Nazar portal
 
-Whimia Town's live portal (`agent-office` / `town.js`) opens Nazar as a plain external link with **no query parameters** today. This pack adds the **Nazar-side** half of a minimal, reversible prototype contract: remember that the player arrived from Whimia (session only) and offer an **optional** return link when Whimia supplies one that passes an allowlist.
+Whimsia (the Whimia Town game, `agent-office` / `town.js`) sends players to Nazar in the **same tab** with exactly two
+parameters. No token, id or name is sent.
+
+```text
+https://nazar.elijahmurray.com/?from=whimia&return=<encodeURIComponent('https://whimia.vandraventures.com/town.html')>
+```
+
+`from=whimia` is the stable id; `from=whimsia` is accepted too. Player-facing text says **Whimsia**.
+
+## The one setting
+
+`games/nazar-tr/game.json`:
+
+```json
+"integrations": { "whimia": { "origin": "https://whimia.vandraventures.com", "home": "/town.html", "from": ["whimia", "whimsia"] } }
+```
+
+If the domain is renamed, change `origin` (one line) and rebuild.
 
 ## What Nazar does
 
-- On load, if the URL has `from=whimia`:
-  - Optionally reads `return=<url-encoded HTTPS URL>` and stores it in `sessionStorage` (`ek.whimia.return`) only after validation.
-  - Sets `ek.whimia.from = 1` (session only; **not** written to `ek.v1` or the cloud save).
-  - Strips `from` and `return` from the address bar with `history.replaceState` so bookmarks and screenshots stay clean.
-- **Ayarlar › Kayıt** gains:
-  - A note row: you came from Whimia; Nazar's save stays on this device.
-  - A **Whimia Town'a dön** row only when a validated return URL exists (`g-whimia-return` navigates there in this tab).
-- Direct Nazar entry (no `from=whimia`) is unchanged. No Whimia identity, passport, or shared player id is read or sent.
+- **On load** with `from=whimia` (or `whimsia`): sets `ek.whimia.from` in `sessionStorage`, keeps `return` only if its
+  origin equals `origin` exactly (scheme, host and port), with the query and fragment dropped; otherwise nothing is kept and
+  "Back" goes to `<origin>/town.html`. A later entry with a bad or missing `return` clears an older good one.
+  `from` and `return` are removed from the address bar (`history.replaceState`).
+- **Local testing:** `http(s)://localhost` and `127.0.0.1` returns are accepted only when Nazar itself runs locally
+  (`file:`, `localhost`, `127.0.0.1`), never on the live site.
+- **Arrival card**, once per tab session (`ek.whimia.seen`): the title opens with "Kapıdan geçtin! · Through the portal",
+  Nermin's nazar bead glowing. Its button is the title's own: **Başla** (new players → Nermin's letter) or **Devam et**
+  (returning players → straight into their save). Esc shows the title.
+- **"Whimsia'ya dön · Back to Whimsia"** (key **B**, tap, `select` sound) on the title screen and at the top level of the
+  bag, and the row in Ayarlar › Kayıt. Navigates in the same tab.
+- **Saves:** nothing is written to `ek.v1` or the cloud save; no save is reset or overwritten. Everything Whimsia lives in
+  `sessionStorage` (`ek.whimia.from`, `ek.whimia.return`, `ek.whimia.seen`).
+- Direct entry (no `from`) is unchanged.
 
-## Return URL allowlist (Nazar)
+The arrival card appears only where the title screen does (not in automated runs unless the URL has `?title`).
 
-Nazar **does not** trust arbitrary `return` values. Stored return URLs are normalized: **query and fragment are stripped** so tokens never ride on the link Nazar keeps.
+## Out of scope
 
-| Rule | Allowed |
-| --- | --- |
-| Scheme | `https:` only on `whimia.vandraventures.com` (see `WHIMIA_RETURN_HOSTS`); `http:` only for `localhost` / `127.0.0.1` dev |
-| Path | `/town.html` (Town prototype) or `/` (Home on the same Whimia server) |
-| Query / hash | Ignored (cleared before store); Whimia must not put passcodes on `return` |
-
-Reject everything else (other hosts, `javascript:`, deep paths, third-party sites).
-
-## Whimia-side link contract (Game Designer / `town.js`)
-
-Enter Nazar (new tab), no identity payload:
-
-```text
-https://nazar.elijahmurray.com/?from=whimia&return=<encodeURIComponent(location.origin + '/town.html')>
-```
-
-Do **not** append `location.search` or fragments to `return` (Home passcodes and other private query params must not be sent to Nazar). Players return to Town without a token in the URL; they re-authenticate to Home if needed. Hosted return uses `https://whimia.vandraventures.com/town.html` only.
-
-## Out of scope (protocol-spec / passport.md)
-
-Pairwise ids, presentations, grants, avatar restyling, and "Come in as your Whimia character" remain design-only. This increment does not implement them.
+Shared identity, passports, anything carried back to Whimsia, iframes. See `WHIMIA_PORTAL_REPORT.md` for why.
 
 ## Code
 
-- `games/nazar-tr/integrations/whimia.js` — parsing, allowlist, UI hook, action.
-- `engine/core/settings.js` — `settingsSaveRows` filter hook at the end of `saveRows`.
+- `games/nazar-tr/integrations/whimia.js`: parsing, the origin check, the button, the arrival card, storybook states.
+- Engine hook points: `outLinks` (title + bag buttons), `titleArrive` (the title's opening card), `settingsSaveRows`.
+- `engine/server/server.js` sends the page brotli- or gzip-compressed when the browser accepts it.
 
-Tests: `games/nazar-tr/tests/shoot57.py`.
+Tests: `games/nazar-tr/tests/shoot57.py` (screenshots in `shots/whimia-*` and `shots/sbk-whimia-*`), `engine/tests/hooks_check.py`.

@@ -1,5 +1,9 @@
-"""Whimia Town portal: URL params, allowlist, Ayarlar › Kayıt rows, direct entry unchanged."""
-import os, sys, asyncio
+"""Whimsia portal: ?from=whimia|whimsia&return=…, the one allowed origin and its fallback, a bad origin, the
+"Whimsia'ya dön · Back to Whimsia" button (title + bag, tap and key B, same tab), the arrival card once per session
+(new player → the letter, returning player → Continue), the save untouched, Ayarlar › Kayıt rows, direct entry unchanged.
+Screenshots at 390px and desktop width to shots/whimia-*.png."""
+import os, sys, asyncio, json
+from urllib.parse import quote
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'engine', 'tests', 'lib'))
 from harness import ROOT, CHROME, MOCK12, PAGE, E, make_page  # noqa: E402
@@ -7,14 +11,17 @@ os.chdir(ROOT)
 from playwright.async_api import async_playwright  # noqa: E402
 
 make_page()
+os.makedirs('shots', exist_ok=True)
 BASE = ("closeDlg(); const g = game(); g.intro = 1; g.gender = 'f'; g.name = 'Ada'; g.hiName = 1; g.hiDone = 1; g.start = 'new'; "
         "g.career = 'chef'; g.tips = {move:1,grass:1,sparkle:1,talk:1,catch:1,menu:1,pouch:1}; persistGame(); ")
-GOOD_RET = 'http://127.0.0.1:4870/town.html'
-BAD_RET = 'https://evil.example/phish'
+ORIGIN = json.load(open(os.path.join(ROOT, 'games', 'nazar-tr', 'game.json')))['integrations']['whimia']['origin']
+TOWN = ORIGIN + '/town.html'
+LOCAL = 'http://127.0.0.1:4870/town.html'
+q = lambda ret, frm='whimia': f'from={frm}' + ('' if ret is None else '&return=' + quote(ret, safe=''))
 
 
 async def main():
-    fails = []
+    fails, errs = [], []
 
     def check(ok, what):
         print(('ok   ' if ok else 'FAIL ') + what)
@@ -23,68 +30,149 @@ async def main():
 
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
-        errs = []
 
-        async def page_with(q):
-            ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
+        async def ctx_page(w=390, h=844):
+            ctx = await b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2)
+            await ctx.route(ORIGIN + '/**', lambda r: r.fulfill(status=200, content_type='text/html', body='<title>Whimsia town</title>town'))
             pg = await ctx.new_page()
             pg.on('pageerror', lambda e: errs.append('PAGEERR ' + str(e)))
-            pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+            pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'whimia.vandraventures' not in m.text else None)
             await pg.add_init_script(MOCK12)
-            url = 'file://' + PAGE + ('?' + q if q else '')
-            await pg.goto(url)
-            await pg.wait_for_timeout(1100)
             return ctx, pg
 
-        # direct entry: no whimia rows
-        ctx, pg = await page_with('')
-        ev = lambda s: pg.evaluate(E(s))
+        async def go(pg, query):
+            await pg.goto('file://' + PAGE + ('?' + query if query else ''))
+            await pg.wait_for_timeout(1100)
+            return lambda s: pg.evaluate(E(s))
+
+        # ---- direct entry: nothing Whimsia anywhere
+        ctx, pg = await ctx_page()
+        ev = await go(pg, '')
         await ev(BASE)
-        await ev("bagOpen('settings', 'save')")
-        await pg.wait_for_timeout(200)
+        await ev("bagOpen('settings', 'save')"); await pg.wait_for_timeout(200)
         h = await ev("$('#dlg').innerHTML")
-        check('g-whimia-return' not in h and 'Whimia Town' not in h, 'direct entry: no Whimia rows in Kayıt')
+        check('g-whimia-return' not in h and 'Whimsia' not in h, 'direct entry: no Whimsia rows in Kayıt')
+        await ev("bagOpen('words')"); await pg.wait_for_timeout(200)
+        check(not await ev("!!$('#dlg .bg-ob')"), 'direct entry: no Back button in the bag')
         await ctx.close()
 
-        # from=whimia + good return: consume URL, show rows
-        q = ('from=whimia&return=' + GOOD_RET.replace(':', '%3A').replace('/', '%2F').replace('?', '%3F').replace('=', '%3D'))
-        ctx, pg = await page_with(q)
-        ev = lambda s: pg.evaluate(E(s))
-        loc = await ev("location.search")
-        from_ss = await ev("sessionStorage.getItem('ek.whimia.from')")
-        ret_ss = await ev("sessionStorage.getItem('ek.whimia.return')")
-        check(loc == '', 'entry strips from/return from the address bar')
-        check(from_ss == '1' and ret_ss == GOOD_RET, 'session stores from marker and allowlisted return (query stripped)')
-        save_blob = await ev("JSON.stringify(localStorage.getItem('ek.v1') || '')")
-        check(save_blob.find('whimia') < 0, 'nothing whimia-related in local save')
+        # ---- the allowlist: one origin, exact match, query/fragment stripped, local only in a dev build
+        ctx, pg = await ctx_page()
+        ev = await go(pg, q(TOWN + '?token=secret#frag'))
+        check(await ev("location.search") == '', 'entry strips from/return from the address bar')
+        check(await ev("sessionStorage.getItem('ek.whimia.from')") == '1', 'session marks the arrival')
+        check(await ev("sessionStorage.getItem('ek.whimia.return')") == TOWN, 'return on the allowed origin kept, token query and fragment stripped')
+        check(await ev("whimiaReturnUrl()") == TOWN, 'whimiaReturnUrl is the checked return')
+        for bad in ['https://evil.example/town.html', 'https://whimia.vandraventures.com.evil.example/town.html', 'http://whimia.vandraventures.com/town.html',
+                    'https://whimia.vandraventures.com:8443/town.html', 'javascript:alert(1)', '//whimia.vandraventures.com/town.html', 'not a url']:
+            check(await ev(f"whimiaCheck({json.dumps(bad)}, false)") is None, f'rejects {bad}')
+        check(await ev(f"whimiaCheck({json.dumps(ORIGIN + '/home?pass=1')}, false)") == ORIGIN + '/home', 'any path on the allowed origin, query dropped')
+        check(await ev(f"whimiaCheck({json.dumps(LOCAL)}, false)") is None, 'localhost rejected outside a dev build')
+        check(await ev(f"whimiaCheck({json.dumps(LOCAL)}, true)") == LOCAL, 'localhost allowed in a dev build (file:/localhost page)')
+        check(await ev("WHIMIA_DEV") is True, 'a file:// page counts as a dev build')
+        check(await ev("WHIMIA_ORIGIN") == ORIGIN and await ev("WHIMIA_HOME") == TOWN, 'origin comes from game.json integrations.whimia.origin')
+        await ctx.close()
+
+        # ---- bad origin and missing return: fall back to <origin>/town.html
+        for label, query in [('bad origin', q('https://evil.example/phish')), ('no return', q(None)), ('from=whimsia, bad origin', q('https://evil.example/x', 'whimsia'))]:
+            ctx, pg = await ctx_page()
+            ev = await go(pg, query)
+            check(await ev("sessionStorage.getItem('ek.whimia.return')") is None and await ev("whimiaReturnUrl()") == TOWN, f'{label}: falls back to {TOWN}')
+            await ev(BASE)
+            await ev("bagOpen('settings', 'save')"); await pg.wait_for_timeout(200)
+            h = await ev("$('#dlg').innerHTML")
+            check('Whimsia’dan geldin' in h and 'g-whimia-return' in h, f'{label}: Kayıt shows the note and the Back row')
+            await ctx.close()
+        # a later bad return clears an earlier good one (the fallback wins, never a stale URL)
+        ctx, pg = await ctx_page()
+        await go(pg, q(LOCAL))
+        ev = await go(pg, q('https://evil.example/x'))
+        check(await ev("whimiaReturnUrl()") == TOWN, 'a new bad return replaces an older good one with the fallback')
+        await ctx.close()
+
+        # ---- returning player: arrival card once, Continue, the save untouched, the button in title and bag, same-tab Back
+        for w, h_, tag in [(390, 844, 'phone'), (1280, 800, 'desktop')]:
+            ctx, pg = await ctx_page(w, h_)
+            ev = await go(pg, '')
+            await ev(BASE + "game().words = game().words || {}; game().xp = 321; persistGame();")
+            await pg.wait_for_timeout(300)
+            before = await ev("localStorage.getItem('ek.v1')")
+            ev = await go(pg, 'title&' + q(TOWN))
+            card = await ev("$('#title .tt-arrive') ? $('#title .tt-arrive').textContent : ''")
+            check('Kapıdan geçtin' in card and 'Whimsia' in card and 'Devam et' in card, f'{tag}: arrival card for a returning player, with Continue')
+            await pg.screenshot(path=f'shots/whimia-arrive-back-{tag}.png')
+            fits = await ev("(() => { const r = $('#title .tt-card').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()")
+            check(fits, f'{tag}: arrival card fits on one screen')
+            check(await ev("localStorage.getItem('ek.v1')") == before, f'{tag}: save unchanged by the arrival')
+            check(await ev("Object.keys(sessionStorage).filter(k => /whimia/.test(k)).length") >= 2 and 'whimia' not in (before or '').lower(), f'{tag}: Whimsia state only in sessionStorage')
+            await pg.keyboard.press('Escape'); await pg.wait_for_timeout(250)
+            tb = await ev("$('#title .tt-ob') ? $('#title .tt-ob').textContent : ''")
+            check('Whimsia’ya dön' in tb and 'Back to Whimsia' in tb and await ev("!!$('#title .tt-go')"), f'{tag}: title home shows Continue and the Back button')
+            await pg.screenshot(path=f'shots/whimia-title-{tag}.png')
+            await ev("$('#title [data-tt=\"go\"]').click()"); await pg.wait_for_timeout(700)
+            check(not await ev("!!$('#title')") and await ev("!DLG || DLG.kind !== 'intro'"), f'{tag}: Continue goes straight to the game (no letter)')
+            g = json.loads(await ev("localStorage.getItem('ek.v1')") or '{}')
+            gb = json.loads(before or '{}')
+            check(json.dumps(g.get('game', g).get('name') if isinstance(g.get('game', g), dict) else None) == json.dumps(gb.get('game', gb).get('name') if isinstance(gb.get('game', gb), dict) else None)
+                  and 'whimia' not in json.dumps(g).lower(), f'{tag}: save keeps the player, nothing Whimsia in it')
+            await ev("bagOpen('words')"); await pg.wait_for_timeout(300)
+            bb = await ev("$('#dlg .bg-ob') ? $('#dlg .bg-ob').textContent : ''")
+            check('Whimsia’ya dön' in bb, f'{tag}: bag top level shows the Back button')
+            box = await ev("(() => { const r = $('#dlg .bg-ob').getBoundingClientRect(); return [r.width, r.height]; })()")
+            check(box[1] >= 44 and box[0] >= 44, f'{tag}: Back button tap target {box}')
+            await pg.screenshot(path=f'shots/whimia-bag-{tag}.png')
+            await ev("gameAct('g-bag-word', $('#dlg [data-act=\"g-bag-word\"]') || document.body)") if await ev("!!$('#dlg [data-act=\"g-bag-word\"]')") else None
+            if await ev("!!(DLG && DLG.card)"):
+                check(not await ev("!!$('#dlg .bg-ob')"), f'{tag}: no Back button inside a bag card')
+                await ev("bagBack()")
+            # reload in the same tab: no second arrival card
+            ev = await go(pg, 'title')
+            check(not await ev("!!$('#title .tt-arrive')") and await ev("!!$('#title .tt-ob')"), f'{tag}: arrival card once per session; the Back button stays')
+            if tag == 'phone':
+                # B on the title goes back, same tab
+                async with pg.expect_navigation(url=TOWN, timeout=4000):
+                    await pg.keyboard.press('b')
+                check(pg.url == TOWN, f'{tag}: key B on the title goes back to Whimsia in the same tab ({pg.url})')
+            else:
+                await ev("$('#title [data-tt=\"go\"]').click()"); await pg.wait_for_timeout(600)
+                await ev("bagOpen('words')"); await pg.wait_for_timeout(300)
+                async with pg.expect_navigation(url=TOWN, timeout=4000):
+                    await pg.keyboard.press('b')
+                check(pg.url == TOWN, f'{tag}: key B in the bag goes back to Whimsia in the same tab ({pg.url})')
+            await ctx.close()
+
+        # ---- new player: arrival card says Başla, then the letter; a tap on the bag button navigates
+        ctx, pg = await ctx_page()
+        ev = await go(pg, 'title&' + q(TOWN, 'whimsia'))
+        card = await ev("$('#title .tt-arrive') ? $('#title .tt-arrive').textContent : ''")
+        check('Kapıdan geçtin' in card and 'Başla' in card, 'new player: arrival card with Başla (from=whimsia accepted)')
+        await pg.screenshot(path='shots/whimia-arrive-new-phone.png')
+        check(await ev("localStorage.getItem('ek.v1')") is None or 'whimia' not in (await ev("localStorage.getItem('ek.v1')") or '').lower(), 'new player: nothing Whimsia in the save')
+        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(900)
+        check(await ev("!!(DLG && DLG.kind === 'intro')"), 'new player: Başla goes into Nermin’s letter')
+        await ev(BASE); await ev("bagOpen('words')"); await pg.wait_for_timeout(300)
+        async with pg.expect_navigation(url=TOWN, timeout=4000):
+            await pg.click('#dlg .bg-ob')
+        check(pg.url == TOWN, 'tap on the bag button goes back in the same tab')
+        await ctx.close()
+
+        # ---- storybook states exist and render
+        ctx, pg = await ctx_page()
+        ev = await go(pg, '')
         await ev(BASE)
-        await ev("bagOpen('settings', 'save')")
-        await pg.wait_for_timeout(200)
-        h = await ev("$('#dlg').innerHTML")
-        check('g-whimia-return' in h and 'Whimia Town' in h, 'Kayıt shows note and return row')
-        allow = await ev("whimiaAllowReturn('https://nazar.elijahmurray.com/evil')")
-        check(allow is None, 'allowlist rejects third-party return host')
-        hosted = await ev("whimiaAllowReturn('https://whimia.vandraventures.com/town.html?token=x#frag')")
-        check(hosted == 'https://whimia.vandraventures.com/town.html', 'hosted Whimia origin accepts clean town.html return')
-        check(await ev("whimiaAllowReturn('" + BAD_RET + "')") is None, 'allowlist rejects wrong path')
+        names = await ev("sbkCollect().map(s => s[0]).filter(n => /^Whimsia/.test(n))")
+        check(len(names) == 4, f'storybook states: {names}')
+        for w, h_, tag in [(390, 844, 'phone'), (1280, 800, 'desktop')]:
+            await pg.set_viewport_size({'width': w, 'height': h_})
+            for n in names:
+                await ev(f"(() => {{ if (!W.sbk) openStorybook(); sbkShow(sbkCollect().findIndex(s => s[0] === {json.dumps(n)})); }})()")
+                await pg.wait_for_timeout(350)
+                slug = n.split('·')[1].strip().replace(' ', '-').replace(',', '')
+                shown = await ev("!!($('#title.demo .tt-arrive') || $('#title.demo .tt-ob') || $('#dlg .bg-ob'))")
+                check(shown, f'storybook {n} ({tag}) shows the card or the button')
+                await pg.screenshot(path=f'shots/sbk-whimia-{slug}-{tag}.png')
+            await ev("closeStorybook()")
         await ctx.close()
-
-        # return URL with token query is normalized away
-        ctx, pg = await page_with('from=whimia&return=' + 'http%3A%2F%2F127.0.0.1%3A4870%2Ftown.html%3Ftoken%3Dsecret')
-        ret_ss = await pg.evaluate(E("sessionStorage.getItem('ek.whimia.return')"))
-        check(ret_ss == GOOD_RET, 'token query stripped from stored return URL')
-        await ctx.close()
-
-        # from=whimia without return: note only
-        ctx, pg = await page_with('from=whimia')
-        ev = lambda s: pg.evaluate(E(s))
-        await ev(BASE)
-        await ev("bagOpen('settings', 'save')")
-        await pg.wait_for_timeout(200)
-        h = await ev("$('#dlg').innerHTML")
-        check('Whimia Town' in h and 'g-whimia-return' not in h, 'from=whimia alone: note without return button')
-        await ctx.close()
-
         await b.close()
 
     print('FAILS', fails)

@@ -406,6 +406,11 @@ document.addEventListener('keydown', e => {
 #title .tt-links button u{text-decoration:underline;text-decoration-color:rgba(224,200,150,.55);text-underline-offset:4px}
 #title .tt-links button small{margin-left:8px;font-size:14px;font-weight:500;color:#cdb892}
 #title .tt-links button:hover,#title .tt-links button.kf,#title .tt-links button:focus-visible{background:rgba(253,243,220,.1)}
+#title .tt-out{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:14px}
+#title .tt-ob{min-height:44px;padding:4px 14px;gap:8px;background:#f3e2bd;color:#3b2a20;border:2px solid #5b3a24;box-shadow:0 3px 0 rgba(0,0,0,.4);font-size:16px;line-height:1.1;text-align:left}
+#title .tt-ob svg{width:18px;height:18px;flex:none;image-rendering:pixelated}
+#title .tt-ob small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+#title .tt-ob .tt-kh{margin-left:4px;font-size:11px;font-weight:800;text-decoration:none;color:#8a6e55}
 #title .tt-in.tt-c{width:min(420px,calc(100vw - 32px));max-width:none;padding:0}
 #title .tt-card{background:#fdf3dc;border:4px solid #5b3a24;border-radius:10px;padding:16px;text-align:left;color:#3b2a20;box-shadow:0 6px 0 rgba(0,0,0,.4);cursor:default}
 #title .sv-h{margin:0 0 8px;font-family:var(--px);font-size:20px;font-weight:800;color:#3b2a20;line-height:1.15}

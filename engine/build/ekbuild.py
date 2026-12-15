@@ -27,7 +27,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SCAN = ['engine/core', 'engine/activities', 'engine/ui', 'engine/runtime']
 BANNER = '/* @@file {} */'
 # what PACK (the page's view of game.json) carries
-PACK_KEYS = ['id', 'version', 'storage', 'start', 'branding', 'lang', 'chapters', 'areas']
+PACK_KEYS = ['id', 'version', 'storage', 'start', 'branding', 'lang', 'chapters', 'areas', 'integrations']
 
 
 class BuildError(Exception):

@@ -114,6 +114,13 @@
       "chapters/village/road.js"
     ]
   },
+  "integrations": {
+    "whimia": {
+      "origin": "https://whimia.vandraventures.com",
+      "home": "/town.html",
+      "from": ["whimia", "whimsia"]
+    }
+  },
   "server": {
     "model": "claude-haiku-5-5"
   },

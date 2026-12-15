@@ -13,14 +13,21 @@ function titleProgress() {
   const p = storyProgress(), top = areaTop(g.map || WORLD_START); /* chapters.js */
   return { name: g.name || '', lv: level(), words, area: areaName(top), pct: p.total ? Math.round(100 * p.done / p.total) : 0 };
 }
-/* opt.demo ('new' | 'back') and opt.card are for the storybook: nothing real happens there */
+/* opt.demo ('new' | 'back') and opt.card are for the storybook: nothing real happens there.
+   Two hook points let a pack add to it: outLinks (filter, [], { where: 'title', back, opt }) adds buttons under the links
+   ({ act, tr, en, key, icon }: a tap or the key runs the action), and titleArrive (first, { back }) returns the HTML of a card
+   the title opens with (its button is data-tt="go"; Esc shows the title). opt.card 'arrive' + opt.arrive show one in the storybook. */
 function showTitle(next, opt) {
   opt = opt || {};
   const wrap = $('#gwrap'); if (!wrap) { next(); return; }
   const old = $('#title'); if (old) old.remove();
   const g = game(), back = opt.demo ? opt.demo === 'back' : !!g.intro, acct = opt.demo ? true : !!ACCT(), el = document.createElement('div');
   el.id = 'title'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', BRAND.name); if (opt.demo) el.classList.add('demo');
-  const T = { card: opt.card || '', err: opt.err ? codeErrText(opt.err) : '', input: opt.input || '', busy: 0, ok: 0, code: '', saved: opt.demo ? false : null };
+  const arrive = opt.demo ? opt.arrive || '' : hooks.first('titleArrive', { back }) || '';
+  const T = { card: opt.card || (arrive ? 'arrive' : ''), err: opt.err ? codeErrText(opt.err) : '', input: opt.input || '', busy: 0, ok: 0, code: '', saved: opt.demo ? false : null };
+  let OUTS = [];
+  const outsHtml = () => { OUTS = hooks.filter('outLinks', [], { where: 'title', back, opt });
+    return OUTS.length ? `<div class="tt-out">${OUTS.map((o, i) => `<button class="btn alt tt-ob" data-tt="out:${i}" aria-label="${esc(o.tr)} · ${esc(o.en)}"${o.key ? ` aria-keyshortcuts="${esc(o.key.toUpperCase())}"` : ''}>${o.icon || ''}<span>${esc(o.tr)}<small>${esc(o.en)}</small></span>${o.key && KB ? `<u class="tt-kh">${esc(o.key.toUpperCase())}</u>` : ''}</button>`).join('')}</div>` : ''; };
   const home = () => {
     const p = back ? (opt.demo ? { name: 'Elif', lv: 4, words: 37, area: 'Limanlı', pct: 42 } : titleProgress()) : null;
     return `<div class="tt-nz">${NAZAR}</div><h1 class="tt-logo">${esc(BRAND.name)}</h1>
@@ -28,9 +35,10 @@ function showTitle(next, opt) {
     ${back ? `<button class="btn co tt-go" data-tt="go">Devam et ▶<small>Continue</small></button>
     <div class="tt-prog"><b>${p.name ? esc(p.name) + ' · ' : ''}Lv ${p.lv}</b><span>${p.words} word${p.words === 1 ? '' : 's'} · ${esc(p.area)} · ${p.pct}% of the story</span><i class="tt-bar"><i style="width:${Math.max(2, p.pct)}%"></i></i></div>`
       : `<button class="btn co tt-go" data-tt="go">Başla ▶<small>Start</small></button><p class="tt-hint">Hazır mısın? · Ready?</p>`}
-    <div class="tt-links">${acct ? `<button data-tt="restore"><u>Kodum var</u><small>${back ? 'Restore with a code' : 'I have a save code'}</small></button>` : ''}${back ? '<button data-tt="new"><u>Yeni oyun</u><small>New game</small></button>' : ''}</div>`;
+    <div class="tt-links">${acct ? `<button data-tt="restore"><u>Kodum var</u><small>${back ? 'Restore with a code' : 'I have a save code'}</small></button>` : ''}${back ? '<button data-tt="new"><u>Yeni oyun</u><small>New game</small></button>' : ''}</div>${outsHtml()}`;
   };
   const card = () => {
+    if (T.card === 'arrive') return `<div class="tt-card sv tt-arrive">${arrive}</div>`;
     if (T.card === 'restore') return `<div class="tt-card sv">${restoreCardHtml(T, 'tt')}</div>`;
     if (T.card === 'code') return `<div class="tt-card sv">${codeShowHtml(T.code)}<div class="sv-btns"><button class="btn alt" data-tt="copy">Kopyala<small>Copy</small></button><button class="btn co" data-tt="new">Tamam ▶</button></div></div>`;
     return `<div class="tt-card sv">${newGameCardHtml(acct, T, 'tt')}</div>`;
@@ -55,6 +63,7 @@ function showTitle(next, opt) {
   };
   const act = async a => {
     if (a === 'go') return go();
+    if (a.startsWith('out:')) { const o = OUTS[+a.slice(4)]; if (!o) return; if (opt.demo) { try { sfx('select'); } catch (e) {} return; } actRun(o.act, el.querySelector(`[data-tt="${a}"]`)); return; }
     if (a === 'restore') return open('restore');
     if (a === 'new') return open('new');
     if (a === 'back') return open('');
@@ -91,6 +100,8 @@ function showTitle(next, opt) {
       return;
     }
     if (k === 'Escape') { e.preventDefault(); if (T.card) open(''); return; }
+    const oi = T.card ? -1 : OUTS.findIndex(o => o.key && o.key === k.toLowerCase());
+    if (oi >= 0) { e.preventDefault(); act('out:' + oi); return; }
     const bs = [...el.querySelectorAll('button, input')].filter(b => !b.disabled), i = bs.indexOf(document.activeElement);
     if (/^Arrow/.test(k)) { e.preventDefault(); const d = k === 'ArrowDown' || k === 'ArrowRight' ? 1 : -1, n = bs[i < 0 ? 0 : (i + d + bs.length) % bs.length]; if (n) { focusEl(n); try { sfx('nav'); } catch (x) {} } return; }
     if (k === 'Enter' || k === ' ') { e.preventDefault(); if (i >= 0) bs[i].click(); else if (!T.card) go(); }

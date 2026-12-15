@@ -1,72 +1,112 @@
-/* Whimia Town portal (prototype): session-only entry marker and an optional allowlisted return link.
-   No passport, identity sync, or save changes. See games/nazar-tr/docs/WHIMIA_PORTAL.md. */
-const WHIMIA_SS_RETURN = 'ek.whimia.return';
-const WHIMIA_SS_FROM = 'ek.whimia.from';
-/* HTTPS Whimia Home/Town origins allowed for return. Loopback http is dev-only. No other hosts. */
-const WHIMIA_RETURN_HOSTS = new Set(['whimia.vandraventures.com']);
+/* Whimsia portal: Whimsia (Whimia Town) opens Nazar in the same tab with ?from=whimia&return=<its town URL>.
+   Session only: nothing goes into the save (ek.v1) or the cloud save. See games/nazar-tr/docs/WHIMIA_PORTAL.md.
+   - the allowed origin is one setting, game.json integrations.whimia.origin (rename the domain there);
+     a return URL is kept only when its origin matches it exactly (query and fragment dropped), else <origin>/town.html;
+     http(s)://localhost and 127.0.0.1 are allowed only when Nazar itself runs locally (file:, localhost, 127.0.0.1)
+   - a "Whimsia'ya dön · Back to Whimsia" button (key B) on the title screen and the bag's top level (outLinks hook),
+     plus the Ayarlar › Kayıt rows (settingsSaveRows)
+   - once per session, the title opens with an arrival card: Nermin's nazar bead glows (titleArrive) */
+const WHIMIA_CFG = (PACK.integrations && PACK.integrations.whimia) || {};
+const WHIMIA_ORIGIN = (() => { try { return new URL(WHIMIA_CFG.origin || 'https://whimia.vandraventures.com').origin; } catch (e) { return ''; } })();
+const WHIMIA_HOME = WHIMIA_ORIGIN + (WHIMIA_CFG.home || '/town.html');
+const WHIMIA_FROM = (WHIMIA_CFG.from || ['whimia']).map(s => String(s).toLowerCase());
+const WHIMIA_SS = { from: PACK.storage + '.whimia.from', ret: PACK.storage + '.whimia.return', seen: PACK.storage + '.whimia.seen' };
+const WHIMIA_DEV = (() => { try { return location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname); } catch (e) { return false; } })();
+const WHIMIA_LOCAL = /^(localhost|127\.0\.0\.1)$/;
 
-function whimiaAllowReturn(raw) {
-  let u;
-  try { u = new URL(String(raw || '')); } catch (e) { return null; }
-  const host = u.hostname.toLowerCase();
-  const local = host === 'localhost' || host === '127.0.0.1';
-  if (u.protocol === 'http:' && !local) return null;
-  if (u.protocol === 'https:' && !local && !WHIMIA_RETURN_HOSTS.has(host)) return null;
-  if (u.protocol !== 'https:' && !(u.protocol === 'http:' && local)) return null;
-  const path = u.pathname || '/';
-  if (!(/\/town\.html$/i.test(path) || path === '/' || path === '')) return null;
-  u.search = '';
-  u.hash = '';
-  return u.href;
+/* the return URL Nazar keeps, or null: exact origin match (or a local one in a dev build), no query, no fragment */
+function whimiaCheck(raw, dev) {
+  let u; try { u = new URL(String(raw || '')); } catch (e) { return null; }
+  const ok = (WHIMIA_ORIGIN && u.origin === WHIMIA_ORIGIN) || (dev && /^https?:$/.test(u.protocol) && WHIMIA_LOCAL.test(u.hostname));
+  return ok ? u.origin + u.pathname : null;
 }
+const whimiaAllowReturn = raw => whimiaCheck(raw, WHIMIA_DEV);
+const ssGet = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+const ssSet = (k, v) => { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} };
 
 function whimiaEntryConsume() {
   if (typeof location === 'undefined' || typeof URLSearchParams === 'undefined') return;
   const q = new URLSearchParams(location.search);
-  if (q.get('from') !== 'whimia') return;
-  try {
-    const ret = q.get('return');
-    if (ret) {
-      const ok = whimiaAllowReturn(ret);
-      if (ok) sessionStorage.setItem(WHIMIA_SS_RETURN, ok);
-    }
-    sessionStorage.setItem(WHIMIA_SS_FROM, '1');
-  } catch (e) {}
-  q.delete('from');
-  q.delete('return');
+  if (!WHIMIA_FROM.includes(String(q.get('from') || '').toLowerCase())) return;
+  ssSet(WHIMIA_SS.from, '1');
+  ssSet(WHIMIA_SS.ret, whimiaAllowReturn(q.get('return'))); /* a bad or missing return clears the old one: the fallback applies */
+  q.delete('from'); q.delete('return');
   const rest = q.toString();
-  const clean = location.pathname + (rest ? '?' + rest : '') + (location.hash || '');
-  try { history.replaceState(null, '', clean); } catch (e2) {}
+  try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + (location.hash || '')); } catch (e) {}
 }
-
-function whimiaFromTown() {
-  try { return sessionStorage.getItem(WHIMIA_SS_FROM) === '1'; } catch (e) { return false; }
-}
+const whimiaFromTown = () => ssGet(WHIMIA_SS.from) === '1';
+/* where "Back" goes: the checked return URL, else Whimsia's town; null when you didn't come from Whimsia */
 function whimiaReturnUrl() {
-  try {
-    const u = sessionStorage.getItem(WHIMIA_SS_RETURN);
-    return u ? whimiaAllowReturn(u) : null;
-  } catch (e) { return null; }
+  if (!whimiaFromTown()) return null;
+  return whimiaAllowReturn(ssGet(WHIMIA_SS.ret)) || WHIMIA_HOME;
 }
 
 whimiaEntryConsume();
 
 const WHIMIA_PORT_IC = pxIcon2(['.###.', '#...#', '#.#.#', '#...#', '.###.'], { '.': '#5ce4d2', '#': '#163d46' }, 16);
+const WHIMIA_BACK = { act: 'g-whimia-return', tr: 'Whimsia’ya dön', en: 'Back to Whimsia', key: 'b', icon: WHIMIA_PORT_IC };
 
-hooks.on('settingsSaveRows', (rows, D) => {
+/* the button: title screen and the bag's top level, only for players who came from Whimsia (or a storybook state that asks) */
+hooks.on('outLinks', (list, ctx) => {
+  const demo = ctx.where === 'bag' ? ctx.D && ctx.D.demoWhimia : ctx.opt && ctx.opt.demoWhimia;
+  return demo || whimiaFromTown() ? list.concat(WHIMIA_BACK) : list;
+}, { id: 'whimia:out' });
+
+/* the arrival card, once per session; the title's own button under it (Başla → the letter, Devam et → your save) */
+function whimiaArriveHtml(back) {
+  return `<div class="wp-arr"><div class="wp-nz">${NAZAR}</div>
+    <h2 class="sv-h">Kapıdan geçtin!<small>Through the portal</small></h2>
+    <p class="wp-p">Nermin’in nazar boncuğu parlıyor. Whimsia’dan hoş geldin!<small>Nermin’s nazar bead glows as you step through a portal from Whimsia. Welcome!</small></p></div>
+    <div class="sv-btns"><button class="btn co" data-tt="go">${back ? 'Devam et ▶<small>Continue</small>' : 'Başla ▶<small>Start</small>'}</button></div>`;
+}
+hooks.on('titleArrive', ({ back }) => {
+  if (!whimiaFromTown() || ssGet(WHIMIA_SS.seen)) return null;
+  ssSet(WHIMIA_SS.seen, '1'); try { sfx('quest'); } catch (e) {}
+  return whimiaArriveHtml(back);
+}, { id: 'whimia:arrive' });
+
+hooks.on('settingsSaveRows', (rows) => {
   if (!whimiaFromTown()) return rows;
   const out = rows.slice();
   const noteAt = out.findIndex(r => r[0] === 'g-sv-new');
   const insert = noteAt >= 0 ? noteAt : out.length;
-  out.splice(insert, 0, ['', WHIMIA_PORT_IC, 'Whimia Town\'dan geldin', 'Came from Whimia Town · Nazar save stays here on this device']);
-  const back = whimiaReturnUrl();
-  if (back) out.splice(insert + 1, 0, ['g-whimia-return', WHIMIA_PORT_IC, 'Whimia Town\'a dön', 'Return to Whimia Town ↗']);
+  out.splice(insert, 0, ['', WHIMIA_PORT_IC, 'Whimsia’dan geldin', 'Came from Whimsia · Nazar save stays here on this device'],
+    ['g-whimia-return', WHIMIA_PORT_IC, 'Whimsia’ya dön', 'Back to Whimsia ↗']);
   return out;
 }, { id: 'whimia:save' });
 
+/* same tab; a short beat so the sound plays first. The storybook never leaves the page. */
 action('g-whimia-return', () => {
-  const u = whimiaReturnUrl();
+  const u = whimiaReturnUrl() || (typeof W !== 'undefined' && W && W.sbk ? WHIMIA_HOME : null);
   if (!u) { toast('Geri dönüş bağlantısı yok · No return link'); sfx('no'); return; }
   sfx('select');
-  location.href = u;
+  if (typeof W !== 'undefined' && W && W.sbk) { toast('Whimsia’ya dönülecek · Would go back to Whimsia'); return; }
+  setTimeout(() => { location.href = u; }, 160);
 });
+
+/* storybook: the arrival card (new and returning player), the button on the title and in the bag */
+{
+  const at = SBK.findIndex(s => s[0] === 'Title · restore with a code');
+  const title = o => [null, () => { if ($('#gwrap')) showTitle(() => {}, Object.assign({ demoWhimia: 1 }, o)); }];
+  SBK.splice(at < 0 ? SBK.length : at + 1, 0,
+    ['Whimsia · arrival, returning player', ...title({ demo: 'back', card: 'arrive', arrive: whimiaArriveHtml(true) })],
+    ['Whimsia · arrival, new player', ...title({ demo: 'new', card: 'arrive', arrive: whimiaArriveHtml(false) })],
+    ['Whimsia · title with Back button', ...title({ demo: 'back' })],
+    ['Whimsia · bag with Back button', () => Object.assign(bagState('words', 'words'), { demo: 1, area: 'all', demoWhimia: 1 })],
+  );
+}
+
+{
+  const st = document.createElement('style');
+  st.textContent = `
+#title .tt-arrive{text-align:center}
+#title .tt-arrive .wp-nz{display:inline-block;margin:4px 0 10px;border-radius:50%;animation:wpglow 1.6s ease-in-out infinite}
+#title .tt-arrive .wp-nz svg{display:block;width:56px;height:56px}
+#title .tt-arrive .wp-p{margin:0 0 4px;font-size:16px;font-weight:800;color:#3b2a20;line-height:1.3}
+#title .tt-arrive .wp-p small{display:block;margin-top:4px;font-size:14px;font-weight:500;color:#735a44}
+#title .tt-arrive .sv-btns{justify-content:center}
+@keyframes wpglow{0%,100%{box-shadow:0 0 0 0 rgba(92,228,210,.0),0 0 6px 2px rgba(92,228,210,.45)}50%{box-shadow:0 0 0 6px rgba(92,228,210,.25),0 0 18px 8px rgba(92,228,210,.7)}}
+@media (prefers-reduced-motion:reduce){#title .tt-arrive .wp-nz{animation:none;box-shadow:0 0 12px 4px rgba(92,228,210,.6)}}
+`;
+  document.head.append(st);
+}
