@@ -40,8 +40,10 @@ A portal entry always shows the title screen, even in automated (Playwright/webd
 (`titleWanted` hook), so the card and the Back button are there for every arrival. Both Back buttons carry
 `data-act="g-whimia-return"`.
 
-**Seeding a save in a test:** `ek.v1` is `{ cards, settings: { …, game }, log }`, not the game object. Use the game's own
-`const g = game(); …; persistGame();`. Writing `game()` straight into `ek.v1` makes a blob with no `cards`, which Nazar
+**Seeding a save in a test:** `ek.v1` is `{ cards, settings: { …, game }, log }`, not the game object. Inside the page's
+scope (the test harness's `__ek` hook) use `const g = game(); …; persistGame();`; from an outside script (Playwright
+`page.evaluate`, where only `game()` is global) write
+`localStorage.setItem('ek.v1', JSON.stringify({ cards: {}, log: {}, settings: { v: 2, game: g } }))` and reload. Writing `game()` straight into `ek.v1` makes a blob with no `cards`, which Nazar
 ignores, so it starts a new game (Başla).
 
 ## Out of scope
