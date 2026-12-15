@@ -18,7 +18,7 @@ HOOKS = {
     'npcTurn:after': ['story:beg'],
     'npcPrompt': ['story:npcx', 'book:canon'],
     'questWin:before': ['book:page'],
-    'questWon': ['opening:q1slim', 'book:page'],
+    'questWon': ['opening:q1slim', 'book:page', 'verbs:quest'],
     'objective': ['opening:firstwords', 'goals:objective', 'book:objective'],
     'nextSetup': ['book:ending', 'loop:morning'],
     'gateCard': ['book:vouch', 'loop:fgate'],
@@ -58,12 +58,12 @@ EMPTY = ['morningRows', 'thing', 'wordLevel']
 KINDS = ['intro', 'give', 'gate', 'react', 'enc', 'menu', 'quest', 'chat', 'reward', 'idiom', 'chapterEnd', 'cut', 'wild', 'note',
          'pmenu', 'imap', 'import', 'career', 'cat', 'catch', 'bossintro', 'boss', 'rune', 'start', 'place', 'ride', 'arrive',
          'blocked', 'bye', 'catjoin', 'train', 'desk', 'door', 'who', 'name', 'nhint', 'phr', 'morning', 'fb', 'teach',
-         'book', 'moment', 'letter2', 'epi', 'bag', 'savenudge', 'fast', 'rica']
+         'book', 'moment', 'letter2', 'epi', 'bag', 'savenudge', 'fast', 'rica', 'kur']
 ACTIONS = ['g-chapter', 'g-morn', 'g-offtrain', 'g-offideas', 'g-book', 'g-grammar', 'g-bkpage', 'g-bkflip', 'g-bkch', 'g-bkback', 'g-bkread',
            'g-bkend', 'g-l2', 'g-epi', 'g-epiend', 'g-mtile', 'g-mundo', 'g-msend', 'g-mtiles', 'g-mnext', 'g-hintexit', 'g-pmenu',
            'g-sozdex', 'g-phr', 'g-nazar', 'g-music', 'g-settings', 'g-svn-code', 'g-close', 'g-fast', 'g-catsay', 'g-catjoin',
            'g-tame', 'g-trials', 'g-hands', 'g-rest', 'g-chat', 'g-goal', 'g-goal-all', 'g-whimia-return',
-           'g-rica-tile', 'g-rica-undo', 'g-rica-send', 'g-rica-ok', 'g-vb-card', 'g-vb-train']
+           'g-rica-tile', 'g-rica-undo', 'g-rica-send', 'g-rica-ok', 'g-vb-card', 'g-vb-train', 'g-kur', 'g-kur-tile', 'g-kur-undo', 'g-kur-next', 'g-kur-slow']
 PREFIXES = ['g-tr', 'g-bag-', 'g-set-', 'g-sv-']
 
 SPY = r"""(() => {

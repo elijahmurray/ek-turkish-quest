@@ -62,9 +62,9 @@ function vEn(v, w, f, def) {
   })[f] || '';
 }
 /* one sentence: { tr, en } — the verb v with the noun tr in form f; def: a specific object (accusative), only with its stone */
-function vSent(v, tr, f, def) {
+function vSent(v, tr, f, def, heard) {
   if (typeof v === 'string') v = VERB[v];
-  const w = tr ? WDX[tr] : null, d = !!def && v.c === 'acc' && hasRune('accusative');
+  const w = tr ? WDX[tr] : null, d = !!def && v.c === 'acc' && (heard || hasRune('accusative')); /* heard: a line someone says to you can use any grammar */
   return { tr: E.frame(v.root, w ? wroot(w) : null, v.c, f, d), en: vEn(v, w, f, d) };
 }
 /* an adjective on a noun: "soğuk ayran" (more endings come from the noun's own chain later) */
@@ -73,7 +73,7 @@ function aSent(a, tr) { if (typeof a === 'string') a = ADJ[a]; const w = WDX[tr]
 /* ---- the cards: v:<root>, a:<adjective>. The sentence changes with your nouns and stones; it stays put for a day. ---- */
 function vUnit(id) {
   if (id.startsWith('v:')) {
-    const v = VERB[id.slice(2)]; if (!v) return null;
+    const v = VERB[id.slice(2)]; if (!v || (v.c !== 'acc' && !hasRune('cases'))) return null; /* to / from / at: not before the cases stone */
     const objs = vObjects(v), rec = (game().verbs || {})[v.id] || {}, tr = pickDay(objs, id) || (WDX[rec.n] ? rec.n : v.objs.find(t => WDX[t]));
     const fs = vSayForms(), f = pickDay(fs.length > 1 ? fs.filter(x => x !== 'aor1') : fs, id + 'f') || 'aor1', s = vSent(v, tr, f, f === 'di1');
     return { id, rule: 'verb', kind: 'sent', tr: s.tr, en: s.en, why: `${v.root.w}- · to ${v.base}`, verb: v.id, obj: tr, form: f };
@@ -87,12 +87,12 @@ function vUnit(id) {
   return null;
 }
 /* catching: the first time a person's request (or a shop's question) uses it */
-function catchVerb(id, src, noun) {
+function catchVerb(id, src, noun, quiet) {
   const v = VERB[id], g = game(); if (!v || verbOwned(id)) return null;
   g.verbs = g.verbs || {}; g.verbs[id] = { t: Date.now(), src: src || '', n: noun || '' };
   const s = vSent(v, noun || vObjects(v)[0] || v.objs[0], 'aor1');
   addCustom('v:' + id, 'verb', { kind: 'sent', tr: s.tr, en: s.en });
-  addXP(15); persistGame(); sfx('catch');
+  if (!quiet) { addXP(15); sfx('catch'); } persistGame();
   return v;
 }
 function catchAdj(id, src, noun) {
@@ -163,7 +163,7 @@ const ricaFree = n => !QUESTS.some(q => (q.giver === n.id && questState(q) === '
 /* ---- the lines ---- */
 function ricaAskLine(r, o) {
   if (r.adjs) { const [a, b] = r.adjs, w = WDX[o], q = `${w.tr} ${E.mI(w.tr)}`; return [`${capFirst(a)} ${q}, ${b} ${q}?`, `${capFirst(ADJ[a].en)} ${enNoun(w)} or ${ADJ[b].en} ${enNoun(w)}?`]; }
-  const v = VERB[r.v], s = vSent(v, o, 'aor2q'), pw = r.place && WDX[r.place];
+  const v = VERB[r.v], s = vSent(v, o, 'aor2q', r.def, true), pw = r.place && WDX[r.place];
   if (!pw) return [s.tr, s.en.replace(/^Will you/, 'Could you')];
   return [capFirst(E.ncase(wroot(pw), 'abl') + ' ' + lowFirst(s.tr)), s.en.replace(/^Will you/, 'Could you').replace(/\?$/, ` from the ${enNoun(pw)}?`)];
 }
@@ -171,7 +171,12 @@ function ricaAskLine(r, o) {
 function ricaTiles(r, o, step) {
   if (r.adjs) { const w = WDX[o], [a, b] = r.adjs; return { adj: 1, words: [capFirst(a), capFirst(b), w.tr, 'lütfen'], need: 3, tr: `${capFirst(a)} ${w.tr}, lütfen.`, en: `${capFirst(ADJ[a].en)} or ${ADJ[b].en} ${enNoun(w)}, please: you choose.` }; }
   const v = VERB[r.v], w = WDX[o], obj = w.tr;
-  if (step === 'ask') { const f = E.vform(v.root, 'aor1'); return { f: 'aor1', words: ['Tabii', obj, f], tr: `Tabii, ${obj} ${f}.`, en: `Sure, ${lowFirst(vEn(v, w, 'aor1'))}` }; }
+  if (step === 'ask') {
+    const f = E.vform(v.root, 'aor1');
+    if (r.def && !hasRune('accusative')) return { f: 'aor1', noObj: 1, words: ['Tabii', f], tr: `Tabii, ${f}.`, en: `Sure, I’ll ${v.base} it.` }; /* "Pencereyi açar mısın?" → "Tabii, açarım." until the accusative stone */
+    const on = r.def ? E.ncase(wroot(w), 'acc', 1) : obj;
+    return { f: 'aor1', words: ['Tabii', on, f], tr: `Tabii, ${on} ${f}.`, en: `Sure, ${lowFirst(vEn(v, w, 'aor1', r.def))}` };
+  }
   if (step === 'do') {
     const want = r.doForm || 'abilq';
     if (want === 'abilq' && vFormOpen('abilq')) { const s = vSent(v, o, 'abilq'); return { f: 'abilq', words: lowFirst(s.tr).replace(/\?$/, '').split(' ').map((x, i) => i ? x : capFirst(x)), tr: s.tr, en: s.en }; }
@@ -224,7 +229,7 @@ function ricaTyped(text) {
   const t = ' ' + E.loose(String(text || '')).replace(/[^a-z0-9 ]+/g, ' ') + ' '; if (!t.trim()) return;
   const has = w => t.includes(' ' + E.loose(w).slice(0, Math.max(2, Math.min(4, E.loose(w).length))));
   if (D.t.adj) { const a = D.r.adjs.find(x => t.includes(' ' + E.loose(x) + ' ')); if (a) D.choice = a; return ricaCheck(!!a && has(D.o), text); }
-  const needObj = D.step !== 'report' || D.t.words.length > 2, needVerb = !!D.t.f;
+  const needObj = !D.t.noObj && (D.step !== 'report' || D.t.words.length > 2), needVerb = !!D.t.f;
   const vr = VERB[D.r.v].root;
   ricaCheck((!needObj || has(D.o)) && (!needVerb || has(vr.w) || (!!vr.yi && has(vr.yi))) && (D.t.words.length > 1 || /evet|tabii|aynen/.test(t)), text);
 }
@@ -366,13 +371,89 @@ action('g-vb-train', (a, t, v) => { sfx('select'); trainStart({ ids: v === 'all'
 const VERB_BAG_CSS = `#dlg .bag .bg-t.vb{box-shadow:inset 0 -3px 0 #c8442c}#dlg .bag .bg-t.ad{box-shadow:inset 0 -3px 0 #3d7be0}`;
 if (typeof document !== 'undefined') { const st = document.createElement('style'); st.textContent = VERB_BAG_CSS; document.head.append(st); }
 
+
+/* ================= story quests name verbs (stage 4): QUEST_VERBS[qid] = [root, …], set by the pack (defineQuestVerbs).
+   Winning the quest catches them (the quest's own word is the first object when it fits); a save that already finished
+   a quest gets its verbs quietly on its next day (the `day` hook, through the activity's onDay). ================= */
+const QUEST_VERBS = {};
+function defineQuestVerbs(map) { for (const [q, vs] of Object.entries(map)) QUEST_VERBS[q] = (QUEST_VERBS[q] || []).concat(vs); }
+function questVerbNoun(q, v) { const fit = new Set(vObjects(v)); return ((q && q.words) || []).find(t => fit.has(t)) || [...fit][0] || ''; }
+function questVerbs(q, quiet) {
+  const out = []; for (const id of QUEST_VERBS[q.id] || []) { const v = VERB[id]; if (v && catchVerb(id, q.id, questVerbNoun(q, v), quiet)) out.push(v); }
+  return out;
+}
+hooks.on('questWon', D => {
+  const q = D && D.q; if (!q || q.daily) return;
+  const got = questVerbs(q); if (got.length) setTimeout(() => toast(`Yeni fiil · new verb: ${got.map(v => E.build(v.root, ['mak']).w).join(', ')}`), 900);
+}, { id: 'verbs:quest' });
+function questVerbsCatchUp() { for (const id of Object.keys(QUEST_VERBS)) if (QMAP[id] && qDone(id)) questVerbs(QMAP[id], true); }
+
+/* ================= Cümle kur · Build a sentence: the review round at the trainers (Option C) =================
+   Six of your verb and adjective cards as sentences: hear it, then build it from its words (keys 1–9, Backspace). A right one
+   is a good review of the card (and of its noun: the verb's object); a wrong one shows the sentence and waits for the next round. */
+function kurIds() { return shuffle([...verbsOwned().map(x => 'v:' + x), ...adjsOwned().map(x => 'a:' + x)].filter(id => { const u = unitOf(id); return u && u.tr.split(' ').length >= 2; })).slice(0, 6); }
+function kurStart(ids) {
+  ids = ids || kurIds(); if (DLG) closeDlg();
+  if (!ids.length) { toast('Önce bir fiil yakala · Catch a verb first (people’s requests, ★)'); return; }
+  DLG = { kind: 'kur', ids, i: 0, right: 0, xp: 0 }; kurLoad(); dlgRender(); sfx('menu');
+}
+function kurLoad() {
+  const D = DLG, id = D.ids[D.i], u = unitOf(id), words = u.tr.replace(/[.!?]$/, '').replace(/,/g, '').split(' ');
+  Object.assign(D, { id, u, words, order: shuffle(words.map((_, i) => i)), built: [], phase: 'build' });
+  if (D.order.every((k, j) => k === j) && words.length > 1) D.order.reverse();
+  setTimeout(() => { if (DLG === D && D.phase === 'build') say(u.tr); }, 300);
+}
+function kurTile(i) {
+  const D = DLG; if (!D || D.kind !== 'kur' || D.phase !== 'build' || D.built.includes(i)) return;
+  D.built.push(i); sfx('select');
+  if (D.built.length < D.words.length) { dlgRender(); return; }
+  const ok = D.built.map(k => D.words[k]).join(' ') === D.words.join(' '); /* the same word twice may swap */
+  D.phase = 'res'; D.ok = ok; record(D.id, D.u, ok ? 'good' : 'again');
+  if (ok) { D.right++; D.xp += 5; addXP(5); if (D.u.form) verbUsed(D.u.form); if (D.u.obj && S.cards['z:' + D.u.obj]) record('z:' + D.u.obj, zUnit('z:' + D.u.obj), 'good'); sfx('ok'); } else sfx('no');
+  say(D.u.tr); dlgRender(); hud();
+}
+function kurUndo() { const D = DLG; if (!D || D.kind !== 'kur' || D.phase !== 'build' || !D.built.length) return; D.built.pop(); sfx('nav'); dlgRender(); }
+function kurNext() {
+  const D = DLG; if (!D || D.kind !== 'kur') return; D.i++;
+  if (D.i >= D.ids.length) { D.phase = 'done'; const a = actState('verbs'); a.kur = (a.kur || 0) + 1; if (D.right === D.ids.length) { addXP(10); D.xp += 10; } persistGame(); sfx('quest'); dlgRender(); hud(); return; }
+  kurLoad(); dlgRender();
+}
+function dlgKur(D) {
+  const n = D.ids.length, pct = Math.round(100 * Math.min(D.i + (D.phase === 'build' ? 0 : 1), n) / n);
+  const top = `<div class="trtop"><div class="plate solo">Cümle kur</div><span class="trprog"><i style="width:${pct}%"></i></span><span class="trc">${Math.min(D.i + 1, n)}/${n}</span><button class="x" data-act="g-close" aria-label="Bitir · Stop">×</button></div>`;
+  if (D.phase === 'done') return `${top}<div class="qdone"><p class="qd-t">Cümleler tamam · Sentences done</p><b class="qd-n">${D.right} / ${n}</b><div class="qd-r"><span>+${D.xp} XP</span></div></div><div class="row end"><button class="btn alt" data-act="g-kur">Bir tur daha</button><button class="btn co" data-act="g-close">Bitir ▶</button></div>`;
+  const u = D.u, built = D.built.map(k => D.words[k]);
+  if (D.phase === 'res') return `${top}<div class="trres ${D.ok ? 'ok' : 'no'}"><b class="trh">${D.ok ? 'Doğru!' : 'Şöyle olacak'}</b>${D.ok ? '' : `<div class="me1"><span>Sen</span><em>${esc(built.join(' '))}</em></div>`}<div class="wcard"><div><div class="cw">${esc(u.tr)}</div><small class="cwe">${esc(u.en)}</small></div>${spk(u.tr)}</div></div><div class="row end"><button class="btn co" data-act="g-kur-next">Devam ▶</button></div>`;
+  return `${top}<p class="wq">Dinle, sonra kur · Listen, then build it</p><div class="trq">${spk(u.tr)}<button class="btn sm line" data-act="g-kur-slow">Yavaş · Slower</button></div><p class="note" style="text-align:center;margin:0 0 6px">${esc(u.en)}</p>
+    <div class="mo-built" aria-live="polite">${built.length ? built.map(w => `<span>${esc(w)}</span>`).join('') : '<i>…</i>'}</div>
+    <div class="mo-tiles">${D.order.map((wi, k) => `<button data-act="g-kur-tile" data-i="${wi}" ${D.built.includes(wi) ? 'disabled' : ''}><i>${k + 1}</i>${esc(D.words[wi])}</button>`).join('')}</div>
+    <div class="row mo-ctl"><button class="btn alt" data-act="g-kur-undo" ${D.built.length ? '' : 'disabled'} title="Backspace">Sil · Undo</button></div>`;
+}
+document.addEventListener('keydown', e => {
+  const D = DLG; if (!D || D.kind !== 'kur' || (e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+  if (D.phase !== 'build') { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (D.phase === 'res') kurNext(); else closeDlg(); } return; }
+  if (/^[1-9]$/.test(e.key)) { const b = document.querySelectorAll('#dlg .mo-tiles button')[+e.key - 1]; e.preventDefault(); e.stopPropagation(); if (b && !b.disabled) kurTile(+b.dataset.i); return; }
+  if (e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); kurUndo(); }
+}, true);
+function kurDemo(phase) {
+  const v = VERB.al, o = 'ekmek'; if (!v || !WDX[o]) return null; const s = vSent(v, o, 'aor1'), words = s.tr.replace(/[.!?]$/, '').split(' ');
+  return { kind: 'kur', ids: ['v:al', 'v:ye', 'a:soğuk'], i: 0, right: phase === 'done' ? 3 : 0, xp: 15, id: 'v:al', u: { tr: s.tr, en: s.en }, words, order: [1, 0], built: phase === 'res' ? [1, 0] : [], phase, ok: false };
+}
+
 defineActivity({
   id: 'verbs', name: ['Fiiller ve sıfatlar', 'Verbs and adjectives'], areas: '*', legacy: ['verbs', 'adjs'],
+  practice: n => n.trainer && verbsOwned().length ? [`<button data-act="g-kur"><b>Cümle kur · Build sentences</b><small>Your verbs and adjectives in sentences, with your own words</small></button>`] : [],
+  onDay: () => questVerbsCatchUp(),
   /* ★ on whoever has a request for you, or the next step of your errand */
   marker: id => { const e = game().rica, r = e && ricaById(e.id); if (r) return (e.step === 'do' && r.at === id) || (e.step === 'report' && r.npc === id) ? '★' : null; const n = NPC[id]; return n && ricaFree(n) && ricaFor(id) ? '★' : null; },
-  dialogs: { rica: dlgRica },
+  dialogs: { rica: dlgRica, kur: dlgKur },
   actions: {
     'g-rica-tile': (a, t) => { ricaTile(+t.dataset.i); },
+    'g-kur': () => { closeDlg(); kurStart(); },
+    'g-kur-tile': (a, t) => { kurTile(+t.dataset.i); },
+    'g-kur-undo': () => { kurUndo(); },
+    'g-kur-next': () => { kurNext(); },
+    'g-kur-slow': () => { if (DLG && DLG.u) say(DLG.u.tr, { slow: 1 }); },
     'g-rica-undo': () => { ricaUndo(); },
     'g-rica-send': () => { ricaTyped(($('#riIn') || {}).value); },
     'g-rica-ok': () => { const D = DLG; closeDlg(); if (D && D.step === 'ask' && game().rica && NPC[D.r.at]) toast(`${NPC[D.r.at].name} · ${NPC[D.r.at].sub || ''}`); },
@@ -388,6 +469,9 @@ defineActivity({
     ['Rica · Gül: an adjective caught', () => ricaDemo('ask', { id: 'gul-buyuk', o: 'karpuz', D: { phase: 'done', choice: 'büyük', said: 'Büyük karpuz, lütfen.', reply: ['Büyük karpuz, tatlı karpuz!', 'A big watermelon, a sweet watermelon!'], xp: 8, caught: 1, finished: 1 } })],
     ['Bag · Fiiller (verbs and adjectives)', () => verbBagDemo()],
     ['Bag · a verb card (forms row)', () => verbBagDemo({ t: 'verb', id: 'al' })],
+    ['Cümle kur · build it', () => kurDemo('build')],
+    ['Cümle kur · built wrong', () => kurDemo('res')],
+    ['Cümle kur · round done', () => kurDemo('done')],
   ],
   resources: () => [...new Set([...VLIST.flatMap(v => v.objs), ...APAIRS.flatMap(([a]) => ADJ[a].nouns)])],
   goals: [

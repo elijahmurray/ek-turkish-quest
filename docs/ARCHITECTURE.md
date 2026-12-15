@@ -309,7 +309,7 @@ Only when the Node server has `DATABASE_URL`; without it the server keeps its in
 | `npcTurn` | first (D, text) | `npcTurn` (`game.js`): a scene with its own rules takes the line; else `npcAsk` (the AI) | `story:beg` (−20), `opening:hello` (−10, Ayşe's first talk and the bakery) |
 | `npcTurn:after` | emit (D, result) | end of `npcTurn` | `story:beg` (keeps a beginner's word chips) |
 | `npcPrompt` | filter ({role, memory}, n, q) | the prompt in `npcAsk`: `role` after "Stay in character.", `memory` after the level line (starts with `relPrompt`) | `story:npcx` (role), `book:canon` (memory) |
-| `questWin:before` / `questWon` | emit (D, ctx) / (D, win, ctx) | start / end of `questWin` | `book:page` (both: the quest's page), `opening:q1slim` |
+| `questWin:before` / `questWon` | emit (D, ctx) / (D, win, ctx) | start / end of `questWin` | `book:page` (both: the quest's page), `opening:q1slim`, `verbs:quest` (questWon: the quest's verbs) |
 | `objective` | filter (o) | end of `objective()` (the old body is `objectiveBase`, which routes with `routeHint`) | `opening:firstwords` (−10), `goals:objective` (−5: a done thread falls back to a goal), `book:objective` |
 | `npcMarker` | first (id, ob) | `npcMarker` (`game.js`), after the objective's `!`/`?` | `act:marker` (10: the activities; daily: ★) |
 | `npcMenu` | filter (buttons[], n) | end of the person menu (`dlgMenu`) | `act:menu` (−200: train, rest, chat), `world:links` (−100: the ride / ferry buttons) |

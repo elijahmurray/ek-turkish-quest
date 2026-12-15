@@ -61,3 +61,36 @@ defineRica({
   lead: ['Bugün ne lazım, canım?', 'What do you need today, dear?'],
   replies: { olgun: ['Olgun, hemen yenir! Buyurun.', 'Ripe, ready to eat! Here you are.'], ham: ['Ham mı? Birkaç gün bekletirsin, olur.', 'Unripe? Leave it a few days, it’ll be fine.'] },
 });
+
+/* ================= stage 4: every story quest names one or two verbs (winning it catches them), and the people who ask for
+   things each have a daily request. One-step requests (no `at`) end at your answer: the short, everyday kind. ================= */
+defineQuestVerbs({
+  q2: ['al'], q2b: ['ye'], q3: ['iç'], q4: ['çalış'], q5: ['ara', 'bul'], q6: ['bin', 'tut'], q7: ['yaz', 'oku'], q8: ['taşı', 'getir'],
+  qf1: ['gör'], qf2: ['sat'], qc_chef: ['pişir'], qc_ent: ['ver'], qc_mus: ['dinle'],
+  rq1: ['otur'], rq2: ['bak'], rq3: ['bekle'],
+  l1: ['iste'], l2: ['sat'], l3: ['git', 'gel'], l4: ['ver'], l5e: ['izle'], l5m: ['dinle'], l5c: ['pişir', 'kes'], l6: ['bin'],
+  k1: ['sev'], k2: ['yıka'], k3: ['getir'], k4: ['ye'], k5: ['temizle'], k6: ['ver'], k7: ['tut'], k8: ['kapat'], k9: ['aç'],
+});
+const RICA_DAY = [
+  /* Çamlıköy, once you've had tea with Hasan */
+  ['hasan', 'iç', ['çay', 'su', 'ayran'], ['Otur, evlat, otur!', 'Sit, kid, sit!'], ['Aferin! Çaydanlık hep sıcak.', 'Well done! The teapot’s always hot.']],
+  ['huseyin', 'taşı', ['kutu', 'poşet', 'karpuz', 'çanta'], ['Of, bu sabah çok mal geldi.', 'Ugh, so much stock came this morning.'], ['Çok sağ olun! Kolay gelsin bana.', 'Thanks so much! What a help.']],
+  ['kemal', 'tut', ['balık', 'hamsi', 'levrek', 'lüfer', 'çipura'], ['Oltayı al, bak!', 'Take the rod, look!'], ['Hah! İşte balıkçı!', 'Ha! There’s a fisherman!']],
+  ['fadime', 'yıka', ['domates', 'elma', 'salatalık', 'üzüm'], ['Bahçeden yeni topladım.', 'I just picked these from the garden.'], ['Eline sağlık, canım!', 'Bless your hands, dear!']],
+  ['ali', 'getir', ['top', 'su', 'simit'], ['Maç başlıyor! Çabuk!', 'The match is starting! Quick!'], ['Süpersin! Hadi, oyna bizimle!', 'You’re great! Come on, play with us!']],
+  /* Limanlı, once you've met Zeynep */
+  ['burak', 'getir', ['çay', 'su', 'simit', 'ayran', 'midye'], ['Of, iskelede bütün gün çalıştım.', 'Ugh, I worked on the pier all day.'], ['Sen bir harikasın!', 'You’re a star!']],
+  ['zeynep', 'aç', ['pencere', 'kapı', 'kutu', 'kavanoz'], ['Burası çok sıcak!', 'It’s so hot in here!'], ['Oh, hava geldi. Sağ ol!', 'Ah, some air. Thanks!']],
+  ['selin', 'iç', ['su', 'çay', 'ayran'], ['Biraz yorgun görünüyorsun.', 'You look a little tired.'], ['Aferin. Sağlık her şeyden önce gelir.', 'Good. Health comes first.']],
+  ['cem', 'izle', ['maç', 'film', 'deniz', 'vapur'], ['Bu akşam boşum.', 'I’m free tonight.'], ['Tamam! Ben de geliyorum.', 'Great! I’m coming too.']],
+  /* Kadıköy */
+  ['nur', 'kes', ['domates', 'ekmek', 'salatalık', 'limon', 'karpuz'], ['Mutfakta yardım lazım!', 'I need help in the kitchen!'], ['Ellerine sağlık! Bugün yemek benden.', 'Bless your hands! Lunch is on me today.']],
+  ['hatice', 'ye', ['peynir', 'zeytin', 'sucuk', 'pastırma', 'bal'], ['Bunu bir dene!', 'Try this!'], ['Nasıl? Köyden geldi!', 'Well? It came from the village!']],
+  ['emre', 'ye', ['döner', 'dürüm', 'lahmacun', 'kumpir', 'pide'], ['Acıktın mı? Ocak sıcak!', 'Hungry? The grill’s hot!'], ['Afiyet olsun! Bir de ayran?', 'Enjoy! And an ayran?']],
+  ['can', 'iç', ['kahve', 'çay', 'su'], ['Yeni çekirdek geldi.', 'New beans just came in.'], ['Güzel, değil mi? Bir tane daha?', 'Nice, isn’t it? Another one?']],
+];
+const RICA_OPEN = { hasan: () => qDone('q3'), huseyin: () => qDone('q3'), kemal: () => qDone('q3'), fadime: () => qDone('q3'), ali: () => qDone('q4'),
+  burak: () => qDone('l1'), zeynep: () => qDone('l1'), selin: () => qDone('l1'), cem: () => qDone('l1') };
+/* these ask about a specific one ("Pencereyi açar mısın?"): heard with the accusative, answered with it once you own that stone */
+const RICA_DEF = ['huseyin-taşı', 'fadime-yıka', 'ali-getir', 'zeynep-aç', 'nur-kes'];
+RICA_DAY.forEach(([npc, v, objs, lead, thanks]) => defineRica({ id: `${npc}-${v}`, npc, v, objs, lead, thanks, daily: 1, open: RICA_OPEN[npc], def: RICA_DEF.includes(`${npc}-${v}`) ? 1 : 0 }));
