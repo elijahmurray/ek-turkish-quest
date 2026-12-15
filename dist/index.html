@@ -1872,7 +1872,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 </script>
 <script>
 const PACK = {"id": "nazar-tr", "version": "0.6.0", "storage": "ek", "start": {"area": "village", "pos": [17, 7]}, "branding": {"name": "Nazar", "title": "Nazar · Türkçe konuşarak öğren", "description": "A cozy pixel-art village where you learn Turkish by talking to the people who live there. Free to play.", "shortDescription": "A cozy pixel-art village where you learn Turkish by talking. Free to play.", "shareTitle": "Nazar · Learn Turkish by talking", "ogAlt": "Nazar: a pixel-art Turkish village with the evil-eye bead logo", "search": "A Turkish speaking and conversation trainer. You explore a pixel-art Turkish village, level up a character and finish quests by talking to villagers in Turkish, role-play conversations with an AI partner, drill by listening, tapping and speaking instead of typing, follow a daily three-step path with XP and streaks, run a hands-free Pimsleur-style audio lesson, and look up plain-English grammar rules and a suffix-building lab. Mobile-first app in Iznik-tile blue, coral and turquoise. Like Duolingo, Pimsleur or Anki, but conversation-focused.", "themeColor": "#0b1222", "public": "public/", "copy": "branding/copy.js", "logo": "branding/logo.js", "credits": [["Kelime sıklığı: Hermit Dave, FrequencyWords (OpenSubtitles 2018), CC-BY-SA 4.0", "Word frequencies: Hermit Dave's FrequencyWords, the Turkish OpenSubtitles 2018 list (opensubtitles.org via opus.nlpl.eu), CC-BY-SA 4.0 · github.com/hermitdave/FrequencyWords"], ["Kültür kelimeleri: Nazar için elle seçildi ve açıklandı", "Culture words (simit, ayran, vapur, baklava, imece…): chosen and glossed by hand for Nazar"]]}, "lang": {"target": "tr", "bcp47": "tr-TR", "nameEn": "Turkish", "nameSelf": "Türkçe", "support": "en", "core": "lang/core.js", "tts": {"voices": {"tr": "tr-TR-Chirp3-HD-Aoede", "en": "en-US-Chirp3-HD-Aoede"}}}, "chapters": ["village", "liman", "istanbul"], "areas": ["village", "nhouse", "road", "liman", "kadikoy"], "integrations": {"whimia": {"origin": "https://whimia.vandraventures.com", "home": "/town.html", "from": ["whimia", "whimsia"]}}};
-const EK_BUILD = '2026-12-15 06:11 · 8310260';
+const EK_BUILD = '2026-12-15 06:29 · 71e8471';
 /* @@file engine/ui/app.js */
 {
 const E = EK;
@@ -7399,8 +7399,9 @@ applyIdentity();
 /* ---- title screen: Continue (with where your save is at) or Başla, restore with a save code, or a new game.
    The first key or tap also unlocks audio. The restore / new-game cards and the save-code helpers live in settings.js. ---- */
 let TITLE_DONE = false;
-// Automated test runs (navigator.webdriver) skip it unless the URL asks for it with ?title, so the regression suite keeps its flow.
-const titleWanted = () => !TITLE_DONE && (!navigator.webdriver || /[?&]title\b/.test(location.search));
+// Automated test runs (navigator.webdriver) skip it unless the URL asks for it with ?title, so the regression suite keeps its flow,
+// or a pack asks for it (titleWanted hook, first: e.g. a portal arrival must never skip its card).
+const titleWanted = () => !TITLE_DONE && (!navigator.webdriver || /[?&]title\b/.test(location.search) || !!hooks.first('titleWanted'));
 /* where a save is: name · Lv · words · area · how much of the story is done */
 function titleProgress() {
   const g = game(), words = Object.keys(g.words || {}).filter(tr => WDX[tr]).length;
@@ -7421,7 +7422,7 @@ function showTitle(next, opt) {
   const T = { card: opt.card || (arrive ? 'arrive' : ''), err: opt.err ? codeErrText(opt.err) : '', input: opt.input || '', busy: 0, ok: 0, code: '', saved: opt.demo ? false : null };
   let OUTS = [];
   const outsHtml = () => { OUTS = hooks.filter('outLinks', [], { where: 'title', back, opt });
-    return OUTS.length ? `<div class="tt-out">${OUTS.map((o, i) => `<button class="btn alt tt-ob" data-tt="out:${i}" aria-label="${esc(o.tr)} · ${esc(o.en)}"${o.key ? ` aria-keyshortcuts="${esc(o.key.toUpperCase())}"` : ''}>${o.icon || ''}<span>${esc(o.tr)}<small>${esc(o.en)}</small></span>${o.key && KB ? `<u class="tt-kh">${esc(o.key.toUpperCase())}</u>` : ''}</button>`).join('')}</div>` : ''; };
+    return OUTS.length ? `<div class="tt-out">${OUTS.map((o, i) => `<button class="btn alt tt-ob" data-tt="out:${i}" data-act="${esc(o.act)}" aria-label="${esc(o.tr)} · ${esc(o.en)}"${o.key ? ` aria-keyshortcuts="${esc(o.key.toUpperCase())}"` : ''}>${o.icon || ''}<span>${esc(o.tr)}<small>${esc(o.en)}</small></span>${o.key && KB ? `<u class="tt-kh">${esc(o.key.toUpperCase())}</u>` : ''}</button>`).join('')}</div>` : ''; };
   const home = () => {
     const p = back ? (opt.demo ? { name: 'Elif', lv: 4, words: 37, area: 'Limanlı', pct: 42 } : titleProgress()) : null;
     return `<div class="tt-nz">${NAZAR}</div><h1 class="tt-logo">${esc(BRAND.name)}</h1>
@@ -16084,10 +16085,12 @@ const whimiaAllowReturn = raw => whimiaCheck(raw, WHIMIA_DEV);
 const ssGet = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
 const ssSet = (k, v) => { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} };
 
+let WHIMIA_ENTRY = false; /* this page load came through the portal (?from=whimia) */
 function whimiaEntryConsume() {
   if (typeof location === 'undefined' || typeof URLSearchParams === 'undefined') return;
   const q = new URLSearchParams(location.search);
   if (!WHIMIA_FROM.includes(String(q.get('from') || '').toLowerCase())) return;
+  WHIMIA_ENTRY = true;
   ssSet(WHIMIA_SS.from, '1');
   ssSet(WHIMIA_SS.ret, whimiaAllowReturn(q.get('return'))); /* a bad or missing return clears the old one: the fallback applies */
   q.delete('from'); q.delete('return');
@@ -16119,6 +16122,8 @@ function whimiaArriveHtml(back) {
     <p class="wp-p">Nermin’in nazar boncuğu parlıyor. Whimsia’dan hoş geldin!<small>Nermin’s nazar bead glows as you step through a portal from Whimsia. Welcome!</small></p></div>
     <div class="sv-btns"><button class="btn co" data-tt="go">${back ? 'Devam et ▶<small>Continue</small>' : 'Başla ▶<small>Start</small>'}</button></div>`;
 }
+/* a portal entry always shows the title (its card and the Back button), even in automated runs that skip it otherwise */
+hooks.on('titleWanted', () => WHIMIA_ENTRY || null, { id: 'whimia:title' });
 hooks.on('titleArrive', ({ back }) => {
   if (!whimiaFromTown() || ssGet(WHIMIA_SS.seen)) return null;
   ssSet(WHIMIA_SS.seen, '1'); try { sfx('quest'); } catch (e) {}
