@@ -94,6 +94,8 @@ async def main():
         r = json.loads(await ev("JSON.stringify({ fullh: document.documentElement.classList.contains('fullh'), appH: getComputedStyle(document.documentElement).getPropertyValue('--app-h').trim(), body: Math.round(document.body.getBoundingClientRect().height), wrap: Math.round($('#gwrap').getBoundingClientRect().height), cv: $('#gcv').height, sbar: getComputedStyle($('#sbar')).display })"))
         check(r['fullh'] and r['appH'] == '874px' and r['body'] == 874 and r['wrap'] == 874 and r['cv'] >= 874, f'the world fills the full screen height, not the short window {r}')
         check(r['sbar'] != 'none', 'the status-bar strip is on in the app')
+        r = json.loads(await ev("JSON.stringify({ hud: Math.round($('#hud').getBoundingClientRect().top), sbar: Math.round($('#sbar').getBoundingClientRect().height), fade: getComputedStyle($('#sbar')).backgroundImage.includes('gradient') })"))
+        check(r['hud'] == 24 and r['sbar'] == 12 and r['fade'], f'in the app the HUD row sits 24px below the inset, the strip runs 12px past it and fades {r}')
         await ev("dispatchEvent(new Event('resize'))")
         check(await ev("document.documentElement.classList.contains('fullh')"), 're-measured on resize')
         check(await ev("instCan() === false"), 'no install card inside the installed app')
@@ -102,6 +104,7 @@ async def main():
         ev = lambda s: pg.evaluate(E(s))
         r = json.loads(await ev("JSON.stringify({ fullh: document.documentElement.classList.contains('fullh'), sbar: getComputedStyle($('#sbar')).display, wrap: Math.round($('#gwrap').getBoundingClientRect().height) })"))
         check(not r['fullh'] and r['sbar'] == 'none' and r['wrap'] == 844, f'a normal browser tab is untouched {r}')
+        check(await ev("Math.round($('#hud').getBoundingClientRect().top)") == 10, 'a browser tab keeps the HUD 10px from the top')
         check(await ev("instCan() === false"), 'no install card on desktop')
         await ctx.close()
 

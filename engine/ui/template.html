@@ -910,6 +910,17 @@ html.fullh body{position:fixed;top:0;left:0;right:0}
    HUD row below it stays sharp. */
 #sbar{position:fixed;z-index:80;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#0b1222;pointer-events:none}
 html:not(.fullh):not(.stand) #sbar{display:none}
+/* the installed app only: iOS 26's soft edge reaches ~10px below the inset, so the strip runs 12px past it and fades
+   into the map (solid to the inset, then a short fade: the edge reads as part of the frame), and the top HUD row
+   (level card, sound, bag and its +N badge, which pokes 6px up), the top toast, the cat button, the storybook bar and
+   the foe's battle card all move 14px further down (the HUD sits 24px below the inset, not 10px).
+   A browser tab keeps the layout above. */
+html.stand #sbar{height:calc(env(safe-area-inset-top,0px) + 12px);background:linear-gradient(#0b1222 0,#0b1222 calc(100% - 12px),rgba(11,18,34,.55) calc(100% - 6px),rgba(11,18,34,0) 100%)}
+html.stand #hud{top:calc(24px + env(safe-area-inset-top))}
+html.stand body:has(main.world) .toast{top:calc(26px + env(safe-area-inset-top))}
+html.stand .nzb{top:calc(78px + env(safe-area-inset-top))}
+html.stand #sbk{top:calc(22px + env(safe-area-inset-top))}
+html.stand .bt-card.foe{top:calc(26px + env(safe-area-inset-top))}
 </style>
 <script>
 /* full-height home-screen app (see the CSS above). Only on iOS's installed app (navigator.standalone), only when the
