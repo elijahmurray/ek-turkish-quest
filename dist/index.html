@@ -1844,8 +1844,8 @@ if (typeof module !== 'undefined') module.exports = EK;
 
 </script>
 <script>
-const PACK = {"id": "nazar-tr", "version": "0.6.0", "storage": "ek", "start": {"area": "village", "pos": [17, 7]}, "branding": {"name": "Nazar", "title": "Nazar · Türkçe konuşarak öğren", "description": "A cozy pixel-art village where you learn Turkish by talking to the people who live there. Free to play.", "shortDescription": "A cozy pixel-art village where you learn Turkish by talking. Free to play.", "shareTitle": "Nazar · Learn Turkish by talking", "ogAlt": "Nazar: a pixel-art Turkish village with the evil-eye bead logo", "search": "A Turkish speaking and conversation trainer. You explore a pixel-art Turkish village, level up a character and finish quests by talking to villagers in Turkish, role-play conversations with an AI partner, drill by listening, tapping and speaking instead of typing, follow a daily three-step path with XP and streaks, run a hands-free Pimsleur-style audio lesson, and look up plain-English grammar rules and a suffix-building lab. Mobile-first app in Iznik-tile blue, coral and turquoise. Like Duolingo, Pimsleur or Anki, but conversation-focused.", "themeColor": "#0b1222", "public": "public/", "copy": "branding/copy.js", "logo": "branding/logo.js", "credits": [["Kelime sıklığı: Hermit Dave, FrequencyWords (OpenSubtitles 2018), CC-BY-SA 4.0", "Word frequencies: Hermit Dave's FrequencyWords, the Turkish OpenSubtitles 2018 list (opensubtitles.org via opus.nlpl.eu), CC-BY-SA 4.0 · github.com/hermitdave/FrequencyWords"], ["Kültür kelimeleri: Nazar için elle seçildi ve açıklandı", "Culture words (simit, ayran, vapur, baklava, imece…): chosen and glossed by hand for Nazar"]]}, "lang": {"target": "tr", "bcp47": "tr-TR", "nameEn": "Turkish", "nameSelf": "Türkçe", "support": "en", "core": "lang/core.js", "tts": {"voices": {"tr": "tr-TR-Chirp3-HD-Aoede", "en": "en-US-Chirp3-HD-Aoede"}}}, "chapters": ["village", "liman", "istanbul"], "areas": ["village", "nhouse", "road", "liman", "kadikoy"]};
-const EK_BUILD = '2026-12-15 05:24 · 78bf78f';
+const PACK = {"id": "nazar-tr", "version": "0.6.0", "storage": "ek", "start": {"area": "village", "pos": [17, 7]}, "branding": {"name": "Nazar", "title": "Nazar · Türkçe konuşarak öğren", "description": "A cozy pixel-art village where you learn Turkish by talking to the people who live there. Free to play.", "shortDescription": "A cozy pixel-art village where you learn Turkish by talking. Free to play.", "shareTitle": "Nazar · Learn Turkish by talking", "ogAlt": "Nazar: a pixel-art Turkish village with the evil-eye bead logo", "search": "A Turkish speaking and conversation trainer. You explore a pixel-art Turkish village, level up a character and finish quests by talking to villagers in Turkish, role-play conversations with an AI partner, drill by listening, tapping and speaking instead of typing, follow a daily three-step path with XP and streaks, run a hands-free Pimsleur-style audio lesson, and look up plain-English grammar rules and a suffix-building lab. Mobile-first app in Iznik-tile blue, coral and turquoise. Like Duolingo, Pimsleur or Anki, but conversation-focused.", "themeColor": "#0b1222", "public": "public/", "copy": "branding/copy.js", "logo": "branding/logo.js", "credits": [["Kelime sıklığı: Hermit Dave, FrequencyWords (OpenSubtitles 2018), CC-BY-SA 4.0", "Word frequencies: Hermit Dave's FrequencyWords, the Turkish OpenSubtitles 2018 list (opensubtitles.org via opus.nlpl.eu), CC-BY-SA 4.0 · github.com/hermitdave/FrequencyWords"], ["Kültür kelimeleri: Nazar için elle seçildi ve açıklandı", "Culture words (simit, ayran, vapur, baklava, imece…): chosen and glossed by hand for Nazar"]]}, "lang": {"target": "tr", "bcp47": "tr-TR", "nameEn": "Turkish", "nameSelf": "Türkçe", "support": "en", "core": "lang/core.js", "tts": {"voices": {"tr": "tr-TR-Chirp3-HD-Aoede", "en": "en-US-Chirp3-HD-Aoede"}}}, "chapters": ["village", "liman", "istanbul"], "areas": ["village", "nhouse", "road", "liman", "kadikoy"], "integrations": {"whimia": {"origin": "https://whimia.vandraventures.com", "home": "/town.html", "from": ["whimia", "whimsia"]}}};
+const EK_BUILD = '2026-12-15 05:36 · 86995d5*';
 /* @@file engine/ui/app.js */
 {
 const E = EK;
@@ -7378,14 +7378,21 @@ function titleProgress() {
   const p = storyProgress(), top = areaTop(g.map || WORLD_START); /* chapters.js */
   return { name: g.name || '', lv: level(), words, area: areaName(top), pct: p.total ? Math.round(100 * p.done / p.total) : 0 };
 }
-/* opt.demo ('new' | 'back') and opt.card are for the storybook: nothing real happens there */
+/* opt.demo ('new' | 'back') and opt.card are for the storybook: nothing real happens there.
+   Two hook points let a pack add to it: outLinks (filter, [], { where: 'title', back, opt }) adds buttons under the links
+   ({ act, tr, en, key, icon }: a tap or the key runs the action), and titleArrive (first, { back }) returns the HTML of a card
+   the title opens with (its button is data-tt="go"; Esc shows the title). opt.card 'arrive' + opt.arrive show one in the storybook. */
 function showTitle(next, opt) {
   opt = opt || {};
   const wrap = $('#gwrap'); if (!wrap) { next(); return; }
   const old = $('#title'); if (old) old.remove();
   const g = game(), back = opt.demo ? opt.demo === 'back' : !!g.intro, acct = opt.demo ? true : !!ACCT(), el = document.createElement('div');
   el.id = 'title'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', BRAND.name); if (opt.demo) el.classList.add('demo');
-  const T = { card: opt.card || '', err: opt.err ? codeErrText(opt.err) : '', input: opt.input || '', busy: 0, ok: 0, code: '', saved: opt.demo ? false : null };
+  const arrive = opt.demo ? opt.arrive || '' : hooks.first('titleArrive', { back }) || '';
+  const T = { card: opt.card || (arrive ? 'arrive' : ''), err: opt.err ? codeErrText(opt.err) : '', input: opt.input || '', busy: 0, ok: 0, code: '', saved: opt.demo ? false : null };
+  let OUTS = [];
+  const outsHtml = () => { OUTS = hooks.filter('outLinks', [], { where: 'title', back, opt });
+    return OUTS.length ? `<div class="tt-out">${OUTS.map((o, i) => `<button class="btn alt tt-ob" data-tt="out:${i}" aria-label="${esc(o.tr)} · ${esc(o.en)}"${o.key ? ` aria-keyshortcuts="${esc(o.key.toUpperCase())}"` : ''}>${o.icon || ''}<span>${esc(o.tr)}<small>${esc(o.en)}</small></span>${o.key && KB ? `<u class="tt-kh">${esc(o.key.toUpperCase())}</u>` : ''}</button>`).join('')}</div>` : ''; };
   const home = () => {
     const p = back ? (opt.demo ? { name: 'Elif', lv: 4, words: 37, area: 'Limanlı', pct: 42 } : titleProgress()) : null;
     return `<div class="tt-nz">${NAZAR}</div><h1 class="tt-logo">${esc(BRAND.name)}</h1>
@@ -7393,9 +7400,10 @@ function showTitle(next, opt) {
     ${back ? `<button class="btn co tt-go" data-tt="go">Devam et ▶<small>Continue</small></button>
     <div class="tt-prog"><b>${p.name ? esc(p.name) + ' · ' : ''}Lv ${p.lv}</b><span>${p.words} word${p.words === 1 ? '' : 's'} · ${esc(p.area)} · ${p.pct}% of the story</span><i class="tt-bar"><i style="width:${Math.max(2, p.pct)}%"></i></i></div>`
       : `<button class="btn co tt-go" data-tt="go">Başla ▶<small>Start</small></button><p class="tt-hint">Hazır mısın? · Ready?</p>`}
-    <div class="tt-links">${acct ? `<button data-tt="restore"><u>Kodum var</u><small>${back ? 'Restore with a code' : 'I have a save code'}</small></button>` : ''}${back ? '<button data-tt="new"><u>Yeni oyun</u><small>New game</small></button>' : ''}</div>`;
+    <div class="tt-links">${acct ? `<button data-tt="restore"><u>Kodum var</u><small>${back ? 'Restore with a code' : 'I have a save code'}</small></button>` : ''}${back ? '<button data-tt="new"><u>Yeni oyun</u><small>New game</small></button>' : ''}</div>${outsHtml()}`;
   };
   const card = () => {
+    if (T.card === 'arrive') return `<div class="tt-card sv tt-arrive">${arrive}</div>`;
     if (T.card === 'restore') return `<div class="tt-card sv">${restoreCardHtml(T, 'tt')}</div>`;
     if (T.card === 'code') return `<div class="tt-card sv">${codeShowHtml(T.code)}<div class="sv-btns"><button class="btn alt" data-tt="copy">Kopyala<small>Copy</small></button><button class="btn co" data-tt="new">Tamam ▶</button></div></div>`;
     return `<div class="tt-card sv">${newGameCardHtml(acct, T, 'tt')}</div>`;
@@ -7420,6 +7428,7 @@ function showTitle(next, opt) {
   };
   const act = async a => {
     if (a === 'go') return go();
+    if (a.startsWith('out:')) { const o = OUTS[+a.slice(4)]; if (!o) return; if (opt.demo) { try { sfx('select'); } catch (e) {} return; } actRun(o.act, el.querySelector(`[data-tt="${a}"]`)); return; }
     if (a === 'restore') return open('restore');
     if (a === 'new') return open('new');
     if (a === 'back') return open('');
@@ -7456,6 +7465,8 @@ function showTitle(next, opt) {
       return;
     }
     if (k === 'Escape') { e.preventDefault(); if (T.card) open(''); return; }
+    const oi = T.card ? -1 : OUTS.findIndex(o => o.key && o.key === k.toLowerCase());
+    if (oi >= 0) { e.preventDefault(); act('out:' + oi); return; }
     const bs = [...el.querySelectorAll('button, input')].filter(b => !b.disabled), i = bs.indexOf(document.activeElement);
     if (/^Arrow/.test(k)) { e.preventDefault(); const d = k === 'ArrowDown' || k === 'ArrowRight' ? 1 : -1, n = bs[i < 0 ? 0 : (i + d + bs.length) % bs.length]; if (n) { focusEl(n); try { sfx('nav'); } catch (x) {} } return; }
     if (k === 'Enter' || k === ' ') { e.preventDefault(); if (i >= 0) bs[i].click(); else if (!T.card) go(); }
@@ -12261,6 +12272,8 @@ function wordsPer(D) { const k = fitKey('w'); const rows = BAGFIT[k] || bagGuess
 function rowsPer(kind, h, fixed) { return BAGFIT[fitKey(kind)] || bagGuessRows(h, fixed); }
 
 /* ---- the frame ---- */
+/* buttons a pack adds to the bag's top level (outLinks hook: { act, tr, en, key, icon }), under the pocket strip; never inside a card */
+const bagOuts = D => D.card ? [] : hooks.filter('outLinks', [], { where: 'bag', D });
 function dlgBagFrame(D) {
   const ps = bagPockets(), p = pocketOf(D.pocket), en = D.en || S.settings.showEn;
   const chips = !D.card && p.chips ? p.chips(D) : [];
@@ -12272,10 +12285,11 @@ function dlgBagFrame(D) {
     ? `<div class="bg-top card"><button class="bg-back" data-act="g-bag-back" aria-label="Geri · Back">‹ Geri</button><b class="bg-ttl">${esc((p.title ? p.title(D) : p.name)[0])}</b><button class="x" data-act="g-bag-x" aria-label="Kapat · Close">×</button></div>`
     : `<div class="bg-top" role="tablist">${ps.map((q, i) => { const on = q.id === p.id, b = q.badge ? q.badge() : 0;
         return `<button class="bg-pk ${on ? 'on' : ''} ${q.id === 'settings' ? 'gear' : ''}" data-act="g-bag-pk" data-v="${q.id}" role="tab" aria-selected="${on}" aria-label="${esc(q.name[0])} · ${esc(q.name[1])}" title="${esc(q.name[0])} · ${esc(q.name[1])} (${i + 1})">${q.icon()}${on ? `<span class="bg-pn">${esc(q.name[0])}<small>${esc(q.name[1])}</small></span>` : ''}${b && !on ? `<i class="newb">${Math.min(99, b)}</i>` : ''}${KB ? `<u class="bg-kh">${i + 1}</u>` : ''}</button>`; }).join('')}<button class="x" data-act="g-bag-x" aria-label="Kapat · Close">×</button></div>`;
+  const outs = bagOuts(D), outRow = outs.length ? `<div class="bg-out">${outs.map(o => `<button class="btn alt bg-ob" data-act="${esc(o.act)}" aria-label="${esc(o.tr)} · ${esc(o.en)}"${o.key ? ` aria-keyshortcuts="${esc(o.key.toUpperCase())}"` : ''}>${o.icon || ''}<span>${esc(o.tr)}<small>${esc(o.en)}</small></span>${o.key && KB ? `<u class="bg-kh">${esc(o.key.toUpperCase())}</u>` : ''}</button>`).join('')}</div>` : '';
   const chipRow = chips.length ? `<div class="bg-chips">${chips.map(c => `<button class="bg-chip ${c.id === D.chip ? 'on' : ''}" data-act="g-bag-chip" data-v="${c.id}">${esc(c.tr)}${c.n != null ? ` <span>${c.n}</span>` : ''}${c.badge ? ` <i class="newb">+${Math.min(99, c.badge)}</i>` : ''}<small>${esc(c.en)}</small></button>`).join('')}</div>` : '';
   const pager = pages > 1 ? `<div class="bg-pg"><button class="btn alt" data-act="g-bag-pg" data-v="-1" aria-label="Önceki sayfa · Previous page" ${D.page > 0 ? '' : 'disabled'}>‹</button><span>${Math.min(D.page, pages - 1) + 1} / ${pages}</span><button class="btn alt" data-act="g-bag-pg" data-v="1" aria-label="Sonraki sayfa · Next page" ${D.page < pages - 1 ? '' : 'disabled'}>›</button></div>` : '<span class="bg-pg"></span>';
   const foot = r.foot != null ? r.foot : `${pager}${prim ? `<button class="btn co" data-act="${prim.act}" ${prim.v != null ? `data-v="${esc(prim.v)}"` : ''}>${prim.label}</button>` : ''}`;
-  return `<div class="bg-flap"><i></i></div>${top}${chipRow}<div class="bg-body ${en ? 'en-on' : ''}">${r.html}</div><div class="bg-foot">${foot}</div>`;
+  return `<div class="bg-flap"><i></i></div>${top}${outRow}${chipRow}<div class="bg-body ${en ? 'en-on' : ''}">${r.html}</div><div class="bg-foot">${foot}</div>`;
 }
 
 /* ---- pocket 1: Kelimelerim · My words ---- */
@@ -12544,6 +12558,7 @@ document.addEventListener('keydown', e => {
     BAGF = { def: 1 }; sfx('nav'); dlgRender(); return;
   }
   if (k === 't' || k === 'T') { stop(); D.en = D.en ? 0 : 1; dlgRender(); return; }
+  { const o = bagOuts(D).find(x => x.key && x.key === k.toLowerCase()); if (o) { stop(); actRun(o.act, $(`#dlg [data-act="${cssq(o.act)}"]`)); return; } }
   if (k === 'ArrowLeft' || k === 'ArrowRight') {
     const dir = k === 'ArrowRight' ? 1 : -1;
     if (D.card && D.card.t === 'word') { stop(); bagStepWord(dir); return; }
@@ -12595,6 +12610,11 @@ document.addEventListener('keydown', e => {
 #dlg .bag .bg-flap{flex:none;position:relative;height:10px;margin:0 -12px 8px;background:#8a5a36;border-bottom:3px solid #5b3a24;border-radius:6px 6px 0 0;box-shadow:inset 0 2px 0 #a06b42}
 #dlg .bag .bg-flap i{position:absolute;left:50%;top:4px;width:18px;height:12px;margin-left:-9px;background:#e0b040;border:2px solid #5b3a24;border-radius:2px}
 #dlg .bag .bg-top{flex:none;display:flex;align-items:center;gap:2px;min-height:44px;padding-bottom:6px;border-bottom:2px dashed #e0c896}
+#dlg .bag .bg-out{flex:none;display:flex;justify-content:flex-start;gap:6px;padding:6px 0 0}
+#dlg .bag .bg-ob{position:relative;min-height:44px;padding:4px 12px;gap:8px;font-size:16px;line-height:1.1;text-align:left}
+#dlg .bag .bg-ob svg{width:18px;height:18px;flex:none;image-rendering:pixelated}
+#dlg .bag .bg-ob small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+#dlg .bag .bg-ob .bg-kh{position:static;margin-left:4px}
 #dlg .bag .bg-top .x{margin-left:4px;width:34px;height:34px;flex:none}
 #dlg .bag .bg-pk{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:34px;height:40px;padding:0;border:2px solid transparent;border-radius:6px;background:none;color:#3b2a20}
 #dlg .bag .bg-pk:hover{background:#f3e2bd}
@@ -13143,6 +13163,11 @@ document.addEventListener('keydown', e => {
 #title .tt-links button u{text-decoration:underline;text-decoration-color:rgba(224,200,150,.55);text-underline-offset:4px}
 #title .tt-links button small{margin-left:8px;font-size:14px;font-weight:500;color:#cdb892}
 #title .tt-links button:hover,#title .tt-links button.kf,#title .tt-links button:focus-visible{background:rgba(253,243,220,.1)}
+#title .tt-out{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:14px}
+#title .tt-ob{min-height:44px;padding:4px 14px;gap:8px;background:#f3e2bd;color:#3b2a20;border:2px solid #5b3a24;box-shadow:0 3px 0 rgba(0,0,0,.4);font-size:16px;line-height:1.1;text-align:left}
+#title .tt-ob svg{width:18px;height:18px;flex:none;image-rendering:pixelated}
+#title .tt-ob small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+#title .tt-ob .tt-kh{margin-left:4px;font-size:11px;font-weight:800;text-decoration:none;color:#8a6e55}
 #title .tt-in.tt-c{width:min(420px,calc(100vw - 32px));max-width:none;padding:0}
 #title .tt-card{background:#fdf3dc;border:4px solid #5b3a24;border-radius:10px;padding:16px;text-align:left;color:#3b2a20;box-shadow:0 6px 0 rgba(0,0,0,.4);cursor:default}
 #title .sv-h{margin:0 0 8px;font-family:var(--px);font-size:20px;font-weight:800;color:#3b2a20;line-height:1.15}
@@ -15445,78 +15470,119 @@ defineFreq({
 });
 
 /* @@file games/nazar-tr/integrations/whimia.js */
-/* Whimia Town portal (prototype): session-only entry marker and an optional allowlisted return link.
-   No passport, identity sync, or save changes. See games/nazar-tr/docs/WHIMIA_PORTAL.md. */
-const WHIMIA_SS_RETURN = 'ek.whimia.return';
-const WHIMIA_SS_FROM = 'ek.whimia.from';
-/* HTTPS Whimia Home/Town origins allowed for return. Loopback http is dev-only. No other hosts. */
-const WHIMIA_RETURN_HOSTS = new Set(['whimia.vandraventures.com']);
+/* Whimsia portal: Whimsia (Whimia Town) opens Nazar in the same tab with ?from=whimia&return=<its town URL>.
+   Session only: nothing goes into the save (ek.v1) or the cloud save. See games/nazar-tr/docs/WHIMIA_PORTAL.md.
+   - the allowed origin is one setting, game.json integrations.whimia.origin (rename the domain there);
+     a return URL is kept only when its origin matches it exactly (query and fragment dropped), else <origin>/town.html;
+     http(s)://localhost and 127.0.0.1 are allowed only when Nazar itself runs locally (file:, localhost, 127.0.0.1)
+   - a "Whimsia'ya dön · Back to Whimsia" button (key B) on the title screen and the bag's top level (outLinks hook),
+     plus the Ayarlar › Kayıt rows (settingsSaveRows)
+   - once per session, the title opens with an arrival card: Nermin's nazar bead glows (titleArrive) */
+const WHIMIA_CFG = (PACK.integrations && PACK.integrations.whimia) || {};
+const WHIMIA_ORIGIN = (() => { try { return new URL(WHIMIA_CFG.origin || 'https://whimia.vandraventures.com').origin; } catch (e) { return ''; } })();
+const WHIMIA_HOME = WHIMIA_ORIGIN + (WHIMIA_CFG.home || '/town.html');
+const WHIMIA_FROM = (WHIMIA_CFG.from || ['whimia']).map(s => String(s).toLowerCase());
+const WHIMIA_SS = { from: PACK.storage + '.whimia.from', ret: PACK.storage + '.whimia.return', seen: PACK.storage + '.whimia.seen' };
+const WHIMIA_DEV = (() => { try { return location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname); } catch (e) { return false; } })();
+const WHIMIA_LOCAL = /^(localhost|127\.0\.0\.1)$/;
 
-function whimiaAllowReturn(raw) {
-  let u;
-  try { u = new URL(String(raw || '')); } catch (e) { return null; }
-  const host = u.hostname.toLowerCase();
-  const local = host === 'localhost' || host === '127.0.0.1';
-  if (u.protocol === 'http:' && !local) return null;
-  if (u.protocol === 'https:' && !local && !WHIMIA_RETURN_HOSTS.has(host)) return null;
-  if (u.protocol !== 'https:' && !(u.protocol === 'http:' && local)) return null;
-  const path = u.pathname || '/';
-  if (!(/\/town\.html$/i.test(path) || path === '/' || path === '')) return null;
-  u.search = '';
-  u.hash = '';
-  return u.href;
+/* the return URL Nazar keeps, or null: exact origin match (or a local one in a dev build), no query, no fragment */
+function whimiaCheck(raw, dev) {
+  let u; try { u = new URL(String(raw || '')); } catch (e) { return null; }
+  const ok = (WHIMIA_ORIGIN && u.origin === WHIMIA_ORIGIN) || (dev && /^https?:$/.test(u.protocol) && WHIMIA_LOCAL.test(u.hostname));
+  return ok ? u.origin + u.pathname : null;
 }
+const whimiaAllowReturn = raw => whimiaCheck(raw, WHIMIA_DEV);
+const ssGet = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+const ssSet = (k, v) => { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} };
 
 function whimiaEntryConsume() {
   if (typeof location === 'undefined' || typeof URLSearchParams === 'undefined') return;
   const q = new URLSearchParams(location.search);
-  if (q.get('from') !== 'whimia') return;
-  try {
-    const ret = q.get('return');
-    if (ret) {
-      const ok = whimiaAllowReturn(ret);
-      if (ok) sessionStorage.setItem(WHIMIA_SS_RETURN, ok);
-    }
-    sessionStorage.setItem(WHIMIA_SS_FROM, '1');
-  } catch (e) {}
-  q.delete('from');
-  q.delete('return');
+  if (!WHIMIA_FROM.includes(String(q.get('from') || '').toLowerCase())) return;
+  ssSet(WHIMIA_SS.from, '1');
+  ssSet(WHIMIA_SS.ret, whimiaAllowReturn(q.get('return'))); /* a bad or missing return clears the old one: the fallback applies */
+  q.delete('from'); q.delete('return');
   const rest = q.toString();
-  const clean = location.pathname + (rest ? '?' + rest : '') + (location.hash || '');
-  try { history.replaceState(null, '', clean); } catch (e2) {}
+  try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + (location.hash || '')); } catch (e) {}
 }
-
-function whimiaFromTown() {
-  try { return sessionStorage.getItem(WHIMIA_SS_FROM) === '1'; } catch (e) { return false; }
-}
+const whimiaFromTown = () => ssGet(WHIMIA_SS.from) === '1';
+/* where "Back" goes: the checked return URL, else Whimsia's town; null when you didn't come from Whimsia */
 function whimiaReturnUrl() {
-  try {
-    const u = sessionStorage.getItem(WHIMIA_SS_RETURN);
-    return u ? whimiaAllowReturn(u) : null;
-  } catch (e) { return null; }
+  if (!whimiaFromTown()) return null;
+  return whimiaAllowReturn(ssGet(WHIMIA_SS.ret)) || WHIMIA_HOME;
 }
 
 whimiaEntryConsume();
 
 const WHIMIA_PORT_IC = pxIcon2(['.###.', '#...#', '#.#.#', '#...#', '.###.'], { '.': '#5ce4d2', '#': '#163d46' }, 16);
+const WHIMIA_BACK = { act: 'g-whimia-return', tr: 'Whimsia’ya dön', en: 'Back to Whimsia', key: 'b', icon: WHIMIA_PORT_IC };
 
-hooks.on('settingsSaveRows', (rows, D) => {
+/* the button: title screen and the bag's top level, only for players who came from Whimsia (or a storybook state that asks) */
+hooks.on('outLinks', (list, ctx) => {
+  const demo = ctx.where === 'bag' ? ctx.D && ctx.D.demoWhimia : ctx.opt && ctx.opt.demoWhimia;
+  return demo || whimiaFromTown() ? list.concat(WHIMIA_BACK) : list;
+}, { id: 'whimia:out' });
+
+/* the arrival card, once per session; the title's own button under it (Başla → the letter, Devam et → your save) */
+function whimiaArriveHtml(back) {
+  return `<div class="wp-arr"><div class="wp-nz">${NAZAR}</div>
+    <h2 class="sv-h">Kapıdan geçtin!<small>Through the portal</small></h2>
+    <p class="wp-p">Nermin’in nazar boncuğu parlıyor. Whimsia’dan hoş geldin!<small>Nermin’s nazar bead glows as you step through a portal from Whimsia. Welcome!</small></p></div>
+    <div class="sv-btns"><button class="btn co" data-tt="go">${back ? 'Devam et ▶<small>Continue</small>' : 'Başla ▶<small>Start</small>'}</button></div>`;
+}
+hooks.on('titleArrive', ({ back }) => {
+  if (!whimiaFromTown() || ssGet(WHIMIA_SS.seen)) return null;
+  ssSet(WHIMIA_SS.seen, '1'); try { sfx('quest'); } catch (e) {}
+  return whimiaArriveHtml(back);
+}, { id: 'whimia:arrive' });
+
+hooks.on('settingsSaveRows', (rows) => {
   if (!whimiaFromTown()) return rows;
   const out = rows.slice();
   const noteAt = out.findIndex(r => r[0] === 'g-sv-new');
   const insert = noteAt >= 0 ? noteAt : out.length;
-  out.splice(insert, 0, ['', WHIMIA_PORT_IC, 'Whimia Town\'dan geldin', 'Came from Whimia Town · Nazar save stays here on this device']);
-  const back = whimiaReturnUrl();
-  if (back) out.splice(insert + 1, 0, ['g-whimia-return', WHIMIA_PORT_IC, 'Whimia Town\'a dön', 'Return to Whimia Town ↗']);
+  out.splice(insert, 0, ['', WHIMIA_PORT_IC, 'Whimsia’dan geldin', 'Came from Whimsia · Nazar save stays here on this device'],
+    ['g-whimia-return', WHIMIA_PORT_IC, 'Whimsia’ya dön', 'Back to Whimsia']);
   return out;
 }, { id: 'whimia:save' });
 
+/* same tab; a short beat so the sound plays first. The storybook never leaves the page. */
 action('g-whimia-return', () => {
-  const u = whimiaReturnUrl();
+  const u = whimiaReturnUrl() || (typeof W !== 'undefined' && W && W.sbk ? WHIMIA_HOME : null);
   if (!u) { toast('Geri dönüş bağlantısı yok · No return link'); sfx('no'); return; }
   sfx('select');
-  location.href = u;
+  if (typeof W !== 'undefined' && W && W.sbk) { toast('Whimsia’ya dönülecek · Would go back to Whimsia'); return; }
+  setTimeout(() => { location.href = u; }, 160);
 });
+
+/* storybook: the arrival card (new and returning player), the button on the title and in the bag */
+{
+  const at = SBK.findIndex(s => s[0] === 'Title · restore with a code');
+  const title = o => [null, () => { if ($('#gwrap')) showTitle(() => {}, Object.assign({ demoWhimia: 1 }, o)); }];
+  SBK.splice(at < 0 ? SBK.length : at + 1, 0,
+    ['Whimsia · arrival, returning player', ...title({ demo: 'back', card: 'arrive', arrive: whimiaArriveHtml(true) })],
+    ['Whimsia · arrival, new player', ...title({ demo: 'new', card: 'arrive', arrive: whimiaArriveHtml(false) })],
+    ['Whimsia · title with Back button', ...title({ demo: 'back' })],
+    ['Whimsia · bag with Back button', () => Object.assign(bagState('words', 'words'), { demo: 1, area: 'all', demoWhimia: 1 })],
+  );
+}
+
+{
+  const st = document.createElement('style');
+  st.textContent = `
+#title .tt-arrive{text-align:center}
+#title .tt-arrive .wp-nz{display:inline-block;margin:4px 0 10px;border-radius:50%;animation:wpglow 1.6s ease-in-out infinite}
+#title .tt-arrive .wp-nz svg{display:block;width:56px;height:56px}
+#title .tt-arrive .wp-p{margin:0 0 4px;font-size:16px;font-weight:800;color:#3b2a20;line-height:1.3}
+#title .tt-arrive .wp-p small{display:block;margin-top:4px;font-size:14px;font-weight:500;color:#735a44}
+#title .tt-arrive .sv-btns{justify-content:center}
+@keyframes wpglow{0%,100%{box-shadow:0 0 0 0 rgba(92,228,210,.0),0 0 6px 2px rgba(92,228,210,.45)}50%{box-shadow:0 0 0 6px rgba(92,228,210,.25),0 0 18px 8px rgba(92,228,210,.7)}}
+@media (prefers-reduced-motion:reduce){#title .tt-arrive .wp-nz{animation:none;box-shadow:0 0 12px 4px rgba(92,228,210,.6)}}
+`;
+  document.head.append(st);
+}
+
 /* @@file engine/ui/app.js:912 */
 /* ---------------- events ---------------- */
 document.addEventListener('click', e => {

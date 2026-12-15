@@ -71,7 +71,7 @@ hooks.on('settingsSaveRows', (rows) => {
   const noteAt = out.findIndex(r => r[0] === 'g-sv-new');
   const insert = noteAt >= 0 ? noteAt : out.length;
   out.splice(insert, 0, ['', WHIMIA_PORT_IC, 'Whimsia’dan geldin', 'Came from Whimsia · Nazar save stays here on this device'],
-    ['g-whimia-return', WHIMIA_PORT_IC, 'Whimsia’ya dön', 'Back to Whimsia ↗']);
+    ['g-whimia-return', WHIMIA_PORT_IC, 'Whimsia’ya dön', 'Back to Whimsia']);
   return out;
 }, { id: 'whimia:save' });
 

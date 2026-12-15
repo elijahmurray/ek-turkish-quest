@@ -4,7 +4,7 @@
 // Optional neural voice at /api/tts (Google Cloud TTS, see tts.js), charged to the same budget.
 // With DATABASE_URL (Postgres), accounts.js adds anonymous players, save codes, cloud saves and per-player daily
 // credits, and the daily budget is kept in the database. Without it, everything below runs in memory as before.
-const http = require('http'), fs = require('fs'), path = require('path');
+const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib');
 const PACK = require('./pack'); // the game this server hosts (dist/game.json): its default model, its name in the logs
 const KEY = process.env.ANTHROPIC_API_KEY, MODEL = process.env.EK_MODEL || (PACK.server || {}).model || 'claude-haiku-5-5';
 const UPSTREAM = process.env.EK_UPSTREAM_URL || 'https://api.anthropic.com/v1/messages';
@@ -38,6 +38,29 @@ const tts = require('./tts')({ tryReserve, settle, ipOf });
 // Commit Railway is serving (shown in Ayarlar next to the build stamp), so it's clear what's live.
 const DEPLOY = (process.env.RAILWAY_GIT_COMMIT_SHA || '').slice(0, 7);
 const page = () => fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace('<head>', `<head><script>window.EK_PROXY="/api/sample"${tts.enabled ? ';window.EK_TTS="/api/tts"' : ''}${acc ? ';window.EK_ACCOUNTS=1' : ''}${DEPLOY ? `;window.EK_DEPLOY=${JSON.stringify(DEPLOY)}` : ''}</script>`);
+// The page, compressed when the browser accepts it (brotli, else gzip): 1.4 MB → about 0.4 MB. Cached per origin and
+// encoding until index.html changes (a deploy replaces it), so each variant is compressed once.
+const PAGE_CACHE = new Map();
+function pageEncoding(req) {
+  const ae = String(req.headers['accept-encoding'] || '').toLowerCase();
+  const ok = n => ae.split(',').some(p => { const [name, ...ps] = p.trim().split(';'); const q = ps.find(x => x.trim().startsWith('q=')); return name.trim() === n && !(q && +q.trim().slice(2) === 0); });
+  return ok('br') ? 'br' : ok('gzip') ? 'gzip' : '';
+}
+function sendPage(req, res) {
+  const origin = originOf(req), enc = pageEncoding(req);
+  let mt = 0; try { mt = fs.statSync(path.join(__dirname, '..', 'index.html')).mtimeMs; } catch (e) {}
+  const key = enc + '|' + origin; let hit = PAGE_CACHE.get(key);
+  if (!hit || hit.mt !== mt) {
+    const raw = Buffer.from(page().split('__ORIGIN__').join(origin), 'utf8');
+    const body = enc === 'br' ? zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } })
+      : enc === 'gzip' ? zlib.gzipSync(raw, { level: 9 }) : raw;
+    if (PAGE_CACHE.size > 32) PAGE_CACHE.clear();
+    PAGE_CACHE.set(key, hit = { mt, body });
+  }
+  const h = { 'content-type': 'text/html; charset=utf-8', 'vary': 'Accept-Encoding', 'content-length': hit.body.length };
+  if (enc) h['content-encoding'] = enc;
+  res.writeHead(200, h); res.end(req.method === 'HEAD' ? undefined : hit.body);
+}
 const STATIC = { '/og.png': ['og.png', 'image/png'], '/icon-192.png': ['icon-192.png', 'image/png'], '/icon-512.png': ['icon-512.png', 'image/png'], '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'], '/favicon.ico': ['icon-192.png', 'image/png'], '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'] };
 // absolute URLs for the share tags: link previews need https://host/og.png, so fill __ORIGIN__ from the request
 const originOf = req => { const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost').split(',')[0].trim().replace(/[^\w.:-]/g, ''); const proto = String(req.headers['x-forwarded-proto'] || (host.startsWith('localhost') ? 'http' : 'https')).split(',')[0].trim() === 'http' ? 'http' : 'https'; return proto + '://' + host; };
@@ -103,7 +126,7 @@ const server = http.createServer(async (req, res) => {
     });
     return;
   }
-  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(page().split("__ORIGIN__").join(originOf(req)));
+  sendPage(req, res);
 });
 const listen = () => server.listen(process.env.PORT || 3000, () => console.log(`${PACK.id || 'game'}: listening on port ${process.env.PORT || 3000}, model ${MODEL}`));
 if (acc) acc.init().then(listen, e => { console.error('database setup failed:', e.message); process.exit(1); });
