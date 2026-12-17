@@ -139,6 +139,8 @@ async def main():
         k = await ev("DLG && DLG.kind + ':' + (DLG.w ? DLG.w.tr : '')")
         if not k or not k.startswith('wild:'):
             await ev("closeDlg(); startWild(WDX.kaya, 'spot')"); await pg.wait_for_timeout(300); k = await ev("DLG.kind + ':' + DLG.w.tr")
+        if await pg.query_selector('[data-act=g-wremember]'):
+            await pg.click('[data-act=g-wremember]')
         if await pg.query_selector('#gWi'):
             await pg.fill('#gWi', 'kaya'); await pg.click('[data-act=g-wtype]')
         else:
