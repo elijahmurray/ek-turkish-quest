@@ -29,7 +29,10 @@ async def main():
         ev = lambda s: pg.evaluate(E(s))
         async def press(key, n=1):
             for _ in range(n):
-                await pg.keyboard.down(key); await pg.wait_for_timeout(40); await pg.keyboard.up(key); await pg.wait_for_timeout(190)
+                # A held arrow chains into another tile. Release immediately,
+                # then wait for the actual step instead of guessing frame time.
+                await pg.keyboard.press(key)
+                await pg.wait_for_function(E('!W.pl.path.length'), timeout=4000)
         async def clear_cuts(limit=8):
             for _ in range(limit):
                 k = await ev("DLG ? DLG.kind : ''")
