@@ -60,9 +60,7 @@ const INST_STEPS = {
 const iosBrowser = () => instCan() && instPlatform().startsWith('ios');
 async function installTransfer() {
   if (!ACCT()?.transfer || !DB?.writeBatch || frozen) throw new Error('offline');
-  clearTimeout(gpT); persistSettings();
-  for (let i = 0; qBusy && i < 100; i++) await new Promise(resolve => setTimeout(resolve, 50));
-  if (qBusy || Q.size || frozen || SYNC !== 'cloud') throw new Error('unsynced');
+  if (!await flushGameSave(true)) throw new Error('unsynced');
   return ACCT().transfer();
 }
 function installBody(T, back, title) {

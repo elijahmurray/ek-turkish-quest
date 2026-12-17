@@ -13,7 +13,15 @@ function game() {
   return g;
 }
 let gpT = null;
-const persistGame = () => { saveLocal(); clearTimeout(gpT); gpT = setTimeout(persistSettings, 1500); };
+const persistGame = () => { saveLocal(); clearTimeout(gpT); gpT = setTimeout(() => { gpT = null; persistSettings(); }, 1500); };
+// Before a handoff, send a pending position/quest update now. Never claim
+// cloud success if this tab lost its revision or the network is unavailable.
+async function flushGameSave(force = false) {
+  if (frozen) return false;
+  if (gpT || force) { clearTimeout(gpT); gpT = null; persistSettings(); }
+  for (let i = 0; qBusy && i < 100; i++) await wait(50);
+  return !qBusy && !Q.size && !frozen && SYNC === 'cloud';
+}
 const lvXP = n => 100 * n * (n - 1);
 const level = (xp = game().xp) => { let n = 1; while (xp >= lvXP(n + 1)) n++; return n; };
 function gainXP(n) {

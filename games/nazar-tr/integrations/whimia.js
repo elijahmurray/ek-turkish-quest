@@ -58,18 +58,23 @@ hooks.on('outLinks', (list, ctx) => {
 }, { id: 'whimia:out' });
 
 /* the arrival card, once per session; the title's own button under it (Başla → the letter, Devam et → your save) */
-function whimiaArriveHtml(back) {
+function whimiaArriveHtml(back, again = false) {
+  const welcome = again ? 'Yine hoş geldin!' : 'Hoş geldin!';
+  const scene = again ? 'Nazar boncuğu yeniden parlıyor.' : 'Nermin’in boncuğundan bir ses geliyor.';
+  const gloss = again ? 'The bead glows again. “Welcome back!”' : 'A voice calls from Nermin’s bead. “Welcome!”';
   return `<div class="wp-arr"><div class="wp-nz">${NAZAR}</div>
     <h2 class="sv-h">Kapıdan geçtin!<small>Through the portal</small></h2>
-    <p class="wp-p">Nermin’in nazar boncuğu parlıyor. Whimsia’dan hoş geldin!<small>Nermin’s nazar bead glows as you step through a portal from Whimsia. Welcome!</small></p></div>
+    <p class="wp-p">${scene} “${welcome}”<small>${gloss}</small></p>
+    <p class="wp-answer">“Hoş bulduk!”<small>Glad to be here!</small></p></div>
     <div class="sv-btns"><button class="btn alt wp-back" data-act="g-whimia-return" aria-keyshortcuts="B">${WHIMIA_PORT_IC}<span>Whimsia’ya dön<small>Back to Whimsia</small></span></button><button class="btn co" data-tt="go">${back ? 'Devam et ▶<small>Continue</small>' : 'Başla ▶<small>Start</small>'}</button></div>`;
 }
 /* a portal entry always shows the title (its card and the Back button), even in automated runs that skip it otherwise */
 hooks.on('titleWanted', () => WHIMIA_ENTRY || null, { id: 'whimia:title' });
 hooks.on('titleArrive', ({ back }) => {
-  if (!whimiaFromTown() || ssGet(WHIMIA_SS.seen)) return null;
+  const seen = ssGet(WHIMIA_SS.seen);
+  if (!whimiaFromTown() || (seen && !(WHIMIA_ENTRY && seen === 'away'))) return null;
   ssSet(WHIMIA_SS.seen, '1'); try { sfx('quest'); } catch (e) {}
-  return whimiaArriveHtml(back);
+  return whimiaArriveHtml(back, seen === 'away');
 }, { id: 'whimia:arrive' });
 
 hooks.on('settingsSaveRows', (rows) => {
@@ -77,7 +82,7 @@ hooks.on('settingsSaveRows', (rows) => {
   const out = rows.slice();
   const noteAt = out.findIndex(r => r[0] === 'g-sv-new');
   const insert = noteAt >= 0 ? noteAt : out.length;
-  out.splice(insert, 0, ['', WHIMIA_PORT_IC, 'Whimsia’dan geldin', 'Came from Whimsia · Nazar save stays here on this device'],
+  out.splice(insert, 0, ['', WHIMIA_PORT_IC, 'Whimsia’dan geldin', 'Your game stays in Nazar when you go back'],
     ['g-whimia-return', WHIMIA_PORT_IC, 'Whimsia’ya dön', 'Back to Whimsia']);
   return out;
 }, { id: 'whimia:save' });
@@ -88,7 +93,22 @@ action('g-whimia-return', () => {
   if (!u) { toast('Geri dönüş bağlantısı yok · No return link'); sfx('no'); return; }
   sfx('select');
   if (typeof W !== 'undefined' && W && W.sbk) { toast('Whimsia’ya dönülecek · Would go back to Whimsia'); return; }
-  setTimeout(() => { location.href = u; }, 160);
+  if ($('#wp-away') || frozen) return;
+  const veil = document.createElement('div');
+  veil.id = 'wp-away'; veil.setAttribute('role', 'status');
+  veil.innerHTML = `<div>${NAZAR}<b>Görüşürüz!</b><small>See you soon!</small><p>Whimsia’ya dönüyorsun.</p></div>`;
+  document.body.append(veil);
+  sfx('door');
+  // A quest can still be in the normal save debounce window when B is pressed.
+  // Wait briefly for sync and keep a local copy if the player is offline.
+  const sent = DB?.writeBatch ? flushGameSave() : Promise.resolve();
+  Promise.all([wait(1150), Promise.race([sent, wait(2400)])]).then(() => {
+    if (frozen) { veil.remove(); return; }
+    ssSet(WHIMIA_SS.seen, 'away');
+    location.href = u;
+  });
+  // A browser may restore this page without reloading it when going Back.
+  window.addEventListener('pageshow', () => veil.remove(), { once: true });
 });
 
 /* storybook: the arrival card (new and returning player), the button on the title and in the bag */
@@ -107,6 +127,13 @@ action('g-whimia-return', () => {
   const st = document.createElement('style');
   st.textContent = `
 #title .tt-arrive{text-align:center}
+#title .wp-answer{color:#2c6747;font-size:20px;font-weight:800;margin:12px auto 16px}
+#title .wp-answer small,#wp-away small{display:block;font-size:14px;font-weight:500;margin-top:4px}
+#wp-away{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;text-align:center;color:#fdf3dc;background:#0b1222ed}
+#wp-away svg{display:block;width:72px;height:72px;margin:0 auto 20px;border-radius:50%}
+#wp-away b{font-size:24px}
+#wp-away p{font-size:14px;color:#e0c896}
+@media (prefers-reduced-motion:no-preference){#wp-away svg{animation:wpglow 1s ease-in-out}}
 #title .tt-arrive .wp-nz{display:inline-block;margin:4px 0 10px;border-radius:50%;animation:wpglow 1.6s ease-in-out infinite}
 #title .tt-arrive .wp-nz svg{display:block;width:56px;height:56px}
 #title .tt-arrive .wp-p{margin:0 0 4px;font-size:16px;font-weight:800;color:#3b2a20;line-height:1.3}

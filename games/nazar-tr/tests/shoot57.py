@@ -211,7 +211,13 @@ async def main():
         await ev(BASE); await ev("bagOpen('words')"); await pg.wait_for_timeout(300)
         async with pg.expect_navigation(url=TOWN, timeout=4000):
             await pg.click('#dlg .bg-ob')
+            await pg.wait_for_selector('#wp-away', timeout=900)
+            check('Görüşürüz!' in await pg.inner_text('#wp-away'), 'farewell teaches how to say see you soon')
+            await pg.screenshot(path='shots/whimia-farewell.png')
         check(pg.url == TOWN, 'tap on the bag button goes back in the same tab')
+        ev = await go(pg, q(TOWN, 'whimsia'))
+        check('Yine hoş geldin!' in await pg.inner_text('#title') and 'Hoş bulduk!' in await pg.inner_text('#title'), 'a second crossing gets a welcome back and its Turkish reply')
+        await pg.screenshot(path='shots/whimia-again.png')
         await ctx.close()
 
         # ---- old links: from=whimia with a return on the old whimia origin; Back goes there (it redirects to the new one)

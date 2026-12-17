@@ -37,7 +37,8 @@ URLs are still accepted, so old links keep working. If the domain is renamed aga
   Esc closes it to the title (which has the Back button too), so a phone with no keyboard is never stuck.
 - **"Whimsia'ya dön · Back to Whimsia"** (key **B**, tap, `select` sound) on the title screen and at the top level of the
   bag, and the row in Ayarlar › Kayıt. Navigates in the same tab.
-- **Saves:** nothing is written to `ek.v1` or the cloud save; no save is reset or overwritten. Everything Whimsia lives in
+- The welcome teaches “Hoş geldin!” and its reply, “Hoş bulduk!” Leaving shows “Görüşürüz!” while pending save changes flush. The next explicit crossing welcomes the player back with “Yine hoş geldin!” Reloading the title itself skips the card.
+- **Saves:** no portal state is written to `ek.v1` or the cloud save. no save is reset or overwritten. Everything Whimsia lives in
   `sessionStorage` (`ek.whimia.from`, `ek.whimia.return`, `ek.whimia.seen`).
 - Direct entry (no `from`) is unchanged.
 
