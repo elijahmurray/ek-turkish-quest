@@ -179,6 +179,16 @@ module.exports = function makeAccounts({ url, freeUsd, ipMult, budgetUsd, ipOf }
       res.setHeader('set-cookie', `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${local(req) ? '' : '; Secure'}`);
       return send(res, 200, { ok: true });
     }
+    if (m === 'DELETE' && pth === '/api/account') {
+      const b = await readJson(req, 200), p = await find(req);
+      if (!p || b?.confirm !== 'delete' || p.id !== b.player || !Number.isInteger(b.rev))
+        return send(res, 409, { error: 'conflict' });
+      // Sessions and per-player usage cascade. Shared IP limits and global spend stay in force.
+      const r = await pool.query('DELETE FROM players WHERE id = $1 AND save_rev = $2', [p.id, b.rev]);
+      if (!r.rowCount) return send(res, 409, { error: 'conflict' });
+      res.setHeader('set-cookie', `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${local(req) ? '' : '; Secure'}`);
+      return send(res, 200, { ok: true });
+    }
     if (m === 'POST' && pth === '/api/save-code') {
       const p = await ensure(req, res), rotate = u.searchParams.get('rotate') === '1';
       for (let i = 0; i < 5; i++) {

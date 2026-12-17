@@ -216,6 +216,13 @@ async function initCloud() {
     let divergent = false;
     if (snap.activate) {
       const base = snap.activate(), prev = S.cloud;
+      // A revoked or deleted session may leave a copy on another device.
+      // Never upload it into the new anonymous account without the player's knowledge.
+      if (prev && prev.player !== base.player && !remote.settings) {
+        DB = null; SYNC = 'error'; bootWorld();
+        setTimeout(() => toast('Oturum kapandı · Local only. Restore with your code in Ayarlar.'), 600);
+        return;
+      }
       // A disconnected tab may have a *later clock* than a newer remote save.
       // Keep local-only play if the cloud didn't advance, including pre-revision saves.
       if (prev && remote.settings && (prev.player !== base.player || (prev.rev !== base.rev && prev.t !== remote.settings.t))) {

@@ -130,6 +130,22 @@ async def main():
         se = json.loads(await state(pe)); print('E restored after D\'s New game', se)
         if not (r.get('ok') and se['xp'] >= sa['xp']): errs.append('the save code no longer restores after New game elsewhere ' + str(se))
 
+        # Destruction requires separate confirmation, revokes the code and linked sessions.
+        await pe.evaluate(E("bagOpen('settings','save')"))
+        await pe.click('[data-act=g-sv-privacy]')
+        assert 'Anthropic' in await pe.inner_text('#dlg')
+        await pe.click('[data-act=g-sv-remove]')
+        await pe.click('.bg-foot [data-act=g-bag-back]')
+        assert (await pe.evaluate('ekAccount.me()'))['saved']
+        await pe.click('[data-act=g-sv-privacy]')
+        await pe.click('[data-act=g-sv-remove]')
+        await pe.click('[data-act=g-sv-remove-go]')
+        await pe.wait_for_function("window.__ek && __ek('BOOTED') && !__ek('game().xp')")
+        assert not (await pe.evaluate("c => ekAccount.restore(c)", sc['code']))['ok']
+        assert not (await pc.evaluate("fetch('/api/save').then(r=>r.json())"))['docs']
+        await pc.reload()
+        await pc.wait_for_function("window.__ek && __ek('BOOTED')")
+        assert not (await pc.evaluate("fetch('/api/save').then(r=>r.json())"))['docs']
         # Old ek.v1 without revision metadata is uploaded intact to an empty account.
         old = await b.new_context()
         await old.add_init_script('''if (!localStorage.getItem("ek.v1")) localStorage.setItem("ek.v1", JSON.stringify({

@@ -66,7 +66,7 @@ async function freshStart(toTitle) {
   let fresh = false; const a = ACCT();
   if (a && a.newPlayer) { try { fresh = !!(await a.newPlayer()).ok; } catch (e) {} }
   if (a && !fresh) { toast('Bağlantı yok · Could not sign out. Your game is unchanged.'); return; }
-  if (fresh && DB?.writeBatch) {
+  if (fresh && a.deletePlayer) {
     frozen = true; Q.clear();
     localStorage.removeItem(localKey); localStorage.removeItem(PACK.storage + '.gloss');
     location.reload(); return;
@@ -161,10 +161,17 @@ const buildLine = () => `<button class="st-build" data-act="g-sv-build" title="S
 /* the pack's credits (game.json branding.credits: [[tr, en], …]), behind a small link next to the build line */
 const CREDITS = () => (PACK.branding && PACK.branding.credits) || [];
 const creditsLink = () => CREDITS().length ? `<button class="st-build st-cred" data-act="g-sv-credits" title="Emeği geçenler · Credits">Emeği geçenler · Credits</button>` : '';
-const SV_TITLE = { code: 'Kayıt kodu', have: 'Kayıt kodu', rotate: 'Yeni kod', restore: 'Kodla devam et', new: 'Yeni oyun', studied: 'Daha önce çalıştın mı?', backup: 'Yedek', aikey: 'Yapay zekâ anahtarı' };
+const SV_TITLE = { privacy: 'Gizlilik · Privacy', remove: 'Verilerimi sil', code: 'Kayıt kodu', have: 'Kayıt kodu', rotate: 'Yeni kod', restore: 'Kodla devam et', new: 'Yeni oyun', studied: 'Daha önce çalıştın mı?', backup: 'Yedek', aikey: 'Yapay zekâ anahtarı' };
 function setCard(D) {
   const c = D.card, back = `<button class="btn alt" data-act="g-bag-back">‹ Geri<span class="bg-dk"> · Back</span></button>`;
   switch (c.t) {
+    case 'privacy': return { html: `
+      <p class="sv-p"><b>Adın, şehrin ve oyunun kaydedilir.</b><small>This device and our server store your name, town, answers and progress. We record visits, daily usage and IP limits.</small></p>
+      <p class="sv-p"><b>Yazdıkların ve sesli okuma</b><small>Chat text and context go to Anthropic. Lines read aloud go to Google Text-to-Speech. Google also supplies fonts.</small></p>
+      <p class="sv-p"><b>Silme</b><small>Delete your account and this copy below. Clear other devices separately. Backups, voice cache, IP limits and feedback logs may remain.</small></p>`,
+      foot: `${back}<button class="btn bad" data-act="g-sv-remove">Verilerimi sil · Delete</button>` };
+    case 'remove': return { html: `<p class="sv-p"><b>Hesabın ve bu cihazdaki kayıt silinsin mi?</b><small>Delete this account, its game and this device’s copy? This is permanent. All devices will sign out and your code will stop working.</small></p>${c.err ? '<p class="sv-err">Silinemedi · Could not delete. Reload and try again.</p>' : ''}`,
+      foot: `<button class="btn co" data-act="g-bag-back">Vazgeç · Keep</button><button class="btn bad" data-act="g-sv-remove-go" ${c.busy ? 'disabled' : ''}>Kalıcı sil · Delete</button>` };
     case 'code': return { html: codeShowHtml(c.code), foot: `<button class="btn alt" data-act="g-sv-copy" data-v="${esc(c.code)}">Kopyala<span class="bg-dk"> · Copy</span></button><button class="btn co" data-act="g-bag-back">Tamam ▶</button>` };
     case 'have': return { html: `<p class="sv-p"><b>Kodun var.</b><small>You already have a save code. For safety it’s shown only once. If you lost it, get a new one.</small></p>`,
       foot: `<button class="btn alt" data-act="g-sv-rotate">Yeni kod al<span class="bg-dk"> · Get a new code</span></button><button class="btn co" data-act="g-bag-back">Tamam ▶</button>` };
@@ -191,7 +198,7 @@ definePocket({
     if (D.card) { const r = setCard(D); if (r) return Object.assign({ pages: 1 }, r); }
     if (D.chip === 'save') {
       if (!D.demo) credFetch();
-      return { html: `${syncLine(D)}${bagRows(saveRows(D))}${credHtml(D)}`, pages: 1, foot: buildLine() + creditsLink() };
+      return { html: `${syncLine(D)}${bagRows(saveRows(D))}${credHtml(D)}`, pages: 1, foot: buildLine() + (acctOn(D) ? '<button class="st-build" style="flex:none;color:#5b3a24" data-act="g-sv-privacy">Gizlilik · Privacy</button>' : '') + creditsLink() };
     }
     const rows = SETROWS[D.chip] || SETROWS.sound, per = Math.max(3, rowsPer('st', 56, 214)), pages = Math.ceil(rows.length / per), p = Math.min(D.page || 0, pages - 1);
     return { html: `<div class="st-rows">${rows.slice(p * per, p * per + per).map(setRowHtml).join('')}</div>`, pages };
@@ -205,6 +212,20 @@ async function svAct(a, t) {
   switch (a) {
     case 'g-set-cyc': setStep(v, 0); return;
     case 'g-set-step': setStep(v, +t.dataset.d); return;
+    case 'g-sv-privacy': card('privacy'); return;
+    case 'g-sv-remove': card('remove'); return;
+    case 'g-sv-remove-go': {
+      if (!D || D.demo || D.card?.t !== 'remove' || D.card.busy || !ACCT()?.deletePlayer) return;
+      D.card.busy = 1; dlgRender();
+      let ok = false;
+      try { ok = await ACCT().deletePlayer(); } catch (e) {}
+      if (!ok) { if (DLG === D) card('remove', { err: 1 }); return; }
+      frozen = true; Q.clear(); clearTimeout(gpT);
+      for (const k of ['.v1', '.v1.bak', '.gloss', '.a2hs', '.ai']) {
+        try { localStorage.removeItem(PACK.storage + k); } catch (e) {}
+      }
+      sfx('close'); location.reload(); return;
+    }
     case 'g-sv-code': {
       if (!D || D.demo || !ACCT()) return card('have');
       if (t) t.disabled = true;
@@ -374,6 +395,7 @@ document.addEventListener('keydown', e => {
 #dlg .bag .st-tea{flex:none;display:flex;gap:2px}
 #dlg .bag .bg-rows.list .bg-row{min-height:48px;padding:4px 10px}
 #dlg .bag .bg-ic svg.nazar{width:18px;height:18px}
+#dlg .bag .bg-foot [data-act=g-sv-privacy]{min-height:40px}
 #dlg .bag .bg-foot>.btn:first-child{margin-left:auto}
 #dlg .bag .bg-foot .st-build{margin:0 auto 0 0;padding:4px 2px;border:0;background:none;font-size:14px;font-weight:500;color:#8a6e55;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#dlg .bag .bg-foot .st-cred{margin:0;flex:none;color:#5b3a24;text-decoration:underline}
 .sv-code{margin:4px 0 10px;padding:12px 14px;background:#fffaf0;border:3px dashed #5b3a24;border-radius:8px;font-size:20px;font-weight:800;letter-spacing:.08em;line-height:1.4;color:#3b2a20;text-align:center;user-select:all;-webkit-user-select:all}
