@@ -38,6 +38,10 @@ const SCHEMA = [
      save jsonb NOT NULL DEFAULT '{}'::jsonb,
      save_rev int NOT NULL DEFAULT 0,
      paid_usd numeric(14,8) NOT NULL DEFAULT 0)`,
+  // Additive migration for existing players. One short-lived handoff per account.
+  `ALTER TABLE players ADD COLUMN IF NOT EXISTS transfer_hash text,
+     ADD COLUMN IF NOT EXISTS transfer_until timestamptz`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS players_transfer ON players (transfer_hash) WHERE transfer_hash IS NOT NULL`,
   // Extra browsers signed in with the save code (the first browser's token is players.token_hash).
   `CREATE TABLE IF NOT EXISTS sessions (
      token_hash text PRIMARY KEY,
@@ -61,7 +65,7 @@ const SCHEMA = [
      usd numeric(14,8) NOT NULL,
      status text NOT NULL DEFAULT 'pending',
      created_at timestamptz NOT NULL DEFAULT now())`,
-  `INSERT INTO migrations (id) VALUES (1) ON CONFLICT DO NOTHING`,
+  `INSERT INTO migrations (id) VALUES (1), (2) ON CONFLICT DO NOTHING`,
 ];
 
 module.exports = function makeAccounts({ url, freeUsd, ipMult, budgetUsd, ipOf }) {
@@ -189,6 +193,14 @@ module.exports = function makeAccounts({ url, freeUsd, ipMult, budgetUsd, ipOf }
       res.setHeader('set-cookie', `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${local(req) ? '' : '; Secure'}`);
       return send(res, 200, { ok: true });
     }
+    if (m === 'POST' && pth === '/api/transfer') {
+      const p = await find(req), b = await readJson(req, 200);
+      if (!p || p.id !== b?.player || !Number.isInteger(b.rev)) return send(res, 409, { error: 'conflict' });
+      const code = newCode();
+      const r = await pool.query(`UPDATE players SET transfer_hash = $1, transfer_until = now() + interval '15 minutes'
+        WHERE id = $2 AND save_rev = $3 AND save ? 'settings'`, [sha(code), p.id, b.rev]);
+      return r.rowCount ? send(res, 200, { code }) : send(res, 409, { error: 'conflict' });
+    }
     if (m === 'POST' && pth === '/api/save-code') {
       const p = await ensure(req, res), rotate = u.searchParams.get('rotate') === '1';
       for (let i = 0; i < 5; i++) {
@@ -199,7 +211,7 @@ module.exports = function makeAccounts({ url, freeUsd, ipMult, budgetUsd, ipOf }
             if (cur.code_hash && !rotate) return { saved: true };
             await c.query(`UPDATE players SET code_hash = $2 WHERE id = $1`, [p.id, sha(code)]);
             if (rotate) { // a leaked code may have signed in other browsers: keep only this one
-              await c.query(`UPDATE players SET token_hash = $2 WHERE id = $1`, [p.id, p.tokenHash]);
+              await c.query(`UPDATE players SET token_hash = $2, transfer_hash = NULL, transfer_until = NULL WHERE id = $1`, [p.id, p.tokenHash]);
               await c.query(`DELETE FROM sessions WHERE player_id = $1`, [p.id]);
             }
             return { saved: true, code };
@@ -214,10 +226,20 @@ module.exports = function makeAccounts({ url, freeUsd, ipMult, budgetUsd, ipOf }
       if (h.length >= RESTORE_PER_HOUR) return send(res, 429, { error: 'slow down' });
       h.push(now); restoreHits.set(ip, h);
       let code = ''; try { code = normCode((await readJson(req, 2000)).code); } catch (e) {}
-      const r = code.split('-').length === 6 ? await pool.query(`SELECT id FROM players WHERE code_hash = $1`, [sha(code)]) : { rows: [] };
-      if (!r.rows.length) return send(res, 400, { error: 'invalid' });
       const t = crypto.randomBytes(32).toString('base64url');
-      await pool.query(`INSERT INTO sessions (token_hash, player_id) VALUES ($1, $2)`, [sha(t), r.rows[0].id]);
+      // Consume the temporary code and create its session atomically. Concurrent
+      // restores cannot both win, and the permanent recovery code is unaffected.
+      const restored = code.split('-').length === 6 && await tx(async c => {
+        const key = sha(code);
+        const r = await c.query(`SELECT id, transfer_hash FROM players
+          WHERE code_hash = $1 OR (transfer_hash = $1 AND transfer_until > now()) FOR UPDATE`, [key]);
+        if (r.rowCount !== 1) return false;
+        const player = r.rows[0];
+        if (player.transfer_hash === key) await c.query('UPDATE players SET transfer_hash = NULL, transfer_until = NULL WHERE id = $1', [player.id]);
+        await c.query('INSERT INTO sessions (token_hash, player_id) VALUES ($1, $2)', [sha(t), player.id]);
+        return true;
+      });
+      if (!restored) return send(res, 400, { error: 'invalid' });
       setCookie(req, res, t);
       return send(res, 200, { ok: true });
     }

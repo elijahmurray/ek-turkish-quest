@@ -25,7 +25,9 @@ function showTitle(next, opt) {
   const g = game(), back = opt.demo ? opt.demo === 'back' : !!g.intro, acct = opt.demo ? true : !!ACCT(), el = document.createElement('div');
   el.id = 'title'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', BRAND.name); if (opt.demo) el.classList.add('demo');
   const arrive = opt.demo ? opt.arrive || '' : hooks.first('titleArrive', { back }) || '';
-  const T = { card: opt.card || (arrive ? 'arrive' : ''), err: opt.err ? codeErrText(opt.err) : '', input: opt.input || '', busy: 0, ok: 0, code: '', saved: opt.demo ? false : null };
+  const ios = !opt.demo && !!ACCT()?.transfer;
+  const resume = ios && !back && instInstalled() && instPlatform()?.startsWith('ios');
+  const T = { card: opt.card || (arrive ? 'arrive' : resume ? 'resume' : ''), err: opt.err ? codeErrText(opt.err) : '', input: opt.input || '', busy: 0, ok: 0, code: '', saved: opt.demo ? false : null };
   let OUTS = [];
   const outsHtml = () => { OUTS = hooks.filter('outLinks', [], { where: 'title', back, opt });
     return OUTS.length ? `<div class="tt-out">${OUTS.map((o, i) => `<button class="btn alt tt-ob" data-tt="out:${i}" data-act="${esc(o.act)}" aria-label="${esc(o.tr)} · ${esc(o.en)}"${o.key ? ` aria-keyshortcuts="${esc(o.key.toUpperCase())}"` : ''}>${o.icon || ''}<span>${esc(o.tr)}<small>${esc(o.en)}</small></span>${o.key && KB ? `<u class="tt-kh">${esc(o.key.toUpperCase())}</u>` : ''}</button>`).join('')}</div>` : ''; };
@@ -36,10 +38,15 @@ function showTitle(next, opt) {
     ${back ? `<button class="btn co tt-go" data-tt="go">Devam et ▶<small>Continue</small></button>
     <div class="tt-prog"><b>${p.name ? esc(p.name) + ' · ' : ''}Lv ${p.lv}</b><span>${p.words} word${p.words === 1 ? '' : 's'} · ${esc(p.area)} · ${p.pct}% of the story</span><i class="tt-bar"><i style="width:${Math.max(2, p.pct)}%"></i></i></div>`
       : `<button class="btn co tt-go" data-tt="go">Başla ▶<small>Start</small></button><p class="tt-hint">Hazır mısın? · Ready?</p>`}
-    <div class="tt-links">${acct ? `<button data-tt="restore"><u>Kodum var</u><small>${back ? 'Restore with a code' : 'I have a save code'}</small></button>` : ''}${back ? '<button data-tt="new"><u>Yeni oyun</u><small>New game</small></button>' : ''}</div>${outsHtml()}`;
+    <div class="tt-links">${ios && iosBrowser() ? '<button data-tt="install"><u>Ana ekrana ekle</u><small>Install on iPhone</small></button>' : ''}${acct ? `<button data-tt="restore"><u>Kodum var</u><small>${back ? 'Restore with a code' : 'I have a save code'}</small></button>` : ''}${back ? '<button data-tt="new"><u>Yeni oyun</u><small>New game</small></button>' : ''}</div>${outsHtml()}`;
   };
   const card = () => {
     if (T.card === 'arrive') return `<div class="tt-card sv tt-arrive"><button class="x tt-x" data-tt="back" aria-label="Kapat · Close">×</button>${arrive}</div>`;
+    if (T.card === 'resume') return `<div class="tt-card sv">
+      <h2 class="sv-h">Bu oyuna devam mı ediyorsun?<small>Are you continuing a game?</small></h2>
+      <p class="sv-p"><b>Kodunu buraya getir.</b><small>Use your save code, or open Nazar in your original browser and tap Ana ekrana ekle to get a transfer code.</small></p>
+      <div class="sv-btns"><button class="btn alt" data-tt="go">İlk oyunum<small>Start fresh</small></button><button class="btn co" data-tt="restore">Devam et<small>Use a code</small></button></div></div>`;
+    if (T.card === 'install') return `<div class="tt-card sv"><h2 class="sv-h">Ana ekrana ekle<small>Add to Home Screen</small></h2>${installBody(T, back, true)}<div class="sv-btns"><button class="btn alt" data-tt="back">‹ Geri · Back</button></div></div>`;
     if (T.card === 'restore') return `<div class="tt-card sv">${restoreCardHtml(T, 'tt')}</div>`;
     if (T.card === 'code') return `<div class="tt-card sv">${codeShowHtml(T.code)}<div class="sv-btns"><button class="btn alt" data-tt="copy">Kopyala<small>Copy</small></button><button class="btn co" data-tt="new">Tamam ▶</button></div></div>`;
     return `<div class="tt-card sv">${newGameCardHtml(acct, T, 'tt')}</div>`;
@@ -65,9 +72,18 @@ function showTitle(next, opt) {
   const act = async a => {
     if (a === 'go') return go();
     if (a.startsWith('out:')) { const o = OUTS[+a.slice(4)]; if (!o) return; if (opt.demo) { try { sfx('select'); } catch (e) {} return; } actRun(o.act, el.querySelector(`[data-tt="${a}"]`)); return; }
+    if (a === 'install') return open('install');
+    if (a === 'transfer-copy') return codeCopy(T.code);
+    if (a === 'transfer') {
+      if (opt.demo || T.busy) return;
+      T.busy = 1; T.err = ''; paint(); sfx('select');
+      try { T.code = await installTransfer(); sfx('quest'); }
+      catch (_) { T.err = 1; sfx('no'); }
+      T.busy = 0; return paint();
+    }
     if (a === 'restore') return open('restore');
     if (a === 'new') return open('new');
-    if (a === 'back') return open('');
+    if (a === 'back') return open(resume && T.card === 'restore' ? 'resume' : '');
     if (a === 'copy') return codeCopy(T.code);
     if (a === 'getcode') {
       if (opt.demo || T.busy) return; T.busy = 1; paint();

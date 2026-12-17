@@ -78,6 +78,12 @@
     async me() { const r = await api('GET', '/api/me'); if (!r.ok) throw { code: 'error' }; return r.j; },
     async saveCode() { await ensure(); const r = await api('POST', '/api/save-code'); if (!r.ok) throw { code: 'error' }; return r.j; },
     async rotate() { await ensure(); const r = await api('POST', '/api/save-code?rotate=1'); if (!r.ok) throw { code: 'error' }; return r.j; },
+    async transfer() {
+      if (switched || !player) throw { code: 'offline' };
+      const r = await api('POST', '/api/transfer', { player, rev });
+      if (!r.ok || !r.j.code) throw { code: r.status === 409 ? 'conflict' : 'offline' };
+      return r.j.code;
+    },
     async deletePlayer() {
       if (switched || !player) return false;
       const r = await api('DELETE', '/api/account', { player, rev, confirm: 'delete' });

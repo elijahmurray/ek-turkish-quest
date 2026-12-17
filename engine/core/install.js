@@ -55,10 +55,34 @@ const INST_STEPS = {
   'ios-other': [[`${shareIcon()} <b>Paylaş</b> menüsünü aç`, 'Open this browser’s Share menu'], ['<b>Ana Ekrana Ekle</b>’yi seç', 'Choose Add to Home Screen'], ['Yoksa bu sayfayı <b>Safari</b>’de aç', 'Not there? Open this page in Safari']],
   android: [['<b>⋮</b> menüsüne dokun', 'Tap the ⋮ menu (top right)'], ['<b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>', 'Add to Home screen, or Install app'], ['<b>Yükle</b>’ye dokun', 'Tap Install']],
 };
+// The home-screen app has its own storage on iPhone. The transfer is a
+// single-use code, never a URL, and never replaces a player's recovery code.
+const iosBrowser = () => instCan() && instPlatform().startsWith('ios');
+async function installTransfer() {
+  if (!ACCT()?.transfer || !DB?.writeBatch || frozen) throw new Error('offline');
+  clearTimeout(gpT); persistSettings();
+  for (let i = 0; qBusy && i < 100; i++) await new Promise(resolve => setTimeout(resolve, 50));
+  if (qBusy || Q.size || frozen || SYNC !== 'cloud') throw new Error('unsynced');
+  return ACCT().transfer();
+}
+function installBody(T, back, title) {
+  const btn = (id, tr, en, cls = 'co') => `<button class="btn ${cls}" ${title ? 'data-tt' : 'data-act'}="${title ? id : 'g-inst-' + id}" ${T.busy ? 'disabled' : ''}>${tr}<small>${en}</small></button>`;
+  if (back && !T.code) return `<p class="sv-p"><b>Oyununu da taşı.</b><small>Your home screen has separate storage. Get a private, one-use code first. Your regular save code stays valid.</small></p>
+    ${T.err ? '<p class="sv-err">Önce kaydı eşitle · Reload online to sync, then try again.</p>' : ''}
+    <div class="sv-btns">${btn('transfer', T.busy ? 'Kaydediliyor…' : 'Aktarım kodu al', 'Save and get a code')}</div>`;
+  const tr = T.code ? `<div class="sv-code" data-code="${esc(T.code)}">${codeLines(T.code)}</div>
+    <p class="sv-p"><b>Kodu kopyala. 15 dakika geçerli.</b><small>Copy this private code. Open the new app, choose “Devam et” and paste it within 15 minutes.</small></p>
+    <div class="sv-btns">${btn('transfer-copy', 'Kopyala', 'Copy code')}</div>` :
+    '<p class="sv-p"><b>İlk kez mi oynuyorsun?</b><small>Install first, then start your game from the new icon. Already playing? Get a code from the browser where you played.</small></p>';
+  return tr + `<p class="sv-p"><b>${shareIcon()} Paylaş → Ana Ekrana Ekle → Ekle</b><small>Share → Add to Home Screen → Add. If missing, use Safari.</small></p>`;
+}
 function dlgInstall(D) {
   const one = D.p === 'android' && (INST_EVT || D.demoEvt), steps = INST_STEPS[D.p] || INST_STEPS.ios;
   const head = `<div class="dh"><span class="in-pt">${phoneIcon(28)}</span><div class="plate">Ana ekrana ekle<small>Plays best from your home screen</small></div><button class="x" data-act="g-close" aria-label="Kapat · Close">×</button></div>`;
-  const warning = D.p.startsWith('ios') ? `<p class="sv-p"><b>Önce kayıt kodunu sakla.</b><small>iPhone may start a separate game. Save your code in Ayarlar › Kayıt, then choose Kodum var on the new title screen.</small></p>` : '';
+  if (D.p.startsWith('ios') && ACCT()?.transfer && !W?.sbk) {
+    return head + installBody(D, !!game().intro, false) + '<div class="row end"><button class="btn alt" data-act="g-close">‹ Geri · Back</button></div>';
+  }
+  const warning = D.p.startsWith('ios') ? `<p class="sv-p"><b>Önce kayıt kodunu sakla.</b><small>The app has separate storage. Keep a backup in Ayarlar › Kayıt. For a save code, choose Kodum var when you open the app.</small></p>` : '';
   const body = one ? `<p class="sv-p"><b>Tam ekran, tek dokunuşla açılır.</b><small>Full screen, no browser bars, one tap to open.</small></p>`
     : `${warning || '<p class="sv-p"><b>Tam ekran, tek dokunuşla açılır.</b><small>Full screen, no browser bars, one tap to open.</small></p>'}<ol class="in-steps">${steps.map(s => `<li><span>${s[0]}</span><small>${esc(s[1])}</small></li>`).join('')}</ol>`;
   const foot = D.back ? `<button class="btn alt" data-act="g-close">‹ Geri<span class="bg-dk"> · Back</span></button>${one ? '<button class="btn co" data-act="g-inst-go">Yükle ▶</button>' : ''}`
@@ -82,6 +106,14 @@ action('g-inst-go', () => {
   INST_EVT = null; e.prompt();
   Promise.resolve(e.userChoice).then(r => { if (r && r.outcome === 'accepted') { INST.never = 1; instSave(INST); toast('Ana ekranda! · On your home screen'); sfx('quest'); } else instLater(5); }, () => {});
   closeDlg();
+});
+action('g-inst-transfer-copy', () => { if (DLG?.code) codeCopy(DLG.code); });
+action('g-inst-transfer', async () => {
+  const D = DLG; if (D?.kind !== 'install' || D.busy || W?.sbk) return;
+  D.busy = 1; D.err = ''; dlgRender(); sfx('select');
+  try { D.code = await installTransfer(); sfx('quest'); }
+  catch (_) { D.err = 1; sfx('no'); }
+  D.busy = 0; if (DLG === D) dlgRender();
 });
 action('g-inst', () => { instOpen('settings'); });
 /* × on the card: the same as Later (from Ayarlar: back to the bag) */

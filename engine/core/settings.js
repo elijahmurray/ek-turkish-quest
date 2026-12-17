@@ -46,7 +46,7 @@ const svBtn = (pfx, a) => pfx === 'tt' ? `data-tt="${a}"` : `data-act="g-sv-${a}
 function restoreCardHtml(T, pfx) {
   if (T.ok) return `<div class="sv-ok">${NAZAR}<b>Hoş geldin!</b><small>Welcome back. Loading your game…</small></div>`;
   return `${pfx === 'tt' ? '<h2 class="sv-h">Kodunla devam et<small>Restore with a code</small></h2>' : ''}
-    <p class="sv-p"><b>Diğer cihazındaki kayıt kodunu yaz.</b><small>Type the six-word save code from your other device. This replaces the game on this device.</small></p>
+    <p class="sv-p"><b>Diğer cihazındaki kayıt kodunu yaz.</b><small>Paste your six-word save or transfer code. This replaces the game on this device.</small></p>
     <input id="${pfx === 'tt' ? 'ttCode' : 'svCode'}" class="sv-in" type="text" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="80" placeholder="kemo-tusa-bira-lugo-defi-nopa" value="${esc(T.input || '')}" aria-label="Kayıt kodu · Save code">
     ${T.err ? `<p class="sv-err" role="alert">${T.err}</p>` : ''}
     ${pfx === 'tt' ? `<div class="sv-btns"><button class="btn alt" ${svBtn(pfx, 'back')}>‹ Geri<small>Back</small></button><button class="btn co" ${svBtn(pfx, 'restore-go')} ${T.busy ? 'disabled' : ''}>${T.busy ? 'Bakıyorum…' : 'Devam et ▶<small>Restore</small>'}</button></div>` : ''}`;

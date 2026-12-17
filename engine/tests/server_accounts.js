@@ -164,6 +164,20 @@ async function main() {
   check(JSON.stringify((await N2.req('GET', '/api/save')).j.docs) === '{}', 'after signout this browser starts empty');
   check((await S1.req('GET', '/api/save')).j.docs.settings.game.xp === 640, 'the old save is untouched by signout');
 
+  const handoff = async () => {
+    const s = (await S1.req('GET', '/api/save')).j;
+    return (await S1.req('POST', '/api/transfer', {player: s.player, rev: s.rev})).j;
+  };
+  const expired = await handoff();
+  check(!!expired.code, 'one-time install code available for an existing account');
+  await db.query("UPDATE players SET transfer_until = now() - interval '1 second' WHERE id=$1", [player]);
+  const install = () => browser('7.7.7.8');
+  check((await install().req('POST', '/api/restore', expired)).status === 400, 'expired install code rejected');
+  const one = await handoff();
+  const results = await Promise.all([install(), install()].map(b => b.req('POST', '/api/restore', one)));
+  check(results.filter(r => r.status === 200).length === 1 && results.some(r => r.status === 400), 'exactly one concurrent restore accepts the code');
+  check((await install().req('POST', '/api/restore', {code:rot.j.code})).status === 200, 'permanent recovery code still works');
+
   // 6. restore rate limit: 10 per IP per hour
   const R = browser('6.6.6.6'); const rs = [];
   for (let i = 0; i < 11; i++) rs.push((await R.req('POST', '/api/restore', { code: 'kemo-kemo-kemo-kemo-kemo-kemo' })).status);

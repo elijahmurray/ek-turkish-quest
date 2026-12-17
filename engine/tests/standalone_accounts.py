@@ -156,6 +156,37 @@ async def main():
         po = await open_page(old)
         assert await po.evaluate(E("game().xp >= 354 && !!game().words.su && S.cloud.rev > 0"))
         assert (await po.evaluate("fetch('/api/save').then(r=>r.json())"))['docs']['settings']['game']['words']['su']
+        await po.wait_for_timeout(2000)
+        await po.close()
+        # Safari and the home-screen app have separate storage. Start from the
+        # migrated save above in a Safari-like tab, then use an empty context.
+        iphone = dict(viewport={'width':390,'height':844}, has_touch=True, is_mobile=True,
+                      user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) Version/26.2 Mobile Safari/604.1')
+        safari = await b.new_context(**iphone)
+        await safari.add_cookies(await old.cookies())
+        ps = await open_page(safari, BASE + '/?title')
+        await ps.screenshot(path='shots/sa-install-title.png')
+        await ps.tap('[data-tt=install]')
+        await ps.tap('[data-tt=transfer]')
+        await ps.wait_for_selector('#title .sv-code,#title .sv-err,#saveConflict', timeout=7000)
+        assert await ps.query_selector('#title .sv-code'), (await ps.inner_text('#title'), await ps.evaluate(E("[SYNC,frozen,qBusy,Q.size]")))
+        transfer = await ps.get_attribute('#title .sv-code', 'data-code')
+        assert transfer and transfer not in ps.url
+        assert await ps.evaluate("document.querySelector('#title .tt-card').getBoundingClientRect().bottom <= innerHeight")
+        await ps.screenshot(path='shots/sa-install-code.png')
+        app = await b.new_context(**iphone)
+        await app.add_init_script("Object.defineProperty(navigator, 'standalone', {value:true})")
+        pi = await open_page(app, BASE + '/?title')
+        assert 'Are you continuing' in await pi.inner_text('#title')
+        await pi.screenshot(path='shots/sa-install-continue.png')
+        await pi.tap('[data-tt=restore]')
+        await pi.fill('#ttCode', transfer)
+        await pi.tap('[data-tt=restore-go]')
+        await pi.wait_for_function("window.__ek && __ek('BOOTED && game().xp >= 354')", timeout=10000)
+        assert await pi.evaluate(E("!!game().words.su && !instCan()"))
+        assert 'Are you continuing' not in await pi.inner_text('#title')
+        assert not (await ps.evaluate("code => ekAccount.restore(code)", transfer))['ok']
+        await pi.screenshot(path='shots/sa-install-restored.png')
         # 4. file:// page: no account capability, local-only, boots at once
         F = await b.new_context()
         pf = await F.new_page(); pf.on('pageerror', lambda e: errs.append('PAGEERR file ' + str(e)))
