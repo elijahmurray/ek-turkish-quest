@@ -7,7 +7,8 @@ Per pack: build.py --game <id>; node <game.json tests.lang> (must print "bad 0")
 tools, in a temp copy; default pack only); then each script in the pack's
 tests/regression.json ("playwright"), which must print ERRORS []. EK_GAME is set for every script (engine/tests/lib/harness.py).
 Run from anywhere. Needs: node, python3, `pip install playwright && playwright install chromium` (or set CHROME=/path/to/chrome)."""
-import argparse, json, os, subprocess, sys
+import argparse, json, os, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -34,7 +35,7 @@ def run_pack(gid):
     fails = []
     if t.get('lang'):
         code, out = run(['node', os.path.join(P, t['lang'])], env)
-        ok = 'bad 0' in out or ' 0 bad' in out
+        ok = code == 0 and ('bad 0' in out or ' 0 bad' in out)
         print('lang           ', 'ok' if ok else 'FAIL', next((l for l in out.splitlines() if 'bad' in l), ''))
         if not ok: fails.append('lang')
     for path, want, every in CHECKS:
@@ -49,19 +50,29 @@ def run_pack(gid):
     reg = []
     if t.get('regression'):
         with open(os.path.join(P, t['regression']), encoding='utf-8') as f: reg = json.load(f).get('playwright', [])
-    for s in reg:
-        code, out = run([sys.executable, os.path.join(P, 'tests', s)], env)
-        ok = code == 0 and 'ERRORS []' in out and 'Traceback' not in out
-        print(f'{s[:-3]:<15}', 'ok' if ok else 'FAIL')
-        if not ok:
-            fails.append(s[:-3])
-            print('   ', '\n    '.join(out.strip().splitlines()[-8:]))
+    def regression(s):
+        cmd = [sys.executable, os.path.join(P, 'tests', s)]
+        if a.jobs == 1:
+            return run(cmd, env)
+        # Each browser gets a private harness page so concurrent builds cannot truncate it.
+        with tempfile.TemporaryDirectory() as tmp:
+            return run(cmd, dict(env, EK_PAGE=os.path.join(tmp, 'index_t.html')))
+
+    with ThreadPoolExecutor(max_workers=a.jobs) as pool:
+        for s, (code, out) in zip(reg, pool.map(regression, reg)):
+            ok = code == 0 and 'ERRORS []' in out and 'Traceback' not in out
+            print(f'{s[:-3]:<15}', 'ok' if ok else 'FAIL')
+            if not ok:
+                fails.append(s[:-3])
+                print('   ', '\n    '.join(out.strip().splitlines()[-8:]))
     return [f'{gid}:{f}' for f in fails]
 
 
 ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
 ap.add_argument('--game', default=None, help='pack id, or "all" (default: $EK_GAME, else games/DEFAULT)')
+ap.add_argument('--jobs', type=int, default=1, help='number of concurrent browser regressions (default 1)')
 a = ap.parse_args()
+if a.jobs < 1: ap.error('--jobs must be positive')
 ids = games() if a.game == 'all' else [a.game or default_game()]
 fails = [f for gid in ids for f in run_pack(gid)]
 print('\nall passed' if not fails else f'\nfailed: {", ".join(fails)}')
