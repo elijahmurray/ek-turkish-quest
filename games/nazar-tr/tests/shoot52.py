@@ -74,8 +74,8 @@ async def main():
         check(await ev("!!game().seen['friend:hasan'] && (closeDlg(), nextSetup(), !DLG || DLG.b === undefined || DLG.b.id !== 'friend:hasan')"), 'the friendship event plays once')
         await ev("closeDlg()")
 
-        # ---- the objective's fallback when the thread is done
-        await ev("const g = game(); QUESTS.forEach(q => { g.q[q.id] = 'done'; }); g.endSeen = 0; g.walked = 1; persistGame(); GOALNEXT = null; travel('liman'); closeDlg()"); await pg.wait_for_timeout(300)
+        # ---- objective fallback in Limanlı, before the final dinner triggers Nermin’s letter
+        await ev("const g = game(); QUESTS.forEach(q => { g.q[q.id] = 'done'; }); g.endSeen = 0; delete g.seen.k_sofra; g.walked = 1; persistGame(); GOALNEXT = null; travel('liman'); closeDlg()"); await pg.wait_for_timeout(300)
         o = json.loads(await ev("const o = objective(); JSON.stringify([o.done, o.goal || '', o.text])"))
         check(o[0] and o[1] and 'Hedef' in o[2] and o[2].startswith('Istanbul awaits'), f'thread done: the objective falls back to a goal {o}')
         await ev("closeDlg(); gameAct('g-quest', document.body)"); await pg.wait_for_timeout(300)
