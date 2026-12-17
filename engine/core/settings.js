@@ -270,7 +270,7 @@ async function svAct(a, t) {
     case 'g-sv-bakload': { const ta = $('#svBak'); if (!ta || !ta.value.trim()) { toast('Önce bir yedek yapıştır · Paste a backup first'); sfx('no'); return; } if (backupRestore(ta.value)) { sfx('quest'); bagOpen('settings', 'save'); } else sfx('no'); return; }
     case 'g-sv-aikey': card('aikey'); return;
     case 'g-sv-fb': openFeedback(); if (DLG && DLG.kind === 'fb') DLG.back = 'settings'; return;
-    case 'g-sv-credits': { const c = CREDITS(); DLG = { kind: 'note', t: 'Emeği geçenler · Credits', tr: c.map(x => x[0]).join(' · '), tx: c.map(x => x[1]).join(' · ') }; sfx('select'); dlgRender(); return; }
+    case 'g-sv-credits': { const c = CREDITS(); DLG = { kind: 'note', t: 'Emeği geçenler · Credits', tr: c.map(x => x[0]).join(' · '), tx: c.map(x => x[1]).join(' · '), license: PACK.branding.creditsLicense }; sfx('select'); dlgRender(); return; }
     case 'g-sv-build': { SVTAP = Date.now() - SVTAPT < 1500 ? SVTAP + 1 : 1; SVTAPT = Date.now(); if (SVTAP >= 5) { SVTAP = 0; closeDlg(); openStorybook(); } return; }
   }
 }

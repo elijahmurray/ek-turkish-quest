@@ -169,7 +169,7 @@ function dlgWild(D) {
   if (D.phase === 'idk') return `<div class="plate solo">Şimdi biliyorsun</div>${reveal}<p class="story" style="text-align:center">${after}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
   return `<div class="wtop"><div class="plate solo">${D.close ? 'Çok yakın!' : 'Kaçtı!'}</div><div class="wgain lost"><span>−1 energy</span></div></div>${said}${reveal}<p class="story" style="text-align:center">${D.close ? 'So close! ' : ''}${after}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
 }
-function dlgNote(D) { return `<div class="plate solo">${esc(D.t)}</div>${D.tr ? `<p class="story"><b class="trl">${esc(D.tr)}</b></p>` : ''}<p class="story${D.tr ? ' mute' : ''}">${esc(D.tx)}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`; }
+function dlgNote(D) { return `<div class="plate solo">${esc(D.t)}</div>${D.tr ? `<p class="story"><b class="trl">${esc(D.tr)}</b></p>` : ''}<p class="story${D.tr ? ' mute' : ''}">${esc(D.tx)}</p><div class="row end">${D.license ? `<a class="btn alt" href="${esc(D.license)}" target="_blank" rel="noopener noreferrer">Lisans · License</a>` : ''}<button class="btn co" data-act="g-close">Tamam ▶</button></div>`; }
 
 /* ---- training (taming) and the nazar ---- */
 function startTraining() { return trainStart(); }

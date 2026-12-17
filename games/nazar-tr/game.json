@@ -14,10 +14,11 @@
     "public": "public/",
     "copy": "branding/copy.js",
     "logo": "branding/logo.js",
+    "creditsLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
     "credits": [
       [
-        "Kelime sıklığı: Hermit Dave, FrequencyWords (OpenSubtitles 2018), CC-BY-SA 4.0",
-        "Word frequencies: Hermit Dave's FrequencyWords, the Turkish OpenSubtitles 2018 list (opensubtitles.org via opus.nlpl.eu), CC-BY-SA 4.0 · github.com/hermitdave/FrequencyWords"
+        "Kelime listesi ve anlamları Hermit Dave’in FrequencyWords listesinden uyarlandı (CC-BY-SA 4.0)",
+        "Adapted list and glosses shared under CC-BY-SA 4.0. Source: Hermit Dave, FrequencyWords (Turkish OpenSubtitles 2018 via opus.nlpl.eu) · github.com/hermitdave/FrequencyWords"
       ],
       [
         "Kültür kelimeleri: Nazar için elle seçildi ve açıklandı",

@@ -100,6 +100,7 @@ async def main():
             await pg.click('#dlg [data-act=g-sv-credits]'); await pg.wait_for_timeout(200)
             t = await ev("$('#dlg').textContent")
             check('Hermit Dave' in t and 'CC-BY-SA 4.0' in t and 'OpenSubtitles' in t, f'the credits name the list, its author and licence: {t[:160]!r}')
+            check(await ev("!!$('#dlg a[href*=creativecommons]')"), 'licence linked from the adaptation credit')
             await pg.screenshot(path='shots/freq-credits.png')
         await ev("closeDlg()")
 

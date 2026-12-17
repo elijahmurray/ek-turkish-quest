@@ -18,6 +18,7 @@ from playwright.async_api import async_playwright
 TMP = tempfile.mkdtemp(prefix='ek-sa-')
 shutil.copytree('dist/server', os.path.join(TMP, 'server'))
 shutil.copy('dist/game.json', TMP)
+shutil.copytree('dist/public', os.path.join(TMP, 'public'))
 h = open('dist/index.html').read(); i = h.rindex('initCloud();')
 open(os.path.join(TMP, 'index.html'), 'w').write(h[:i] + 'window.__ek=s=>eval(s);' + h[i:])
 def E(s): return "__ek(%s)" % json.dumps(s)
@@ -33,6 +34,8 @@ for _ in range(100):
 
 async def main():
     errs = []
+    with urllib.request.urlopen(urllib.request.Request(BASE + '/og.png', method='HEAD')) as r:
+        assert r.headers.get_content_type() == 'image/png' and int(r.headers['content-length']) == os.path.getsize('dist/public/og.png')
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         async def open_page(ctx, url=BASE + '/'):
