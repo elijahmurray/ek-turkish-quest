@@ -129,9 +129,9 @@ function wildPick(v) {
 function wildPick2(v) { const D = DLG; if (v === D.w.tr) { D.stage2 = 0; D.got = D.need - 1; wildPick(D.w.en); } else { D.phase = 'fled'; spendEnergy(1); sfx('no'); dlgRender(); hud(); } }
 /* catching = recall: you see the English and type the Turkish; a miss shows you the word, then it escapes until tomorrow */
 function lev(a, b) { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i, ...new Array(n).fill(0)]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
-function wildType(v) {
+function wildType(v, picked = false) {
   const D = DLG; if (!D || D.kind !== 'wild' || D.phase !== 'ask') return; v = (v || '').trim(); if (!v) return;
-  const a = E.loose(v), b = E.loose(D.w.tr), dist = lev(a, b), ok = a === b || (b.length >= 5 && dist <= 1);
+  const a = E.loose(v), b = E.loose(D.w.tr), dist = lev(a, b), ok = picked ? v === D.w.tr : a === b || (b.length >= 5 && dist <= 1);
   D.tried = v; D.typo = ok && a !== b;
   if (ok) {
     if (D.src === 'review') { const id = 'z:' + D.w.tr, before = mood(D.w.tr).s; record(id, zUnit(id), 'good'); D.after = mood(D.w.tr).s; D.up = D.after > before; D.phase = 'known'; addXP(8); hud(); sfx('calm'); }
@@ -150,14 +150,25 @@ function wildMiss(D, guessed) {
 function dlgWild(D) {
   const w = D.w, title = D.src === 'review' ? (mood(w.tr).s < 1 && !mood(w.tr).restless ? 'Yabani kelimen kaçmak istiyor!' : 'Kelimen seni özledi!') : w.r === 3 ? 'Efsanevi bir kelime!' : w.r === 2 ? 'Nadir bir kelime!' : 'Yabani bir kelime!';
   const card = `<div class="wcard r${w.r}"><div class="cw">${esc(w.tr)}</div>${spk(w.tr)}</div>`;
+  if (D.phase === 'full' && !bagReady('practice')) return `<div class="plate solo">Çantan doldu!</div>${card}<p class="story">Önce görevine dön. <span class="mute">Follow the quest to learn how to practise and make room. This word will wait.</span></p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
   if (D.phase === 'full') return `<div class="plate solo">Çantan doldu!</div>${card}<p class="story">Çantan yeni kelimelerle dolu (Yeni ${pouchWords().length}/${pouchCap()}). <span class="mute">Your bag is full of new words. Practise them (Çalış) at ${esc(trainerPlace())} or from your bag to make room. This one will still be here.</span></p><div class="row end"><button class="btn alt" data-act="g-nazar">Çalış</button><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
   const blanks = `<div class="wcard hide r${w.r}"><div class="blk">${[...w.tr].map(c => c === ' ' ? '<i class="sp"></i>' : '<i></i>').join('')}</div></div>`;
   const reveal = `<div class="wcard r${w.r}"><div><div class="cw">${esc(w.tr)}</div><small class="cwe">${esc(w.en)} <span class="pos">noun</span></small></div>${spk(w.tr)}</div>`;
-  /* a word you've never caught is always met first: see it, hear it, then pick it out of two (any level, even if you
+  /* Show and speak a word before testing. Once practice is unlocked, hide
+     it on the learner's cue and mix it with two familiar nouns (even if you
      glimpsed it on a chip or it fled before). Typed recall ("How do you say…?") is only for words you've caught. */
   if (D.phase === 'ask' && D.src !== 'review' && !caught(w.tr)) {
-    if (!D.two) { const others = (typeof myWords === 'function' ? myWords() : []).map(x => x.tr).filter(t => t && t !== w.tr); D.two = shuffle([w.tr, others[Math.floor(Math.random() * others.length)] || 'kapı']); setTimeout(() => say(w.tr), 80); }
-    return `<div class="plate solo">${title}</div><p class="note" style="text-align:center;margin:4px 0 0">Bak! · Look — a new word.</p>${reveal}<p class="wq">Hangisi <b>“${esc(w.en)}”</b>? <span class="pos">Which one is it?</span></p><div class="opts">${D.two.map(t => `<button data-act="g-wsay" data-v="${esc(t)}"><b>${esc(t)}</b></button>`).join('')}</div>`;
+    if (!D.two) {
+      const others = myWords().filter(x => x.tr !== w.tr && x.en !== w.en);
+      const familiar = shuffle(others.filter(x => caught(x.tr)));
+      D.recall = bagReady('practice') && familiar.length >= 2;
+      const options = D.recall ? familiar.slice(0, 2) : shuffle(others).slice(0, 1);
+      D.two = shuffle([w.tr, ...options.map(x => x.tr)]);
+      setTimeout(() => { if (DLG === D && !D.ready) say(w.tr); }, 80);
+    }
+    const first = `<p class="note" style="text-align:center;margin:4px 0 0">Bak! · Look — a new word.</p>${reveal}`;
+    if (D.recall && !D.ready) return `<div class="plate solo">${title}</div>${first}<div class="row end"><button class="btn co" data-act="g-wremember">Aklımda · Got it ▶</button></div>`;
+    return `<div class="plate solo">${title}</div>${D.recall ? '' : first}<p class="wq">Hangisi <b>“${esc(w.en)}”</b>? <span class="pos">Which one is it?</span></p><div class="opts">${D.two.map(t => `<button data-act="g-wsay" data-v="${esc(t)}"><b>${esc(t)}</b></button>`).join('')}</div>`;
   }
   if (D.phase === 'ask') return `<div class="plate solo">${title}</div>${D.src === 'review' ? '<p class="note" style="text-align:center;margin:4px 0 0">Seni özledi · One of yours missed you — calm it for +8 XP.</p>' : ''}${blanks}<p class="wq">How do you say <b>“${esc(w.en)}”</b>? <span class="pos">noun</span></p>${D.seen ? '<p class="note" style="text-align:center;margin:0 0 4px">You’ve seen this one before.</p>' : ''}<div class="inrow"><input type="text" id="gWi" placeholder="Type it in Turkish" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button class="send" data-act="g-wtype" aria-label="Catch">${SEND}</button></div><div class="row wrow"><button class="btn alt" data-act="g-widk">Bilmiyorum</button><button class="btn alt" data-act="g-close">Kaç</button></div>`;
   if (D.phase === 'caught' && D.knew) return `<div class="wtop"><div class="plate solo">Zaten biliyorsun!</div><div class="wgain"><span>+${KNOWN_XP} XP</span></div></div>${reveal}<p class="note" style="text-align:center;margin:4px 0 0">You already know this one — it goes straight in as calm, no pouch slot.</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`;

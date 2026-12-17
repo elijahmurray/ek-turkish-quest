@@ -63,7 +63,11 @@ async def play(browser, width):
             break
         word = await ev("objective().spot.w")
         await follow()
-        await pg.wait_for_selector('[data-act=g-wsay]')
+        await pg.wait_for_selector('[data-act=g-wremember]')
+        if i == 0:
+            await shot('look')
+        await choose('[data-act=g-wremember]')
+        assert await ev("!$('#dlg .wcard') && DLG.two.length===3 && DLG.two.every(t=>t===DLG.w.tr || caught(t))")
         assert await ev("DLG.w.tr") == word
         found.append(word)
         if i == 0:

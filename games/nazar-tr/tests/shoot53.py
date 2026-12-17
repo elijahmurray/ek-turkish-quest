@@ -133,7 +133,7 @@ async def main():
         # ---- 4. an uncaught word at a high level: "Bak!" first; a caught one: typed recall
         await ev(BASE + "g.start = 'lots'; g.xp = 4000; g.words = {ördek: {t: 1, src: 'grass'}, elma: {t: 1, src: 'grass'}, kuş: {t: 1, src: 'grass'}, ev: {t: 1, src: 'q1'}}; g.seenW = {yumurta: 1}; persistGame(); hud(); startWild(WDX.yumurta, 'grass')")
         await pg.wait_for_timeout(300)
-        check(await ev("!!$('#dlg [data-act=g-wsay]') && !$('#gWi')") and 'Bak!' in await ev("$('#dlg').textContent"), 'never-caught "yumurta" (seen before, level lots): the Bak! card, no typing')
+        check(await ev("!!$('#dlg [data-act=g-wremember],#dlg [data-act=g-wsay]') && !$('#gWi')") and 'Bak!' in await ev("$('#dlg').textContent"), 'never-caught "yumurta" (seen before, level lots): the Bak! card, no typing')
         await pg.screenshot(path='shots/pt-4-bak.png')
         await ev("closeDlg(); startWild(WDX.ev, 'review')"); await pg.wait_for_timeout(300)
         check(await ev("!!$('#gWi')"), 'a caught word coming back: typed recall')

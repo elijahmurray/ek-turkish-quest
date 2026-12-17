@@ -896,7 +896,8 @@ function gameAct(a, t) {
     case 'g-wpick': wildPick(t.dataset.v); break;
     case 'g-widk': { const D = DLG; if (D && D.kind === 'wild' && D.phase === 'ask') { wildMiss(D, false); dlgRender(); hud(); } break; }
     case 'g-wtype': wildType($('#gWi')?.value); break;
-    case 'g-wsay': wildType(t.dataset.v); break;
+    case 'g-wremember': { if (DLG?.kind === 'wild' && DLG.recall) { DLG.ready = 1; sfx('flip'); dlgRender(); } break; }
+    case 'g-wsay': wildType(t.dataset.v, true); break;
     case 'g-wpick2': wildPick2(t.dataset.v); break;
     case 'g-talkp': closeDlg(); go('talk'); break;
     case 'g-settings': closeDlg(); go('me'); break;
