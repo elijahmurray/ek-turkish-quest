@@ -126,7 +126,8 @@
     }
   },
   "server": {
-    "model": "claude-haiku-5-5"
+    "model": "claude-haiku-5-5",
+    "freeUsdPerDay": 0.50
   },
   "tests": {
     "lang": "tests/lang_test.js",

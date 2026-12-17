@@ -49,7 +49,7 @@ function browser(ip) {
       const r = await fetch(BASE() + url, { method, headers: h, body: body === undefined ? undefined : raw ? body : JSON.stringify(body) });
       const sc = r.headers.get('set-cookie'); if (sc) cookie = sc.split(';')[0];
       const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) {}
-      return { status: r.status, j, t, setCookie: sc };
+      return { status: r.status, j, t, setCookie: sc, cache: r.headers.get('cache-control') };
     },
   };
 }
@@ -103,6 +103,12 @@ async function main() {
   const T = browser('4.4.4.4'), line = n => '/api/tts?l=tr&t=' + encodeURIComponent(String(n).repeat(50)); // 50 chars x $30/M = $0.0015
   const t1 = await T.req('GET', line(1)), t1b = await T.req('GET', line(1)), t2 = await T.req('GET', line(2)), t3 = await T.req('GET', line(3));
   check(t1.status === 200 && t1b.status === 200 && t2.status === 200, 'tts: two new lines + one cached replay work');
+  check(t1.cache.includes('no-store') && t1b.cache.includes('no-store'), 'non-scripted speech never enters disk or browser HTTP caches');
+  const speaker = browser('4.4.4.5');
+  const script = await speaker.req('GET', '/api/tts?l=tr&t=' + encodeURIComponent('Görüşürüz'));
+  check(script.status === 200 && script.cache.includes('immutable'), 'published speech can be replayed from the private browser cache');
+  const replay = await T.req('GET', '/api/tts?l=tr&t=' + encodeURIComponent('Görüşürüz'.normalize('NFD')));
+  check(replay.status === 200, 'equivalent Unicode spellings share a free replay even after credits run out');
   check(t3.status === 429 && t3.j.error === 'credits', 'tts: third new line -> 429 credits (cached replay was free)');
   check((await ask(T)).status === 429, 'voice and AI share the same allowance');
 

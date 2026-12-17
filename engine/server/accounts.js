@@ -5,7 +5,7 @@
 // created lazily, the first time a request needs one (a save write, an AI call, a voice line, a save code).
 // Save code: 6 random pronounceable words (consonant-vowel-consonant-vowel, ~12.8 bits each, ~77 bits total),
 // e.g. `kemo-tusa-biral-...`; only sha256(normalized code) is stored. Restoring points this browser at that player.
-// Credits: each player gets EK_FREE_USD_PER_DAY (default 0.10) of AI + voice spend per UTC day, then their paid_usd
+// Credits: each player gets EK_FREE_USD_PER_DAY (pack server.freeUsdPerDay, fallback 0.10) of AI + voice spend per UTC day, then their paid_usd
 // balance (scaffold, nothing sells it yet). Free spend per IP per day is capped at EK_FREE_IP_MULT (default 3) times
 // that. The global EK_DAILY_BUDGET_USD is persisted in the `budget` table. Every reservation runs in one transaction
 // with row locks, so a burst of concurrent calls can't overshoot any cap.

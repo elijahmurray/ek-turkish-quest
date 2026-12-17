@@ -31,12 +31,16 @@ const PER_HOUR = +(E.EK_TTS_PER_HOUR || 300); // new (uncached) lines per IP per
 const CACHE_MAX = +(E.EK_TTS_CACHE_MB || 64) * 1e6, DIR = E.EK_TTS_CACHE_DIR || '';
 const enabled = !!(API_KEY || (SA && SA.client_email && SA.private_key));
 
+// Only published lines are safe to keep on disk or in the browser cache.
+// Generated dialogue (including names) stays in the bounded in-memory cache.
+let published = '';
+try { published = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'); } catch (_) {}
 const mem = new Map(); let memBytes = 0;           // LRU: Map keeps insertion order; re-insert on hit
 const inflight = new Map(), hits = new Map();
 const remember = (k, buf) => { if (mem.has(k)) return; mem.set(k, buf); memBytes += buf.length; for (const [o, b] of mem) { if (memBytes <= CACHE_MAX) break; mem.delete(o); memBytes -= b.length; } };
-const fromCache = k => {
+const fromCache = (k, scripted) => {
   const b = mem.get(k); if (b) { mem.delete(k); mem.set(k, b); return b; }
-  if (DIR) { try { const f = fs.readFileSync(path.join(DIR, k + '.mp3')); remember(k, f); return f; } catch (e) {} }
+  if (DIR && scripted) { try { const f = fs.readFileSync(path.join(DIR, k + '.mp3')); remember(k, f); return f; } catch (e) {} }
   return null;
 };
 
@@ -67,14 +71,15 @@ module.exports = function makeTts({ tryReserve, settle, ipOf }) {
   async function handle(req, res) {
     if (!enabled) return send(res, 503, { error: 'no tts' });
     const u = new URL(req.url, 'http://x'), l = u.searchParams.get('l'), lang = l && l !== LANG0 && VOICE[l] ? l : LANG0;
-    const text = (u.searchParams.get('t') || '').replace(/\s+/g, ' ').trim();
+    const text = (u.searchParams.get('t') || '').normalize('NFC').replace(/\s+/g, ' ').trim();
     const rate = Math.round(Math.min(1.5, Math.max(.5, +u.searchParams.get('r') || 1)) * 20) / 20; // few distinct rates = better cache hits
     const name = voiceName(lang, u.searchParams.get('v') || '');
     if (!text) return send(res, 400, { error: 'no text' });
     if (text.length > MAXLEN) return send(res, 413, { error: 'too long' });
     const k = crypto.createHash('sha1').update(name + '|' + rate + '|' + text).digest('hex');
-    const ok = buf => { res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': buf.length, 'cache-control': 'public, max-age=31536000, immutable' }); res.end(buf); };
-    const c = fromCache(k); if (c) return ok(c);
+    const scripted = published.includes(text);
+    const ok = buf => { res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': buf.length, 'cache-control': scripted ? 'private, max-age=31536000, immutable' : 'private, no-store' }); res.end(buf); };
+    const c = fromCache(k, scripted); if (c) return ok(c);
     let job = inflight.get(k);
     if (!job) {
       const ip = ipOf(req), now = Date.now(), h = (hits.get(ip) || []).filter(t => now - t < 3600e3);
@@ -86,7 +91,7 @@ module.exports = function makeTts({ tryReserve, settle, ipOf }) {
       if (job) settle(hold, 0);
       else {
         h.push(now); hits.set(ip, h);
-        job = synth(text, lang, rate, name).then(buf => { settle(hold, usd); remember(k, buf); if (DIR) fs.writeFile(path.join(DIR, k + '.mp3'), buf, () => {}); return buf; },
+        job = synth(text, lang, rate, name).then(buf => { settle(hold, usd); remember(k, buf); if (DIR && scripted) fs.writeFile(path.join(DIR, k + '.mp3'), buf, () => {}); return buf; },
           e => { settle(hold, e.billed === false ? 0 : usd); throw e; }).finally(() => inflight.delete(k));
         inflight.set(k, job);
       }
