@@ -90,7 +90,8 @@ async def main():
         if await kind() != 'reward': errs.append('reader did not return to the reward card')
         await ev("closeDlg()"); await pg.wait_for_timeout(500)
 
-        # ---- the book from the bag: list (tap), reader (keys), back (Esc)
+        # ---- the book from the bag after Ali introduces the pocket
+        await ev("game().q.q4 = 'done'")
         await ev("closeDlg()"); await pg.wait_for_timeout(400)
         await pg.click('[data-act=g-pmenu]'); await pg.wait_for_timeout(300)
         await pg.click('[data-act=g-bag-pk][data-v=book]'); await pg.wait_for_timeout(200)
@@ -121,7 +122,7 @@ async def main():
         await pg.click('.toworld'); await pg.wait_for_timeout(900)
 
         # ---- the village moment, beginner: word tiles (keys 1–9, Backspace), a wrong order first
-        await ev("closeDlg(); const g = game(); g.start = 'new'; g.sk = 8; ['q2','q2b','q3'].forEach(k => g.q[k] = 'done'); g.moments = {}; persistGame(); W.noWander = 1")
+        await ev("closeDlg(); const g = game(); delete g.q.q4; g.start = 'new'; g.sk = 8; ['q2','q2b','q3'].forEach(k => g.q[k] = 'done'); g.moments = {}; persistGame(); W.noWander = 1")
         mom = await ev("momentFor(NPC.hasan)")
         if mom != 'village': errs.append('no moment for Hasan after q3: ' + str(mom))
         await ev("openNpc(NPC.hasan)"); await pg.wait_for_timeout(400)

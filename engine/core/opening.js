@@ -454,6 +454,7 @@ function learnFx(list) {
   LFX_ON = true;
 }
 function lfxNext() {
+  if (DLG && ['bag', 'desk', 'train', 'kur'].includes(DLG.kind)) { LFX_Q = []; LFX_ON = false; return; }
   const it = LFX_Q.shift(); if (!it) { LFX_ON = false; return; }
   const more = LFX_Q.length; if (more > 1) { LFX_Q = []; } // a quest that hands out three phrases: show one card that says so
   const el = document.createElement('div'); el.className = 'learnfx'; el.setAttribute('aria-live', 'polite');

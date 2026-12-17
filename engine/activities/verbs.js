@@ -347,19 +347,20 @@ function verbCard(D) {
       <div class="bg-meta"><span>${esc(u.en)} <i class="bg-tag">SIFAT</i></span><span>${esc(a.id)} ↔ ${esc(a.opp)} · ${esc(a.en)} ↔ ${esc(ADJ[a.opp].en)}</span></div></div>
       <p class="bg-micro">KELİMELERİNLE · WITH YOUR WORDS</p><div class="bg-forms">${on.map(tr => { const s = aSent(a, tr); return `<div class="bg-fr"><b>${esc(s.tr)}</b><small>${esc(s.en)}</small>${spk(s.tr)}</div>`; }).join('')}
       ${adjOwned(a.opp) ? '' : `<div class="bg-fr lock">${lockIcon(12)}<b>? ? ? ${esc(first)}</b><small>Karşıtı · its opposite: choose it next time</small></div>`}</div>`,
-      pages: 1, foot: `<button class="btn co" data-act="g-vb-train" data-v="${esc(id)}">Çalış ▶</button>` };
+      pages: 1, foot: bagReady('practice', D) ? `<button class="btn co" data-act="g-vb-train" data-v="${esc(id)}">Çalış ▶</button>` : '' };
   }
   const v = VERB[id]; if (!v) { D.card = null; return verbsBody(D); }
   const u = vUnit('v:' + id), obj = (u && u.obj) || (D.demo ? v.objs[0] : null), lv = cardLv('v:' + id);
   const rows = ['imp', 'aor1', 'iyor1', 'di1', 'acak1', 'abilq'].map(f => {
     const F = E.VFORMS[f], s = vSent(v, obj, f, f === 'di1'), lab = f === 'imp' ? ['rica', 'asking someone'] : VFORM_LABEL[f];
     if (vFormOpen(f) || (D.demo && f !== 'acak1' && f !== 'abilq')) return `<div class="bg-fr"><b>${esc(s.tr)}</b><small>${esc(s.en)} · ${esc(lab[0])}</small>${spk(s.tr)}</div>`;
+    if (!D.demo) return `<div class="bg-fr lock">${lockIcon(12)}<b>? ? ?</b><small>${esc(lab[1])}</small></div>`;
     return `<button class="bg-fr lock" data-act="g-bag-stone" data-v="${F.rule}">${gem(F.rule, 18, false)}<b>? ? ?</b><small>${esc(RUNES[F.rule] || F.rule)} gerek · ${esc(lab[1])}</small></button>`;
   }).join('');
   return { html: `<div class="bg-wc"><div class="bg-wtop"><b class="bg-w">${esc(u ? u.tr : v.root.w)}</b>${u ? spk(u.tr) : ''}</div>
     <div class="bg-meta"><span>${esc(u ? u.en : v.base)} <i class="bg-tag">FİİL</i></span><span>${esc(E.build(v.root, ['mak']).w)} · to ${esc(v.base)} · Lv ${lv}</span></div></div>
     <p class="bg-micro">ŞEKİLLER · FORMS</p><div class="bg-forms">${rows}</div>`, pages: 1,
-    foot: `<button class="btn co" data-act="g-vb-train" data-v="v:${esc(id)}">Çalış ▶</button>` };
+    foot: bagReady('practice', D) ? `<button class="btn co" data-act="g-vb-train" data-v="v:${esc(id)}">Çalış ▶</button>` : '' };
 }
 /* the adjectives you caught that fit a noun: its card's extra forms (soğuk ayran) */
 function nounAdjRows(tr) {
@@ -392,7 +393,7 @@ function questVerbsCatchUp() { for (const id of Object.keys(QUEST_VERBS)) if (QM
 /* ================= Cümle kur · Build a sentence: the review round at the trainers (Option C) =================
    Six of your verb and adjective cards as sentences: hear it, then build it from its words (keys 1–9, Backspace). A right one
    is a good review of the card (and of its noun: the verb's object); a wrong one shows the sentence and waits for the next round. */
-function kurIds() { return shuffle([...verbsOwned().map(x => 'v:' + x), ...adjsOwned().map(x => 'a:' + x)].filter(id => { const u = unitOf(id); return u && u.tr.split(' ').length >= 2; })).slice(0, 6); }
+function kurIds() { return shuffle([...verbsOwned().map(x => 'v:' + x), ...adjsOwned().map(x => 'a:' + x)].filter(id => { const u = unitOf(id); return metCard(id) && u && u.tr.split(' ').length >= 2; })).slice(0, 6); }
 function kurStart(ids) {
   ids = ids || kurIds(); if (DLG) closeDlg();
   if (!ids.length) { toast('Önce bir fiil yakala · Catch a verb first (people’s requests, ★)'); return; }

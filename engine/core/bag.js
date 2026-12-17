@@ -14,7 +14,9 @@
 const POCKETS = [];
 function definePocket(p) { const i = POCKETS.findIndex(x => x.id === p.id); if (i >= 0) POCKETS.splice(i, 1); POCKETS.push(p); POCKETS.sort((a, b) => a.order - b.order); }
 /* a game pack can add or reorder pockets through the bagTiles hook once the hook registry exists (S1) */
-const bagPockets = () => hooks.filter('bagTiles', POCKETS.slice());
+// Optional story gates on the starting chapter. A pack without gates retains all pockets.
+const bagReady = (id, D) => !!(D?.demo || W?.sbk || (CHAPTERS[0]?.bag?.[id]?.() ?? true));
+const bagPockets = () => hooks.filter('bagTiles', POCKETS.slice()).filter(p => bagReady(p.id));
 const pocketOf = id => bagPockets().find(p => p.id === id) || bagPockets()[0];
 let BAG_LAST = 'words', BAGF = null; /* the pocket you used last (not saved); what the keyboard highlights after the next render */
 
@@ -159,12 +161,12 @@ function wordsBody(D) {
   const rs = D.demo ? 2 : restlessWords().length, here = hereArea();
   const areas = ['all', ...bagAreas()]; if (D.area == null) D.area = !rs && areas.includes(here) && areas.length > 2 && all.some(x => x.area === here) ? here : 'all';
   if (!areas.includes(D.area)) D.area = 'all';
-  const ai = areas.indexOf(D.area), cnt = D.demo ? { found: all.length, total: all.length + 9 } : areaCount(D.area), bon = D.demo ? { found: 0 } : bonusCount(D.area), more = Math.max(0, cnt.total - cnt.found);
-  const L = wordsShown(D), per = wordsPer(D), items = more ? [...L, null] : L, pages = Math.max(1, Math.ceil(items.length / per));
+  const ai = areas.indexOf(D.area), bon = D.demo ? { found: 0 } : bonusCount(D.area);
+  const L = wordsShown(D), per = wordsPer(D), items = L, pages = Math.max(1, Math.ceil(items.length / per));
   const p = Math.min(D.page, pages - 1), list = items.slice(p * per, p * per + per);
   const cap = pouchCap(), nw = D.demo ? 2 : pouchWords().length;
-  const step = `<div class="bg-area"><button class="btn alt" data-act="g-bag-area" data-v="-1" aria-label="Önceki bölge · Previous area" ${ai > 0 ? '' : 'disabled'}>‹</button><b>${D.area === 'all' ? 'Hepsi' : esc(areaName(D.area))} · ${cnt.found} / ${cnt.total}${bon.found ? ` <span class="bg-bon" title="${bon.found} bonus · kültür kelimesi">+${bon.found} bonus</span>` : ''}${rs && D.area === 'all' ? ` <span class="bg-rs" title="${rs} huzursuz · restless">${bangIcon(11)}${rs}</span>` : ''}${D.area !== 'all' && !D.demo && goalRec(`area:${D.area}:all`) ? ` <span class="bg-stamp" title="Tamam · Every word here">${stampIcon(14)}</span>` : ''}</b><button class="btn alt" data-act="g-bag-area" data-v="1" aria-label="Sonraki bölge · Next area" ${ai < areas.length - 1 ? '' : 'disabled'}>›</button>${cap || D.demo ? `<span class="bg-new ${nw >= (cap || 5) ? 'full' : ''}" title="New words you haven’t practised yet take a slot">Yeni ${nw}/${cap || 5}</span>` : ''}</div>`;
-  const tiles = list.map((x, i) => x ? wordTile(x, i) : `<button class="bg-t more" data-act="g-bag-more" data-i="${i}"><b>+${more} daha</b><span class="bg-lv">${more} more</span></button>`).join('');
+  const step = `<div class="bg-area"><button class="btn alt" data-act="g-bag-area" data-v="-1" aria-label="Önceki bölge · Previous area" ${ai > 0 ? '' : 'disabled'}>‹</button><b>${D.area === 'all' ? 'Hepsi' : esc(areaName(D.area))} · ${L.length}${bon.found ? ` <span class="bg-bon" title="${bon.found} bonus · kültür kelimesi">${bon.found} bonus</span>` : ''}${rs && D.area === 'all' ? ` <span class="bg-rs" title="${rs} huzursuz · restless">${bangIcon(11)}${rs}</span>` : ''}${D.area !== 'all' && !D.demo && goalRec(`area:${D.area}:all`) ? ` <span class="bg-stamp" title="Tamam · Every word here">${stampIcon(14)}</span>` : ''}</b><button class="btn alt" data-act="g-bag-area" data-v="1" aria-label="Sonraki bölge · Next area" ${ai < areas.length - 1 ? '' : 'disabled'}>›</button>${cap || D.demo ? `<span class="bg-new ${nw >= (cap || 5) ? 'full' : ''}" title="New words you haven’t practised yet take a slot">Yeni ${nw}/${cap || 5}</span>` : ''}</div>`;
+  const tiles = list.map(wordTile).join('');
   return { html: `${step}<div class="bg-grid" data-cols="${bagCols()}" style="--c:${bagCols()}">${tiles}</div>`, pages };
 }
 function wantCount(D) { return D.demo ? 4 : restlessWords().length + pouchWords().length; }
@@ -180,6 +182,7 @@ function wordCard(D) {
     : `<p class="bg-micro">ŞEKİLLER · FORMS</p><div class="bg-forms">${forms.map((f, k) => {
         if (k <= s) return `<div class="bg-fr"><b>${esc(f)}</b><small>${esc(ens[k])}</small>${spk(f)}</div>`;
         const needR = rr[k] && !hasRune(rr[k]);
+        if (needR && !D.demo) return `<div class="bg-fr lock">${lockIcon(12)}<b>? ? ?</b></div>`;
         return needR ? `<button class="bg-fr lock" data-act="g-bag-stone" data-v="${rr[k]}">${gem(rr[k], 18, false)}<b>? ? ?</b><small title="Needs the ${esc(RUNES[rr[k]])}">${esc(RUNES[rr[k]])} gerek</small></button>`
           : `<div class="bg-fr lock">${lockIcon(12)}<b>? ? ?</b><small>${str < k ? 'Biraz daha çalış · practise it more' : ''}</small></div>`;
       }).join('')}${D.demo ? '' : nounAdjRows(tr)}</div>`;
@@ -188,7 +191,7 @@ function wordCard(D) {
     <div class="bg-meta"><span>${esc(w.en)} <i class="bg-tag">${w.r === 3 ? 'EFSANEVİ' : w.r === 2 ? 'NADİR' : 'İSİM'}</i>${w.bonus ? '<i class="bg-tag bon">BONUS</i>' : ''}</span><span>${esc(D.demo ? areaName(x.area) : wordWhere(tr))}</span></div>
     <div class="bg-lvrow">${x.isNew ? '<b>Yeni</b>' : `<b>Lv ${x.lv}</b>`}<span class="bg-xp bg-xpl"><i style="width:${Math.round(100 * (x.isNew ? 0 : x.xp))}%"></i></span><span class="bg-due ${x.restless ? 'rs' : ''}" title="${esc(due[1])}">${esc(due[0])}<small class="bg-en">${esc(due[1])}</small></span></div></div>${body}`;
   const foot = `<div class="bg-pg"><button class="btn alt" data-act="g-bag-step" data-v="-1" aria-label="Önceki kelime · Previous word" ${i > 0 ? '' : 'disabled'}>‹</button><button class="btn alt" data-act="g-bag-step" data-v="1" aria-label="Sonraki kelime · Next word" ${i >= 0 && i < L.length - 1 ? '' : 'disabled'}>›</button></div>
-    <button class="btn alt" data-act="g-bag-mn" ${SAMPLE || mn || D.card.mn ? '' : 'disabled'}>${D.card.mn ? 'Şekiller<span class="bg-dk"> · Forms</span>' : 'İpucu<span class="bg-dk"> · Memory trick</span>'}</button><button class="btn co" data-act="g-bag-train1" data-v="${esc(tr)}">Çalış ▶</button>`;
+    <button class="btn alt" data-act="g-bag-mn" ${SAMPLE || mn || D.card.mn ? '' : 'disabled'}>${D.card.mn ? 'Şekiller<span class="bg-dk"> · Forms</span>' : 'İpucu<span class="bg-dk"> · Memory trick</span>'}</button>${bagReady('practice', D) ? `<button class="btn co" data-act="g-bag-train1" data-v="${esc(tr)}">Çalış ▶</button>` : ''}`;
   return { html, pages: 1, foot };
 }
 function moreCard(D) {
@@ -200,24 +203,24 @@ function moreCard(D) {
 }
 /* Sözler · Phrases: newest first, English hidden until T or a tap */
 function phrBody(D) {
-  const all = D.forceEmpty ? [] : D.demo ? ['Hoş geldiniz!', 'Afiyet olsun!', 'Kolay gelsin.', 'Ne kadar?', 'Bir çay, lütfen.', 'Geçmiş olsun.', 'Görüşürüz!', 'Teşekkür ederim.'] : [...(game().phr || [])].reverse();
+  const all = D.forceEmpty ? [] : D.demo ? ['Hoş geldiniz!', 'Afiyet olsun!', 'Kolay gelsin.', 'Ne kadar?', 'Bir çay, lütfen.', 'Geçmiş olsun.', 'Görüşürüz!', 'Teşekkür ederim.'] : metPhrases().reverse();
   if (!all.length) return { html: `<div class="bg-empty">${pxIcon(SPARK_PX, '#d99a1e', 30)}<b>Henüz söz yok. İnsanlarla konuş, sözleri buraya düşer.</b><small>No phrases yet. Talk to people and their lines land here.</small></div>`, pages: 1 };
   const per = Math.min(6, rowsPer('p', 54, 248)), pages = Math.ceil(all.length / per), p = Math.min(D.page, pages - 1), list = all.slice(p * per, p * per + per);
   const enOf = tr => (D.demo ? ({ 'Hoş geldiniz!': 'Welcome!', 'Afiyet olsun!': 'Enjoy your meal!', 'Kolay gelsin.': 'May it come easy.', 'Ne kadar?': 'How much?', 'Bir çay, lütfen.': 'A tea, please.', 'Geçmiş olsun.': 'Get well soon.', 'Görüşürüz!': 'See you!', 'Teşekkür ederim.': 'Thank you.' })[tr] : phrEn(tr)) || '';
   return { html: `<div class="bg-rows" data-cols="1">${list.map((tr, i) => `<div class="bg-ph ${D.open === tr ? 'open' : ''}"><button data-act="g-bag-say" data-v="${esc(tr)}" data-i="${i}"><b>${esc(tr)}</b><small class="bg-en">${esc(enOf(tr))}</small></button>${spk(tr.replace(/…/g, ''))}</div>`).join('')}</div>`, pages };
 }
-function phrPage(D) { const all = [...(game().phr || [])].reverse(), per = Math.min(6, rowsPer('p', 54, 248)); return all.slice(D.page * per, D.page * per + per); }
+function phrPage(D) { const all = metPhrases().reverse(), per = Math.min(6, rowsPer('p', 54, 248)); return all.slice(D.page * per, D.page * per + per); }
 definePocket({
   id: 'words', name: ['Kelimelerim', 'My words'], icon: () => cardIcon(18), order: 10,
   badge: () => restlessWords().length,
   title: () => ['Kelimelerim', 'My words'],
   chips: D => [{ id: 'words', tr: 'Kelimeler', en: 'Words', n: D.demo ? bagDemo().length : Object.keys(game().words || {}).filter(tr => WDX[tr]).length },
-    { id: 'phr', tr: 'Sözler', en: 'Phrases', n: D.demo ? 8 : (game().phr || []).length, badge: game().newPhr || 0 },
-    ...(verbChipN(D) || D.chip === 'fiil' ? [{ id: 'fiil', tr: 'Fiiller', en: 'Verbs', n: verbChipN(D) }] : [])], /* verbs and adjectives: engine/activities/verbs.js */
+    ...(bagReady('phr', D) ? [{ id: 'phr', tr: 'Sözler', en: 'Phrases', n: D.demo ? 8 : metPhrases().length, badge: Math.min(game().newPhr || 0, metPhrases().length) }] : []),
+    ...(bagReady('phr', D) && verbChipN(D) ? [{ id: 'fiil', tr: 'Fiiller', en: 'Verbs', n: verbChipN(D) }] : [])], /* verbs and adjectives: engine/activities/verbs.js */
   render: D => D.card && D.card.t === 'word' ? wordCard(D) : D.card && D.card.t === 'verb' ? verbCard(D) : D.card && D.card.t === 'more' ? moreCard(D) : D.chip === 'phr' ? phrBody(D) : D.chip === 'fiil' ? verbsBody(D) : wordsBody(D),
   primary: D => {
-    if (D.forceEmpty) return null;
-    if (D.chip === 'phr') return (D.demo || (game().phr || []).length) ? { label: 'Çalış ▶', act: 'g-bag-trainp' } : null;
+    if (D.forceEmpty || !bagReady('practice', D)) return null;
+    if (D.chip === 'phr') return (D.demo || metPhrases().length) ? { label: 'Çalış ▶', act: 'g-bag-trainp' } : null;
     if (D.chip === 'fiil') return verbChipN(D) ? { label: 'Çalış ▶', act: 'g-vb-train', v: 'all' } : null;
     if (!D.demo && !Object.keys(game().words || {}).length) return null;
     const n = wantCount(D); return { label: `Çalış ▶${n ? ` · ${n}` : ''}`, act: 'g-bag-train' };
@@ -225,6 +228,10 @@ definePocket({
 });
 
 /* ---- pockets 2–6: for now, the old entries in the same frame (their own stages replace these lists) ---- */
+function bagListPage(D, rows) {
+  const per = rowsPer('journal', 64, 264), pages = Math.max(1, Math.ceil(rows.length / per)), start = Math.min(D.page, pages - 1) * per;
+  return { html: bagRows(rows.slice(start, start + per)), pages };
+}
 function bagRows(rows) {
   return `<div class="bg-rows list" data-cols="1">${rows.map(([act, ic, tr, en, v], i) => act
     ? `<button class="bg-row" data-act="${act}" ${v != null ? `data-v="${esc(v)}"` : ''} data-i="${i}"><span class="bg-ic">${ic}</span><span><b>${esc(tr)}</b><small>${esc(en)}</small></span><em>▶</em></button>`
@@ -264,17 +271,25 @@ function goalsBody(D) {
 }
 definePocket({
   id: 'journal', name: ['Günlük', 'Journal'], icon: () => journalIcon(14), order: 20,
-  badge: () => goalsReady().length,
-  chips: D => [{ id: 'today', tr: 'Bugün', en: 'Today' }, { id: 'goals', tr: 'Hedefler', en: 'Goals', badge: D.demo ? 1 : goalsReady().length }],
+  badge: () => bagReady('goals') ? goalsReady().length : 0,
+  chips: D => [{ id: 'today', tr: 'Bugün', en: 'Today' }, { id: 'quests', tr: 'İşler', en: 'Quests' },
+    ...(bagReady('goals', D) ? [{ id: 'goals', tr: 'Hedefler', en: 'Goals', badge: D.demo ? 1 : goalsReady().length }] : [])],
   primary: D => D.chip === 'goals' && !D.demo && goalsReady().length > 1 ? { label: `Hepsini al ▶ · ${goalsReady().length}`, act: 'g-goal-all' } : null,
   render: D => {
     if (D.chip === 'goals') return goalsBody(D);
+    if (D.chip === 'quests') {
+      const rows = QUESTS.filter(q => game().given[q.id] || qDone(q.id))
+        .sort((a, b) => Number(qDone(a.id)) - Number(qDone(b.id)))
+        .map(q => ['', qDone(q.id) ? stampIcon(16) : ptIcon(q.npc), q.title, `${NPC[q.npc]?.name || ''} · ${qDone(q.id) ? 'Tamam · Done' : 'Devam ediyor · In progress'}`]);
+      const desk = actPeek('train').desk;
+      if (desk) rows.unshift(['', bookIcon(16), CHAPTERS[0]?.bagDesk || BRAND.book[0], desk === 'done' ? 'Çalış · Done' : 'Çalış · Practise at the desk']);
+      return bagListPage(D, rows);
+    }
     const rq = requestsToday(), o = objective(), rows = [];
     if (o && !o.done && o.npc && NPC[o.npc]) rows.push(['g-bag-go', ptIcon(o.npc), `${NPC[o.npc].name} seni bekliyor`, `${NPC[o.npc].name} is waiting for you · show the way`, o.npc]);
     if (rq) rq.list.filter(d => !(game().daily && game().daily.k === dkey() && game().daily.done.includes(d.id))).forEach(d => NPC[d.npc] && rows.push(['g-bag-go', starIcon(14, '#d99a1e'), `${NPC[d.npc].name}: ${d.title || 'istek'}`, `Today’s request · ${rq.done}/${rq.list.length} done`, d.npc]));
     if (o && o.done && o.goal) { const x = goalNext(); if (x) rows.push(['g-bag-chip', x.ready ? starIcon(14, '#d99a1e') : stampIcon(16, false), goalLine(x)[0], goalLine(x)[1], 'goals']); }
-    rows.push(['g-bag', journalIcon(16), 'Günlük · İşler, insanlar, seviye', 'Quests, people, your level']);
-    rows.push(['g-talkp', ptIcon('me'), 'Hayal · Konuşma provası', 'Practice talks (café, dinner…)']);
+    if (!rows.length) rows.push(['g-bag-chip', journalIcon(16), 'İşler', 'Your quests', 'quests']);
     return { html: bagRows(rows.slice(0, 5)), pages: 1 };
   },
 });
@@ -284,13 +299,14 @@ definePocket({
 });
 definePocket({
   id: 'stones', name: ['Ek Taşları', 'Grammar stones'], icon: () => gem('possessive', 18, true), order: 40,
-  render: () => ({ html: bagRows([['g-stones', gem('cases', 18, runeCount() > 0), `${runeCount()} taş · Ek Taşları`, `${runeCount()} grammar stones · see them all`]]), pages: 1 }),
+  render: D => bagListPage(D, Object.keys(RUNES).filter(hasRune).map(id =>
+    ['', gem(id, 18), RUNES[id], E.RULE[id]?.t || 'Kazanıldı · Earned'])),
 });
 definePocket({
   id: 'map', name: ['Harita', 'Map'], icon: () => mapIcon(18), order: 50,
   render: () => {
     const here = hereArea(), A = mapRows().map(r => [r.area, r.tr, r.en, !!r.open(), r.act]); /* chapters.js */
-    const rows = A.map(([m, tr, en, open, act]) => [open && act ? act : '', open ? (here === m ? pxIcon(SPARK_PX, '#c8352a', 14) : mapIcon(14)) : lockIcon(14), `${tr}${here === m ? ' · Buradasın' : ''}`, `${en}${open ? ` · ${areaCount(m).found}/${areaCount(m).total} kelime` : ' · kilitli · locked'}`]);
+    const rows = A.map(([m, tr, en, open, act]) => [open && act ? act : '', open ? (here === m ? pxIcon(SPARK_PX, '#c8352a', 14) : mapIcon(14)) : lockIcon(14), `${tr}${here === m ? ' · Buradasın' : ''}`, `${en}${open ? ` · ${wordsAll({}).filter(x => x.area === m).length} kelime` : ' · kilitli · locked'}`]);
     const ft = fastTargets(); /* fast travel (world.js): places you've been, over open links */
     if (ft.length) rows.push(['g-fast', mapIcon(14), 'Yolculuk · Travel', ft.map(t => MAPS[t.a].name).join(' · ')]);
     return { html: bagRows(rows), pages: 1 };
@@ -331,7 +347,7 @@ function bagAct(a, v, t) {
       if (!D || !D.card) return; const tr = D.card.tr; D.card.mn = D.card.mn ? 0 : 1; sfx('select'); dlgRender();
       if (D.card.mn && !(game().mn || {})[tr] && SAMPLE) wordMnemonic(tr); return;
     }
-    case 'g-bag-stone': bagOpen('stones'); return;
+    case 'g-bag-stone': if (bagReady('stones')) bagOpen('stones'); return;
     case 'g-bag-train': sfx('select'); trainStart(); return;
     case 'g-bag-train1': sfx('select'); trainStart({ words: [v] }); return;
     case 'g-bag-trainp': { if (!D) return; const list = phrPage(D); sfx('select'); trainStart(list.length ? { focus: list } : {}); return; }
@@ -349,7 +365,7 @@ function hudChips() {
   const full = !!cap && n >= cap, near = !!cap && n >= cap - 1, out = [];
   const newChip = `<button class="hchip new ${full ? 'full' : ''} ${full && !HUDFULL ? 'pulse' : ''}" data-act="g-bag-chip" data-v="new" aria-label="Yeni kelimeler ${n}/${cap} · new words">${pxIcon(SPARK_PX, full ? '#c8352a' : '#d99a1e', 12)}<b>Yeni ${n}/${cap}</b></button>`;
   if (full) out.push(newChip);
-  if (r) out.push(`<button class="hchip" data-act="g-bag-chip" data-v="restless" aria-label="${r} huzursuz kelime · restless words (R)" title="${r} kelimen huzursuz · ${r} word${r > 1 ? 's' : ''} want practice (R)">${bangIcon(12)}<b>${r}</b></button>`);
+  if (r && bagReady('practice')) out.push(`<button class="hchip" data-act="g-bag-chip" data-v="restless" aria-label="${r} huzursuz kelime · restless words (R)" title="${r} kelimen huzursuz · ${r} word${r > 1 ? 's' : ''} want practice (R)">${bangIcon(12)}<b>${r}</b></button>`);
   if (near && !full) out.push(newChip);
   if (rq && rq.done < rq.list.length) out.push(`<button class="hchip" data-act="g-bag-chip" data-v="req" aria-label="Bugünün istekleri ${rq.done}/${rq.list.length} · today’s requests">${starIcon(12, '#d99a1e')}<b>${rq.done}/${rq.list.length}</b></button>`);
   HUDFULL = full;

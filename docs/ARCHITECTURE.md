@@ -172,6 +172,7 @@ index.html, dist/               the default pack's built pages
 | `v`, `seed`, `visited` | Save version (`saves.js` migrations), a random 32-bit seed for generated content, the areas you've been to (fast travel) |
 | `act` | Per-activity state: `act.train.rounds`, `act.daily.n`, `act.chat.n`, `act.reactions.n` (goal counters) |
 | `area` | Respawn only: `area[id].spot['x,y'] = { d, w, rv?, used? }` (today's roll), `area[id].rv = { d, w: [] }` (today's review encounters) |
+| `act.train.desk` | Hasan’s invitation (`offered`) or finished first round (`done`). Players with the old Hasan scene already completed retain bag practice. The starting chapter’s optional `bag` predicates control pocket access. |
 | `verbs`, `adjs`, `rica` | Verbs and adjectives you own (`{ t, src, n }`: when, from which request, the noun first used); the errand in progress (`{ id, v, o, step: 'do' \| 'report' }`); per-activity counts in `act.verbs` |
 | `goals`, `title` | `goals[id] = { t: done, c?: collected }`; the goal whose title you carry |
 
@@ -180,7 +181,7 @@ index.html, dist/               the default pack's built pages
 - **Cards** (`S.cards`, spaced repetition via `record(id, unit, 'good'|'again')`). The id prefix says where a card came from:
   - `z:<word>` — a caught wild word. Its strength drives the word's mood and "evolution".
   - `n:<word>` — seen in the wild but not caught yet.
-  - `p:<hash>` — a phrase learned from a quest or a villager.
+  - `p:<hash>` — a phrase heard or said. Practice accepts cards marked `d.met` and previously reviewed phrases. Unverified rewards from old saves are kept until encountered.
   - `f:<hash>` — your corrected line. `d.tr` is the better version, `d.en` is **what you originally said**, and `d.why` is the note. Training shows these as "fix-it" cards.
   - `w:<hash>` — a word saved from the dictionary popup.
   - `s:<hash>` — your personal script lines (legacy).
@@ -311,7 +312,7 @@ Only when the Node server has `DATABASE_URL`; without it the server keeps its in
 | `npcTurn:after` | emit (D, result) | end of `npcTurn` | `story:beg` (keeps a beginner's word chips) |
 | `npcPrompt` | filter ({role, memory}, n, q) | the prompt in `npcAsk`: `role` after "Stay in character.", `memory` after the level line (starts with `relPrompt`) | `story:npcx` (role), `book:canon` (memory) |
 | `questWin:before` / `questWon` | emit (D, ctx) / (D, win, ctx) | start / end of `questWin` | `book:page` (both: the quest's page), `opening:q1slim`, `verbs:quest` (questWon: the quest's verbs) |
-| `objective` | filter (o) | end of `objective()` (the old body is `objectiveBase`, which routes with `routeHint`) | `opening:firstwords` (−10), `goals:objective` (−5: a done thread falls back to a goal), `book:objective` |
+| `objective` | filter (o) | end of `objective()` (the old body is `objectiveBase`, which routes with `routeHint`) | `opening:firstwords` (−10), `goals:objective` (−5: a done thread falls back to a goal), `book:objective`, `desk:first` (50, Hasan’s invitation) |
 | `npcMarker` | first (id, ob) | `npcMarker` (`game.js`), after the objective's `!`/`?` | `act:marker` (10: the activities; daily: ★) |
 | `npcMenu` | filter (buttons[], n) | end of the person menu (`dlgMenu`) | `act:menu` (−200: train, rest, chat), `world:links` (−100: the ride / ferry buttons) |
 | `gateCard` | first (D) | the `gate` dialog | `book:vouch` (−10), `loop:fgate` |

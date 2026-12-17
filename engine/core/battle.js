@@ -97,7 +97,7 @@ function bossNext(D) {
       Object.assign(D, { kind: 'boss', phase: 'victory', gain: game().xp - before, left, rune: won ? 'mak_ma' : null });
       DLG = D; dlgRender(); sfx('quest'); setTimeout(() => sfx('level'), 600); return;
     }
-    if (D.hearts <= 0) { D.phase = 'lost'; addXP(10); learnPhrases(bossSet().map(b => bossRight(b))); dlgRender(); return; }
+    if (D.hearts <= 0) { D.phase = 'lost'; addXP(10); dlgRender(); return; }
     D.i++; bossAsk2();
   }
 }

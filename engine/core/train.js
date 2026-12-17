@@ -1,16 +1,37 @@
 /* ================= training in the world: one card at a time, at the chapter's trainer (Nazar: Nermin's desk, activities/desk.js) ================= */
+// Older quest rewards sometimes added unseen lines. Keep those cards, but
+// require a review or an actual encounter before putting one in the round.
+function metCard(id) {
+  const c = S.cards[id];
+  if (id.startsWith('z:')) return caught(id.slice(2));
+  if (id.startsWith('p:')) return !!(c?.d?.met || c?.reps);
+  if (id.startsWith('v:') || id.startsWith('a:')) {
+    const u = unitOf(id);
+    return !!(c && u && caught(u.obj) && (u.verb ? verbOwned(u.verb) : adjOwned(u.adj)));
+  }
+  return !!c && /^(w|f):/.test(id);
+}
+const metPhrases = () => game().phr.filter(tr => metCard('p:' + hash(tr)));
+function trainOptions(id, u) {
+  const choices = new Set();
+  for (const k of shuffle(Object.keys(S.cards))) {
+    if (k === id || k.slice(0, 2) !== id.slice(0, 2) || !metCard(k)) continue;
+    const other = unitOf(k);
+    if (other?.en && other.en !== u.en && other.tr !== u.tr) choices.add(other.en);
+    if (choices.size === 3) break;
+  }
+  return shuffle([u.en, ...choices]);
+}
 function trainIds(max = 8) {
-  const out = [], add = id => { if (out.length < max && !out.includes(id) && unitOf(id)) out.push(id); };
+  const out = [], add = id => { if (out.length < max && !out.includes(id) && metCard(id) && unitOf(id)) out.push(id); };
   (game().trCarry || []).forEach(add); /* last round's misses come first */
   shuffle(wildWords()).forEach(tr => add('z:' + tr));
-  Object.keys(game().seenW || {}).filter(tr => !caught(tr)).forEach(tr => add('n:' + tr));
   dueCards(null).forEach(c => add(c.id));
   shuffle(Object.keys(S.cards).filter(id => /^(z|p|f|w|n|v|a):/.test(id))).forEach(add);
-  shuffle(scriptIds()).forEach(add);
   return shuffle(out);
 }
 /* what kind of thing it is, so “longing…” reads as a noun, not a sentence */
-const posOf = (id, u) => id.startsWith('v:') ? 'verb · sentence' : id.startsWith('a:') ? 'adjective + noun' : id.startsWith('z:') ? (E.loose(u.tr) === E.loose(id.slice(2)) ? 'noun' : 'noun + ending') : id.startsWith('n:') ? 'noun' : u.tr.trim().split(/\s+/).length > 1 ? 'phrase' : 'word';
+const posOf = (id, u) => id.startsWith('p:') ? 'phrase' : id.startsWith('v:') ? 'verb · sentence' : id.startsWith('a:') ? 'adjective + noun' : id.startsWith('z:') ? (E.loose(u.tr) === E.loose(id.slice(2)) ? 'noun' : 'noun + ending') : id.startsWith('n:') ? 'noun' : u.tr.trim().split(/\s+/).length > 1 ? 'phrase' : 'word';
 const posTag = (id, u) => `<span class="pos">${posOf(id, u)}</span>`;
 function trainMode(u, id) {
   if (id && id.startsWith('f:')) return 'fix';
@@ -21,20 +42,26 @@ function trainMode(u, id) {
   if (TTS && nw <= 5 && Math.random() < .35) return 'hear';
   return 'pick';
 }
-function focusIds(list) { return shuffle(list.map(tr => 'p:' + hash(tr.replace(/___/g, '…'))).filter(id => unitOf(id))); }
+function focusIds(list) { return shuffle(list.map(tr => 'p:' + hash(tr.replace(/___/g, '…'))).filter(id => metCard(id) && unitOf(id))); }
 function trainStart(opt = {}) {
   let ids = opt && opt.focus ? focusIds(opt.focus).slice(0, 8) : trainIds();
   if (opt && opt.focus && ids.length < 8) ids = [...ids, ...trainIds().filter(id => !ids.includes(id))].slice(0, 8);
   if (opt && opt.ids) { const x = opt.ids.filter(id => unitOf(id)); ids = [...x, ...trainIds().filter(id => !x.includes(id))].slice(0, 8); } /* a round that starts with these cards (a verb's or adjective's Çalış) */
   if (opt && opt.words) { const w = opt.words.map(tr => 'z:' + tr).filter(id => unitOf(id)); ids = [...w, ...trainIds().filter(id => !w.includes(id))].slice(0, 8); } /* a round that starts with these words (the word card's Çalış) */
+  ids = ids.filter(metCard);
+  if (opt.first) ids = shuffle(Object.keys(game().words || {}).filter(tr => WDX[tr]).map(tr => 'z:' + tr)).slice(0, 3);
   if (DLG) closeDlg();
   if (!ids.length) { toast('Nothing to practice yet — catch some words first.'); return; }
-  DLG = { kind: 'train', ids, i: 0, right: 0, streak: 0, best: 0, xp: 0, calmed: 0, again: [] }; trainLoad(); dlgRender(); sfx('menu');
+  DLG = { kind: 'train', first: opt.first, ids, i: 0, right: 0, streak: 0, best: 0, xp: 0, calmed: 0, again: [] }; trainLoad(); dlgRender(); sfx('menu');
 }
 function trainLoad() {
   const D = DLG, id = D.ids[D.i], u = unitOf(id);
   Object.assign(D, { id, u, mode: trainMode(u, id), phase: 'ask', res: null, showTr: 0, heard: '' });
-  if (D.mode === 'pick') D.opts = shuffle([u.en, ...listenOpts(u)]);
+  if (D.first) D.mode = 'pick';
+  if (D.mode === 'pick') {
+    D.opts = trainOptions(id, u);
+    if (D.opts.length === 1) D.mode = 'type'; // never invent filler, or give away the answer
+  }
   if (D.mode === 'pick' || D.mode === 'hear') setTimeout(() => { if (DLG === D && D.phase === 'ask') say(u.tr); }, 300);
 }
 function trainAnswer(v, idk) {
@@ -59,7 +86,7 @@ function trainGrade(ok) {
 }
 function trainNext() {
   const D = DLG; D.i++;
-  if (D.i >= D.ids.length) { D.phase = 'done'; const a = actState('train'); a.rounds = (a.rounds || 0) + 1; persistGame(); if (!D.again.length) { addXP(10); D.xp += 10; } sfx('quest'); dlgRender(); hud(); return; }
+  if (D.i >= D.ids.length) { D.phase = 'done'; const a = actState('train'); if (D.first) a.desk = 'done'; a.rounds = (a.rounds || 0) + 1; persistGame(); if (!D.again.length) { addXP(10); D.xp += 10; } sfx('quest'); dlgRender(); hud(); return; }
   trainLoad(); dlgRender();
 }
 function trainSaid(text) {
@@ -73,7 +100,7 @@ function dlgTrain(D) {
   if (D.kind !== 'train') return '';
   const u = D.u, n = D.ids.length, pct = Math.round(100 * Math.min(D.i + (D.phase === 'ask' ? 0 : 1), n) / n);
   const top = `<div class="trtop"><div class="plate solo">Çalışma</div><span class="trprog"><i style="width:${pct}%"></i></span><span class="trc">${Math.min(D.i + 1, n)}/${n}</span>${D.streak >= 2 ? `<span class="trs">${flameIcon()} ${D.streak}</span>` : ''}<button class="x" data-act="g-close" aria-label="Stop">×</button></div>`;
-  if (D.phase === 'done') return `${top}<div class="qdone"><p class="qd-t">Bugünlük bu kadar · Done for today</p><b class="qd-n">Bugünlük tamam!</b><p class="note" style="margin:4px 0 0">${trainCount(D)}</p>${D.again.length ? `<p class="note" style="margin:4px 0 0">${D.again.length} tanesi bir sonraki tura kaldı · ${D.again.length} saved for next round</p>` : ''}<div class="qd-r"><span>+${D.xp} XP</span>${D.calmed ? `<span>${D.calmed} word${D.calmed > 1 ? 's' : ''} calmer</span>` : ''}${D.best >= 3 ? `<span>${flameIcon()} best streak ${D.best}</span>` : ''}</div></div><div class="row end"><button class="btn alt" data-act="g-trstart">Bir tur daha</button><button class="btn co" data-act="g-close">Bitir ▶</button></div>`;
+  if (D.phase === 'done') return `${top}<div class="qdone"><p class="qd-t">${D.first ? 'Çantanda Çalış açıldı · Practise from your bag anytime' : 'Bugünlük bu kadar · Done for today'}</p><b class="qd-n">Bugünlük tamam!</b><p class="note" style="margin:4px 0 0">${trainCount(D)}</p>${D.again.length ? `<p class="note" style="margin:4px 0 0">${D.again.length} tanesi bir sonraki tura kaldı · ${D.again.length} saved for next round</p>` : ''}<div class="qd-r"><span>+${D.xp} XP</span>${D.calmed ? `<span>${D.calmed} word${D.calmed > 1 ? 's' : ''} calmer</span>` : ''}${D.best >= 3 ? `<span>${flameIcon()} best streak ${D.best}</span>` : ''}</div></div><div class="row end"><button class="btn alt" data-act="g-trstart">Bir tur daha</button><button class="btn co" data-act="g-close">Bitir ▶</button></div>`;
   if (D.phase === 'res') {
     const r = D.res, d = r.v && !r.ok && D.mode !== 'pick' ? wdiff(r.v, u.tr) : null;
     const head = r.ok ? (r.typo ? 'Close enough!' : ['Doğru!', 'Harika!', 'Aferin!', 'Süper!'][D.i % 4]) : r.idk ? 'Şimdi biliyorsun' : r.close ? 'Çok yakın!' : 'Olmadı';
@@ -89,7 +116,7 @@ function dlgTrain(D) {
 }
 function trainAct(a, t) {
   switch (a) {
-    case 'g-trstart': trainStart({}); return true;
+    case 'g-trstart': trainStart({ first: DLG?.kind === 'desk' && actPeek('train').desk === 'offered' }); return true;
     case 'g-trgo': trainAnswer($('#gTr')?.value); return true;
     case 'g-trpick': trainAnswer(t.dataset.v); return true;
     case 'g-tridk': trainAnswer(null, true); return true;

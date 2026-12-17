@@ -2,5 +2,5 @@
   "comment": "The pack's Playwright regression set, run by tests/run_all.py (each must print ERRORS []). The other scripts here are one-off scenarios (shoot36 flips through the storybook).",
   "playwright": ["shoot12.py", "shoot18.py", "shoot19.py", "shoot21.py", "shoot22.py", "shoot23.py", "shoot24.py", "shoot25.py", "shoot26.py",
                  "shoot30.py", "shoot31.py", "shoot35.py", "shoot37.py", "shoot38.py", "shoot40.py", "shoot41.py", "shoot42.py", "shoot43.py",
-                 "shoot44.py", "shoot45.py", "shoot46.py", "shoot47.py", "shoot48.py", "shoot49.py", "shoot50.py", "shoot51.py", "shoot52.py", "shoot53.py", "shoot54.py", "shoot55.py", "shoot56.py", "shoot57.py", "shoot58.py", "shoot59.py", "shoot60.py", "shoot61.py"]
+                 "shoot44.py", "shoot45.py", "shoot46.py", "shoot47.py", "shoot48.py", "shoot49.py", "shoot50.py", "shoot51.py", "shoot52.py", "shoot53.py", "shoot54.py", "shoot55.py", "shoot56.py", "shoot57.py", "shoot58.py", "shoot59.py", "shoot60.py", "shoot61.py", "shoot62.py"]
 }

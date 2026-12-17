@@ -182,7 +182,7 @@ async def main():
         icon = await ev("const r = [...document.querySelectorAll('#dlg .bg-pk.on .px rect')].map(x => getComputedStyle(x).fill); JSON.stringify([...new Set(r)])")
         check(len(json.loads(icon)) >= 2, f'the active pocket icon has two colors (not a blank square): {icon}')
         # Harita: the road is walkable after q1, so it isn't "kilitli"
-        await ev("travel('village'); closeDlg(); bagOpen('map')"); await pg.wait_for_timeout(300)
+        await ev("game().q.q6='done'; travel('village'); closeDlg(); bagOpen('map')"); await pg.wait_for_timeout(300)
         t = await ev("$('#dlg').textContent")
         check('Sahil yolu' in t and 'Sahil yoluthe coast road · kilitli' not in t.replace(' ', '') and 'the coast road · kilitli' not in t, f'Harita: Sahil yolu is open after q1: {t[:240]!r}')
         await pg.screenshot(path='shots/pt-10-map.png')

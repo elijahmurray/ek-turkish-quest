@@ -5,6 +5,18 @@ defineChapter({
   areas: ['village', 'nhouse', 'road'], hub: 'village',
   quests: { prefix: ['q', 'rq'], finale: 'q8' }, /* the card shows once, after Erol's favor (q8), not after the muhtar too */
   greeter: 'ayse', morning: ['Günaydın{n}! Kahvaltı hazır, otur biraz.', 'Good morning{n}! Breakfast is ready — sit a moment.'],
+  bagDesk: 'Nermin’in masası',
+  bag: {
+    words: () => qDone('q1') && !!game().pouch,
+    journal: () => qDone('q1') && !!game().pouch,
+    phr: () => qDone('q2'),
+    // Saves that already heard Hasan before the desk quest keep their access.
+    practice: () => actPeek('train').desk === 'done' || (!actPeek('train').desk && qDone('q3') && !!game().seen?.tame),
+    book: () => qDone('q4'),
+    stones: () => runeCount() > 0,
+    goals: () => !!(Object.keys(game().goals || {}).length || actPeek('daily').n || actPeek('verbs').n),
+    map: () => qDone('q6') || qDone('q8') || !!game().walked,
+  },
   trainer: { npc: 'desk', place: 'Nermin’s old house' },
   restLine: ['Köy dinleniyor.', 'The village is resting'],
   /* the muhtar wants to know you first (q7): 2 friends in the village, or 6 words you calmed (FGATE, loop.js) */

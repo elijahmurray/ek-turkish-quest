@@ -63,7 +63,10 @@ function npcMarker(id) {
 }
 function learnPhrases(list) {
   const g = game(); let n = 0;
-  for (const [tr, en] of list) { const id = 'p:' + hash(tr); if (addCustom(id, 'world', { kind: 'sent', tr, en, why: `Learned in ${MAPS[CURMAP].name}.` })) n++; if (!g.phr.includes(tr)) g.phr.push(tr); }
+  for (const [tr, en] of list) { const id = 'p:' + hash(tr); if (addCustom(id, 'world', { kind: 'sent', tr, en, met: true, why: `Learned in ${MAPS[CURMAP].name}.` })) n++;
+    const c = S.cards[id];
+    if (c?.d && !c.d.met) { c.d.met = true; c.t = Date.now(); persistCard(c); }
+    if (!g.phr.includes(tr)) g.phr.push(tr); }
   persistGame(); if (n) learnFx(list.slice(-n)); return n;
 }
 
@@ -447,7 +450,7 @@ function hudDraw() {
   const h = $('#hud'); if (!h) return;
   const g = game(), L = level(), a = lvXP(L), b = lvXP(L + 1), pct = Math.round(100 * (g.xp - a) / (b - a)), o = objective(), st = steps().filter(x => x.done).length;
   h.innerHTML = `<div class="hcol"><div class="lv"><b>Lv ${L}</b><span class="xpw" title="Experience: ${g.xp - a} of ${b - a} XP to Lv ${L + 1}"><span class="xpl">XP</span><span class="xpb"><i style="width:${pct}%"></i></span></span><span class="en" title="Energy (${energy()}/${EMAX}): searching a spot or a wrong guess costs one glass of tea. Drink tea, eat, or nap to refill — it's full again every morning." aria-label="Energy ${energy()} of ${EMAX}">${[...Array(EMAX)].map((_, i) => teaGlass(i < energy())).join('')}</span></div>${hudChips()}</div>
-    <div class="hb"><button data-act="g-mute" class="mute" aria-label="${audioOn() ? 'Turn sound off' : 'Turn sound on'}" title="${audioOn() ? 'Sound on — click to mute' : 'Sound off — click to unmute'}">${pxIcon(audioOn() ? SPK_PX : MUTE_PX, '#5b3a24', 18)}</button><button data-act="g-pmenu" class="satchel" aria-label="Çanta · Bag" title="Çanta · Bag (Esc)">${bagIcon(26)}${g.newPhr ? `<i class="newb">+${Math.min(99, g.newPhr)}</i>` : ''}</button></div>`;
+    <div class="hb"><button data-act="g-mute" class="mute" aria-label="${audioOn() ? 'Turn sound off' : 'Turn sound on'}" title="${audioOn() ? 'Sound on — click to mute' : 'Sound off — click to unmute'}">${pxIcon(audioOn() ? SPK_PX : MUTE_PX, '#5b3a24', 18)}</button><button data-act="g-pmenu" class="satchel" aria-label="Çanta · Bag" title="Çanta · Bag (Esc)">${bagIcon(26)}${g.newPhr && bagReady('phr') ? `<i class="newb">+${Math.min(99, g.newPhr)}</i>` : ''}</button></div>`;
   const q = $('#gq'); if (q) { q.textContent = o.text; q.classList.toggle('gated', !!o.gated); q.hidden = !loopPill(o); }
   hintBtn();
 }
@@ -485,6 +488,9 @@ function openNpc(n) {
   dlgRender();
   const line = DLG.hello ? DLG.msgs[DLG.msgs.length - 1].tr : DLG.kind === 'bossintro' ? 'Mektup mu? Önce sizi biraz tanımam lazım.' : DLG.kind === 'give' ? DLG.q.give[0] : DLG.kind === 'gate' ? (DLG.stones ? stoneGateLine(DLG.q) : (DLG.q.gate || GATE))[0] : DLG.kind === 'quest' || DLG.kind === 'react' ? DLG.q.open[0] : DLG.kind === 'enc' ? ENC[n.id][1] : AMB[n.id][0];
   if (S.settings.auto) say(line);
+  if (DLG.q && !DLG.q.daily && ['quest', 'react', 'bossintro'].includes(DLG.kind) && !g.given[DLG.q.id]) {
+    g.given[DLG.q.id] = 1; persistGame();
+  }
   hooks.emit('npcOpened', n, DLG);
 }
 const GATE = ['Biraz daha pratik yap, sonra gel!', 'Practice a bit more, then come back!'];
@@ -516,6 +522,7 @@ function dlgDraw() {
   if (DLG.kind === 'boss') { d.hidden = true; d.innerHTML = ''; renderBattle(DLG); return; }
   if ($('#battle') && !$('#battle').hidden) battleOff();
   const D = DLG, R = DIALOGS[D.kind];
+  if (['bag', 'desk', 'train', 'kur'].includes(D.kind)) document.querySelectorAll('.learnfx').forEach(el => el.remove());
   const body = (R && R.render(D)) || '';
   d.innerHTML = `<div class="dbox ${D.kind}">${body}</div>`; d.hidden = false; hooks.emit('dlg:shown', d, D); typeIn(d, D);
   if (D.enT) d.querySelectorAll('details.en').forEach(x => { x.open = true; });
@@ -686,9 +693,15 @@ function questWin(win) {
   adaptQuest(D);
   const before = hearts(q.npc), idm = bumpRel(q.npc, D.grade === 'great' ? 4 : D.grade === 'ok' ? 2 : 3); if (idm) D.idiom = idm; D.hup = hearts(q.npc) > before;
   g.tips = g.tips || {}; if (hearts(q.npc) > 0 && NPC[q.npc] && !g.tips.friend) { g.tips.friend = 1; D.heartNote = 1; } /* the first heart ever: the reward card explains it once */
-  D.learned = q.learn ? learnPhrases(q.learn) : 0;
+  // Award only authored lines the player actually said or heard, never every
+  // possible reply. Match whole words, including lines inside a longer greeting.
+  const phraseKey = t => ' ' + E.loose(t).replace(/[.!?,;:…]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  const heard = [...(D.msgs || []).map(m => m.tr), win[0]].filter(Boolean).map(phraseKey);
+  const met = (q.learn || []).filter(([tr]) => heard.some(line => line.includes(phraseKey(tr))));
+  D.learned = met.length ? learnPhrases(met) : 0;
   D.caught = (q.words || []).filter(w => catchWord(w, q.id));
   if (q.rune && grantRune(q.rune)) D.rune = q.rune;
+  if (q.bagLine) win = win.map((text, i) => `${text} ${q.bagLine[i]}`);
   D.kind = 'reward'; D.win = win; D.busy = false;
   sfx('quest');
   persistGame(); dlgRender(); if (S.settings.auto) say(win[0]); hud();

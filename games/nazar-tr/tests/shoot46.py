@@ -16,7 +16,7 @@ SETUP = r"""
 closeDlg(); W.noWander = 1;
 const g = game(); g.intro = 1; g.gender = 'm'; g.start = 'some'; g.career = 'ent'; g.seen = { pouch: 1, tame: 1, nhouse: 1 }; g.nhouse = 1;
 g.tips = { move: 1, grass: 1, sparkle: 1, talk: 1, catch: 1, menu: 1, pouch: 1, restless: 1, energy: 1 }; g.pouch = 5;
-['q1', 'q2', 'q2b', 'q3'].forEach(k => g.q[k] = 'done');
+g.runes = {lazim:1}; ['q1', 'q2', 'q2b', 'q3', 'q4', 'q5', 'q6'].forEach(k => g.q[k] = 'done');
 const calm = ['ev', 'ekmek', 'çay', 'su', 'zeytin', 'kum', 'çam', 'domates', 'fırın', 'börek', 'top', 'balık', 'kuş', 'arı', 'bal', 'bahçe', 'göl', 'inek', 'yol', 'tepe'];
 calm.forEach(w => catchWord(w, 'x'));
 const lv = { ev: [3, -1], ekmek: [2, -1], çay: [8, 5], su: [60, 9], zeytin: [35, 9], kum: [21, 9], çam: [14, 9], domates: [10, 9], fırın: [7, 9], börek: [3, 9], top: [1, 9] };
@@ -24,7 +24,7 @@ for (const [w, [ivl, d]] of Object.entries(lv)) { const c = S.cards['z:' + w]; c
 ['deniz', 'çiçek', 'bayrak'].forEach(w => catchWord(w, 'grass'));
 g.seenW = { ışık: 1, kedi: 1 };
 g.phr = ['Merhaba!', 'Hoş geldin!', 'Afiyet olsun!', 'Kolay gelsin.', 'Ne kadar?', 'Bir çay, lütfen.', 'Geçmiş olsun.', 'Görüşürüz!', 'Teşekkürler.'];
-g.newPhr = 2; persistGame(); hud(); 'ok'
+learnPhrases(g.phr.map(tr => [tr, 'Test phrase ' + tr])); g.newPhr = 2; persistGame(); hud(); 'ok'
 """
 
 STATE = r"""JSON.stringify((() => {
@@ -113,12 +113,7 @@ async def run(b, w, h, tag, errs, full):
         await pg.click('#dlg [data-act=g-bag-pg][data-v="1"]'); await pg.wait_for_timeout(200)
         if json.loads(await st())['page'] != 1: errs.append(f'{tag} › tap did not turn the page')
         while await ev("!!$('#dlg [data-act=g-bag-pg][data-v=\"1\"]:not([disabled])')"): await pg.click('#dlg [data-act=g-bag-pg][data-v="1"]'); await pg.wait_for_timeout(120)
-        if not await ev("!!$('#dlg .bg-t.more')"): errs.append(f'{tag} no "+N daha" tile at the end')
-        await pg.click('#dlg .bg-t.more'); await pg.wait_for_timeout(250)
-        s = await check('more')
-        if s['card'] != 'more' or 'kelime daha var' not in s['txt'] or 'ışık' not in s['txt']: errs.append(f'{tag} more card: {s["txt"][:200]!r}')
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        if json.loads(await st())['card']: errs.append(f'{tag} Esc on the more card did not go back to the grid')
+        if await ev("!!$('#dlg .bg-t.more')"): errs.append(f'{tag} unseen words still in the collection')
         pages = await ev("+$('#dlg .bg-pg span').textContent.split('/')[1]")
         box = await pg.locator('#dlg .bg-body').bounding_box()
         y = box['y'] + box['height'] / 2
@@ -151,7 +146,7 @@ async def run(b, w, h, tag, errs, full):
     if await ev("DLG.card.tr") != tr0: errs.append(f'{tag} ‹ on the card did not step back')
     await ev("DLG.card = { t: 'word', tr: 'ev' }; dlgRender()")
     s = await check('card-locked')
-    if 'Huzursuz' not in s['txt'] or 'gerek' not in s['txt']: errs.append(f'{tag} restless card should say Huzursuz and name the stone a form needs: {s["txt"][:300]!r}')
+    if 'Huzursuz' not in s['txt'] or '? ? ?' not in s['txt'] or 'gerek' in s['txt']: errs.append(f'{tag} restless card should say Huzursuz and keep unmet stones hidden: {s["txt"][:300]!r}')
     await pg.click('#dlg [data-act=g-bag-mn]'); await pg.wait_for_timeout(600)
     s = await check('card-trick')
     if 'İPUCU' not in s['txt'].upper(): errs.append(f'{tag} memory trick did not replace the forms')

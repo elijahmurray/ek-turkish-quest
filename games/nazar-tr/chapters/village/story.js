@@ -80,6 +80,7 @@
   Q('q1').learn[2] = ['Evimiz senin evin.', 'Our home is your home.'];
 
   Object.assign(Q('q2'), {
+    bagLine: ['Sözleri de fiilleri de çantana koy!', 'Keep phrases and verbs in your bag too!'],
     give: ['Kesen hazır! Bahçede, yolda kelimeler var. Birkaç tane topla, sonra fırına uğra: akşam sofrası için ekmek lazım.', 'Your pouch is ready! There are words in the garden and along the lane. Catch a few, then stop by the bakery: we need bread for tonight’s dinner.'],
     accept: ['Tamam, hemen!', 'Okay, right away!'],
     goal: 'Buy bread at the bakery for Ayşe’s dinner. Even just “ekmek” works.',
@@ -134,6 +135,7 @@
     chef: ['Ben aşçıyım. Türk yemekleri yapıyorum.', 'I’m a chef. I cook Turkish food.', 'Vay be! Aşçısın, yani yemek yapıyorsun! Ayşe Teyze’den iyi mi? Ona söylemem!', 'Wow! You’re a chef, so you cook! Better than Ayşe Teyze? I won’t tell her!'],
   });
   Object.assign(Q('q4'), {
+    bagLine: ['Bak, kitabın sayfaları çantanda!', 'Look, the pages are in your bag!'],
     goal: 'Ali wants to know what you do. Tell him.',
     success: 'the learner said what they do: their job with "-(y)Im" (e.g. "girişimciyim", "aşçıyım") is enough, or a sentence about their work',
     open: ['{abi}! Muhtar Bey seni arıyor. Ama önce söyle: ne iş yapıyorsun? Futbolcu musun? Aşçı mısın?', 'Hey, {bro}! The muhtar is looking for you. But first, tell me: what do you do? Are you a footballer? A cook?'],
@@ -152,6 +154,7 @@
   });
 
   Object.assign(Q('q5'), {
+    bagLine: ['Bu da Gereklilik Taşı. Çantanıza koyun.', 'Here’s the necessity stone. Keep it in your bag.'],
     goal: 'Your father wants a photo of Nermin’s house, and your phone is nearly dead. Ask Hüseyin for a charger.',
     success: 'the learner said they need a charger or asked if he has one: just "şarj aleti" counts',
     open: ['Buyurun, ne lazım? Her şey var! Su mu, pil mi, şarj aleti mi?', 'Come in, what do you need? I’ve got everything! Water, batteries, a charger?'],
@@ -169,6 +172,7 @@
 
   /* q6: why ask a fisherman? Because Kemal rides that bus to the fish market every Tuesday (C11). No letter for tickets (P3). */
   Object.assign(Q('q6'), {
+    bagLine: ['Al, bu da yol haritan.', 'Here’s your route map.'],
     goal: 'Kemal goes to Limanlı on Tuesdays. Ask him what time the bus leaves.',
     success: 'the learner asked when the bus to Limanlı (or the town) leaves: just "Saat kaçta?" counts',
     open: ['Salı günleri Limanlı’ya balık götürürüm. Sen de Limanlı’ya mı gidiyorsun?', 'On Tuesdays I take fish to Limanlı. Are you going to Limanlı too?'],
@@ -773,14 +777,16 @@
   cut('pouch').pages = [
     /* one scene with q1 and the q2 hand-off (game18.js flowAfterQ1): kept to three pages */
     ['n', 'Bir dakika… Bu nazar… Nermin’in nazarı! Sen onun torunusun, değil mi? Gözlerin onun gözleri.', 'Wait a minute… This nazar… it’s Nermin’s! You’re her grandchild, aren’t you? You have her eyes.'],
-    ['n', 'Nermin her kelimeyi kitabına yazardı. Fırtınada sayfalar uçtu. Al, bu onun kesesi. Artık senin.', 'Nermin wrote every word in her book. In the storm, the pages flew away. Here, this is her pouch. It’s yours now.'],
+    ['n', 'Nermin her kelimeyi kitabına yazardı. Fırtınada sayfalar uçtu. Al, bu onun kesesi. Artık senin. İşlerini de günlüğüne yaz.', 'Nermin wrote every word in her book. In the storm, the pages flew away. Here’s her pouch. It’s yours now. Keep your tasks in your journal.'],
     ['nar', 'You got <b>Nermin’s pouch</b>! It holds <b>5 wild words</b>. Words hide in tall grass, pots and bushes: walk through, then catch what jumps out.'] ];
   cut('tame').pages = [
     ['n', 'Demek Nermin’in torunusun… Aynı sırada otururduk.', 'So you’re Nermin’s grandchild… She and I shared a desk at school.'],
     ['n', 'Sınıfın en akıllısı oydu. En yaramazı? Ben!', 'She was the cleverest in the class. The naughtiest? Me!'],
     ['n', 'Derler ki bazı sayfalar İstanbul’a kadar uçtu.', 'They say some of the pages flew all the way to Istanbul.'],
     ['n', 'Muhtar Bey’e söylerim. Sana bir mektup yazar. Mühürlü!', 'I’ll have a word with the muhtar. He’ll write you a letter. Stamp and all!'],
-    ['nar', 'Hasan Amca’s tea restores your <b>energy</b>. To practise and calm wild words, study at <b>Nermin’s desk</b> in her old house, east along the lane.'] ];
+    ['n', 'Nermin her akşam masasında çalışırdı. Sen de git, üç kelime çalış. Sonra çantandan çalışırsın.', 'Nermin studied at her desk every evening. Go practise three words there. After that, you can practise from your bag.'],
+    ['nar', 'Nermin’in masası · Follow the lane east to <b>Nermin’s desk</b>. Hasan’s tea restores your energy.'] ];
+  cut('tame').after = () => { actState('train').desk = 'offered'; };
   cut('selim').pages = [
     ['n', 'Bir şey daha… Nermin Hanım’ın kardeşi İstanbul’da yaşıyor. Adı Selim Bey.', 'One more thing… Nermin Hanım’s brother lives in Istanbul. His name is Selim Bey.'],
     ['n', 'Fırtınadan beri o kitabın haberini bekliyor. Kelimeleri toplayın, kitabı ona götürün.', 'Ever since the storm he’s been waiting for news of that book. Gather the words and take the book to him.'],
