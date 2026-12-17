@@ -45,6 +45,8 @@ async def main():
         await pg.click('#dlg [data-act=g-wsay]:not([data-v="deniz"])'); await pg.wait_for_timeout(300)
         await pg.screenshot(path='shots/s6-after.png')
         await pg.click('[data-act=g-close]'); await pg.wait_for_timeout(300)
+        # Ali gives the book after the career introduction.
+        await pg.evaluate(E("Object.assign(game().q,{q2:'done',q2b:'done',q3:'done',q4:'done'}); game().seen.tame=1; persistGame()"))
         await pg.click('[data-act=g-pmenu]'); await pg.wait_for_timeout(300); await pg.click('[data-act=g-bag-pk][data-v=book]'); await pg.wait_for_timeout(200)
         await pg.screenshot(path='shots/s7-menu.png')
         await pg.click('[data-act=g-book]'); await pg.wait_for_timeout(500)

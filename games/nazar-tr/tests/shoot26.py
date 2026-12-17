@@ -26,7 +26,7 @@ async def run(b, w, h, tag):
         print(tag, 'bye', await pg.evaluate(E("DLG && DLG.kind")))
         await pg.screenshot(path=f'shots/c-{tag}-bye.png')
     await pg.evaluate(E("closeDlg()")); await pg.wait_for_timeout(300)
-    await pg.evaluate(E("gameAct('g-pmenu', document.body)")); await pg.wait_for_timeout(300)
+    await pg.evaluate(E("game().q.q1='done'; gameAct('g-pmenu', document.body)")); await pg.wait_for_timeout(300)
     await pg.click('[data-act=g-bag-pk][data-v=words]'); await pg.wait_for_timeout(400)
     await pg.screenshot(path=f'shots/c-{tag}-sheet.png')
     print(tag, 'ERRORS', errs); await pg.close()
