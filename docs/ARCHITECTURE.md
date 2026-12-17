@@ -314,7 +314,7 @@ Only when the Node server has `DATABASE_URL`; without it the server keeps its in
 | `npcTurn:after` | emit (D, result) | end of `npcTurn` | `story:beg` (keeps a beginner's word chips) |
 | `npcPrompt` | filter ({role, memory}, n, q) | the prompt in `npcAsk`: `role` after "Stay in character.", `memory` after the level line (starts with `relPrompt`) | `story:npcx` (role), `book:canon` (memory) |
 | `questWin:before` / `questWon` | emit (D, ctx) / (D, win, ctx) | start / end of `questWin` | `book:page` (both: the quest's page), `opening:q1slim`, `verbs:quest` (questWon: the quest's verbs) |
-| `objective` | filter (o) | end of `objective()` (the old body is `objectiveBase`, which routes with `routeHint`) | `opening:firstwords` (−10), `goals:objective` (−5: a done thread falls back to a goal), `book:objective`, `desk:first` (50, Hasan’s invitation) |
+| `objective` | filter (o) | end of `objective()` (the old body is `objectiveBase`, which routes with `routeHint`) | `istanbul:market` (−10, market hunt), `opening:firstwords` (−10), `goals:objective` (−5: a done thread falls back to a goal), `book:objective`, `desk:first` (50, Hasan’s invitation) |
 | `npcMarker` | first (id, ob) | `npcMarker` (`game.js`), after the objective's `!`/`?` | `act:marker` (10: the activities; daily: ★) |
 | `npcMenu` | filter (buttons[], n) | end of the person menu (`dlgMenu`) | `act:menu` (−200: train, rest, chat), `world:links` (−100: the ride / ferry buttons) |
 | `gateCard` | first (D) | the `gate` dialog | `book:vouch` (−10), `loop:fgate` |

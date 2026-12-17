@@ -19,7 +19,7 @@ HOOKS = {
     'npcPrompt': ['story:npcx', 'book:canon'],
     'questWin:before': ['book:page'],
     'questWon': ['opening:q1slim', 'book:page', 'verbs:quest'],
-    'objective': ['opening:firstwords', 'goals:objective', 'book:objective', 'desk:first'],
+    'objective': ['istanbul:market', 'opening:firstwords', 'goals:objective', 'book:objective', 'desk:first'],
     'nextSetup': ['book:ending', 'loop:morning'],
     'gateCard': ['book:vouch', 'loop:fgate'],
     'openNpc': ['book:moment', 'story:beg', 'verbs:rica'],
