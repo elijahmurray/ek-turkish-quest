@@ -21,7 +21,7 @@ let day = today(), spent = 0, reserved = 0; // reserved = worst-case cost of cal
 const roll = () => { const d = today(); if (d !== day) { day = d; spent = 0; } };
 const ipOf = req => (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
 const acc = process.env.DATABASE_URL ? require('./accounts')({ url: process.env.DATABASE_URL, ipOf, budgetUsd: BUDGET,
-  freeUsd: +(process.env.EK_FREE_USD_PER_DAY || 0.10), ipMult: +(process.env.EK_FREE_IP_MULT || 3) }) : null;
+  freeUsd: +(process.env.EK_FREE_USD_PER_DAY || (PACK.server || {}).freeUsdPerDay || 0.10), ipMult: +(process.env.EK_FREE_IP_MULT || 3) }) : null;
 // Shared by every paid upstream (AI and voice): reserve the worst case first, settle to the real cost after.
 // tryReserve resolves to a hold (pass it to settle) or { error } ('daily limit', or 'credits' when this player's
 // daily allowance is used up). With a database the player's allowance, the IP cap and the global budget are all
@@ -91,7 +91,7 @@ function feedback(req, res) {
 const server = http.createServer(async (req, res) => {
   // share card, icons and manifest (dist/public); everything else that isn't /api/ gets the game page
   const pub = STATIC[req.url.split('?')[0]];
-  if (req.method === 'GET' && pub) { try { const b = fs.readFileSync(path.join(__dirname, '..', 'public', pub[0])); res.writeHead(200, { 'content-type': pub[1], 'cache-control': 'public, max-age=86400' }); return res.end(b); } catch (e) { res.writeHead(404); return res.end(); } }
+  if ((req.method === 'GET' || req.method === 'HEAD') && pub) { try { const b = fs.readFileSync(path.join(__dirname, '..', 'public', pub[0])); res.writeHead(200, { 'content-type': pub[1], 'content-length': b.length, 'cache-control': 'public, max-age=86400' }); return res.end(req.method === 'HEAD' ? undefined : b); } catch (e) { res.writeHead(404); return res.end(); } }
   if (req.method === 'GET' && req.url === '/api/budget') {
     let b; try { b = acc ? await acc.budget() : (roll(), { day, spentUsd: +spent.toFixed(6), budgetUsd: BUDGET }); } catch (e) { res.writeHead(500); return res.end('{}'); }
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });

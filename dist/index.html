@@ -691,7 +691,8 @@ svg.px{display:inline-block;vertical-align:middle;image-rendering:pixelated}
 .deskic{width:52px;height:52px;display:grid;place-items:center;font-size:30px;background:var(--paper2);border:3px solid var(--wood);border-radius:8px;flex:none}
 /* ---- the nazar hint ---- */
 .nzb{position:absolute;top:calc(64px + env(safe-area-inset-top));left:12px;z-index:6;width:44px;height:44px;border:3px solid var(--wood);border-radius:50%;background:var(--paper);display:grid;place-items:center;padding:0;box-shadow:0 0 0 0 rgba(80,150,255,.6);animation:nzGlow 1.6s ease-in-out infinite}
-.nzb[hidden]{display:none}.nzb svg{width:30px;height:30px}
+#gq.compact{left:auto;min-height:44px}
+#gq:not([hidden]):not(.compact) ~ .nzb,.nzb[hidden]{display:none}.nzb svg{width:30px;height:30px}
 @keyframes nzGlow{0%,100%{box-shadow:0 0 0 0 rgba(80,150,255,.55)}50%{box-shadow:0 0 0 9px rgba(80,150,255,0)}}
 .nzrow{display:flex;gap:12px;align-items:center}.nzrow svg{width:44px;height:44px;flex:none}
 .careers.who{grid-template-columns:1fr 1fr}
@@ -1888,8 +1889,8 @@ if (typeof module !== 'undefined') module.exports = EK;
 
 </script>
 <script>
-const PACK = {"id": "nazar-tr", "version": "0.6.0", "storage": "ek", "start": {"area": "village", "pos": [17, 7]}, "branding": {"name": "Nazar", "title": "Nazar · Türkçe konuşarak öğren", "description": "A cozy pixel-art village where you learn Turkish by talking to the people who live there. Free to play.", "shortDescription": "A cozy pixel-art village where you learn Turkish by talking. Free to play.", "shareTitle": "Nazar · Learn Turkish by talking", "ogAlt": "Nazar: a pixel-art Turkish village with the evil-eye bead logo", "search": "A Turkish speaking and conversation trainer. You explore a pixel-art Turkish village, level up a character and finish quests by talking to villagers in Turkish, role-play conversations with an AI partner, drill by listening, tapping and speaking instead of typing, follow a daily three-step path with XP and streaks, run a hands-free Pimsleur-style audio lesson, and look up plain-English grammar rules and a suffix-building lab. Mobile-first app in Iznik-tile blue, coral and turquoise. Like Duolingo, Pimsleur or Anki, but conversation-focused.", "themeColor": "#0b1222", "public": "public/", "copy": "branding/copy.js", "logo": "branding/logo.js", "credits": [["Kelime sıklığı: Hermit Dave, FrequencyWords (OpenSubtitles 2018), CC-BY-SA 4.0", "Word frequencies: Hermit Dave's FrequencyWords, the Turkish OpenSubtitles 2018 list (opensubtitles.org via opus.nlpl.eu), CC-BY-SA 4.0 · github.com/hermitdave/FrequencyWords"], ["Kültür kelimeleri: Nazar için elle seçildi ve açıklandı", "Culture words (simit, ayran, vapur, baklava, imece…): chosen and glossed by hand for Nazar"]]}, "lang": {"target": "tr", "bcp47": "tr-TR", "nameEn": "Turkish", "nameSelf": "Türkçe", "support": "en", "core": "lang/core.js", "tts": {"voices": {"tr": "tr-TR-Chirp3-HD-Aoede", "en": "en-US-Chirp3-HD-Aoede"}}}, "chapters": ["village", "liman", "istanbul"], "areas": ["village", "nhouse", "road", "liman", "kadikoy"], "integrations": {"whimia": {"origin": "https://whimsia.vandraventures.com", "alsoAllow": ["https://whimia.vandraventures.com"], "home": "/town.html", "from": ["whimia", "whimsia"]}}};
-const EK_BUILD = '2026-12-17 05:33 · 6688803';
+const PACK = {"id": "nazar-tr", "version": "0.6.0", "storage": "ek", "start": {"area": "village", "pos": [17, 7]}, "branding": {"name": "Nazar", "title": "Nazar · Türkçe konuşarak öğren", "description": "A cozy pixel-art village where you learn Turkish by talking to the people who live there. Free to play.", "shortDescription": "A cozy pixel-art village where you learn Turkish by talking. Free to play.", "shareTitle": "Nazar · Learn Turkish by talking", "ogAlt": "Nazar: a pixel-art Turkish village with the evil-eye bead logo", "search": "A Turkish speaking and conversation trainer. You explore a pixel-art Turkish village, level up a character and finish quests by talking to villagers in Turkish, role-play conversations with an AI partner, drill by listening, tapping and speaking instead of typing, follow a daily three-step path with XP and streaks, run a hands-free Pimsleur-style audio lesson, and look up plain-English grammar rules and a suffix-building lab. Mobile-first app in Iznik-tile blue, coral and turquoise. Like Duolingo, Pimsleur or Anki, but conversation-focused.", "themeColor": "#0b1222", "public": "public/", "copy": "branding/copy.js", "logo": "branding/logo.js", "creditsLicense": "https://creativecommons.org/licenses/by-sa/4.0/", "credits": [["Kelime listesi ve anlamları Hermit Dave’in FrequencyWords listesinden uyarlandı (CC-BY-SA 4.0)", "Adapted list and glosses shared under CC-BY-SA 4.0. Source: Hermit Dave, FrequencyWords (Turkish OpenSubtitles 2018 via opus.nlpl.eu) · github.com/hermitdave/FrequencyWords"], ["Kültür kelimeleri: Nazar için elle seçildi ve açıklandı", "Culture words (simit, ayran, vapur, baklava, imece…): chosen and glossed by hand for Nazar"]]}, "lang": {"target": "tr", "bcp47": "tr-TR", "nameEn": "Turkish", "nameSelf": "Türkçe", "support": "en", "core": "lang/core.js", "tts": {"voices": {"tr": "tr-TR-Chirp3-HD-Aoede", "en": "en-US-Chirp3-HD-Aoede"}}}, "chapters": ["village", "liman", "istanbul"], "areas": ["village", "nhouse", "road", "liman", "kadikoy"], "integrations": {"whimia": {"origin": "https://whimsia.vandraventures.com", "alsoAllow": ["https://whimia.vandraventures.com"], "home": "/town.html", "from": ["whimia", "whimsia"]}}};
+const EK_BUILD = '2026-12-17 05:48 · b82500b*';
 /* @@file engine/ui/app.js */
 {
 const E = EK;
@@ -3196,13 +3197,13 @@ const QUESTS = [
     open: ['Hoş geldin evladım! Ben Ayşe. Adın ne? Nerelisin?', 'Welcome, dear! I’m Ayşe. What’s your name? Where are you from?'],
     opts: [['Merhaba! Çok uzaktan geliyorum.', 'Hello! I come from far away.', 1], ['Hoş bulduk!', 'Glad to be here!', 0], ['Teşekkür ederim.', 'Thank you.', 0]],
     win: ['Ne güzel! Hoş geldin. Evimiz senin evin. Gel, sana bir ayran yapayım.', 'How lovely! Welcome. Our home is your home. Come, let me make you an ayran.'],
-    nudge: ['Hoş bulduk, güzel! Peki adın ne, nerelisin?', 'Glad you’re here! So what’s your name, where are you from?'],
+    nudge: ['Hoş geldin, güzelim! Peki adın ne, nerelisin?', 'Welcome, dear! So what’s your name, where are you from?'],
     learn: [['Nerelisin?', 'Where are you from?'], ['Çok uzaktan geliyorum.', 'I come from far away.'], ['Evimiz senin evin.', 'Our home is your home.']] },
   { id: 'q2', npc: 'mehmet', giver: 'ayse', after: ['q1'], lv: 1, xp: 80, title: 'Ekmek', give: ['Evladım, bana bir iyilik yapar mısın? Fırından iki ekmek alır mısın?', 'Dear, could you do me a favor? Could you get two loaves from the bakery?'], accept: ['Tabii, hemen!', 'Sure, right away!'],
     goal: 'Buy two loaves of bread at the bakery and ask how much it is.', success: 'the learner asked for two loaves of bread (iki ekmek) and asked the price or paid',
     open: ['Günaydın! Buyurun, ne istersiniz?', 'Good morning! Go ahead, what would you like?'],
     opts: [['İki ekmek alabilir miyim? Ne kadar?', 'Can I get two loaves? How much?', 1], ['Bir çay, lütfen.', 'A tea, please.', 0], ['Günaydın!', 'Good morning!', 0]],
-    win: ['Tabii, buyurun! İki ekmek yirmi lira. Afiyet olsun!', 'Sure, here you go! Two loaves, twenty lira. Enjoy!'],
+    win: ['Tabii, buyurun! İki ekmek otuz lira. Afiyet olsun!', 'Sure, here you go! Two loaves, thirty lira. Enjoy!'],
     nudge: ['Günaydın! Ekmek mi istersiniz? Kaç tane?', 'Good morning! Would you like bread? How many?'],
     learn: [['Buyurun.', 'Here you go / go ahead.'], ['İki ekmek alabilir miyim?', 'Can I get two loaves?'], ['Ne kadar?', 'How much?']] },
   { id: 'q2b', npc: 'ayse', after: ['q2'], lv: 1, xp: 30, title: 'Ekmekler', react: 1,
@@ -3215,10 +3216,10 @@ const QUESTS = [
     nudge: ['Çayın geliyor! Başka bir şey sormak ister misin?', 'Your tea’s coming! Anything you want to ask?'],
     learn: [['Bir çay, lütfen.', 'A tea, please.'], ['Nasılsınız?', 'How are you? (polite)'], ['Ne içersin?', 'What will you drink?']] },
   { id: 'q4', npc: 'ali', after: ['q3'], lv: 2, xp: 100, title: 'Ne iş yapıyorsun?', goal: 'Ali is curious what you do — the muhtar asks everyone that too. Tell him about your work.', success: 'the learner described their job or company in at least one sentence',
-    open: ['Abi, sen ne iş yapıyorsun? Futbolcu musun?', 'Hey, what do you do? Are you a footballer?'],
+    open: ['{abi}, sen ne iş yapıyorsun? Futbolcu musun?', 'Hey, what do you do? Are you a footballer?'],
     opts: [['Hayır, bir teknoloji şirketim var. Yazılım yapıyoruz.', 'No, I have a tech company. We make software.', 1], ['Evet, futbolcuyum!', 'Yes, I’m a footballer!', 0], ['Bilmiyorum.', 'I don’t know.', 0]],
     win: ['Vay be! Ben de büyüyünce yazılımcı olmak istiyorum!', 'Wow! I want to be a programmer when I grow up!'],
-    nudge: ['Hadi söyle abi! Ne iş yapıyorsun?', 'Come on, tell me! What do you do?'],
+    nudge: ['Hadi söyle {abi}! Ne iş yapıyorsun?', 'Come on, tell me! What do you do?'],
     learn: [['Ne iş yapıyorsun?', 'What do you do (for work)?'], ['Vay be!', 'Wow!'], ['Bir teknoloji şirketim var.', 'I have a tech company.']] },
   { id: 'q5', side: 1, npc: 'huseyin', after: ['q3'], lv: 2, xp: 100, title: 'Şarj aleti', goal: 'Your phone is dying. Ask Hüseyin for a charger.', success: 'the learner said they need a charger or asked if he has one (şarj aleti)',
     open: ['Merhaba, hoş geldiniz! Bir şey mi lazım?', 'Hello, welcome! Do you need something?'],
@@ -3233,12 +3234,12 @@ const QUESTS = [
     nudge: ['Bir yere mi gidiyorsun? Nereye?', 'Are you going somewhere? Where to?'],
     learn: [['Saat kaçta?', 'At what time?'], ['Otobüs kalkıyor.', 'The bus is leaving.'], ['Sabah dokuzda.', 'At nine in the morning.']] },
   { id: 'q7', npc: 'muhtar', after: ['q4'], lv: 2, xp: 300, title: 'Mektup', goal: 'The muhtar will interview you before he writes your letter. Win him over.', success: 'the learner gave a reason for going to Istanbul, e.g. with “… istiyorum”',
-    open: ['Buyurun, oturun. Duydum ki İstanbul’a gitmek istiyormuşsunuz. Neden?', 'Please, sit. I hear you want to go to Istanbul. Why?'],
+    open: ['Buyurun, oturun. Duydum ki İstanbul’a gitmek istiyorsunuz. Neden?', 'Please, sit. I hear you want to go to Istanbul. Why?'],
     opts: [['İstanbul’da bir şirket kurmak istiyorum.', 'I want to start a company in Istanbul.', 1], ['Evet, istiyorum.', 'Yes, I want to.', 0], ['Bilmiyorum.', 'I don’t know.', 0]],
-    win: ['Güzel bir hayal! Tamam, mektubunu yazıyorum. Yolun açık olsun!', 'A fine dream! All right, I’m writing your letter. Safe travels!'],
+    win: ['Güzel bir hayal! Tamam, mektubunuzu yazıyorum. Yolunuz açık olsun!', 'A fine dream! All right, I’m writing your letter. Safe travels!'],
     nudge: ['Anlıyorum. Ama neden? Orada ne yapmak istiyorsunuz?', 'I see. But why? What do you want to do there?'],
-    gate: ['Önce Türkçeni biraz daha geliştir, sonra konuşalım. Hasan Amca sana yardım eder.', 'First improve your Turkish a bit more, then we’ll talk. Hasan Amca will help you.'],
-    learn: [['Bir şirket kurmak istiyorum.', 'I want to start a company.'], ['Duydum ki…', 'I heard that…'], ['Yolun açık olsun!', 'Safe travels!']] },
+    gate: ['Önce Türkçenizi biraz daha geliştirin, sonra konuşalım. Hasan Amca size yardım eder.', 'First improve your Turkish a bit more, then we’ll talk. Hasan Amca will help you.'],
+    learn: [['Bir şirket kurmak istiyorum.', 'I want to start a company.'], ['Duydum ki…', 'I heard that…'], ['Yolunuz açık olsun!', 'Safe travels!']] },
   { id: 'q8', npc: 'erol', after: ['q7'], lv: 3, xp: 150, title: 'Erol’un çantası', goal: 'Erol has a favor to ask: carry his bag to Limanlı. Say yes, then walk the coast road.', success: 'the learner agreed to take Erol’s bag to Limanlı',
     open: ['Kardeşim, bir ricam var. Çantamı Limanlı’ya götürür müsün? Dolmuş dolu, ben arkadan gelirim.', 'Mate, a favor: can you take my bag to Limanlı? The dolmuş is full; I’ll come after.'],
     opts: [['Tabii, götürürüm!', 'Sure, I’ll take it!', 1], ['İstanbul’a gidiyorum!', 'I’m going to Istanbul!', 0], ['Merhaba!', 'Hello!', 0]],
@@ -3250,7 +3251,7 @@ const ENC = {
   mehmet: ['Mehmet Usta is pulling hot bread out of the oven.', 'Of, çok sıcak!', ['Kolay gelsin!', 'Afiyet olsun!', 'Geçmiş olsun.'], 'Say “Kolay gelsin” to anyone hard at work.'],
   ayse: ['You’ve just finished Ayşe Teyze’s börek. It was amazing.', 'Beğendin mi?', ['Eline sağlık!', 'Kolay gelsin!', 'Hoş bulduk!'], '“Eline sağlık” — health to your hands — thanks whoever cooked.'],
   hasan: ['Hasan Amca sneezes loudly.', 'Hapşu!', ['Çok yaşa!', 'Afiyet olsun!', 'Aynen!'], 'After a sneeze: “Çok yaşa!” He’ll answer “Sen de gör!”'],
-  ali: ['Ali juggles the ball twenty times without dropping it.', 'Bak abi, bak!', ['Maşallah!', 'Geçmiş olsun.', 'Boş ver.'], '“Maşallah” admires something without jinxing it.'],
+  ali: ['Ali juggles the ball twenty times without dropping it.', 'Bak {abi}, bak!', ['Maşallah!', 'Geçmiş olsun.', 'Boş ver.'], '“Maşallah” admires something without jinxing it.'],
   huseyin: ['Hüseyin says he had the flu all week.', 'Bütün hafta hastaydım.', ['Geçmiş olsun.', 'Kolay gelsin!', 'Eline sağlık!'], '“Geçmiş olsun” — may it pass — for illness or bad luck.'],
   kemal: ['Kemal tells a long, fast story. You caught about three words.', '…ve o balık var ya, böyle kocaman…', ['Tekrar eder misin?', 'Haklısın.', 'Aynen!'], 'When you’re lost, ask: “Tekrar eder misin?”'],
   muhtar: ['The muhtar greets you at his door.', 'Hoş geldiniz!', ['Hoş bulduk!', 'Hoş geldiniz!', 'Rica ederim.'], 'The fixed reply to “Hoş geldin(iz)” is “Hoş bulduk.”'],
@@ -3260,7 +3261,7 @@ const AMB = {
   ayse: ['Yemek hazır olunca seni çağırırım.', 'I’ll call you when the food is ready.'], muhtar: ['Köyümüzü beğendiniz mi?', 'Do you like our village?'],
   erol: ['Limanlı’ya gitmek mi? Önce köyde işini bitir, kardeşim.', 'Going to Limanlı? Finish your business in the village first, mate.'], mehmet: ['Ekmeklerimiz her sabah taze.', 'Our bread is fresh every morning.'],
   hasan: ['Bir çay daha? Otur biraz.', 'Another tea? Sit for a while.'], huseyin: ['Bir şey lazım olursa buradayım.', 'If you need anything, I’m here.'],
-  ali: ['Abi, top oynayalım mı?', 'Hey, shall we play ball?'], kemal: ['Deniz bugün çok sakin.', 'The sea is very calm today.'],
+  ali: ['{abi}, top oynayalım mı?', 'Hey, shall we play ball?'], kemal: ['Deniz bugün çok sakin.', 'The sea is very calm today.'],
 };
 
 /* @@file engine/core/game.js */
@@ -3329,7 +3330,10 @@ function npcMarker(id) {
 }
 function learnPhrases(list) {
   const g = game(); let n = 0;
-  for (const [tr, en] of list) { const id = 'p:' + hash(tr); if (addCustom(id, 'world', { kind: 'sent', tr, en, why: `Learned in ${MAPS[CURMAP].name}.` })) n++; if (!g.phr.includes(tr)) g.phr.push(tr); }
+  for (const [tr, en] of list) { const id = 'p:' + hash(tr); if (addCustom(id, 'world', { kind: 'sent', tr, en, met: true, why: `Learned in ${MAPS[CURMAP].name}.` })) n++;
+    const c = S.cards[id];
+    if (c?.d && !c.d.met) { c.d.met = true; c.t = Date.now(); persistCard(c); }
+    if (!g.phr.includes(tr)) g.phr.push(tr); }
   persistGame(); if (n) learnFx(list.slice(-n)); return n;
 }
 
@@ -3713,8 +3717,16 @@ function hudDraw() {
   const h = $('#hud'); if (!h) return;
   const g = game(), L = level(), a = lvXP(L), b = lvXP(L + 1), pct = Math.round(100 * (g.xp - a) / (b - a)), o = objective(), st = steps().filter(x => x.done).length;
   h.innerHTML = `<div class="hcol"><div class="lv"><b>Lv ${L}</b><span class="xpw" title="Experience: ${g.xp - a} of ${b - a} XP to Lv ${L + 1}"><span class="xpl">XP</span><span class="xpb"><i style="width:${pct}%"></i></span></span><span class="en" title="Energy (${energy()}/${EMAX}): searching a spot or a wrong guess costs one glass of tea. Drink tea, eat, or nap to refill — it's full again every morning." aria-label="Energy ${energy()} of ${EMAX}">${[...Array(EMAX)].map((_, i) => teaGlass(i < energy())).join('')}</span></div>${hudChips()}</div>
-    <div class="hb"><button data-act="g-mute" class="mute" aria-label="${audioOn() ? 'Turn sound off' : 'Turn sound on'}" title="${audioOn() ? 'Sound on — click to mute' : 'Sound off — click to unmute'}">${pxIcon(audioOn() ? SPK_PX : MUTE_PX, '#5b3a24', 18)}</button><button data-act="g-pmenu" class="satchel" aria-label="Çanta · Bag" title="Çanta · Bag (Esc)">${bagIcon(26)}${g.newPhr ? `<i class="newb">+${Math.min(99, g.newPhr)}</i>` : ''}</button></div>`;
-  const q = $('#gq'); if (q) { q.textContent = o.text; q.classList.toggle('gated', !!o.gated); q.hidden = !loopPill(o); }
+    <div class="hb"><button data-act="g-mute" class="mute" aria-label="${audioOn() ? 'Turn sound off' : 'Turn sound on'}" title="${audioOn() ? 'Sound on — click to mute' : 'Sound off — click to unmute'}">${pxIcon(audioOn() ? SPK_PX : MUTE_PX, '#5b3a24', 18)}</button><button data-act="g-pmenu" class="satchel" aria-label="Çanta · Bag" title="Çanta · Bag (Esc)">${bagIcon(26)}${g.newPhr && bagReady('phr') ? `<i class="newb">+${Math.min(99, g.newPhr)}</i>` : ''}</button></div>`;
+  const q = $('#gq');
+  if (q) {
+    q.hidden = !loopPill(o);
+    const compact = pillAge() >= PILL_S;
+    q.textContent = compact ? (o.goal ? 'Hedef · Goal' : 'Görev · Quest') : o.text;
+    q.setAttribute('aria-label', o.text);
+    q.classList.toggle('compact', compact);
+    q.classList.toggle('gated', !!o.gated);
+  }
   hintBtn();
 }
 
@@ -3751,6 +3763,9 @@ function openNpc(n) {
   dlgRender();
   const line = DLG.hello ? DLG.msgs[DLG.msgs.length - 1].tr : DLG.kind === 'bossintro' ? 'Mektup mu? Önce sizi biraz tanımam lazım.' : DLG.kind === 'give' ? DLG.q.give[0] : DLG.kind === 'gate' ? (DLG.stones ? stoneGateLine(DLG.q) : (DLG.q.gate || GATE))[0] : DLG.kind === 'quest' || DLG.kind === 'react' ? DLG.q.open[0] : DLG.kind === 'enc' ? ENC[n.id][1] : AMB[n.id][0];
   if (S.settings.auto) say(line);
+  if (DLG.q && !DLG.q.daily && ['quest', 'react', 'bossintro'].includes(DLG.kind) && !g.given[DLG.q.id]) {
+    g.given[DLG.q.id] = 1; persistGame();
+  }
   hooks.emit('npcOpened', n, DLG);
 }
 const GATE = ['Biraz daha pratik yap, sonra gel!', 'Practice a bit more, then come back!'];
@@ -3779,9 +3794,11 @@ function line(tr, en, showEn) { return `<div class="nl"><div class="row" style="
 function dlgRender() { hooks.emit('dlg:before'); dlgDraw(); hooks.emit('dlg:after'); }
 function dlgDraw() {
   const d = $('#dlg'); if (!d || !DLG) return;
+  const bead = $('#gnz'); if (bead) bead.hidden = true;
   if (DLG.kind === 'boss') { d.hidden = true; d.innerHTML = ''; renderBattle(DLG); return; }
   if ($('#battle') && !$('#battle').hidden) battleOff();
   const D = DLG, R = DIALOGS[D.kind];
+  if (['bag', 'desk', 'train', 'kur'].includes(D.kind)) document.querySelectorAll('.learnfx').forEach(el => el.remove());
   const body = (R && R.render(D)) || '';
   d.innerHTML = `<div class="dbox ${D.kind}">${body}</div>`; d.hidden = false; hooks.emit('dlg:shown', d, D); typeIn(d, D);
   if (D.enT) d.querySelectorAll('details.en').forEach(x => { x.open = true; });
@@ -3808,7 +3825,7 @@ function dlgReact(D) {
   const e = D.kind === 'enc' ? ENC[n.id] : null, opts = D.kind === 'enc' ? e[2] : D.q.opts.map(o => o[0]), right = opts[0];
   const situ = D.kind === 'enc' ? `<p class="story">${esc(e[0])}</p>` : '';
   const ln = D.kind === 'enc' ? line(e[1], tier() === 0 || S.settings.showEn ? (e[5] || '') : '', true).replace('<div class="mute"></div>', '') : line(D.q.open[0], D.q.open[1], showEn);
-  return `${head}${situ}${ln}<p class="lead">Ne dersin? · What do you say?</p>${S.settings.typeReact && SAMPLE ? (D.pick ? typedResult(D) : typedBox(D, 'g-retyped')) : ''}<div class="opts" ${S.settings.typeReact && SAMPLE ? 'hidden' : ''}>${D.order.map(i => `<button data-act="g-react" data-v="${esc(opts[i])}" class="${D.pick ? (opts[i] === right ? 'ok' : opts[i] === D.pick ? 'no' : '') : ''}" ${D.pick ? 'disabled' : ''}><b>${esc(opts[i])}</b></button>`).join('')}</div>
+  return `${head}${situ}${ln}<p class="lead"><span lang="tr">Ne dersin?</span> · What do you say?</p>${S.settings.typeReact && SAMPLE ? (D.pick ? typedResult(D) : typedBox(D, 'g-retyped')) : ''}<div class="opts" ${S.settings.typeReact && SAMPLE ? 'hidden' : ''}>${D.order.map(i => `<button data-act="g-react" data-v="${esc(opts[i])}" class="${D.pick ? (opts[i] === right ? 'ok' : opts[i] === D.pick ? 'no' : '') : ''}" ${D.pick ? 'disabled' : ''}><b>${esc(opts[i])}</b></button>`).join('')}</div>
     ${D.pick ? `<div class="encres ${D.pick === right ? 'ok' : D.kind === 'enc' ? 'soft' : 'no'}"><b>${D.pick === right ? 'Doğru!' : D.kind === 'enc' ? `Şimdi biliyorsun: ${esc(right)}` : 'Not quite'}</b>${D.pick === right ? `<span>+${D.kind === 'enc' ? 15 : D.q.xp} XP</span>` : ''}</div><p class="story">${esc(D.kind === 'enc' ? e[3] : D.q.why)}</p><div class="row end"><button class="btn co" data-act="${D.kind === 'enc' ? 'g-encnext' : 'g-close'}">Devam ▶</button></div>` : ''}`;
 }
 function dlgMenu(D) {
@@ -3822,7 +3839,7 @@ function dlgMenu(D) {
 }
 function dlgQuest(D) {
   const n = D.n, showEn = !!S.settings.showEn, head = dlgHeadOf(D);
-  const ideas = !!(D.ideas || !produce() || D.hint || !SAMPLE || aiOff(D)), canHint = !D.busy && D.opts.length && !ideas && !D.showLog && !D.errOut; /* ideas = the numbered reply ideas are on show */
+  const ideas = !!(D.ideas || (D.q?.starterIdeas && level() <= 2 && S.settings.produce == null) || !produce() || D.hint || !SAMPLE || aiOff(D)), canHint = !D.busy && D.opts.length && !ideas && !D.showLog && !D.errOut; /* ideas = the numbered reply ideas are on show */
   return `${head}${D.kind === 'quest' ? questWhyHead(D.q) : ''}${showGoal(D) && !D.hello ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q, D.have) : ''}<div class="dlog">${exchange(D, showEn)}${D.err ? errBox(D) : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
     ${D.hello ? (!D.busy && !D.showLog && !D.errOut ? helloBody(D, showEn) : '') : !D.busy && !D.showLog && D.opts.length && ideas && !D.errOut ? `<div class="chs talk ${showEn || D.enT ? 'en-on' : ''}">${D.opts.map((o, i) => `<button class="ch ${D.pickI === i ? 'sel' : ''}" data-act="g-sugg" data-i="${i}"><b>${esc(o.tr)}</b><small>${esc(o.en)}</small></button>`).join('')}</div>` : ''}
     ${D.ended ? `<div class="row end"><button class="btn co" data-act="g-bye">Görüşürüz ▶</button></div>` : D.errOut || (D.hello && !(helloTyping(D) && SAMPLE && !aiOff(D))) ? '' : SAMPLE && !aiOff(D) ? `<div class="inrow">${DICT ? `<button class="mic ${DSTATE === 'listening' ? 'on' : ''}" data-act="g-mic" aria-label="Speak">${MIC}</button>` : ''}<input type="text" id="gIn" value="${esc(D.draft || '')}" placeholder="${!D.busy && D.opts.length && ideas ? '…ya da kendin söyle / or your way' : 'Kendin söyle / say it your way'}" autocomplete="off" enterkeyhint="send"><button class="send" data-act="g-send" aria-label="Send" ${D.busy ? 'disabled' : ''}>${SEND}</button></div>`
@@ -3952,9 +3969,16 @@ function questWin(win) {
   adaptQuest(D);
   const before = hearts(q.npc), idm = bumpRel(q.npc, D.grade === 'great' ? 4 : D.grade === 'ok' ? 2 : 3); if (idm) D.idiom = idm; D.hup = hearts(q.npc) > before;
   g.tips = g.tips || {}; if (hearts(q.npc) > 0 && NPC[q.npc] && !g.tips.friend) { g.tips.friend = 1; D.heartNote = 1; } /* the first heart ever: the reward card explains it once */
-  D.learned = q.learn ? learnPhrases(q.learn) : 0;
+  // Award only authored lines the player actually said or heard, never every
+  // possible reply. Match whole words, including lines inside a longer greeting.
+  const phraseKey = t => ' ' + E.loose(t).replace(/[.!?,;:…]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  const heard = [...(D.msgs || []).map(m => m.tr), win[0]].filter(Boolean).map(phraseKey);
+  const met = (q.learn || []).filter(([tr]) => heard.some(line => line.includes(phraseKey(tr))));
+  D.learned = met.length ? learnPhrases(met) : 0;
   D.caught = (q.words || []).filter(w => catchWord(w, q.id));
   if (q.rune && grantRune(q.rune)) D.rune = q.rune;
+  const bagLine = typeof q.bagLine === 'function' ? q.bagLine(g) : q.bagLine;
+  if (bagLine) win = win.map((text, i) => `${text} ${bagLine[i]}`);
   D.kind = 'reward'; D.win = win; D.busy = false;
   sfx('quest');
   persistGame(); dlgRender(); if (S.settings.auto) say(win[0]); hud();
@@ -5151,8 +5175,8 @@ QUESTS.splice(QUESTS.findIndex(q => q.id === 'q6'), 0,
     win: ['Vay, iyi fikir! Bana yardım eder misin?', 'Wow, good idea! Will you help me?'], nudge: ['Bilmem… Peki sen ne düşünüyorsun?', 'I don’t know… So what do you think?'],
     learn: [['İşler nasıl?', 'How’s business?'], ['İnternetten satabilirsiniz.', 'You could sell online.']], words: ['şirket'] },
   { id: 'qc_mus', career: 'mus', npc: 'ali', after: ['q4'], lv: 2, xp: 100, title: 'Doğum günü', goal: 'It’s Ali’s birthday. Wish him a happy birthday and offer to play a song.', success: 'the learner wished him a happy birthday (İyi ki doğdun) and offered a song',
-    open: ['Abi, bugün benim doğum günüm!', 'Hey, today’s my birthday!'], opts: [['İyi ki doğdun Ali! Sana bir şarkı çalayım mı?', 'Happy birthday, Ali! Shall I play you a song?', 1], ['Geçmiş olsun!', 'Get well soon!', 0], ['Kaç yaşındasın?', 'How old are you?', 0]],
-    win: ['Evet evet! Çal abi!', 'Yes, yes! Play!'], nudge: ['Hadi abi, bir şey söyle!', 'Come on, say something!'],
+    open: ['{abi}, bugün benim doğum günüm!', 'Hey, today’s my birthday!'], opts: [['İyi ki doğdun Ali! Sana bir şarkı çalayım mı?', 'Happy birthday, Ali! Shall I play you a song?', 1], ['Geçmiş olsun!', 'Get well soon!', 0], ['Kaç yaşındasın?', 'How old are you?', 0]],
+    win: ['Evet evet! Çal {abi}!', 'Yes, yes! Play!'], nudge: ['Hadi {abi}, bir şey söyle!', 'Come on, say something!'],
     learn: [['İyi ki doğdun!', 'Happy birthday! (glad you were born)'], ['Şarkı çalayım mı?', 'Shall I play a song?']], words: ['şarkı'] },
   { id: 'qc_chef', career: 'chef', npc: 'mehmet', after: ['q2'], lv: 2, xp: 100, title: 'Gizli tarif', goal: 'Ask Mehmet Usta for his secret recipe.', success: 'the learner politely asked for his recipe (tarif)',
     open: ['Bu börek köyün en iyisi, biliyor musun?', 'This börek is the best in the village, you know?'], opts: [['Tarifinizi öğrenebilir miyim?', 'May I learn your recipe?', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Ne kadar?', 'How much?', 0]],
@@ -6119,7 +6143,7 @@ function dlgWild(D) {
   if (D.phase === 'idk') return `<div class="plate solo">Şimdi biliyorsun</div>${reveal}<p class="story" style="text-align:center">${after}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
   return `<div class="wtop"><div class="plate solo">${D.close ? 'Çok yakın!' : 'Kaçtı!'}</div><div class="wgain lost"><span>−1 energy</span></div></div>${said}${reveal}<p class="story" style="text-align:center">${D.close ? 'So close! ' : ''}${after}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
 }
-function dlgNote(D) { return `<div class="plate solo">${esc(D.t)}</div>${D.tr ? `<p class="story"><b class="trl">${esc(D.tr)}</b></p>` : ''}<p class="story${D.tr ? ' mute' : ''}">${esc(D.tx)}</p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`; }
+function dlgNote(D) { return `<div class="plate solo">${esc(D.t)}</div>${D.tr ? `<p class="story"><b class="trl">${esc(D.tr)}</b></p>` : ''}<p class="story${D.tr ? ' mute' : ''}">${esc(D.tx)}</p><div class="row end">${D.license ? `<a class="btn alt" href="${esc(D.license)}" target="_blank" rel="noopener noreferrer">Lisans · License</a>` : ''}<button class="btn co" data-act="g-close">Tamam ▶</button></div>`; }
 
 /* ---- training (taming) and the nazar ---- */
 function startTraining() { return trainStart(); }
@@ -6240,9 +6264,9 @@ const KQ = [
     nudge: ['Nasıl olsun? Sütlü mü, şekerli mi?', 'How do you want it? With milk? With sugar?'],
     learn: [['Şekersiz olsun.', 'No sugar, please.'], ['İnternet şifresi nedir?', 'What’s the Wi-Fi password?'], ['Ne içmek istersin?', 'What would you like to drink?']], words: ['süt', 'şeker'] },
   { id: 'k4', map: 'kadikoy', tier: 1, npc: 'emre', after: ['k1'], lv: 6, xp: 140, title: 'Dürüm', goal: 'Order a döner wrap your way (spicy or not, no onions?) and pay by card.', success: 'the learner ordered a dürüm or döner with at least one preference and asked to pay by card (kartla)',
-    open: ['Buyur abi, ne yapalım? Dürüm mü, ekmek arası mı?', 'Go ahead, what are we making? A wrap or in bread?'],
+    open: ['Buyur {abi}, ne yapalım? Dürüm mü, ekmek arası mı?', 'Go ahead, what are we making? A wrap or in bread?'],
     opts: [['Bir dürüm, acısız ve soğansız olsun. Kartla ödeyebilir miyim?', 'One wrap, not spicy and no onions. Can I pay by card?', 1], ['Döner güzel.', 'Döner is nice.', 0], ['Acı mı?', 'Is it spicy?', 0]],
-    win: ['Tamamdır abi, acısız, soğansız! Kart olur, buyur.', 'All right, no spice, no onions! Card’s fine, here you go.'],
+    win: ['Tamamdır {abi}, acısız, soğansız! Kart olur, buyur.', 'All right, no spice, no onions! Card’s fine, here you go.'],
     nudge: ['Nasıl olsun? Acılı mı, acısız mı? Ödeme nasıl?', 'How do you want it? Spicy or not? How are you paying?'],
     learn: [['Acısız olsun.', 'Not spicy, please.'], ['Soğansız', 'Without onions'], ['Kartla ödeyebilir miyim?', 'Can I pay by card?']], words: ['dürüm', 'döner'] },
   { id: 'k5', map: 'kadikoy', tier: 1, npc: 'nur', after: ['k2'], lv: 7, xp: 160, title: 'Lokantada', goal: 'Ask what today’s dishes are, choose one, and ask for the bill at the end.', success: 'the learner asked what there is today, chose a dish, and asked for the bill (hesap)',
@@ -6258,7 +6282,7 @@ const KQ = [
     nudge: ['Poşet ister misiniz? Nasıl ödeyeceksiniz?', 'Do you want a bag? How will you pay?'],
     learn: [['Poşet ister misiniz?', 'Would you like a bag?'], ['Fiş lazım değil.', 'I don’t need the receipt.'], ['Nakit ödeyeceğim.', 'I’ll pay cash.']], words: ['poşet', 'fiş', 'kasa'] },
   { id: 'k7', map: 'kadikoy', tier: 2, npc: 'hatice', after: ['k5', 'k6'], lv: 8, xp: 200, title: 'Tadım', goal: 'Taste two cheeses, say which you prefer and why, and buy 250 grams.', success: 'the learner compared the cheeses, gave a preference with a reason (daha … / çünkü) and asked for 250 grams',
-    open: ['Gel kızım/oğlum, tadına bak! Bu ezine, bu da tulum. Hangisini beğendin?', 'Come, taste! This one’s Ezine, this one’s tulum. Which did you like?'],
+    open: ['Gel {oğlum}, tadına bak! Bu ezine, bu da tulum. Hangisini beğendin?', 'Come, taste! This one’s Ezine, this one’s tulum. Which did you like?'],
     opts: [['Tulum daha tuzlu ama bence daha lezzetli. Ondan iki yüz elli gram alayım.', 'Tulum is saltier, but I think it’s tastier. I’ll take 250 grams of it.', 1], ['Peynir güzel.', 'Cheese is nice.', 0], ['Ne kadar?', 'How much?', 0]],
     win: ['Damak zevkin varmış! İki yüz elli gram tulum, üstüne de birkaç zeytin hediye.', 'You’ve got good taste! 250 grams of tulum, and a few olives on the house.'],
     nudge: ['Hangisi daha güzel sence? Neden?', 'Which one do you think is better? Why?'],
@@ -6284,7 +6308,7 @@ Object.assign(ENC, {
   mert: ['Mert is restocking shelves all alone.', 'Of, bugün çok yoğun.', ['Kolay gelsin!', 'Afiyet olsun!', 'Çok yaşa!'], '“Kolay gelsin” to anyone who’s busy working.'],
   nur: ['You just finished Nur Hanım’s stuffed peppers.', 'Beğendiniz mi?', ['Ellerinize sağlık, çok lezzetliydi!', 'Kolay gelsin!', 'Hoş bulduk!'], 'After a meal, thank the cook: “Ellerinize sağlık.”'],
   hatice: ['Hatice Teyze says her granddaughter just got engaged.', 'Torunum nişanlandı!', ['Allah mesut etsin!', 'Geçmiş olsun.', 'Afiyet olsun!'], 'For an engagement or wedding: “Allah mesut etsin” — may God make them happy.'],
-  emre: ['Emre sneezes right over the grill.', 'Hapşu! Pardon abi.', ['Çok yaşa!', 'Afiyet olsun!', 'Kolay gelsin!'], 'After a sneeze: “Çok yaşa!”'],
+  emre: ['Emre sneezes right over the grill.', 'Hapşu! Pardon {abi}.', ['Çok yaşa!', 'Afiyet olsun!', 'Kolay gelsin!'], 'After a sneeze: “Çok yaşa!”'],
   kenan: ['Kenan says the ferry is twenty minutes late.', 'Vapur yirmi dakika rötarlı.', ['Olsun, beklerim.', 'Hayırlı olsun!', 'Ellerine sağlık!'], '“Olsun” — never mind, that’s fine.'],
 });
 Object.assign(ENCW, { selim: 'sofra', gul: 'nane', can: 'fincan', mert: 'kasa', nur: 'tatlı', hatice: 'lokum', emre: 'kaşık', kenan: 'menü' });
@@ -6295,7 +6319,7 @@ Object.assign(AMB, {
   mert: ['Kasa burada, buyurun.', 'The checkout is here, go ahead.'],
   nur: ['Bugün kuru fasulye ve pilav var.', 'Today there’s white beans and rice.'],
   hatice: ['Tadına bakmadan alma, evladım!', 'Don’t buy without tasting, my dear!'],
-  emre: ['Dürüm mü, porsiyon mu abi?', 'A wrap or a plate?'],
+  emre: ['Dürüm mü, porsiyon mu {abi}?', 'A wrap or a plate?'],
   kenan: ['Vapur her yarım saatte bir kalkıyor.', 'The ferry leaves every half hour.'],
 });
 Object.assign(REST, { selim: ['Bir çay iç', 'Have a tea with Selim', 3], can: ['Bir kahve iç', 'Have a coffee', 3], nur: ['Bir kâse çorba iç', 'Have a bowl of soup', 3], emre: ['Bir dürüm ye', 'Eat a wrap', 2] });
@@ -6877,18 +6901,39 @@ document.addEventListener('keydown', e => { if (e.key === 'n' && !e.metaKey && !
 
 /* @@file engine/core/train.js */
 /* ================= training in the world: one card at a time, at the chapter's trainer (Nazar: Nermin's desk, activities/desk.js) ================= */
+// Older quest rewards sometimes added unseen lines. Keep those cards, but
+// require a review or an actual encounter before putting one in the round.
+function metCard(id) {
+  const c = S.cards[id];
+  if (id.startsWith('z:')) return caught(id.slice(2));
+  if (id.startsWith('p:')) return !!(c?.d?.met || c?.reps);
+  if (id.startsWith('v:') || id.startsWith('a:')) {
+    const u = unitOf(id);
+    return !!(c && u && caught(u.obj) && (u.verb ? verbOwned(u.verb) : adjOwned(u.adj)));
+  }
+  return !!c && /^(w|f):/.test(id);
+}
+const metPhrases = () => game().phr.filter(tr => metCard('p:' + hash(tr)));
+function trainOptions(id, u) {
+  const choices = new Set();
+  for (const k of shuffle(Object.keys(S.cards))) {
+    if (k === id || k.slice(0, 2) !== id.slice(0, 2) || !metCard(k)) continue;
+    const other = unitOf(k);
+    if (other?.en && other.en !== u.en && other.tr !== u.tr) choices.add(other.en);
+    if (choices.size === 3) break;
+  }
+  return shuffle([u.en, ...choices]);
+}
 function trainIds(max = 8) {
-  const out = [], add = id => { if (out.length < max && !out.includes(id) && unitOf(id)) out.push(id); };
+  const out = [], add = id => { if (out.length < max && !out.includes(id) && metCard(id) && unitOf(id)) out.push(id); };
   (game().trCarry || []).forEach(add); /* last round's misses come first */
   shuffle(wildWords()).forEach(tr => add('z:' + tr));
-  Object.keys(game().seenW || {}).filter(tr => !caught(tr)).forEach(tr => add('n:' + tr));
   dueCards(null).forEach(c => add(c.id));
   shuffle(Object.keys(S.cards).filter(id => /^(z|p|f|w|n|v|a):/.test(id))).forEach(add);
-  shuffle(scriptIds()).forEach(add);
   return shuffle(out);
 }
 /* what kind of thing it is, so “longing…” reads as a noun, not a sentence */
-const posOf = (id, u) => id.startsWith('v:') ? 'verb · sentence' : id.startsWith('a:') ? 'adjective + noun' : id.startsWith('z:') ? (E.loose(u.tr) === E.loose(id.slice(2)) ? 'noun' : 'noun + ending') : id.startsWith('n:') ? 'noun' : u.tr.trim().split(/\s+/).length > 1 ? 'phrase' : 'word';
+const posOf = (id, u) => id.startsWith('p:') ? 'phrase' : id.startsWith('v:') ? 'verb · sentence' : id.startsWith('a:') ? 'adjective + noun' : id.startsWith('z:') ? (E.loose(u.tr) === E.loose(id.slice(2)) ? 'noun' : 'noun + ending') : id.startsWith('n:') ? 'noun' : u.tr.trim().split(/\s+/).length > 1 ? 'phrase' : 'word';
 const posTag = (id, u) => `<span class="pos">${posOf(id, u)}</span>`;
 function trainMode(u, id) {
   if (id && id.startsWith('f:')) return 'fix';
@@ -6899,20 +6944,26 @@ function trainMode(u, id) {
   if (TTS && nw <= 5 && Math.random() < .35) return 'hear';
   return 'pick';
 }
-function focusIds(list) { return shuffle(list.map(tr => 'p:' + hash(tr.replace(/___/g, '…'))).filter(id => unitOf(id))); }
+function focusIds(list) { return shuffle(list.map(tr => 'p:' + hash(tr.replace(/___/g, '…'))).filter(id => metCard(id) && unitOf(id))); }
 function trainStart(opt = {}) {
   let ids = opt && opt.focus ? focusIds(opt.focus).slice(0, 8) : trainIds();
   if (opt && opt.focus && ids.length < 8) ids = [...ids, ...trainIds().filter(id => !ids.includes(id))].slice(0, 8);
   if (opt && opt.ids) { const x = opt.ids.filter(id => unitOf(id)); ids = [...x, ...trainIds().filter(id => !x.includes(id))].slice(0, 8); } /* a round that starts with these cards (a verb's or adjective's Çalış) */
   if (opt && opt.words) { const w = opt.words.map(tr => 'z:' + tr).filter(id => unitOf(id)); ids = [...w, ...trainIds().filter(id => !w.includes(id))].slice(0, 8); } /* a round that starts with these words (the word card's Çalış) */
+  ids = ids.filter(metCard);
+  if (opt.first) ids = shuffle(Object.keys(game().words || {}).filter(tr => WDX[tr]).map(tr => 'z:' + tr)).slice(0, 3);
   if (DLG) closeDlg();
   if (!ids.length) { toast('Nothing to practice yet — catch some words first.'); return; }
-  DLG = { kind: 'train', ids, i: 0, right: 0, streak: 0, best: 0, xp: 0, calmed: 0, again: [] }; trainLoad(); dlgRender(); sfx('menu');
+  DLG = { kind: 'train', first: opt.first, ids, i: 0, right: 0, streak: 0, best: 0, xp: 0, calmed: 0, again: [] }; trainLoad(); dlgRender(); sfx('menu');
 }
 function trainLoad() {
   const D = DLG, id = D.ids[D.i], u = unitOf(id);
   Object.assign(D, { id, u, mode: trainMode(u, id), phase: 'ask', res: null, showTr: 0, heard: '' });
-  if (D.mode === 'pick') D.opts = shuffle([u.en, ...listenOpts(u)]);
+  if (D.first) D.mode = 'pick';
+  if (D.mode === 'pick') {
+    D.opts = trainOptions(id, u);
+    if (D.opts.length === 1) D.mode = 'type'; // never invent filler, or give away the answer
+  }
   if (D.mode === 'pick' || D.mode === 'hear') setTimeout(() => { if (DLG === D && D.phase === 'ask') say(u.tr); }, 300);
 }
 function trainAnswer(v, idk) {
@@ -6937,7 +6988,7 @@ function trainGrade(ok) {
 }
 function trainNext() {
   const D = DLG; D.i++;
-  if (D.i >= D.ids.length) { D.phase = 'done'; const a = actState('train'); a.rounds = (a.rounds || 0) + 1; persistGame(); if (!D.again.length) { addXP(10); D.xp += 10; } sfx('quest'); dlgRender(); hud(); return; }
+  if (D.i >= D.ids.length) { D.phase = 'done'; const a = actState('train'); if (D.first) a.desk = 'done'; a.rounds = (a.rounds || 0) + 1; persistGame(); if (!D.again.length) { addXP(10); D.xp += 10; } sfx('quest'); dlgRender(); hud(); return; }
   trainLoad(); dlgRender();
 }
 function trainSaid(text) {
@@ -6951,7 +7002,7 @@ function dlgTrain(D) {
   if (D.kind !== 'train') return '';
   const u = D.u, n = D.ids.length, pct = Math.round(100 * Math.min(D.i + (D.phase === 'ask' ? 0 : 1), n) / n);
   const top = `<div class="trtop"><div class="plate solo">Çalışma</div><span class="trprog"><i style="width:${pct}%"></i></span><span class="trc">${Math.min(D.i + 1, n)}/${n}</span>${D.streak >= 2 ? `<span class="trs">${flameIcon()} ${D.streak}</span>` : ''}<button class="x" data-act="g-close" aria-label="Stop">×</button></div>`;
-  if (D.phase === 'done') return `${top}<div class="qdone"><p class="qd-t">Bugünlük bu kadar · Done for today</p><b class="qd-n">Bugünlük tamam!</b><p class="note" style="margin:4px 0 0">${trainCount(D)}</p>${D.again.length ? `<p class="note" style="margin:4px 0 0">${D.again.length} tanesi bir sonraki tura kaldı · ${D.again.length} saved for next round</p>` : ''}<div class="qd-r"><span>+${D.xp} XP</span>${D.calmed ? `<span>${D.calmed} word${D.calmed > 1 ? 's' : ''} calmer</span>` : ''}${D.best >= 3 ? `<span>${flameIcon()} best streak ${D.best}</span>` : ''}</div></div><div class="row end"><button class="btn alt" data-act="g-trstart">Bir tur daha</button><button class="btn co" data-act="g-close">Bitir ▶</button></div>`;
+  if (D.phase === 'done') return `${top}<div class="qdone"><p class="qd-t">${D.first ? 'Çantanda Çalış açıldı · Practise from your bag anytime' : 'Bugünlük bu kadar · Done for today'}</p><b class="qd-n">Bugünlük tamam!</b><p class="note" style="margin:4px 0 0">${trainCount(D)}</p>${D.again.length ? `<p class="note" style="margin:4px 0 0">${D.again.length} tanesi bir sonraki tura kaldı · ${D.again.length} saved for next round</p>` : ''}<div class="qd-r"><span>+${D.xp} XP</span>${D.calmed ? `<span>${D.calmed} word${D.calmed > 1 ? 's' : ''} calmer</span>` : ''}${D.best >= 3 ? `<span>${flameIcon()} best streak ${D.best}</span>` : ''}</div></div><div class="row end"><button class="btn alt" data-act="g-trstart">Bir tur daha</button><button class="btn co" data-act="g-close">Bitir ▶</button></div>`;
   if (D.phase === 'res') {
     const r = D.res, d = r.v && !r.ok && D.mode !== 'pick' ? wdiff(r.v, u.tr) : null;
     const head = r.ok ? (r.typo ? 'Close enough!' : ['Doğru!', 'Harika!', 'Aferin!', 'Süper!'][D.i % 4]) : r.idk ? 'Şimdi biliyorsun' : r.close ? 'Çok yakın!' : 'Olmadı';
@@ -6967,7 +7018,7 @@ function dlgTrain(D) {
 }
 function trainAct(a, t) {
   switch (a) {
-    case 'g-trstart': trainStart({}); return true;
+    case 'g-trstart': trainStart({ first: DLG?.kind === 'desk' && actPeek('train').desk === 'offered' }); return true;
     case 'g-trgo': trainAnswer($('#gTr')?.value); return true;
     case 'g-trpick': trainAnswer(t.dataset.v); return true;
     case 'g-tridk': trainAnswer(null, true); return true;
@@ -7108,14 +7159,19 @@ function nextCheck(id, calmed) {
 /* Nermin's desk: the village's place to practice */
 function dlgDesk(D) {
   if (D.kind !== 'desk') return '';
-  const have = Object.keys(game().words || {}).length, all = myWords().length, w = wildWords().length;
+  const have = Object.keys(game().words || {}).filter(tr => WDX[tr]).length;
+  const intro = actPeek('train').desk === 'offered';
   return `<div class="dh"><span class="deskic">${bookIcon()}</span><div class="plate">Nermin’in masası<small>her old house</small></div><button class="x" data-act="g-close" aria-label="Close">×</button></div>
-    <p class="story">Dust everywhere, but her desk is just as she left it. Her Book of Words lies open — <b>${have} of ${all}</b> words written back in.</p>
-    <div class="opts"><button data-act="g-trstart"><b>Çalış</b><small>${pouchWords().length ? `${pouchWords().length} new word${pouchWords().length > 1 ? 's' : ''} to calm · ` : restlessWords().length ? `Kelimelerin seni özledi · +XP · ` : ''}8 cards</small></button>${qDone('q3') ? `<button data-act="g-trials"><b>Ek taşları</b><small>Stone trials · ${runeCount()} so far</small></button>` : ''}<button data-act="g-hands"><b>Dinle ve tekrarla</b><small>Hands-free: listen and repeat</small></button></div>`;
+    <p class="story"><span class="trl">Masada bir not var. “Bugün hangi kelimeleri hatırladın?”</span><br><small>A note on the desk. “Which words did you remember today?” · ${have} words collected.</small></p>
+    <div class="opts"><button data-act="g-trstart"><b>Çalış</b><small>${intro ? 'İlk üç kart · Your first three cards' : (pouchWords().length ? `${pouchWords().length} new word${pouchWords().length > 1 ? 's' : ''} to calm · ` : restlessWords().length ? `Kelimelerin seni özledi · +XP · ` : '') + 'Up to 8 cards'}</small></button>${qDone('q3') ? `<button data-act="g-trials"><b>Ek taşları</b><small>Stone trials · ${runeCount()} so far</small></button>` : ''}<button data-act="g-hands"><b>Dinle ve tekrarla</b><small>Hands-free: listen and repeat</small></button></div>`;
 }
 
 NPC.desk = { id: 'desk', desk: 1, x: 27, y: 5, name: 'Nermin’s desk', sub: 'her old house', where: 'in Nermin’s old house — east along the lane, past the beehives' };
 dialog('desk', dlgDesk);
+hooks.on('objective', o => {
+  if (actPeek('train').desk !== 'offered' || !['village', 'nhouse'].includes(CURMAP)) return o;
+  return { npc: 'desk', text: 'Nermin’in masası · Practise three cards at her desk' };
+}, { id: 'desk:first', order: 50 });
 
 /* @@file games/nazar-tr/world/nhouse_paint.js */
 /* ================= inside Nermin's house: a small room you walk into, with her desk ================= */
@@ -7429,7 +7485,7 @@ function bossNext(D) {
       Object.assign(D, { kind: 'boss', phase: 'victory', gain: game().xp - before, left, rune: won ? 'mak_ma' : null });
       DLG = D; dlgRender(); sfx('quest'); setTimeout(() => sfx('level'), 600); return;
     }
-    if (D.hearts <= 0) { D.phase = 'lost'; addXP(10); learnPhrases(bossSet().map(b => bossRight(b))); dlgRender(); return; }
+    if (D.hearts <= 0) { D.phase = 'lost'; addXP(10); dlgRender(); return; }
     D.i++; bossAsk2();
   }
 }
@@ -7938,6 +7994,7 @@ function learnFx(list) {
   LFX_ON = true;
 }
 function lfxNext() {
+  if (DLG && ['bag', 'desk', 'train', 'kur'].includes(DLG.kind)) { LFX_Q = []; LFX_ON = false; return; }
   const it = LFX_Q.shift(); if (!it) { LFX_ON = false; return; }
   const more = LFX_Q.length; if (more > 1) { LFX_Q = []; } // a quest that hands out three phrases: show one card that says so
   const el = document.createElement('div'); el.className = 'learnfx'; el.setAttribute('aria-live', 'polite');
@@ -8069,7 +8126,7 @@ function cleanEn(en) {
   return noPl.find(p => !/[^s]s$/i.test(p)) || noPl[0] || pool[0];
 }
 
-/* ---- the objective pill: shown for 20 seconds of world time at the start of each session, and again for 20 seconds
+/* ---- the objective pill: full for 20 seconds of world time, then compact at the start of each session, and again for 20 seconds
    whenever the objective changes (a new quest, a quest done, another area) or you tap the HUD (pillShow) ---- */
 let SESSW = 0, PILL0 = 0, PILLK = null; /* PILL0: the world-time (SESSW) the pill last (re)started */
 const PILL_S = 20;
@@ -8078,7 +8135,7 @@ function pillShow() { PILL0 = SESSW; PILLK = null; hud(); }
 const pillAge = () => SESSW >= PILL0 ? SESSW - PILL0 : SESSW; /* (SESSW set back: count from the session start) */
 const loopPill = o => {
   const k = pillKey(o); if (PILLK !== null && k !== PILLK) PILL0 = SESSW; PILLK = k; /* it changed: show it again */
-  return SESSW > 0 && pillAge() < PILL_S && !DLG && !!o && (!o.done || !!o.goal) && !$('#title') && VIEW === 'world'; /* goals.js: a done thread shows its next goal */
+  return SESSW > 0 && !DLG && !!o && (!o.done || !!o.goal) && !$('#title') && VIEW === 'world'; /* goals.js: a done thread shows its next goal */
 };
 document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#hud .hcol')) pillShow(); });
 setInterval(() => {
@@ -8621,7 +8678,7 @@ let LETTER2 = null, EPILOGUE = null;
   Object.assign(NPC.muhtar, { sub: 'village head', role: 'Muhtar Rıza Bey, 61, the village head; dignified, a little vain about his stamp (mühür) and his flag, kind underneath; ALWAYS speaks siz, even to children, and calls the learner by name with Bey or Hanım; says "Buyurun", "Efendim?", "Tabii efendim", in full, slightly formal sentences; talks about the village, what it needs (imece days, the next wedding’s kına night) and official matters; says "Maşallah, nazar değmesin"; knew Nermin Hanım as the respected elder and knows her brother Selim Bey in Istanbul; writes letters of introduction on muhtarlık paper with his stamp' });
   Object.assign(NPC.erol, { sub: 'dolmuş driver', role: 'Erol, 42, the cheerful dolmuş driver between Çamlıköy and Limanlı, always five minutes late and always in a hurry; speaks sen, fast but simple, and calls the learner "kardeşim"; says "Atla!", "Hadi hadi!", "Sabır, sabır…"; talks about the road, times, tickets, arabesk on the radio and the goats that block his route; old friends with Kemal; knows Nermin only as the storyteller everyone in the village loved' });
   Object.assign(NPC.mehmet, { sub: 'baker', role: 'Mehmet Usta, 52, the village baker, up at four, proud and gruff before noon and soft after; speaks siz to customers (sen once friendly); says "Buyurun", "Sıcak sıcak!", "Taze taze!", "Afiyet olsun"; talks about bread, simit, yufka, the old tandır, prices and the oven; secretly wants an apprentice; jokes that his börek beats Ayşe’s; knows Nermin only as "the lady with the book"' });
-  Object.assign(NPC.hasan, { sub: 'tea garden', role: 'Hasan Amca, 81, runs the tea garden and is the oldest man in the village; slow, clear and kind, sneezes like a cannon and tells the same three stories; speaks sen and calls the learner "evlat"; says "Otur, otur", "Bir çay daha?", "Bizim zamanımızda…"; talks about tea (his çaydanlık is always on the stove), the old days and the village; went to school with Nermin (she was the clever one, he was the naughty one), heard some of her pages flew to Istanbul, and arranges the learner’s meeting with the muhtar; he does not give lessons' });
+  Object.assign(NPC.hasan, { sub: 'tea garden', role: 'Hasan Amca, 81, runs the tea garden and is the oldest man in the village; slow, clear and kind, sneezes like a cannon and tells the same three stories; speaks sen and calls the learner "evlat"; says "Otur, otur", "Bir çay daha?", "Bizim zamanımızda…"; talks about tea (his çaydanlık is always on the stove), the old days and the village; speaks about the late Nermin in the past tense (“tanırdım”), went to school with Nermin (she was the clever one, he was the naughty one), heard some of her pages flew to Istanbul, and arranges the learner’s meeting with the muhtar; he does not give lessons' });
   Object.assign(NPC.huseyin, { sub: 'grocer · bakkal', role: 'Hüseyin, 36, runs the village bakkal; practical, friendly, a bit worried about business; speaks siz (sen once friendly); says "Buyurun, ne lazım?", "Var tabii!", "Şu rafta", "Başka bir şey?"; talks about shopping, prices and everyday things, offers every customer kolonya, and asks everyone what they do for work; knows Nermin only as the storyteller everyone loved' });
   Object.assign(NPC.ali, { sub: 'kid · footballer', role: 'Ali, a ten-year-old boy, pure energy: football, games and endless questions; the village’s errand boy and spy; speaks sen in short kid sentences and calls the learner "abi" (a man) or "abla" (a woman); says "Vay be!", "Süper!", "Hadi!", "Bak bak!"; talks about football, counting, school and what he wants to be when he grows up; knows Nermin as the old lady who told the best stories; never formal, never tells an adult to study' });
   Object.assign(NPC.kemal, { sub: 'fisherman', role: 'Kemal, 47, a laid-back fisherman on the dock whose fish get bigger every time he tells the story; speaks sen, fast when excited; says "Hayırdır?", "Boş ver", "… var ya"; talks about the sea, fish, his boat and the bus (he takes the nine o’clock bus to the Limanlı fish market on Tuesdays); old friends with Erol; knows Nermin only as the storyteller everyone loved' });
@@ -8643,6 +8700,8 @@ let LETTER2 = null, EPILOGUE = null;
   Q('q1').learn[2] = ['Evimiz senin evin.', 'Our home is your home.'];
 
   Object.assign(Q('q2'), {
+    starterIdeas: 1,
+    bagLine: ['Sözleri de fiilleri de çantana koy!', 'Keep phrases and verbs in your bag too!'],
     give: ['Kesen hazır! Bahçede, yolda kelimeler var. Birkaç tane topla, sonra fırına uğra: akşam sofrası için ekmek lazım.', 'Your pouch is ready! There are words in the garden and along the lane. Catch a few, then stop by the bakery: we need bread for tonight’s dinner.'],
     accept: ['Tamam, hemen!', 'Okay, right away!'],
     goal: 'Buy bread at the bakery for Ayşe’s dinner. Even just “ekmek” works.',
@@ -8669,11 +8728,12 @@ let LETTER2 = null, EPILOGUE = null;
   });
 
   Object.assign(Q('q3'), {
+    starterIdeas: 1,
     goal: 'Order a tea, then talk to Hasan Amca about Nermin. One word at a time is fine: “çay”, “Nermin”.',
     success: 'the learner ordered tea in Turkish (just "çay" counts) AND brought up Nermin: asked whether he knew her (Nermin’i tanıyor musunuz?) or told him she is their grandmother (just "Nermin" in answer to "whose grandchild are you?" counts)',
     open: ['Hoş geldin, evlat! Otur, otur. Ne içersin? Çay mı, kahve mi?', 'Welcome, kid! Sit, sit. What’ll you have? Tea or coffee?'],
     opts: [['Bir çay, lütfen. Nermin’i tanıyor musunuz? O benim babaannem.', 'A tea, please. Do you know Nermin? She’s my grandmother.', 1], ['Bir çay, lütfen.', 'A tea, please.', 0], ['İyiyim, teşekkürler.', 'I’m fine, thanks.', 0]],
-    win: ['Nermin mi?… Demek Nermin’in torunusun! Tabii tanırım. Okul arkadaşımdı. Çaydanlık ocakta; otur evlat, anlatayım.', 'Nermin?… So you’re Nermin’s grandchild! Of course I know her. We were at school together. The teapot’s on the stove; sit down, kid, let me tell you.'],
+    win: ['Nermin mi?… Demek Nermin’in torunusun! Tabii tanırdım. Okul arkadaşımdı. Çaydanlık ocakta; otur evlat, anlatayım.', 'Nermin?… So you’re Nermin’s grandchild! Of course I knew her. We were at school together. The teapot’s on the stove; sit down, kid, let me tell you.'],
     stage: 1,
     steps: [
       { ok: ['çay'], chips: [['çay', 'tea'], ['kahve', 'coffee'], ['su', 'water']],
@@ -8697,6 +8757,11 @@ let LETTER2 = null, EPILOGUE = null;
     chef: ['Ben aşçıyım. Türk yemekleri yapıyorum.', 'I’m a chef. I cook Turkish food.', 'Vay be! Aşçısın, yani yemek yapıyorsun! Ayşe Teyze’den iyi mi? Ona söylemem!', 'Wow! You’re a chef, so you cook! Better than Ayşe Teyze? I won’t tell her!'],
   });
   Object.assign(Q('q4'), {
+    bagLine(g) {
+      if (g.q.q5 === 'done') return ['Bak, kitabın sayfaları çantanda!', 'Look, the pages are in your bag!'];
+      g.given.q5 = 1;
+      return ['Sayfalar çantanda! Şarjın mı bitti? Hüseyin’e sor, onda Ek Taşı da var!', 'The pages are in your bag! Battery dead? Ask Hüseyin. He has an Ek stone too!'];
+    },
     goal: 'Ali wants to know what you do. Tell him.',
     success: 'the learner said what they do: their job with "-(y)Im" (e.g. "girişimciyim", "aşçıyım") is enough, or a sentence about their work',
     open: ['{abi}! Muhtar Bey seni arıyor. Ama önce söyle: ne iş yapıyorsun? Futbolcu musun? Aşçı mısın?', 'Hey, {bro}! The muhtar is looking for you. But first, tell me: what do you do? Are you a footballer? A cook?'],
@@ -8715,6 +8780,7 @@ let LETTER2 = null, EPILOGUE = null;
   });
 
   Object.assign(Q('q5'), {
+    bagLine: ['Bu da Gereklilik Taşı. Çantanıza koyun.', 'Here’s the necessity stone. Keep it in your bag.'],
     goal: 'Your father wants a photo of Nermin’s house, and your phone is nearly dead. Ask Hüseyin for a charger.',
     success: 'the learner said they need a charger or asked if he has one: just "şarj aleti" counts',
     open: ['Buyurun, ne lazım? Her şey var! Su mu, pil mi, şarj aleti mi?', 'Come in, what do you need? I’ve got everything! Water, batteries, a charger?'],
@@ -8732,6 +8798,7 @@ let LETTER2 = null, EPILOGUE = null;
 
   /* q6: why ask a fisherman? Because Kemal rides that bus to the fish market every Tuesday (C11). No letter for tickets (P3). */
   Object.assign(Q('q6'), {
+    bagLine: ['Al, bu da yol haritan.', 'Here’s your route map.'],
     goal: 'Kemal goes to Limanlı on Tuesdays. Ask him what time the bus leaves.',
     success: 'the learner asked when the bus to Limanlı (or the town) leaves: just "Saat kaçta?" counts',
     open: ['Salı günleri Limanlı’ya balık götürürüm. Sen de Limanlı’ya mı gidiyorsun?', 'On Tuesdays I take fish to Limanlı. Are you going to Limanlı too?'],
@@ -8827,7 +8894,7 @@ let LETTER2 = null, EPILOGUE = null;
     success: 'the learner asked for his recipe: just "tarif" in answer to his question counts, "Tarifinizi öğrenebilir miyim?" is the polite way',
     open: ['Benim böreğim Ayşe’ninkinden iyi, biliyor musunuz? Ne istersiniz? Börek mi, tarif mi?', 'My börek is better than Ayşe’s, you know? What would you like? A börek, or the recipe?'],
     opts: [['Tarifinizi öğrenebilir miyim?', 'May I learn your recipe?', 1], ['Afiyet olsun!', 'Enjoy your meal!', 0], ['Ne kadar?', 'How much?', 0]],
-    win: ['Tarif mi? Peki, tarifimi söyleyeyim. Ama Ayşe’ye söylemeyin!', 'The recipe? All right, I’ll tell you my recipe. But don’t tell Ayşe!'],
+    win: ['Tarif mi? Peki, tarifimi vereyim. Ama Ayşe’ye söylemeyin!', 'The recipe? All right, I’ll give you my recipe. But don’t tell Ayşe!'],
     /* stage 1 (it comes right after the bread): one word; “tarif” glows in the square for a chef */
     stage: 1,
     steps: [{ ok: ['tarif'], chips: [['tarif', 'recipe'], ['börek', 'pastry'], ['ekmek', 'bread']],
@@ -9336,14 +9403,16 @@ let LETTER2 = null, EPILOGUE = null;
   cut('pouch').pages = [
     /* one scene with q1 and the q2 hand-off (game18.js flowAfterQ1): kept to three pages */
     ['n', 'Bir dakika… Bu nazar… Nermin’in nazarı! Sen onun torunusun, değil mi? Gözlerin onun gözleri.', 'Wait a minute… This nazar… it’s Nermin’s! You’re her grandchild, aren’t you? You have her eyes.'],
-    ['n', 'Nermin her kelimeyi kitabına yazardı. Fırtınada sayfalar uçtu. Al, bu onun kesesi. Artık senin.', 'Nermin wrote every word in her book. In the storm, the pages flew away. Here, this is her pouch. It’s yours now.'],
+    ['n', 'Nermin her kelimeyi kitabına yazardı. Fırtınada sayfalar uçtu. Al, bu onun kesesi. Artık senin. İşlerini de günlüğüne yaz.', 'Nermin wrote every word in her book. In the storm, the pages flew away. Here’s her pouch. It’s yours now. Keep your tasks in your journal.'],
     ['nar', 'You got <b>Nermin’s pouch</b>! It holds <b>5 wild words</b>. Words hide in tall grass, pots and bushes: walk through, then catch what jumps out.'] ];
   cut('tame').pages = [
     ['n', 'Demek Nermin’in torunusun… Aynı sırada otururduk.', 'So you’re Nermin’s grandchild… She and I shared a desk at school.'],
     ['n', 'Sınıfın en akıllısı oydu. En yaramazı? Ben!', 'She was the cleverest in the class. The naughtiest? Me!'],
     ['n', 'Derler ki bazı sayfalar İstanbul’a kadar uçtu.', 'They say some of the pages flew all the way to Istanbul.'],
     ['n', 'Muhtar Bey’e söylerim. Sana bir mektup yazar. Mühürlü!', 'I’ll have a word with the muhtar. He’ll write you a letter. Stamp and all!'],
-    ['nar', 'Hasan Amca’s tea restores your <b>energy</b>. To practise and calm wild words, study at <b>Nermin’s desk</b> in her old house, east along the lane.'] ];
+    ['n', 'Nermin her akşam masasında çalışırdı. Sen de git, üç kelime çalış. Sonra çantandan çalışırsın.', 'Nermin studied at her desk every evening. Go practise three words there. After that, you can practise from your bag.'],
+    ['nar', 'Nermin’in masası · Follow the lane east to <b>Nermin’s desk</b>. Hasan’s tea restores your energy.'] ];
+  cut('tame').after = () => { actState('train').desk = 'offered'; };
   cut('selim').pages = [
     ['n', 'Bir şey daha… Nermin Hanım’ın kardeşi İstanbul’da yaşıyor. Adı Selim Bey.', 'One more thing… Nermin Hanım’s brother lives in Istanbul. His name is Selim Bey.'],
     ['n', 'Fırtınadan beri o kitabın haberini bekliyor. Kelimeleri toplayın, kitabı ona götürün.', 'Ever since the storm he’s been waiting for news of that book. Gather the words and take the book to him.'],
@@ -11329,6 +11398,18 @@ defineChapter({
   areas: ['village', 'nhouse', 'road'], hub: 'village',
   quests: { prefix: ['q', 'rq'], finale: 'q8' }, /* the card shows once, after Erol's favor (q8), not after the muhtar too */
   greeter: 'ayse', morning: ['Günaydın{n}! Kahvaltı hazır, otur biraz.', 'Good morning{n}! Breakfast is ready — sit a moment.'],
+  bagDesk: 'Nermin’in masası',
+  bag: {
+    words: () => qDone('q1') && !!game().pouch,
+    journal: () => qDone('q1') && !!game().pouch,
+    phr: () => qDone('q2'),
+    // Saves that already heard Hasan before the desk quest keep their access.
+    practice: () => actPeek('train').desk === 'done' || (!actPeek('train').desk && qDone('q3') && !!game().seen?.tame),
+    book: () => qDone('q4'),
+    stones: () => runeCount() > 0,
+    goals: () => !!(Object.keys(game().goals || {}).length || actPeek('daily').n || actPeek('verbs').n),
+    map: () => qDone('q6') || qDone('q8') || !!game().walked,
+  },
   trainer: { npc: 'desk', place: 'Nermin’s old house' },
   restLine: ['Köy dinleniyor.', 'The village is resting'],
   /* the muhtar wants to know you first (q7): 2 friends in the village, or 6 words you calmed (FGATE, loop.js) */
@@ -12284,7 +12365,9 @@ SBK.push(
 const POCKETS = [];
 function definePocket(p) { const i = POCKETS.findIndex(x => x.id === p.id); if (i >= 0) POCKETS.splice(i, 1); POCKETS.push(p); POCKETS.sort((a, b) => a.order - b.order); }
 /* a game pack can add or reorder pockets through the bagTiles hook once the hook registry exists (S1) */
-const bagPockets = () => hooks.filter('bagTiles', POCKETS.slice());
+// Optional story gates on the starting chapter. A pack without gates retains all pockets.
+const bagReady = (id, D) => !!(D?.demo || W?.sbk || (CHAPTERS[0]?.bag?.[id]?.() ?? true));
+const bagPockets = () => hooks.filter('bagTiles', POCKETS.slice()).filter(p => bagReady(p.id));
 const pocketOf = id => bagPockets().find(p => p.id === id) || bagPockets()[0];
 let BAG_LAST = 'words', BAGF = null; /* the pocket you used last (not saved); what the keyboard highlights after the next render */
 
@@ -12429,12 +12512,12 @@ function wordsBody(D) {
   const rs = D.demo ? 2 : restlessWords().length, here = hereArea();
   const areas = ['all', ...bagAreas()]; if (D.area == null) D.area = !rs && areas.includes(here) && areas.length > 2 && all.some(x => x.area === here) ? here : 'all';
   if (!areas.includes(D.area)) D.area = 'all';
-  const ai = areas.indexOf(D.area), cnt = D.demo ? { found: all.length, total: all.length + 9 } : areaCount(D.area), bon = D.demo ? { found: 0 } : bonusCount(D.area), more = Math.max(0, cnt.total - cnt.found);
-  const L = wordsShown(D), per = wordsPer(D), items = more ? [...L, null] : L, pages = Math.max(1, Math.ceil(items.length / per));
+  const ai = areas.indexOf(D.area), bon = D.demo ? { found: 0 } : bonusCount(D.area);
+  const L = wordsShown(D), per = wordsPer(D), items = L, pages = Math.max(1, Math.ceil(items.length / per));
   const p = Math.min(D.page, pages - 1), list = items.slice(p * per, p * per + per);
   const cap = pouchCap(), nw = D.demo ? 2 : pouchWords().length;
-  const step = `<div class="bg-area"><button class="btn alt" data-act="g-bag-area" data-v="-1" aria-label="Önceki bölge · Previous area" ${ai > 0 ? '' : 'disabled'}>‹</button><b>${D.area === 'all' ? 'Hepsi' : esc(areaName(D.area))} · ${cnt.found} / ${cnt.total}${bon.found ? ` <span class="bg-bon" title="${bon.found} bonus · kültür kelimesi">+${bon.found} bonus</span>` : ''}${rs && D.area === 'all' ? ` <span class="bg-rs" title="${rs} huzursuz · restless">${bangIcon(11)}${rs}</span>` : ''}${D.area !== 'all' && !D.demo && goalRec(`area:${D.area}:all`) ? ` <span class="bg-stamp" title="Tamam · Every word here">${stampIcon(14)}</span>` : ''}</b><button class="btn alt" data-act="g-bag-area" data-v="1" aria-label="Sonraki bölge · Next area" ${ai < areas.length - 1 ? '' : 'disabled'}>›</button>${cap || D.demo ? `<span class="bg-new ${nw >= (cap || 5) ? 'full' : ''}" title="New words you haven’t practised yet take a slot">Yeni ${nw}/${cap || 5}</span>` : ''}</div>`;
-  const tiles = list.map((x, i) => x ? wordTile(x, i) : `<button class="bg-t more" data-act="g-bag-more" data-i="${i}"><b>+${more} daha</b><span class="bg-lv">${more} more</span></button>`).join('');
+  const step = `<div class="bg-area"><button class="btn alt" data-act="g-bag-area" data-v="-1" aria-label="Önceki bölge · Previous area" ${ai > 0 ? '' : 'disabled'}>‹</button><b>${D.area === 'all' ? 'Hepsi' : esc(areaName(D.area))} · ${L.length}${bon.found ? ` <span class="bg-bon" title="${bon.found} bonus · kültür kelimesi">${bon.found} bonus</span>` : ''}${rs && D.area === 'all' ? ` <span class="bg-rs" title="${rs} huzursuz · restless">${bangIcon(11)}${rs}</span>` : ''}${D.area !== 'all' && !D.demo && goalRec(`area:${D.area}:all`) ? ` <span class="bg-stamp" title="Tamam · Every word here">${stampIcon(14)}</span>` : ''}</b><button class="btn alt" data-act="g-bag-area" data-v="1" aria-label="Sonraki bölge · Next area" ${ai < areas.length - 1 ? '' : 'disabled'}>›</button>${cap || D.demo ? `<span class="bg-new ${nw >= (cap || 5) ? 'full' : ''}" title="New words you haven’t practised yet take a slot">Yeni ${nw}/${cap || 5}</span>` : ''}</div>`;
+  const tiles = list.map(wordTile).join('');
   return { html: `${step}<div class="bg-grid" data-cols="${bagCols()}" style="--c:${bagCols()}">${tiles}</div>`, pages };
 }
 function wantCount(D) { return D.demo ? 4 : restlessWords().length + pouchWords().length; }
@@ -12450,6 +12533,7 @@ function wordCard(D) {
     : `<p class="bg-micro">ŞEKİLLER · FORMS</p><div class="bg-forms">${forms.map((f, k) => {
         if (k <= s) return `<div class="bg-fr"><b>${esc(f)}</b><small>${esc(ens[k])}</small>${spk(f)}</div>`;
         const needR = rr[k] && !hasRune(rr[k]);
+        if (needR && !D.demo) return `<div class="bg-fr lock">${lockIcon(12)}<b>? ? ?</b></div>`;
         return needR ? `<button class="bg-fr lock" data-act="g-bag-stone" data-v="${rr[k]}">${gem(rr[k], 18, false)}<b>? ? ?</b><small title="Needs the ${esc(RUNES[rr[k]])}">${esc(RUNES[rr[k]])} gerek</small></button>`
           : `<div class="bg-fr lock">${lockIcon(12)}<b>? ? ?</b><small>${str < k ? 'Biraz daha çalış · practise it more' : ''}</small></div>`;
       }).join('')}${D.demo ? '' : nounAdjRows(tr)}</div>`;
@@ -12458,7 +12542,7 @@ function wordCard(D) {
     <div class="bg-meta"><span>${esc(w.en)} <i class="bg-tag">${w.r === 3 ? 'EFSANEVİ' : w.r === 2 ? 'NADİR' : 'İSİM'}</i>${w.bonus ? '<i class="bg-tag bon">BONUS</i>' : ''}</span><span>${esc(D.demo ? areaName(x.area) : wordWhere(tr))}</span></div>
     <div class="bg-lvrow">${x.isNew ? '<b>Yeni</b>' : `<b>Lv ${x.lv}</b>`}<span class="bg-xp bg-xpl"><i style="width:${Math.round(100 * (x.isNew ? 0 : x.xp))}%"></i></span><span class="bg-due ${x.restless ? 'rs' : ''}" title="${esc(due[1])}">${esc(due[0])}<small class="bg-en">${esc(due[1])}</small></span></div></div>${body}`;
   const foot = `<div class="bg-pg"><button class="btn alt" data-act="g-bag-step" data-v="-1" aria-label="Önceki kelime · Previous word" ${i > 0 ? '' : 'disabled'}>‹</button><button class="btn alt" data-act="g-bag-step" data-v="1" aria-label="Sonraki kelime · Next word" ${i >= 0 && i < L.length - 1 ? '' : 'disabled'}>›</button></div>
-    <button class="btn alt" data-act="g-bag-mn" ${SAMPLE || mn || D.card.mn ? '' : 'disabled'}>${D.card.mn ? 'Şekiller<span class="bg-dk"> · Forms</span>' : 'İpucu<span class="bg-dk"> · Memory trick</span>'}</button><button class="btn co" data-act="g-bag-train1" data-v="${esc(tr)}">Çalış ▶</button>`;
+    <button class="btn alt" data-act="g-bag-mn" ${SAMPLE || mn || D.card.mn ? '' : 'disabled'}>${D.card.mn ? 'Şekiller<span class="bg-dk"> · Forms</span>' : 'İpucu<span class="bg-dk"> · Memory trick</span>'}</button>${bagReady('practice', D) ? `<button class="btn co" data-act="g-bag-train1" data-v="${esc(tr)}">Çalış ▶</button>` : ''}`;
   return { html, pages: 1, foot };
 }
 function moreCard(D) {
@@ -12470,24 +12554,24 @@ function moreCard(D) {
 }
 /* Sözler · Phrases: newest first, English hidden until T or a tap */
 function phrBody(D) {
-  const all = D.forceEmpty ? [] : D.demo ? ['Hoş geldiniz!', 'Afiyet olsun!', 'Kolay gelsin.', 'Ne kadar?', 'Bir çay, lütfen.', 'Geçmiş olsun.', 'Görüşürüz!', 'Teşekkür ederim.'] : [...(game().phr || [])].reverse();
+  const all = D.forceEmpty ? [] : D.demo ? ['Hoş geldiniz!', 'Afiyet olsun!', 'Kolay gelsin.', 'Ne kadar?', 'Bir çay, lütfen.', 'Geçmiş olsun.', 'Görüşürüz!', 'Teşekkür ederim.'] : metPhrases().reverse();
   if (!all.length) return { html: `<div class="bg-empty">${pxIcon(SPARK_PX, '#d99a1e', 30)}<b>Henüz söz yok. İnsanlarla konuş, sözleri buraya düşer.</b><small>No phrases yet. Talk to people and their lines land here.</small></div>`, pages: 1 };
   const per = Math.min(6, rowsPer('p', 54, 248)), pages = Math.ceil(all.length / per), p = Math.min(D.page, pages - 1), list = all.slice(p * per, p * per + per);
   const enOf = tr => (D.demo ? ({ 'Hoş geldiniz!': 'Welcome!', 'Afiyet olsun!': 'Enjoy your meal!', 'Kolay gelsin.': 'May it come easy.', 'Ne kadar?': 'How much?', 'Bir çay, lütfen.': 'A tea, please.', 'Geçmiş olsun.': 'Get well soon.', 'Görüşürüz!': 'See you!', 'Teşekkür ederim.': 'Thank you.' })[tr] : phrEn(tr)) || '';
   return { html: `<div class="bg-rows" data-cols="1">${list.map((tr, i) => `<div class="bg-ph ${D.open === tr ? 'open' : ''}"><button data-act="g-bag-say" data-v="${esc(tr)}" data-i="${i}"><b>${esc(tr)}</b><small class="bg-en">${esc(enOf(tr))}</small></button>${spk(tr.replace(/…/g, ''))}</div>`).join('')}</div>`, pages };
 }
-function phrPage(D) { const all = [...(game().phr || [])].reverse(), per = Math.min(6, rowsPer('p', 54, 248)); return all.slice(D.page * per, D.page * per + per); }
+function phrPage(D) { const all = metPhrases().reverse(), per = Math.min(6, rowsPer('p', 54, 248)); return all.slice(D.page * per, D.page * per + per); }
 definePocket({
   id: 'words', name: ['Kelimelerim', 'My words'], icon: () => cardIcon(18), order: 10,
   badge: () => restlessWords().length,
   title: () => ['Kelimelerim', 'My words'],
   chips: D => [{ id: 'words', tr: 'Kelimeler', en: 'Words', n: D.demo ? bagDemo().length : Object.keys(game().words || {}).filter(tr => WDX[tr]).length },
-    { id: 'phr', tr: 'Sözler', en: 'Phrases', n: D.demo ? 8 : (game().phr || []).length, badge: game().newPhr || 0 },
-    ...(verbChipN(D) || D.chip === 'fiil' ? [{ id: 'fiil', tr: 'Fiiller', en: 'Verbs', n: verbChipN(D) }] : [])], /* verbs and adjectives: engine/activities/verbs.js */
+    ...(bagReady('phr', D) ? [{ id: 'phr', tr: 'Sözler', en: 'Phrases', n: D.demo ? 8 : metPhrases().length, badge: Math.min(game().newPhr || 0, metPhrases().length) }] : []),
+    ...(bagReady('phr', D) && verbChipN(D) ? [{ id: 'fiil', tr: 'Fiiller', en: 'Verbs', n: verbChipN(D) }] : [])], /* verbs and adjectives: engine/activities/verbs.js */
   render: D => D.card && D.card.t === 'word' ? wordCard(D) : D.card && D.card.t === 'verb' ? verbCard(D) : D.card && D.card.t === 'more' ? moreCard(D) : D.chip === 'phr' ? phrBody(D) : D.chip === 'fiil' ? verbsBody(D) : wordsBody(D),
   primary: D => {
-    if (D.forceEmpty) return null;
-    if (D.chip === 'phr') return (D.demo || (game().phr || []).length) ? { label: 'Çalış ▶', act: 'g-bag-trainp' } : null;
+    if (D.forceEmpty || !bagReady('practice', D)) return null;
+    if (D.chip === 'phr') return (D.demo || metPhrases().length) ? { label: 'Çalış ▶', act: 'g-bag-trainp' } : null;
     if (D.chip === 'fiil') return verbChipN(D) ? { label: 'Çalış ▶', act: 'g-vb-train', v: 'all' } : null;
     if (!D.demo && !Object.keys(game().words || {}).length) return null;
     const n = wantCount(D); return { label: `Çalış ▶${n ? ` · ${n}` : ''}`, act: 'g-bag-train' };
@@ -12495,6 +12579,10 @@ definePocket({
 });
 
 /* ---- pockets 2–6: for now, the old entries in the same frame (their own stages replace these lists) ---- */
+function bagListPage(D, rows) {
+  const per = rowsPer('journal', 64, 264), pages = Math.max(1, Math.ceil(rows.length / per)), start = Math.min(D.page, pages - 1) * per;
+  return { html: bagRows(rows.slice(start, start + per)), pages };
+}
 function bagRows(rows) {
   return `<div class="bg-rows list" data-cols="1">${rows.map(([act, ic, tr, en, v], i) => act
     ? `<button class="bg-row" data-act="${act}" ${v != null ? `data-v="${esc(v)}"` : ''} data-i="${i}"><span class="bg-ic">${ic}</span><span><b>${esc(tr)}</b><small>${esc(en)}</small></span><em>▶</em></button>`
@@ -12534,17 +12622,25 @@ function goalsBody(D) {
 }
 definePocket({
   id: 'journal', name: ['Günlük', 'Journal'], icon: () => journalIcon(14), order: 20,
-  badge: () => goalsReady().length,
-  chips: D => [{ id: 'today', tr: 'Bugün', en: 'Today' }, { id: 'goals', tr: 'Hedefler', en: 'Goals', badge: D.demo ? 1 : goalsReady().length }],
+  badge: () => bagReady('goals') ? goalsReady().length : 0,
+  chips: D => [{ id: 'today', tr: 'Bugün', en: 'Today' }, { id: 'quests', tr: 'İşler', en: 'Quests' },
+    ...(bagReady('goals', D) ? [{ id: 'goals', tr: 'Hedefler', en: 'Goals', badge: D.demo ? 1 : goalsReady().length }] : [])],
   primary: D => D.chip === 'goals' && !D.demo && goalsReady().length > 1 ? { label: `Hepsini al ▶ · ${goalsReady().length}`, act: 'g-goal-all' } : null,
   render: D => {
     if (D.chip === 'goals') return goalsBody(D);
+    if (D.chip === 'quests') {
+      const rows = QUESTS.filter(q => game().given[q.id] || qDone(q.id))
+        .sort((a, b) => Number(qDone(a.id)) - Number(qDone(b.id)))
+        .map(q => ['', qDone(q.id) ? stampIcon(16) : ptIcon(q.npc), q.title, `${NPC[q.npc]?.name || ''} · ${qDone(q.id) ? 'Tamam · Done' : 'Devam ediyor · In progress'}`]);
+      const desk = actPeek('train').desk;
+      if (desk) rows.unshift(['', bookIcon(16), CHAPTERS[0]?.bagDesk || BRAND.book[0], desk === 'done' ? 'Çalış · Done' : 'Çalış · Practise at the desk']);
+      return bagListPage(D, rows);
+    }
     const rq = requestsToday(), o = objective(), rows = [];
     if (o && !o.done && o.npc && NPC[o.npc]) rows.push(['g-bag-go', ptIcon(o.npc), `${NPC[o.npc].name} seni bekliyor`, `${NPC[o.npc].name} is waiting for you · show the way`, o.npc]);
     if (rq) rq.list.filter(d => !(game().daily && game().daily.k === dkey() && game().daily.done.includes(d.id))).forEach(d => NPC[d.npc] && rows.push(['g-bag-go', starIcon(14, '#d99a1e'), `${NPC[d.npc].name}: ${d.title || 'istek'}`, `Today’s request · ${rq.done}/${rq.list.length} done`, d.npc]));
     if (o && o.done && o.goal) { const x = goalNext(); if (x) rows.push(['g-bag-chip', x.ready ? starIcon(14, '#d99a1e') : stampIcon(16, false), goalLine(x)[0], goalLine(x)[1], 'goals']); }
-    rows.push(['g-bag', journalIcon(16), 'Günlük · İşler, insanlar, seviye', 'Quests, people, your level']);
-    rows.push(['g-talkp', ptIcon('me'), 'Hayal · Konuşma provası', 'Practice talks (café, dinner…)']);
+    if (!rows.length) rows.push(['g-bag-chip', journalIcon(16), 'İşler', 'Your quests', 'quests']);
     return { html: bagRows(rows.slice(0, 5)), pages: 1 };
   },
 });
@@ -12554,13 +12650,14 @@ definePocket({
 });
 definePocket({
   id: 'stones', name: ['Ek Taşları', 'Grammar stones'], icon: () => gem('possessive', 18, true), order: 40,
-  render: () => ({ html: bagRows([['g-stones', gem('cases', 18, runeCount() > 0), `${runeCount()} taş · Ek Taşları`, `${runeCount()} grammar stones · see them all`]]), pages: 1 }),
+  render: D => bagListPage(D, Object.keys(RUNES).filter(hasRune).map(id =>
+    ['', gem(id, 18), RUNES[id], E.RULE[id]?.t || 'Kazanıldı · Earned'])),
 });
 definePocket({
   id: 'map', name: ['Harita', 'Map'], icon: () => mapIcon(18), order: 50,
   render: () => {
     const here = hereArea(), A = mapRows().map(r => [r.area, r.tr, r.en, !!r.open(), r.act]); /* chapters.js */
-    const rows = A.map(([m, tr, en, open, act]) => [open && act ? act : '', open ? (here === m ? pxIcon(SPARK_PX, '#c8352a', 14) : mapIcon(14)) : lockIcon(14), `${tr}${here === m ? ' · Buradasın' : ''}`, `${en}${open ? ` · ${areaCount(m).found}/${areaCount(m).total} kelime` : ' · kilitli · locked'}`]);
+    const rows = A.map(([m, tr, en, open, act]) => [open && act ? act : '', open ? (here === m ? pxIcon(SPARK_PX, '#c8352a', 14) : mapIcon(14)) : lockIcon(14), `${tr}${here === m ? ' · Buradasın' : ''}`, `${en}${open ? ` · ${wordsAll({}).filter(x => x.area === m).length} kelime` : ' · kilitli · locked'}`]);
     const ft = fastTargets(); /* fast travel (world.js): places you've been, over open links */
     if (ft.length) rows.push(['g-fast', mapIcon(14), 'Yolculuk · Travel', ft.map(t => MAPS[t.a].name).join(' · ')]);
     return { html: bagRows(rows), pages: 1 };
@@ -12601,7 +12698,7 @@ function bagAct(a, v, t) {
       if (!D || !D.card) return; const tr = D.card.tr; D.card.mn = D.card.mn ? 0 : 1; sfx('select'); dlgRender();
       if (D.card.mn && !(game().mn || {})[tr] && SAMPLE) wordMnemonic(tr); return;
     }
-    case 'g-bag-stone': bagOpen('stones'); return;
+    case 'g-bag-stone': if (bagReady('stones')) bagOpen('stones'); return;
     case 'g-bag-train': sfx('select'); trainStart(); return;
     case 'g-bag-train1': sfx('select'); trainStart({ words: [v] }); return;
     case 'g-bag-trainp': { if (!D) return; const list = phrPage(D); sfx('select'); trainStart(list.length ? { focus: list } : {}); return; }
@@ -12619,7 +12716,7 @@ function hudChips() {
   const full = !!cap && n >= cap, near = !!cap && n >= cap - 1, out = [];
   const newChip = `<button class="hchip new ${full ? 'full' : ''} ${full && !HUDFULL ? 'pulse' : ''}" data-act="g-bag-chip" data-v="new" aria-label="Yeni kelimeler ${n}/${cap} · new words">${pxIcon(SPARK_PX, full ? '#c8352a' : '#d99a1e', 12)}<b>Yeni ${n}/${cap}</b></button>`;
   if (full) out.push(newChip);
-  if (r) out.push(`<button class="hchip" data-act="g-bag-chip" data-v="restless" aria-label="${r} huzursuz kelime · restless words (R)" title="${r} kelimen huzursuz · ${r} word${r > 1 ? 's' : ''} want practice (R)">${bangIcon(12)}<b>${r}</b></button>`);
+  if (r && bagReady('practice')) out.push(`<button class="hchip" data-act="g-bag-chip" data-v="restless" aria-label="${r} huzursuz kelime · restless words (R)" title="${r} kelimen huzursuz · ${r} word${r > 1 ? 's' : ''} want practice (R)">${bangIcon(12)}<b>${r}</b></button>`);
   if (near && !full) out.push(newChip);
   if (rq && rq.done < rq.list.length) out.push(`<button class="hchip" data-act="g-bag-chip" data-v="req" aria-label="Bugünün istekleri ${rq.done}/${rq.list.length} · today’s requests">${starIcon(12, '#d99a1e')}<b>${rq.done}/${rq.list.length}</b></button>`);
   HUDFULL = full;
@@ -13156,7 +13253,7 @@ async function svAct(a, t) {
     case 'g-sv-bakload': { const ta = $('#svBak'); if (!ta || !ta.value.trim()) { toast('Önce bir yedek yapıştır · Paste a backup first'); sfx('no'); return; } if (backupRestore(ta.value)) { sfx('quest'); bagOpen('settings', 'save'); } else sfx('no'); return; }
     case 'g-sv-aikey': card('aikey'); return;
     case 'g-sv-fb': openFeedback(); if (DLG && DLG.kind === 'fb') DLG.back = 'settings'; return;
-    case 'g-sv-credits': { const c = CREDITS(); DLG = { kind: 'note', t: 'Emeği geçenler · Credits', tr: c.map(x => x[0]).join(' · '), tx: c.map(x => x[1]).join(' · ') }; sfx('select'); dlgRender(); return; }
+    case 'g-sv-credits': { const c = CREDITS(); DLG = { kind: 'note', t: 'Emeği geçenler · Credits', tr: c.map(x => x[0]).join(' · '), tx: c.map(x => x[1]).join(' · '), license: PACK.branding.creditsLicense }; sfx('select'); dlgRender(); return; }
     case 'g-sv-build': { SVTAP = Date.now() - SVTAPT < 1500 ? SVTAP + 1 : 1; SVTAPT = Date.now(); if (SVTAP >= 5) { SVTAP = 0; closeDlg(); openStorybook(); } return; }
   }
 }
@@ -13663,12 +13760,14 @@ function defineVerbs(d) {
     const [base, ing, past] = String(en).split('|'), known = E.findRoot(w, 'verb') || {};
     const root = { w, en: base, kind: 'verb', soft: !!(o.soft || known.soft), yi: o.yi || known.yi };
     const v = { id: w, root, base, ing, past, c, objs: String(objs || '').split(/\s+/).filter(Boolean), topics: topics ? topics.split(',') : [], stat: !!o.stat, prep: o.prep || '' };
+    v.specific = new Set(o.specific === true ? v.objs : o.specific || []);
     VLIST.push(v); VERB[w] = v;
   }
   for (const [a, en, b, enb, topics, nouns] of d.adjs || []) {
     const t = topics ? topics.split(',') : [], ns = String(nouns || '').split(/\s+/).filter(Boolean);
     ADJ[a] = { id: a, en, opp: b, topics: t, nouns: ns }; ADJ[b] = { id: b, en: enb, opp: a, topics: t, nouns: ns }; APAIRS.push([a, b]);
   }
+  for (const [tr, en] of Object.entries(d.frameEnglish || {})) if (WDX[tr]) WDX[tr].frameEnglish = en;
   for (const [tr, t] of Object.entries(d.topics || {})) { const w = WDX[tr]; if (w && !w.topics) w.topics = t.split(','); }
 }
 const verbOwned = id => !!(game().verbs || {})[id];
@@ -13686,7 +13785,8 @@ function fitNouns(x, owned) {
 const vObjects = (v, owned = true) => fitNouns(v, owned);
 const aNouns = (a, owned = true) => fitNouns(a, owned);
 /* a verb you can use now: an object you own, and (for to / from / at) the cases stone */
-const verbReady = v => (v.c === 'acc' || hasRune('cases')) && vObjects(v).length > 0;
+const practiceObjects = v => vObjects(v).filter(t => !v.specific.has(t) || hasRune('accusative'));
+const verbReady = v => (v.c === 'acc' || hasRune('cases')) && practiceObjects(v).length > 0;
 /* a stable pick for today (training shows the same sentence for a card all day) */
 function pickDay(list, salt) { if (!list.length) return null; let h = 0; for (const c of dkey() + salt) h = (h * 31 + c.charCodeAt(0)) >>> 0; return list[h % list.length]; }
 
@@ -13698,7 +13798,7 @@ const VFORM_LABEL = { aor1: ['söz', 'a promise'], iyor1: ['şimdi', 'now'], di1
 
 /* ---- English for a frame (Turkish is E.frame) ---- */
 const enNoun = w => w.culture ? w.tr : String(w.en).split(/[,(;]/)[0].trim();
-function enObj(w, def) { const n = enNoun(w); if (def || w.culture) return (w.culture ? '' : 'the ') + n; return w.pl && w.ch !== 'M' ? (/^[aeiou]/i.test(n) ? 'an ' : 'a ') + n : n; } /* a mass noun (chain M) takes no article: I want tea */
+function enObj(w, def) { const n = w.frameEnglish?.[0] || enNoun(w); if (!def && w.frameEnglish?.[1]) return w.frameEnglish[1]; if (def || w.culture) return (w.culture ? '' : 'the ') + n; return w.pl && w.ch !== 'M' ? (/^[aeiou]/i.test(n) ? 'an ' : 'a ') + n : n; } /* a mass noun (chain M) takes no article: I want tea */
 function vEn(v, w, f, def) {
   const place = v.c !== 'acc', o = w ? ' ' + (place && v.prep ? v.prep + ' ' : '') + enObj(w, def || place) : '', b = v.base;
   return ({
@@ -13710,7 +13810,7 @@ function vEn(v, w, f, def) {
 /* one sentence: { tr, en } — the verb v with the noun tr in form f; def: a specific object (accusative), only with its stone */
 function vSent(v, tr, f, def, heard) {
   if (typeof v === 'string') v = VERB[v];
-  const w = tr ? WDX[tr] : null, d = !!def && v.c === 'acc' && (heard || hasRune('accusative')); /* heard: a line someone says to you can use any grammar */
+  const w = tr ? WDX[tr] : null, d = v.c === 'acc' && (v.specific.has(tr) || (!!def && (heard || hasRune('accusative')))); /* heard: a line someone says to you can use any grammar */
   return { tr: E.frame(v.root, w ? wroot(w) : null, v.c, f, d), en: vEn(v, w, f, d) };
 }
 /* an adjective on a noun: "soğuk ayran" (more endings come from the noun's own chain later) */
@@ -13720,8 +13820,8 @@ function aSent(a, tr) { if (typeof a === 'string') a = ADJ[a]; const w = WDX[tr]
 function vUnit(id) {
   if (id.startsWith('v:')) {
     const v = VERB[id.slice(2)]; if (!v || (v.c !== 'acc' && !hasRune('cases'))) return null; /* to / from / at: not before the cases stone */
-    const objs = vObjects(v), rec = (game().verbs || {})[v.id] || {}, tr = pickDay(objs, id) || (v.objs.includes(rec.n) && WDX[rec.n] ? rec.n : v.objs.find(t => WDX[t]));
-    const fs = vSayForms(), f = pickDay(fs.length > 1 ? fs.filter(x => x !== 'aor1') : fs, id + 'f') || 'aor1', s = vSent(v, tr, f, f === 'di1');
+    const tr = pickDay(practiceObjects(v), id); if (!tr) return null;
+    const fs = vSayForms().filter(f => !v.stat || !['acak1', 'abilq'].includes(f)), f = pickDay(fs.length > 1 ? fs.filter(x => x !== 'aor1') : fs, id + 'f') || 'aor1', s = vSent(v, tr, f, f === 'di1');
     return { id, rule: 'verb', kind: 'sent', tr: s.tr, en: s.en, why: `${v.root.w}- · to ${v.base}`, verb: v.id, obj: tr, form: f };
   }
   if (id.startsWith('a:')) {
@@ -13822,7 +13922,7 @@ function ricaTiles(r, o, step) {
     const f = E.vform(v.root, 'aor1');
     if (r.def && !hasRune('accusative')) return { f: 'aor1', noObj: 1, words: ['Tabii', f], tr: `Tabii, ${f}.`, en: `Sure, I’ll ${v.base} it.` }; /* "Pencereyi açar mısın?" → "Tabii, açarım." until the accusative stone */
     const on = r.def ? E.ncase(wroot(w), 'acc', 1) : obj;
-    return { f: 'aor1', words: ['Tabii', on, f], tr: `Tabii, ${on} ${f}.`, en: `Sure, ${lowFirst(vEn(v, w, 'aor1', r.def))}` };
+    return { f: 'aor1', words: ['Tabii', on, f], tr: `Tabii, ${on} ${f}.`, en: `Sure, ${vEn(v, w, 'aor1', r.def)}` };
   }
   if (step === 'do') {
     const want = r.doForm || 'abilq';
@@ -13853,7 +13953,7 @@ function ricaOpen(n) {
   return ricaShow(n, nr, o, 'ask');
 }
 function ricaShow(n, r, o, step) {
-  const t = ricaTiles(r, o, step), line = step === 'ask' ? ricaAskLine(r, o) : step === 'do' ? (r.doAsk || ['Buyurun, ne lazım?', 'Here you are. What do you need?']) : ricaReportAsk(r, o);
+  const t = ricaTiles(r, o, step), line = step === 'ask' ? ricaAskLine(r, o) : step === 'do' ? (r.doAskEarly && !vFormOpen(r.doForm) ? r.doAskEarly : r.doAsk || ['Buyurun, ne lazım?', 'Here you are. What do you need?']) : ricaReportAsk(r, o);
   W.pl.path = []; W.pl.pend = null;
   DLG = { kind: 'rica', n, r, o, step, line, lead: step === 'ask' ? r.lead : null, t, order: shuffle(t.words.map((_, i) => i)), built: [], miss: 0, phase: 'build', draft: '' };
   if (step === 'ask' && r.v && !verbOwned(r.v)) DLG.newVerb = 1;
@@ -13893,7 +13993,7 @@ function ricaCheck(ok, typed) {
   }
   if (D.newVerb) { catchVerb(r.v, 'rica:' + r.id, D.o); D.caught = 1; }
   if (D.t.f) verbUsed(D.t.f);
-  if (S.cards['v:' + r.v]) record('v:' + r.v, vUnit('v:' + r.v), D.miss ? 'again' : 'good');
+  if (metCard('v:' + r.v)) record('v:' + r.v, vUnit('v:' + r.v), D.miss ? 'again' : 'good');
   if (D.step === 'ask') {
     D.reply = r.thanks || ['Sağ ol!', 'Thank you!'];
     if (r.at) g.rica = { id: r.id, v: r.v, o: D.o, step: 'do', d: dkey() }; else ricaFinish(D);
@@ -13944,7 +14044,7 @@ hooks.on('openNpc', n => ricaOpen(n) || undefined, { order: 0, id: 'verbs:rica' 
 function ricaDemo(step, opt = {}) {
   const r = ricaById(opt.id || 'bakkal') || RICAS[0]; if (!r || !(VERB[r.v] || r.adjs) || !E.VFORMS) return null; /* a pack with no requests */
   const o = opt.o || r.objs.find(t => WDX[t]) || 'ekmek', n = NPC[step === 'do' ? r.at : r.npc] || NPC[r.npc];
-  const t = ricaTiles(r, o, step), line = step === 'ask' ? ricaAskLine(r, o) : step === 'do' ? (r.doAsk || ['Buyurun, ne lazım?', 'Here you are. What do you need?']) : ricaReportAsk(r, o);
+  const t = ricaTiles(r, o, step), line = step === 'ask' ? ricaAskLine(r, o) : step === 'do' ? (r.doAskEarly && !vFormOpen(r.doForm) ? r.doAskEarly : r.doAsk || ['Buyurun, ne lazım?', 'Here you are. What do you need?']) : ricaReportAsk(r, o);
   return Object.assign({ kind: 'rica', n, r, o, step, line, lead: step === 'ask' ? r.lead : null, t, order: t.words.map((_, i) => i).reverse(), built: [], miss: 0, phase: 'build', draft: '', newVerb: step === 'ask' && !!r.v }, opt.D || {});
 }
 const RICA_CSS = `
@@ -13993,19 +14093,20 @@ function verbCard(D) {
       <div class="bg-meta"><span>${esc(u.en)} <i class="bg-tag">SIFAT</i></span><span>${esc(a.id)} ↔ ${esc(a.opp)} · ${esc(a.en)} ↔ ${esc(ADJ[a.opp].en)}</span></div></div>
       <p class="bg-micro">KELİMELERİNLE · WITH YOUR WORDS</p><div class="bg-forms">${on.map(tr => { const s = aSent(a, tr); return `<div class="bg-fr"><b>${esc(s.tr)}</b><small>${esc(s.en)}</small>${spk(s.tr)}</div>`; }).join('')}
       ${adjOwned(a.opp) ? '' : `<div class="bg-fr lock">${lockIcon(12)}<b>? ? ? ${esc(first)}</b><small>Karşıtı · its opposite: choose it next time</small></div>`}</div>`,
-      pages: 1, foot: `<button class="btn co" data-act="g-vb-train" data-v="${esc(id)}">Çalış ▶</button>` };
+      pages: 1, foot: u && bagReady('practice', D) ? `<button class="btn co" data-act="g-vb-train" data-v="${esc(id)}">Çalış ▶</button>` : '' };
   }
   const v = VERB[id]; if (!v) { D.card = null; return verbsBody(D); }
   const u = vUnit('v:' + id), obj = (u && u.obj) || (D.demo ? v.objs[0] : null), lv = cardLv('v:' + id);
-  const rows = ['imp', 'aor1', 'iyor1', 'di1', 'acak1', 'abilq'].map(f => {
+  const rows = ['imp', 'aor1', 'iyor1', 'di1', 'acak1', 'abilq'].filter(f => !v.stat || !['imp', 'acak1', 'abilq'].includes(f)).map(f => {
     const F = E.VFORMS[f], s = vSent(v, obj, f, f === 'di1'), lab = f === 'imp' ? ['rica', 'asking someone'] : VFORM_LABEL[f];
     if (vFormOpen(f) || (D.demo && f !== 'acak1' && f !== 'abilq')) return `<div class="bg-fr"><b>${esc(s.tr)}</b><small>${esc(s.en)} · ${esc(lab[0])}</small>${spk(s.tr)}</div>`;
+    if (!D.demo) return `<div class="bg-fr lock">${lockIcon(12)}<b>? ? ?</b><small>${esc(lab[1])}</small></div>`;
     return `<button class="bg-fr lock" data-act="g-bag-stone" data-v="${F.rule}">${gem(F.rule, 18, false)}<b>? ? ?</b><small>${esc(RUNES[F.rule] || F.rule)} gerek · ${esc(lab[1])}</small></button>`;
   }).join('');
   return { html: `<div class="bg-wc"><div class="bg-wtop"><b class="bg-w">${esc(u ? u.tr : v.root.w)}</b>${u ? spk(u.tr) : ''}</div>
     <div class="bg-meta"><span>${esc(u ? u.en : v.base)} <i class="bg-tag">FİİL</i></span><span>${esc(E.build(v.root, ['mak']).w)} · to ${esc(v.base)} · Lv ${lv}</span></div></div>
     <p class="bg-micro">ŞEKİLLER · FORMS</p><div class="bg-forms">${rows}</div>`, pages: 1,
-    foot: `<button class="btn co" data-act="g-vb-train" data-v="v:${esc(id)}">Çalış ▶</button>` };
+    foot: u && bagReady('practice', D) ? `<button class="btn co" data-act="g-vb-train" data-v="v:${esc(id)}">Çalış ▶</button>` : '' };
 }
 /* the adjectives you caught that fit a noun: its card's extra forms (soğuk ayran) */
 function nounAdjRows(tr) {
@@ -14038,7 +14139,7 @@ function questVerbsCatchUp() { for (const id of Object.keys(QUEST_VERBS)) if (QM
 /* ================= Cümle kur · Build a sentence: the review round at the trainers (Option C) =================
    Six of your verb and adjective cards as sentences: hear it, then build it from its words (keys 1–9, Backspace). A right one
    is a good review of the card (and of its noun: the verb's object); a wrong one shows the sentence and waits for the next round. */
-function kurIds() { return shuffle([...verbsOwned().map(x => 'v:' + x), ...adjsOwned().map(x => 'a:' + x)].filter(id => { const u = unitOf(id); return u && u.tr.split(' ').length >= 2; })).slice(0, 6); }
+function kurIds() { return shuffle([...verbsOwned().map(x => 'v:' + x), ...adjsOwned().map(x => 'a:' + x)].filter(id => { const u = unitOf(id); return metCard(id) && u && u.tr.split(' ').length >= 2; })).slice(0, 6); }
 function kurStart(ids) {
   ids = ids || kurIds(); if (DLG) closeDlg();
   if (!ids.length) { toast('Önce bir fiil yakala · Catch a verb first (people’s requests, ★)'); return; }
@@ -16136,29 +16237,31 @@ defineFreq({
    adjs: [adjective, English, opposite, English, topics, nouns]   one row per pair; each side fits the same nouns.
    topics: topics for the hand-made nouns that the everyday list doesn't have (so a verb or adjective can find them). ================= */
 defineVerbs({
+  // A second entry supplies the English bare form for mass nouns and plurals.
+  frameEnglish: { ekmek: ['bread', 'bread'], üzüm: ['grapes', 'grapes'], fırın: ['bakery'], deniz: ['sea'], dalga: ['waves', 'waves'] },
   verbs: [
-    ['al', 'buy|buying|bought', 'acc', 'ekmek süt peynir yumurta ayran su çay kahve simit elma domates zeytin bal karpuz börek yufka pekmez bilet çanta poşet limon nane maydanoz incir nar kestane balık hamsi çipura levrek lokum baklava pide', 'food,clothes'],
-    ['ye', 'eat|eating|ate', 'acc', 'ekmek peynir yumurta simit elma domates zeytin bal karpuz börek gözleme sarma mantı helva pide lahmacun dürüm döner kumpir balık hamsi midye çorba menemen baklava lokum incir nar dut kestane meze pilav sütlaç künefe', 'food', { yi: 'yi' }],
+    ['al', 'buy|buying|bought', 'acc', 'ekmek süt peynir yumurta ayran su çay kahve simit elma domates zeytin bal karpuz börek yufka pekmez bilet çanta poşet limon nane maydanoz incir nar kestane balık hamsi çipura levrek lokum baklava pide ilaç kolonya', 'food,clothes'],
+    ['ye', 'eat|eating|ate', 'acc', 'ekmek peynir yumurta simit elma domates zeytin bal karpuz börek gözleme sarma mantı helva pide lahmacun dürüm döner kumpir balık hamsi midye sucuk pastırma menemen baklava lokum incir nar dut kestane meze pilav sütlaç künefe', 'food', { yi: 'yi' }],
     ['iç', 'drink|drinking|drank', 'acc', 'su çay kahve süt ayran şalgam boza salep çorba', ''],
-    ['pişir', 'cook|cooking|cooked', 'acc', 'ekmek yumurta balık hamsi çorba menemen mantı pilav gözleme börek tavuk midye bulgur tarhana', ''],
-    ['getir', 'bring|bringing|brought', 'acc', 'ekmek su çay kahve süt ayran simit peynir bal çiçek kutu çanta mektup bilet harita tabak çatal kaşık fincan çaydanlık kolonya poşet', 'food,thing'],
+    ['pişir', 'cook|cooking|cooked', 'acc', 'ekmek yumurta balık hamsi çorba menemen mantı pilav gözleme börek tavuk midye bulgur tarhana çipura levrek lüfer', ''],
+    ['getir', 'bring|bringing|brought', 'acc', 'ekmek su çay kahve süt ayran simit peynir bal çiçek kutu çanta mektup bilet harita tabak çatal kaşık fincan çaydanlık kolonya poşet top midye', 'food,thing'],
     ['ver', 'give|giving|gave', 'acc', 'ekmek su çay elma çiçek mektup bilet harita kutu çanta telefon simit lokum kolonya defter', 'thing'],
     ['iste', 'want|wanting|wanted', 'acc', 'ekmek su çay kahve süt ayran simit peynir börek bilet çanta pide lahmacun dondurma', 'food', { stat: 1 }],
-    ['sev', 'like|liking|liked', 'acc', 'çay kahve deniz kedi köpek kuş çiçek balık bal simit börek şarkı yakamoz manzara martı ördek baklava kitap müzik', 'food,animal,nature,art', { stat: 1 }],
+    ['sev', 'like|liking|liked', 'acc', 'çay kahve deniz kedi köpek kuş çiçek balık bal simit börek şarkı yakamoz manzara martı ördek baklava kitap müzik', 'food,animal,nature,art', { stat: 1, specific: ['deniz', 'manzara'] }],
     ['bul', 'find|finding|found', 'acc', 'kedi köpek top kutu telefon bilet mektup harita çanta anahtar kaşık olta kelebek', 'thing'],
     ['ara', 'look for|looking for|looked for', 'acc', 'kedi köpek top kutu telefon bilet mektup harita çanta anahtar eczane fırın pansiyon iskele otobüs', 'thing'],
-    ['gör', 'see|seeing|saw', 'acc', 'deniz kedi köpek kuş martı ördek gemi vapur tekne kayık ağaç çınar dalga yakamoz manzara fener tepe göl kelebek inek keçi arı', 'animal,nature,sea', { stat: 1 }],
-    ['oku', 'read|reading|read', 'acc', 'mektup kitap harita menü gazete defter fiş', ''],
+    ['gör', 'see|seeing|saw', 'acc', 'deniz kedi köpek kuş martı ördek gemi vapur tekne kayık ağaç çınar dalga yakamoz manzara fener tepe göl kelebek inek keçi arı', 'animal,nature,sea', { stat: 1, specific: ['deniz', 'manzara', 'yakamoz'] }],
+    ['oku', 'read|reading|read', 'acc', 'mektup kitap harita menü gazete defter fiş', '', { specific: ['mektup', 'harita', 'menü', 'defter', 'fiş'] }],
     ['yaz', 'write|writing|wrote', 'acc', 'mektup tarif şarkı defter not', ''],
-    ['aç', 'open|opening|opened', 'acc', 'kapı pencere kutu çanta kavanoz poşet mektup defter dolap', ''],
-    ['kapat', 'close|closing|closed', 'acc', 'kapı pencere kutu çanta kavanoz defter dolap telefon', ''],
+    ['aç', 'open|opening|opened', 'acc', 'kapı pencere kutu çanta kavanoz poşet mektup defter dolap', '', { specific: true }],
+    ['kapat', 'close|closing|closed', 'acc', 'kapı pencere kutu çanta kavanoz defter dolap', '', { specific: true }],
     ['kes', 'cut|cutting|cut', 'acc', 'ekmek peynir karpuz domates elma limon salatalık börek simit pide çiçek', ''],
     ['yıka', 'wash|washing|washed', 'acc', 'tabak fincan çatal kaşık bıçak elma domates salatalık üzüm', ''],
     ['sat', 'sell|selling|sold', 'acc', 'ekmek simit balık hamsi çiçek karpuz domates elma zeytin bal peynir kilim bilet çay', 'food'],
     ['taşı', 'carry|carrying|carried', 'acc', 'kutu çanta poşet karpuz kilim minder yorgan masa sandalye', ''],
     ['temizle', 'clean|cleaning|cleaned', 'acc', 'ev oda masa mutfak tabak fincan bahçe sofra balık', 'home'],
     ['dinle', 'listen to|listening to|listened to', 'acc', 'şarkı müzik dalga radyo', ''],
-    ['izle', 'watch|watching|watched', 'acc', 'deniz film maç dalga manzara martı vapur gemi yakamoz', ''],
+    ['izle', 'watch|watching|watched', 'acc', 'deniz film maç dalga manzara martı vapur gemi yakamoz', '', { specific: ['deniz', 'manzara', 'dalga', 'yakamoz'] }],
     ['tut', 'catch|catching|caught', 'acc', 'balık top kelebek hamsi levrek lüfer çipura', ''],
     ['git', 'go|going|went', 'dat', 'ev pazar eczane liman iskele çarşı bahçe fırın hamam kahvehane meyhane pansiyon deniz göl tepe yayla okul park plaj köy otel', '', { soft: 1, prep: 'to' }],
     ['bak', 'look at|looking at|looked at', 'dat', 'deniz harita menü kedi köpek kuş martı gemi vapur manzara çiçek ağaç fiş saat', 'nature,animal'],
@@ -16236,6 +16339,7 @@ defineRica({
   objs: ['hamsi', 'çipura', 'levrek', 'lüfer', 'balık', 'midye'],
   lead: ['Bugün balık çok! Akşama misafirim var.', 'So much fish today! I have guests tonight.'],
   thanks: ['Süper! Zeynep’in mutfağı boş, ona söyle.', 'Great! Zeynep’s kitchen is free. Tell her.'],
+  doAskEarly: ['Mutfak senin! Ne pişirirsin?', 'The kitchen’s yours! What will you cook?'],
   doAsk: ['Mutfak senin! Ne pişiriyorsun?', 'The kitchen’s yours! What are you cooking?'],
   doDone: ['Mmm, kokusu çok güzel!', 'Mmm, it smells wonderful!'],
   done: ['Ellerine sağlık! Misafirler bayılacak.', 'Bless your hands! The guests will love it.'],
@@ -16280,15 +16384,15 @@ defineQuestVerbs({
 const RICA_DAY = [
   /* Çamlıköy, once you've had tea with Hasan */
   ['hasan', 'iç', ['çay', 'su', 'ayran'], ['Otur, evlat, otur!', 'Sit, kid, sit!'], ['Aferin! Çaydanlık hep sıcak.', 'Well done! The teapot’s always hot.']],
-  ['huseyin', 'taşı', ['kutu', 'poşet', 'karpuz', 'çanta'], ['Of, bu sabah çok mal geldi.', 'Ugh, so much stock came this morning.'], ['Çok sağ olun! Kolay gelsin bana.', 'Thanks so much! What a help.']],
+  ['huseyin', 'taşı', ['kutu', 'poşet', 'karpuz', 'çanta'], ['Of, bu sabah çok mal geldi.', 'Ugh, so much stock came this morning.'], ['Çok sağ olun! İşim kolaylaştı.', 'Thanks so much! What a help.']],
   ['kemal', 'tut', ['balık', 'hamsi', 'levrek', 'lüfer', 'çipura'], ['Oltayı al, bak!', 'Take the rod, look!'], ['Hah! İşte balıkçı!', 'Ha! There’s a fisherman!']],
   ['fadime', 'yıka', ['domates', 'elma', 'salatalık', 'üzüm'], ['Bahçeden yeni topladım.', 'I just picked these from the garden.'], ['Eline sağlık, canım!', 'Bless your hands, dear!']],
   ['ali', 'getir', ['top', 'su', 'simit'], ['Maç başlıyor! Çabuk!', 'The match is starting! Quick!'], ['Süpersin! Hadi, oyna bizimle!', 'You’re great! Come on, play with us!']],
   /* Limanlı, once you've met Zeynep */
   ['burak', 'getir', ['çay', 'su', 'simit', 'ayran', 'midye'], ['Of, iskelede bütün gün çalıştım.', 'Ugh, I worked on the pier all day.'], ['Sen bir harikasın!', 'You’re a star!']],
-  ['zeynep', 'aç', ['pencere', 'kapı', 'kutu', 'kavanoz'], ['Burası çok sıcak!', 'It’s so hot in here!'], ['Oh, hava geldi. Sağ ol!', 'Ah, some air. Thanks!']],
+  ['zeynep', 'aç', ['pencere', 'kapı'], ['Burası çok sıcak!', 'It’s so hot in here!'], ['Oh, serinledik. Sağ ol!', 'Ah, that’s cooler. Thanks!']],
   ['selin', 'iç', ['su', 'çay', 'ayran'], ['Biraz yorgun görünüyorsun.', 'You look a little tired.'], ['Aferin. Sağlık her şeyden önce gelir.', 'Good. Health comes first.']],
-  ['cem', 'izle', ['maç', 'film', 'deniz', 'vapur'], ['Bu akşam boşum.', 'I’m free tonight.'], ['Tamam! Ben de geliyorum.', 'Great! I’m coming too.']],
+  ['cem', 'izle', ['maç', 'film'], ['Bu akşam boşum.', 'I’m free tonight.'], ['Tamam! Ben de geliyorum.', 'Great! I’m coming too.']],
   /* Kadıköy */
   ['nur', 'kes', ['domates', 'ekmek', 'salatalık', 'limon', 'karpuz'], ['Mutfakta yardım lazım!', 'I need help in the kitchen!'], ['Ellerine sağlık! Bugün yemek benden.', 'Bless your hands! Lunch is on me today.']],
   ['hatice', 'ye', ['peynir', 'zeytin', 'sucuk', 'pastırma', 'bal'], ['Bunu bir dene!', 'Try this!'], ['Nasıl? Köyden geldi!', 'Well? It came from the village!']],
