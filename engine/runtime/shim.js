@@ -10,7 +10,7 @@
   async function once(url, init) {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), TIMEOUT);
     try {
-      const r = await fetch(url, { ...init, signal: ac.signal });
+      const r = await fetch(url, { ...(window.ekAccount?.options?.(url, init) || init), signal: ac.signal });
       let j = null; try { j = await r.json(); } catch (e) { if (ac.signal.aborted) throw e; }
       return { status: r.status, ok: r.ok, j };
     } catch (e) { throw { code: ac.signal.aborted ? 'timeout' : 'network' }; } finally { clearTimeout(t); }

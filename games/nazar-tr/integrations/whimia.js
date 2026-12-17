@@ -67,10 +67,13 @@ function whimiaArriveHtml(back, again = false) {
   const welcome = again ? 'Yine hoş geldin!' : 'Hoş geldin!';
   const scene = again ? 'Nazar boncuğu yeniden parlıyor.' : 'Nermin’in boncuğundan bir ses geliyor.';
   const gloss = again ? 'The bead glows again. “Welcome back!”' : 'A voice calls from Nermin’s bead. “Welcome!”';
+  const restore = !back && ACCT() ? `<p class="sv-p">Daha önce oynadın mı?<small>Played before? Bring your code from Nazar · Ayarlar › Kayıt.</small></p>
+    <button class="btn alt" data-tt="restore">Kodum var<small>Continue with a code</small></button>` : '';
+  const warning = ACCT()?.transient ? '<p class="sv-p">Kodunu sakla.<small>Storage is blocked. Keep your save code for every visit.</small></p>' : '';
   return `<div class="wp-arr"><div class="wp-nz">${NAZAR}</div>
     <h2 class="sv-h">Kapıdan geçtin!<small>Through the portal</small></h2>
     <p class="wp-p">${scene} “${welcome}”<small>${gloss}</small></p>
-    <p class="wp-answer">“Hoş bulduk!”<small>Glad to be here!</small></p></div>
+    <p class="wp-answer">“Hoş bulduk!”<small>Glad to be here!</small></p>${restore}${warning}</div>
     <div class="sv-btns">${WHIMIA_EMBED ? '' : `<button class="btn alt wp-back" data-act="g-whimia-return" aria-keyshortcuts="B">${WHIMIA_PORT_IC}<span>Whimsia’ya dön<small>Back to Whimsia</small></span></button>` }<button class="btn co" data-tt="go">${back ? 'Devam et ▶<small>Continue</small>' : 'Başla ▶<small>Start</small>'}</button></div>`;
 }
 /* a portal entry always shows the title (its card and the Back button), even in automated runs that skip it otherwise */

@@ -78,7 +78,7 @@ async def main():
 
         # 3. save code, then restore it in a context with no cookie
         me0 = await pa.evaluate("ekAccount.me()"); print('me before', me0)
-        sc = await pa.evaluate("ekAccount.saveCode()"); print('save code', sc)
+        sc = await pa.evaluate("ekAccount.saveCode()"); print('save code issued', bool(sc.get('code')))
         again = await pa.evaluate("ekAccount.saveCode()")
         if not sc.get('code') or again.get('code'): errs.append('save code not shown exactly once')
         me1 = await pa.evaluate("ekAccount.me()")
@@ -109,6 +109,62 @@ async def main():
         assert await pa.evaluate("!!localStorage.getItem('ek.v1.bak')")
         pa2 = await open_page(A)
         if json.loads(await state(pa2))['xp'] != sa['xp'] + 5: errs.append('A did not see C\'s later progress')
+
+        # Real cross-site frame, both hosts intercepted. Never contact either live service.
+        town = 'https://whimsia.vandraventures.com/town.html'
+        nazar = 'https://nazar.elijahmurray.com'
+        for blocked, width in [(False, 390), (True, 1280)]:
+            ctx = await b.new_context(viewport={'width': width, 'height': 844}, has_touch=True)
+            page = await ctx.new_page()
+            page.on('pageerror', lambda e: errs.append('frame: ' + str(e)))
+            if blocked:
+                await page.add_init_script('''for (const k of ['localStorage','sessionStorage'])
+                  Object.defineProperty(window,k,{get(){throw new DOMException('blocked','SecurityError')}})''')
+            async def intercept(route):
+                req = route.request
+                if req.url == town:
+                    return await route.fulfill(content_type='text/html', body=f'''
+                      <style>iframe{{position:fixed;inset:0;border:0;width:100%;height:100%}}</style>
+                      <script>window.events=[];onmessage=e=>events.push(e.data)</script>
+                      <iframe src="{nazar}/?from=whimsia&embed=whimsia&return={town}"></iframe>''')
+                if not req.url.startswith(nazar + '/'):
+                    return await route.abort()
+                if '/api/' in req.url:
+                    assert 'cookie' not in await req.all_headers()
+                response = await route.fetch(url=BASE + req.url[len(nazar):])
+                assert 'set-cookie' not in response.headers
+                if req.resource_type == 'document':
+                    assert response.headers['content-security-policy'] == "frame-ancestors 'self' https://whimsia.vandraventures.com"
+                    assert 'x-frame-options' not in response.headers
+                await route.fulfill(response=response)
+            await page.route('**/*', intercept)
+            await page.goto(town)
+            f = page.frames[1]
+            await f.wait_for_selector('.tt-arrive [data-tt=restore]', timeout=8000)
+            await page.screenshot(path=f'shots/sa-portal-{width}.png')
+            await f.tap('.tt-arrive [data-tt=restore]')
+            await f.fill('#ttCode', sc['code'])
+            await f.press('#ttCode', 'Enter')
+            await f.wait_for_function("window.__ek && __ek('BOOTED && game().xp >= 777 && !frozen')", timeout=10000)
+            assert json.loads(await state(f))['sync'] == 'cloud'
+            assert sc['code'] not in f.url and not await ctx.cookies()
+            assert await f.evaluate("ekAccount.transient") == blocked
+            if not blocked:
+                assert await f.evaluate("localStorage.getItem('ek.frame.session').length === 43 && !localStorage.getItem('ek.v1')")
+            await page.screenshot(path=f'shots/sa-portal-restored-{width}.png')
+            await f.evaluate(E("game().xp += 7; persistSettings()"))
+            await f.wait_for_function(E("!qBusy && !Q.size && SYNC === 'cloud'"))
+            target = sa['xp'] + 5 + (14 if blocked else 7)
+            assert (await pc.evaluate("fetch('/api/save').then(r => r.json())"))['docs']['settings']['game']['xp'] == target
+            assert all(msg == {'type': 'nazar:ready'} for msg in await page.evaluate('events'))
+            if not blocked:
+                await page.reload()
+                f = page.frames[1]
+                await f.wait_for_function("window.__ek && __ek('BOOTED')")
+                assert json.loads(await state(f))['xp'] == target
+                assert (await f.evaluate('ekAccount.me()'))['saved']
+            await ctx.close()
+            print('Frame cloud round trip, storage blocked', blocked, 'ok')
 
         # 3b. the same restore through the title screen UI, then "New game" there: the code still brings the old game back
         D = await b.new_context(viewport={'width': 390, 'height': 844})

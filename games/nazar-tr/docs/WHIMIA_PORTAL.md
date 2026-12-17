@@ -28,6 +28,23 @@ Town draws its own Back button. Nazar posts `{type: 'nazar:ready'}` once at the 
 and `event.source === iframe.contentWindow`. Neither message contains identity or game data.
 The same URL opened at the top level keeps the same-tab flow.
 
+### Anonymous saves inside the frame
+
+The first arrival offers **Kodum var**. Bring a permanent recovery code or an unexpired one-use
+transfer code from the original Nazar session. Paste it inside Nazar. Whimsia never handles it.
+A save cannot be identified from a Town visit. The frame cannot see a Safari-only game automatically.
+
+The frame sends `X-EK-Session: new` on first use and omits cookies. `POST /api/session` (fresh guest)
+and `POST /api/restore` (valid code) can issue a new token. Subsequent requests to Nazar's own
+account, speech and conversation endpoints send that token as `X-EK-Session`. The API ignores
+cookies when this header is present. First-party players still use their HttpOnly cookie.
+No session credential belongs in URLs, logs, parent messages or game backups.
+
+The browser keeps the frame token separately in `ek.frame.session` and the game in `ek.frame.v1`.
+If local storage is unavailable, session storage can carry the token. If both are blocked, the account
+syncs from memory for this visit. Keep the permanent code to return. Sign-out clears the frame
+credential. Rotation signs out other sessions. The same cloud revision rules apply across devices.
+
 ## The one setting
 
 `games/nazar-tr/game.json`:
@@ -51,12 +68,12 @@ URLs are still accepted, so old links keep working. If the domain is renamed aga
   (`file:`, `localhost`, `127.0.0.1`), never on the live site.
 - **Arrival card**, once per tab session (`ek.whimia.seen`): the title opens with "Kapıdan geçtin! · Through the portal",
   Nermin's nazar bead glowing. Its button is the title's own: **Başla** (new players → Nermin's letter) or **Devam et**
-  (returning players → straight into their save), next to its own **Whimsia'ya dön** button. ×, a tap outside the card or
+  (returning players → straight into their save). Same-tab arrivals have a **Whimsia'ya dön** button. ×, a tap outside the card or
   Esc closes it to the title (which has the Back button too), so a phone with no keyboard is never stuck.
 - **"Whimsia'ya dön · Back to Whimsia"** (key **B**, tap, `select` sound) on the title screen and at the top level of the
   bag, and the row in Ayarlar › Kayıt. Navigates in the same tab.
 - The welcome teaches “Hoş geldin!” and its reply, “Hoş bulduk!” Leaving shows “Görüşürüz!” while pending save changes flush. The next explicit crossing welcomes the player back with “Yine hoş geldin!” Reloading the title itself skips the card.
-- **Saves:** no portal state is written to `ek.v1` or the cloud save. no save is reset or overwritten. Everything Whimsia lives in
+- **Saves:** no portal state is written to `ek.v1` or the cloud save. entry does not reset a save. Portal flags live in
   `sessionStorage` (`ek.whimia.from`, `ek.whimia.return`, `ek.whimia.seen`).
 - Direct entry (no `from`) is unchanged.
 
@@ -72,7 +89,7 @@ ignores, so it starts a new game (Başla).
 
 ## Out of scope
 
-Shared identity, passports, anything carried back to Whimsia, iframes. See `WHIMIA_PORTAL_REPORT.md` for why.
+Shared identity, passports, progress sharing and account information carried back to Whimsia.
 
 ## Code
 
@@ -80,4 +97,4 @@ Shared identity, passports, anything carried back to Whimsia, iframes. See `WHIM
 - Engine hook points: `outLinks` (title + bag buttons), `titleArrive` (the title's opening card), `settingsSaveRows`.
 - `engine/server/server.js` sends the page brotli- or gzip-compressed when the browser accepts it.
 
-Tests: `games/nazar-tr/tests/shoot57.py` (screenshots in `shots/whimia-*` and `shots/sbk-whimia-*`), `engine/tests/hooks_check.py`.
+Tests: `games/nazar-tr/tests/shoot57.py` (screenshots in `shots/whimia-*` and `shots/sbk-whimia-*`), `engine/tests/hooks_check.py`, `engine/tests/server_accounts.js` and `engine/tests/standalone_accounts.py`.

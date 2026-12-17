@@ -22,6 +22,10 @@ async function flushGameSave(force = false) {
   for (let i = 0; qBusy && i < 100; i++) await wait(50);
   return !qBusy && !Q.size && !frozen && SYNC === 'cloud';
 }
+// The host can remove a frame immediately when the player taps Back.
+if (window.parent !== window) window.addEventListener('pagehide', () => {
+  if (DB?.writeBatch && gpT) flushGameSave();
+});
 const lvXP = n => 100 * n * (n - 1);
 const level = (xp = game().xp) => { let n = 1; while (xp >= lvXP(n + 1)) n++; return n; };
 function gainXP(n) {

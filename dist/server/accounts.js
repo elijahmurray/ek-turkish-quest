@@ -84,7 +84,13 @@ module.exports = function makeAccounts({ url, freeUsd, ipMult, budgetUsd, ipOf }
   }
 
   // ---- session cookie ----
-  const tokenOf = req => { const m = /(?:^|;\s*)ek_p=([A-Za-z0-9_-]{43})(?:;|$)/.exec(req.headers.cookie || ''); return m ? m[1] : null; };
+  // A frame explicitly opts out of cookie auth. Never echo a cookie as a JS
+  // credential, even when the browser sends one alongside the frame header.
+  const frame = req => req.headers['x-ek-session'] !== undefined;
+  const tokenOf = req => {
+    if (frame(req)) return /^[A-Za-z0-9_-]{43}$/.test(req.headers['x-ek-session']) ? req.headers['x-ek-session'] : null;
+    const m = /(?:^|;\s*)ek_p=([A-Za-z0-9_-]{43})(?:;|$)/.exec(req.headers.cookie || ''); return m ? m[1] : null;
+  };
   const local = req => /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host || '');
   const setCookie = (req, res, token) => res.setHeader('set-cookie',
     `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${400 * 86400}${local(req) ? '' : '; Secure'}`);
@@ -100,8 +106,9 @@ module.exports = function makeAccounts({ url, freeUsd, ipMult, budgetUsd, ipOf }
     const p = await find(req); if (p) return p;
     const t = crypto.randomBytes(32).toString('base64url'), h = sha(t);
     const r = await pool.query(`INSERT INTO players (token_hash) VALUES ($1) RETURNING id`, [h]);
+    if (frame(req)) return { id: r.rows[0].id, tokenHash: h, token: t };
     setCookie(req, res, t);
-    req.headers.cookie = `${COOKIE}=${t}`; // later lookups in this same request see the new player
+    req.headers.cookie = `${COOKIE}=${t}`;
     return { id: r.rows[0].id, tokenHash: h };
   }
 
@@ -175,12 +182,12 @@ module.exports = function makeAccounts({ url, freeUsd, ipMult, budgetUsd, ipOf }
   async function route(req, res) {
     const u = new URL(req.url, 'http://x'), m = req.method, pth = u.pathname;
     if (m === 'GET' && pth === '/api/me') { const p = await find(req); return send(res, 200, await creditsLeft(req, p)); }
-    if (m === 'POST' && pth === '/api/session') { const p = await ensure(req, res); return send(res, 200, { ok: true, player: p.id }); }
+    if (m === 'POST' && pth === '/api/session') { const p = await ensure(req, res); return send(res, 200, { ok: true, player: p.id, token: p.token }); }
     // "New game" on a device: forget this browser's player (drop the cookie). The old save stays on the server,
     // reachable only with its save code; the next write makes a new anonymous player.
     if (m === 'POST' && pth === '/api/signout') {
       await readJson(req, 100); // JSON only, so a cross-site form can't sign a player out
-      res.setHeader('set-cookie', `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${local(req) ? '' : '; Secure'}`);
+      if (!frame(req)) res.setHeader('set-cookie', `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${local(req) ? '' : '; Secure'}`);
       return send(res, 200, { ok: true });
     }
     if (m === 'DELETE' && pth === '/api/account') {
@@ -190,7 +197,7 @@ module.exports = function makeAccounts({ url, freeUsd, ipMult, budgetUsd, ipOf }
       // Sessions and per-player usage cascade. Shared IP limits and global spend stay in force.
       const r = await pool.query('DELETE FROM players WHERE id = $1 AND save_rev = $2', [p.id, b.rev]);
       if (!r.rowCount) return send(res, 409, { error: 'conflict' });
-      res.setHeader('set-cookie', `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${local(req) ? '' : '; Secure'}`);
+      if (!frame(req)) res.setHeader('set-cookie', `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${local(req) ? '' : '; Secure'}`);
       return send(res, 200, { ok: true });
     }
     if (m === 'POST' && pth === '/api/transfer') {
@@ -240,6 +247,7 @@ module.exports = function makeAccounts({ url, freeUsd, ipMult, budgetUsd, ipOf }
         return true;
       });
       if (!restored) return send(res, 400, { error: 'invalid' });
+      if (frame(req)) return send(res, 200, { ok: true, token: t });
       setCookie(req, res, t);
       return send(res, 200, { ok: true });
     }

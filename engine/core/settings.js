@@ -31,7 +31,36 @@ async function codeRestore(v) {
   return r && r.ok ? { ok: true } : { ok: false, msg: codeErrText(r && r.error) };
 }
 /* after a restore: this page still holds the old game, so drop it and load the restored one */
-function codeReload() { setTimeout(() => { try { localStorage.removeItem(PACK.storage + '.v1'); localStorage.removeItem(PACK.storage + '.gloss'); } catch (e) {} location.reload(); }, 900); }
+function codeReload() {
+  const a = ACCT();
+  frozen = true; Q.clear(); clearTimeout(gpT);
+  if (!a?.transient) {
+    setTimeout(() => {
+      try { localStorage.removeItem(localKey); localStorage.removeItem(PACK.storage + '.gloss'); } catch (e) {}
+      location.reload();
+    }, 900);
+    return;
+  }
+  // No localStorage or sessionStorage. A reload would lose the only copy of
+  // the new session token. Rebuild from the server in this document instead.
+  const load = async () => {
+    let read;
+    try { read = await cloudRead(window.claude); } catch (_) {
+      toast('Tekrar deniyoruz · Reconnecting…'); setTimeout(load, 3000); return;
+    }
+    while (qBusy) await wait(50);
+    Q.clear(); clearTimeout(gpT);
+    const remote = Object.fromEntries(read.snap.docs.map(d => [d.id, d.data()]));
+    S = blankSave(); S.cloud = { ...read.snap.activate(), t: remote.settings?.t || 0 };
+    mergeRemote(remote);
+    DB = read.db; UID = read.uid; SYNC = 'cloud'; a.resumeTransient(); frozen = false;
+    TITLE_DONE = false; SCENEHOLD = null; TIPQ = [];
+    if (W?.raf) cancelAnimationFrame(W.raf);
+    afterMerge();
+    toast('Kodunu sakla · Use your code each time you return.');
+  };
+  setTimeout(load, 900);
+}
 function codeCopy(code) {
   const ok = () => { toast('Kopyalandı · Copied'); sfx('select'); }, no = () => { toast('Kopyalanamadı — kodu bir yere yaz · Couldn’t copy, write it down'); sfx('no'); };
   try { navigator.clipboard.writeText(code).then(ok, no); } catch (e) { no(); }
@@ -68,7 +97,7 @@ async function freshStart(toTitle) {
   if (a && !fresh) { toast('Bağlantı yok · Could not sign out. Your game is unchanged.'); return; }
   if (fresh && a.deletePlayer) {
     frozen = true; Q.clear();
-    localStorage.removeItem(localKey); localStorage.removeItem(PACK.storage + '.gloss');
+    try { localStorage.removeItem(localKey); localStorage.removeItem(PACK.storage + '.gloss'); } catch (_) {}
     location.reload(); return;
   }
   newGame({ fresh });

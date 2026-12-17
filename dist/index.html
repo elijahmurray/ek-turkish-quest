@@ -938,7 +938,7 @@ window.EK_STORAGE = "ek";
   async function once(url, init) {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), TIMEOUT);
     try {
-      const r = await fetch(url, { ...init, signal: ac.signal });
+      const r = await fetch(url, { ...(window.ekAccount?.options?.(url, init) || init), signal: ac.signal });
       let j = null; try { j = await r.json(); } catch (e) { if (ac.signal.aborted) throw e; }
       return { status: r.status, ok: r.ok, j };
     } catch (e) { throw { code: ac.signal.aborted ? 'timeout' : 'network' }; } finally { clearTimeout(t); }
@@ -1008,7 +1008,7 @@ window.EK_STORAGE = "ek";
     if (URLS.has(q)) { const u = URLS.get(q); URLS.delete(q); URLS.set(q, u); return u; }
     if (Date.now() < coolUntil) throw { code: 'unavailable' };
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000);
-    let r; try { r = await fetch(q, { signal: ctl.signal }); } finally { clearTimeout(to); }
+    let r; try { r = await fetch(q, { ...window.ekAccount?.options?.(q), signal: ctl.signal }); } finally { clearTimeout(to); }
     if (r.status === 429) coolUntil = Date.now() + 5 * 60e3;
     if (!r.ok) throw { code: r.status === 503 ? 'not_granted' : 'unavailable' };
     const u = URL.createObjectURL(await r.blob()); URLS.set(q, u);
@@ -1052,9 +1052,37 @@ window.EK_STORAGE = "ek";
    (claudeErr shows "Bugünlük kredin bitti…"); this file also fires a window event 'ek:credits' for any extra UI. */
 (function () {
   if (!window.EK_ACCOUNTS || !window.claude || typeof window.claude.use !== 'function') return;
+  // A third-party frame may have no cookie jar. Keep its own credential
+  // separate from first-party saves, backups and all parent messages.
+  const framed = window.parent !== window && !!new URLSearchParams(location.search).get('embed');
+  if (framed) window.EK_STORAGE = (window.EK_STORAGE || 'ek') + '.frame';
+  const key = window.EK_STORAGE + '.session';
+  let token = '', store = null;
+  if (framed) {
+    for (const name of ['localStorage', 'sessionStorage']) {
+      try {
+        const s = window[name];
+        s.setItem(key + '.probe', '1'); s.removeItem(key + '.probe');
+        token = s.getItem(key) || ''; store = s; break;
+      } catch (_) {}
+    }
+  }
+  function remember(t) {
+    if (!framed) return;
+    token = t;
+    try { if (t) store?.setItem(key, t); else store?.removeItem(key); } catch (_) { store = null; }
+  }
+  function options(url, init = {}) {
+    if (!framed || !/^\/api\/(sample|tts|session|me|restore|account|signout|transfer|save-code|save)(?:[?]|$)/.test(url)) return init;
+    return { ...init, credentials: 'omit', redirect: 'error', headers: { ...init.headers, 'x-ek-session': token || 'new' } };
+  }
   const J = { 'content-type': 'application/json' };
   const api = async (method, url, body) => {
-    const r = await fetch(url, { method, credentials: 'same-origin', headers: body === undefined ? {} : J, body: body === undefined ? undefined : JSON.stringify(body) });
+    const data = body === undefined ? undefined : JSON.stringify(body);
+    const r = await fetch(url, options(url, {
+      method, credentials: 'same-origin', headers: data ? J : {}, body: data,
+      keepalive: framed && method === 'PATCH' && data.length < 15000,
+    }));
     let j = {}; try { j = await r.json(); } catch (e) {}
     return { status: r.status, ok: r.ok, j };
   };
@@ -1063,7 +1091,7 @@ window.EK_STORAGE = "ek";
   let sess = null, player = null, rev = 0;
   // after a restore this page still holds the old player's game: don't let its queued writes reach the restored save
   let switched = false;
-  const ensure = () => sess || (sess = api('POST', '/api/session').then(r => { if (!r.ok) throw 0; return r.j.player; }).catch(e => { sess = null; throw { code: 'error' }; }));
+  const ensure = () => sess || (sess = api('POST', '/api/session').then(r => { if (!r.ok) throw 0; if (r.j.token) remember(r.j.token); return r.j.player; }).catch(e => { sess = null; throw { code: 'error' }; }));
 
   const docId = path => String(path).split('/').filter(Boolean).pop();
   const db = {
@@ -1113,6 +1141,9 @@ window.EK_STORAGE = "ek";
   };
 
   window.ekAccount = {
+    options,
+    get transient() { return framed && !store; },
+    resumeTransient() { if (framed && !store) switched = false; },
     async me() { const r = await api('GET', '/api/me'); if (!r.ok) throw { code: 'error' }; return r.j; },
     async saveCode() { await ensure(); const r = await api('POST', '/api/save-code'); if (!r.ok) throw { code: 'error' }; return r.j; },
     async rotate() { await ensure(); const r = await api('POST', '/api/save-code?rotate=1'); if (!r.ok) throw { code: 'error' }; return r.j; },
@@ -1125,18 +1156,20 @@ window.EK_STORAGE = "ek";
     async deletePlayer() {
       if (switched || !player) return false;
       const r = await api('DELETE', '/api/account', { player, rev, confirm: 'delete' });
-      if (r.ok && r.j.ok) { switched = true; return true; }
+      if (r.ok && r.j.ok) { switched = true; remember(''); return true; }
       return false;
     },
     async newPlayer() {
       let r; try { r = await api('POST', '/api/signout', {}); } catch (e) { return { ok: false }; }
-      if (r.ok) switched = true;
+      if (r.ok) { switched = true; remember(''); }
       sess = null; return { ok: r.ok };
     },
     async restore(code) {
       let r; try { r = await api('POST', '/api/restore', { code: String(code || '') }); } catch (e) { return { ok: false, error: 'offline' }; }
       if (!r.ok) return { ok: false, error: r.status === 429 ? 'slow down' : 'invalid' };
+      if (framed && !r.j.token) return { ok: false, error: 'offline' };
       switched = true;
+      remember(r.j.token);
       try { const P = window.EK_STORAGE || 'ek'; localStorage.removeItem(P + '.v1'); localStorage.removeItem(P + '.gloss'); } catch (e) {}
       sess = null;
       return { ok: true };
@@ -1896,7 +1929,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 </script>
 <script>
 const PACK = {"id": "nazar-tr", "version": "0.6.0", "storage": "ek", "start": {"area": "village", "pos": [17, 7]}, "branding": {"name": "Nazar", "title": "Nazar · Türkçe konuşarak öğren", "description": "A cozy pixel-art village where you learn Turkish by talking to the people who live there. Free to play.", "shortDescription": "A cozy pixel-art village where you learn Turkish by talking. Free to play.", "shareTitle": "Nazar · Learn Turkish by talking", "ogAlt": "Nazar: a pixel-art Turkish village with the evil-eye bead logo", "search": "A Turkish speaking and conversation trainer. You explore a pixel-art Turkish village, level up a character and finish quests by talking to villagers in Turkish, role-play conversations with an AI partner, drill by listening, tapping and speaking instead of typing, follow a daily three-step path with XP and streaks, run a hands-free Pimsleur-style audio lesson, and look up plain-English grammar rules and a suffix-building lab. Mobile-first app in Iznik-tile blue, coral and turquoise. Like Duolingo, Pimsleur or Anki, but conversation-focused.", "themeColor": "#0b1222", "public": "public/", "copy": "branding/copy.js", "logo": "branding/logo.js", "creditsLicense": "https://creativecommons.org/licenses/by-sa/4.0/", "credits": [["Kelime listesi ve anlamları Hermit Dave’in FrequencyWords listesinden uyarlandı (CC-BY-SA 4.0)", "Adapted list and glosses shared under CC-BY-SA 4.0. Source: Hermit Dave, FrequencyWords (Turkish OpenSubtitles 2018 via opus.nlpl.eu) · github.com/hermitdave/FrequencyWords"], ["Kültür kelimeleri: Nazar için elle seçildi ve açıklandı", "Culture words (simit, ayran, vapur, baklava, imece…): chosen and glossed by hand for Nazar"]]}, "lang": {"target": "tr", "bcp47": "tr-TR", "nameEn": "Turkish", "nameSelf": "Türkçe", "support": "en", "core": "lang/core.js", "tts": {"voices": {"tr": "tr-TR-Chirp3-HD-Aoede", "en": "en-US-Chirp3-HD-Aoede"}}}, "chapters": ["village", "liman", "istanbul"], "areas": ["village", "nhouse", "road", "liman", "kadikoy"], "integrations": {"whimia": {"embed": true, "origin": "https://whimsia.vandraventures.com", "alsoAllow": ["https://whimia.vandraventures.com"], "home": "/town.html", "from": ["whimia", "whimsia"]}}};
-const EK_BUILD = '2026-12-17 06:06 · 3d17f4b*';
+const EK_BUILD = '2026-12-17 06:10 · d3a4df4*';
 /* @@file engine/ui/app.js */
 {
 const E = EK;
@@ -1930,7 +1963,10 @@ const SCRIPT0 = [
   ['Yavaş konuşursan her şeyi anlarım.', 'If you speak slowly, I understand everything.'],
   ['Tekrar eder misin?', 'Could you say that again?'], ['Bu kelime ne demek?', 'What does this word mean?'],
 ].map(([tr, en]) => ({ tr, en }));
-let S = { cards: {}, settings: { newPerDay: 10, focus: [...FOCUS0], interests: '', auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', script: SCRIPT0, v: 2, t: 0 }, log: {} };
+const blankSave = () => ({ cards: {}, settings: { newPerDay: 10, focus: [...FOCUS0], interests: '', auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', script: SCRIPT0, v: 2, t: 0 }, log: {} });
+let S = blankSave();
+// Keep a framed session separate even in browsers that share local storage.
+if (window.ekAccount && window.EK_STORAGE) PACK.storage = window.EK_STORAGE;
 const localKey = PACK.storage + '.v1';
 let frozen = false;
 function backupLocal(raw) {
@@ -3295,6 +3331,10 @@ async function flushGameSave(force = false) {
   for (let i = 0; qBusy && i < 100; i++) await wait(50);
   return !qBusy && !Q.size && !frozen && SYNC === 'cloud';
 }
+// The host can remove a frame immediately when the player taps Back.
+if (window.parent !== window) window.addEventListener('pagehide', () => {
+  if (DB?.writeBatch && gpT) flushGameSave();
+});
 const lvXP = n => 100 * n * (n - 1);
 const level = (xp = game().xp) => { let n = 1; while (xp >= lvXP(n + 1)) n++; return n; };
 function gainXP(n) {
@@ -13093,7 +13133,36 @@ async function codeRestore(v) {
   return r && r.ok ? { ok: true } : { ok: false, msg: codeErrText(r && r.error) };
 }
 /* after a restore: this page still holds the old game, so drop it and load the restored one */
-function codeReload() { setTimeout(() => { try { localStorage.removeItem(PACK.storage + '.v1'); localStorage.removeItem(PACK.storage + '.gloss'); } catch (e) {} location.reload(); }, 900); }
+function codeReload() {
+  const a = ACCT();
+  frozen = true; Q.clear(); clearTimeout(gpT);
+  if (!a?.transient) {
+    setTimeout(() => {
+      try { localStorage.removeItem(localKey); localStorage.removeItem(PACK.storage + '.gloss'); } catch (e) {}
+      location.reload();
+    }, 900);
+    return;
+  }
+  // No localStorage or sessionStorage. A reload would lose the only copy of
+  // the new session token. Rebuild from the server in this document instead.
+  const load = async () => {
+    let read;
+    try { read = await cloudRead(window.claude); } catch (_) {
+      toast('Tekrar deniyoruz · Reconnecting…'); setTimeout(load, 3000); return;
+    }
+    while (qBusy) await wait(50);
+    Q.clear(); clearTimeout(gpT);
+    const remote = Object.fromEntries(read.snap.docs.map(d => [d.id, d.data()]));
+    S = blankSave(); S.cloud = { ...read.snap.activate(), t: remote.settings?.t || 0 };
+    mergeRemote(remote);
+    DB = read.db; UID = read.uid; SYNC = 'cloud'; a.resumeTransient(); frozen = false;
+    TITLE_DONE = false; SCENEHOLD = null; TIPQ = [];
+    if (W?.raf) cancelAnimationFrame(W.raf);
+    afterMerge();
+    toast('Kodunu sakla · Use your code each time you return.');
+  };
+  setTimeout(load, 900);
+}
 function codeCopy(code) {
   const ok = () => { toast('Kopyalandı · Copied'); sfx('select'); }, no = () => { toast('Kopyalanamadı — kodu bir yere yaz · Couldn’t copy, write it down'); sfx('no'); };
   try { navigator.clipboard.writeText(code).then(ok, no); } catch (e) { no(); }
@@ -13130,7 +13199,7 @@ async function freshStart(toTitle) {
   if (a && !fresh) { toast('Bağlantı yok · Could not sign out. Your game is unchanged.'); return; }
   if (fresh && a.deletePlayer) {
     frozen = true; Q.clear();
-    localStorage.removeItem(localKey); localStorage.removeItem(PACK.storage + '.gloss');
+    try { localStorage.removeItem(localKey); localStorage.removeItem(PACK.storage + '.gloss'); } catch (_) {}
     location.reload(); return;
   }
   newGame({ fresh });
@@ -16584,10 +16653,13 @@ function whimiaArriveHtml(back, again = false) {
   const welcome = again ? 'Yine hoş geldin!' : 'Hoş geldin!';
   const scene = again ? 'Nazar boncuğu yeniden parlıyor.' : 'Nermin’in boncuğundan bir ses geliyor.';
   const gloss = again ? 'The bead glows again. “Welcome back!”' : 'A voice calls from Nermin’s bead. “Welcome!”';
+  const restore = !back && ACCT() ? `<p class="sv-p">Daha önce oynadın mı?<small>Played before? Bring your code from Nazar · Ayarlar › Kayıt.</small></p>
+    <button class="btn alt" data-tt="restore">Kodum var<small>Continue with a code</small></button>` : '';
+  const warning = ACCT()?.transient ? '<p class="sv-p">Kodunu sakla.<small>Storage is blocked. Keep your save code for every visit.</small></p>' : '';
   return `<div class="wp-arr"><div class="wp-nz">${NAZAR}</div>
     <h2 class="sv-h">Kapıdan geçtin!<small>Through the portal</small></h2>
     <p class="wp-p">${scene} “${welcome}”<small>${gloss}</small></p>
-    <p class="wp-answer">“Hoş bulduk!”<small>Glad to be here!</small></p></div>
+    <p class="wp-answer">“Hoş bulduk!”<small>Glad to be here!</small></p>${restore}${warning}</div>
     <div class="sv-btns">${WHIMIA_EMBED ? '' : `<button class="btn alt wp-back" data-act="g-whimia-return" aria-keyshortcuts="B">${WHIMIA_PORT_IC}<span>Whimsia’ya dön<small>Back to Whimsia</small></span></button>` }<button class="btn co" data-tt="go">${back ? 'Devam et ▶<small>Continue</small>' : 'Başla ▶<small>Start</small>'}</button></div>`;
 }
 /* a portal entry always shows the title (its card and the Back button), even in automated runs that skip it otherwise */
@@ -16682,7 +16754,7 @@ if (WHIMIA_EMBED) window.addEventListener('keydown', e => {
   document.head.append(st);
 }
 
-/* @@file engine/ui/app.js:986 */
+/* @@file engine/ui/app.js:989 */
 /* ---------------- events ---------------- */
 document.addEventListener('click', e => {
   const sp = e.target.closest('[data-say]'); if (sp) { say(sp.dataset.say, { lang: sp.dataset.lang, who: sp.closest('.opts') ? 'me' : undefined }); return; }

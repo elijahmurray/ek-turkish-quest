@@ -14,9 +14,37 @@
    (claudeErr shows "Bugünlük kredin bitti…"); this file also fires a window event 'ek:credits' for any extra UI. */
 (function () {
   if (!window.EK_ACCOUNTS || !window.claude || typeof window.claude.use !== 'function') return;
+  // A third-party frame may have no cookie jar. Keep its own credential
+  // separate from first-party saves, backups and all parent messages.
+  const framed = window.parent !== window && !!new URLSearchParams(location.search).get('embed');
+  if (framed) window.EK_STORAGE = (window.EK_STORAGE || 'ek') + '.frame';
+  const key = window.EK_STORAGE + '.session';
+  let token = '', store = null;
+  if (framed) {
+    for (const name of ['localStorage', 'sessionStorage']) {
+      try {
+        const s = window[name];
+        s.setItem(key + '.probe', '1'); s.removeItem(key + '.probe');
+        token = s.getItem(key) || ''; store = s; break;
+      } catch (_) {}
+    }
+  }
+  function remember(t) {
+    if (!framed) return;
+    token = t;
+    try { if (t) store?.setItem(key, t); else store?.removeItem(key); } catch (_) { store = null; }
+  }
+  function options(url, init = {}) {
+    if (!framed || !/^\/api\/(sample|tts|session|me|restore|account|signout|transfer|save-code|save)(?:[?]|$)/.test(url)) return init;
+    return { ...init, credentials: 'omit', redirect: 'error', headers: { ...init.headers, 'x-ek-session': token || 'new' } };
+  }
   const J = { 'content-type': 'application/json' };
   const api = async (method, url, body) => {
-    const r = await fetch(url, { method, credentials: 'same-origin', headers: body === undefined ? {} : J, body: body === undefined ? undefined : JSON.stringify(body) });
+    const data = body === undefined ? undefined : JSON.stringify(body);
+    const r = await fetch(url, options(url, {
+      method, credentials: 'same-origin', headers: data ? J : {}, body: data,
+      keepalive: framed && method === 'PATCH' && data.length < 15000,
+    }));
     let j = {}; try { j = await r.json(); } catch (e) {}
     return { status: r.status, ok: r.ok, j };
   };
@@ -25,7 +53,7 @@
   let sess = null, player = null, rev = 0;
   // after a restore this page still holds the old player's game: don't let its queued writes reach the restored save
   let switched = false;
-  const ensure = () => sess || (sess = api('POST', '/api/session').then(r => { if (!r.ok) throw 0; return r.j.player; }).catch(e => { sess = null; throw { code: 'error' }; }));
+  const ensure = () => sess || (sess = api('POST', '/api/session').then(r => { if (!r.ok) throw 0; if (r.j.token) remember(r.j.token); return r.j.player; }).catch(e => { sess = null; throw { code: 'error' }; }));
 
   const docId = path => String(path).split('/').filter(Boolean).pop();
   const db = {
@@ -75,6 +103,9 @@
   };
 
   window.ekAccount = {
+    options,
+    get transient() { return framed && !store; },
+    resumeTransient() { if (framed && !store) switched = false; },
     async me() { const r = await api('GET', '/api/me'); if (!r.ok) throw { code: 'error' }; return r.j; },
     async saveCode() { await ensure(); const r = await api('POST', '/api/save-code'); if (!r.ok) throw { code: 'error' }; return r.j; },
     async rotate() { await ensure(); const r = await api('POST', '/api/save-code?rotate=1'); if (!r.ok) throw { code: 'error' }; return r.j; },
@@ -87,18 +118,20 @@
     async deletePlayer() {
       if (switched || !player) return false;
       const r = await api('DELETE', '/api/account', { player, rev, confirm: 'delete' });
-      if (r.ok && r.j.ok) { switched = true; return true; }
+      if (r.ok && r.j.ok) { switched = true; remember(''); return true; }
       return false;
     },
     async newPlayer() {
       let r; try { r = await api('POST', '/api/signout', {}); } catch (e) { return { ok: false }; }
-      if (r.ok) switched = true;
+      if (r.ok) { switched = true; remember(''); }
       sess = null; return { ok: r.ok };
     },
     async restore(code) {
       let r; try { r = await api('POST', '/api/restore', { code: String(code || '') }); } catch (e) { return { ok: false, error: 'offline' }; }
       if (!r.ok) return { ok: false, error: r.status === 429 ? 'slow down' : 'invalid' };
+      if (framed && !r.j.token) return { ok: false, error: 'offline' };
       switched = true;
+      remember(r.j.token);
       try { const P = window.EK_STORAGE || 'ek'; localStorage.removeItem(P + '.v1'); localStorage.removeItem(P + '.gloss'); } catch (e) {}
       sess = null;
       return { ok: true };

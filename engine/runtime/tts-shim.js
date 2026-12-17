@@ -11,7 +11,7 @@
     if (URLS.has(q)) { const u = URLS.get(q); URLS.delete(q); URLS.set(q, u); return u; }
     if (Date.now() < coolUntil) throw { code: 'unavailable' };
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000);
-    let r; try { r = await fetch(q, { signal: ctl.signal }); } finally { clearTimeout(to); }
+    let r; try { r = await fetch(q, { ...window.ekAccount?.options?.(q), signal: ctl.signal }); } finally { clearTimeout(to); }
     if (r.status === 429) coolUntil = Date.now() + 5 * 60e3;
     if (!r.ok) throw { code: r.status === 503 ? 'not_granted' : 'unavailable' };
     const u = URL.createObjectURL(await r.blob()); URLS.set(q, u);

@@ -128,8 +128,12 @@ async function main() {
   const sv = await S1.req('GET', '/api/save');
   check(sv.j.rev === 2 && sv.j.docs.settings.game.xp === 640 && sv.j.docs.cabc12.id === 'z:ekmek', 'save reads back');
   check((await S1.req('PUT', '/api/save', { rev: 1, docs: {} })).status === 409, 'whole-save PUT with a stale rev -> 409');
+  const isolation = await fetch(BASE() + '/api/session', { method: 'POST', headers: { cookie: S1.cookie, 'x-ek-session': 'new' } });
+  const isolated = await isolation.json();
+  check(isolated.player !== player && isolated.token?.length === 43 && !isolation.headers.get('set-cookie'), 'a frame cannot read a first-party cookie or change it');
+  check(!(await S1.req('POST', '/api/session')).j.token, 'first-party login never echoes the HttpOnly credential');
   const c1 = await S1.req('POST', '/api/save-code');
-  check(c1.status === 200 && /^[a-z]{4}(-[a-z]{4}){5}$/.test(c1.j.code || ''), 'save code created: ' + c1.j.code);
+  check(c1.status === 200 && /^[a-z]{4}(-[a-z]{4}){5}$/.test(c1.j.code || ''), 'save code created');
   const c2 = await S1.req('POST', '/api/save-code');
   check(c2.status === 200 && c2.j.saved === true && !c2.j.code, 'second call: {saved:true}, no code');
   check((await S1.req('GET', '/api/me')).j.saved === true, '/api/me saved:true');
@@ -140,6 +144,10 @@ async function main() {
   check(JSON.stringify((await N.req('GET', '/api/save')).j.docs) === '{}', 'new browser starts empty');
   const wrong = await N.req('POST', '/api/restore', { code: 'baba-baba-baba-baba-baba-baba' });
   check(wrong.status === 400 && wrong.j.error === 'invalid', 'wrong code -> 400 generic error');
+  const frameLogin = await fetch(BASE() + '/api/restore', {method:'POST', headers:{'content-type':'application/json','x-ek-session':'new'}, body:JSON.stringify({code:c1.j.code})});
+  const frameToken = (await frameLogin.json()).token;
+  const fromFrame = async () => (await fetch(BASE() + '/api/save', {headers: {'x-ek-session':frameToken}})).json();
+  check(!frameLogin.headers.get('set-cookie') && (await fromFrame()).player === player, 'save code restores a header-only frame session');
   const messy = '  ' + c1.j.code.toUpperCase().replace(/-/g, ' ').replace(/I/g, 'İ') + ' ';
   const ok = await N.req('POST', '/api/restore', { code: messy });
   check(ok.status === 200 && !!ok.setCookie, 'restore with the code (upper case, spaces, Turkish İ) works');
@@ -151,6 +159,7 @@ async function main() {
   check(!!(await S1.req('GET', '/api/save')).j.docs.log, 'writes from the restored browser reach the same save');
 
   const rot = await S1.req('POST', '/api/save-code?rotate=1');
+  check(!(await fromFrame()).player, 'rotating a code revokes framed sessions too');
   check(rot.status === 200 && rot.j.code && rot.j.code !== c1.j.code, 'rotate shows a new code');
   check(JSON.stringify((await N.req('GET', '/api/save')).j.docs) === '{}', 'rotate signs out the other browser');
   check((await S1.req('GET', '/api/save')).j.docs.settings, 'rotating browser keeps its save');

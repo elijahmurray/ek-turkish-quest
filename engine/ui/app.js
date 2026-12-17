@@ -30,7 +30,10 @@ const SCRIPT0 = [
   ['Yavaş konuşursan her şeyi anlarım.', 'If you speak slowly, I understand everything.'],
   ['Tekrar eder misin?', 'Could you say that again?'], ['Bu kelime ne demek?', 'What does this word mean?'],
 ].map(([tr, en]) => ({ tr, en }));
-let S = { cards: {}, settings: { newPerDay: 10, focus: [...FOCUS0], interests: '', auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', script: SCRIPT0, v: 2, t: 0 }, log: {} };
+const blankSave = () => ({ cards: {}, settings: { newPerDay: 10, focus: [...FOCUS0], interests: '', auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', script: SCRIPT0, v: 2, t: 0 }, log: {} });
+let S = blankSave();
+// Keep a framed session separate even in browsers that share local storage.
+if (window.ekAccount && window.EK_STORAGE) PACK.storage = window.EK_STORAGE;
 const localKey = PACK.storage + '.v1';
 let frozen = false;
 function backupLocal(raw) {
