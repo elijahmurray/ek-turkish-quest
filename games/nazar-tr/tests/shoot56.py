@@ -4,8 +4,7 @@
    same for the path choice (career) and Selim's ending letter;
 2. iOS home-screen app (navigator.standalone, a screen taller than the window, as iOS 26 reports it): html.fullh, and
    the page, the world and its canvas are the full screen height; the status-bar strip (#sbar) only in the app;
-3. the "Ana ekrana ekle" card: on an iPhone in Safari, after a quest, at a quiet moment; Later asks again 3 sessions
-   on; never on desktop or in the installed app; Android's one-tap Install; Ayarlar › Kayıt reopens it.
+3. the "Ana ekrana ekle" card: manual only on iOS, with save-code warning; never on desktop or in the installed app; Android's one-tap Install; Ayarlar › Kayıt reopens it.
 Screenshots (390x844): shots/a2hs-*.png."""
 import os, sys, asyncio, json
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -115,21 +114,14 @@ async def main():
         await pg.wait_for_timeout(2500)
         check(await ev("!DLG"), 'not before a quest is done (never over the opening)')
         await ev("game().q.q1 = 'done'; persistGame(); INST_QUIET = 6; ''"); await pg.wait_for_timeout(2600)
-        check(await ev("DLG && DLG.kind === 'install' && DLG.p === 'ios'"), 'after a quest, at a quiet moment: the card, iOS steps')
-        t = await ev("$('#dlg').textContent")
-        check('Ana ekrana ekle' in t and 'Paylaş' in t and 'Ana Ekrana Ekle' in t and 'Add to Home Screen' in t, 'Turkish heading, Share › Add to Home Screen')
-        check(await ev("(() => { const r = $('#dlg .dbox').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()"), 'the card fits the phone screen')
-        await pg.screenshot(path='shots/a2hs-1-ios.png')
-        await pg.click('#dlg [data-act=g-inst-later]'); await pg.wait_for_timeout(300)
-        st = json.loads(await ev("localStorage.getItem(INST_KEY)"))
-        check(await ev("!DLG") and st['next'] == st['n'] + 3 and st['asks'] == 1, f'Later: asks again 3 sessions on {st}')
-        await ev("INST_QUIET = 6; ''"); await pg.wait_for_timeout(2500)
-        check(await ev("!DLG"), 'not again this session')
+        check(await ev("!DLG && !instDue() && !INST.asks"), 'no automatic install prompt on iOS')
         # Ayarlar › Kayıt › Ana ekrana ekle
         await ev("bagOpen('settings', 'save')"); await pg.wait_for_timeout(200)
         check(await ev("!!$('#dlg [data-act=g-inst]')"), 'Ayarlar › Kayıt has "Ana ekrana ekle"')
         await pg.click('#dlg [data-act=g-inst]'); await pg.wait_for_timeout(200)
         check(await ev("DLG.kind === 'install' && DLG.back === 'settings' && !$('#dlg [data-act=g-inst-never]')"), 'it reopens the steps (with Back, no "never")')
+        check(await ev("$('#dlg').textContent.includes('Kodum var') && $('#dlg').textContent.includes('Paylaş')"), 'save before installing and restore from the title')
+        check(await ev("$('#dlg .dbox').scrollHeight <= $('#dlg .dbox').clientHeight+1"), 'manual steps fit')
         await pg.screenshot(path='shots/a2hs-2-settings.png')
         await pg.click('#dlg .x'); await pg.wait_for_timeout(200)
         check(await ev("DLG && DLG.kind === 'bag' && DLG.pocket === 'settings'"), '× goes back to Ayarlar')

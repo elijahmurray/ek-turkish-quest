@@ -30,7 +30,9 @@ const instCan = () => !!instPlatform() && !instInstalled() && !!window.ekStandal
 /* the auto card: once a quest is done, after 8 quiet seconds in the world, not in the session the save prompt showed */
 function instDue() {
   const g = game();
-  return instCan() && !INST.never && (INST.asks || 0) < 4 && INST.n >= (INST.next || 1) && !INST_NUDGED && !!g.intro
+  // An iOS home-screen app may start with a separate cookie jar. Never nudge
+  // people out of their game there. Keep explicit instructions in Settings.
+  return instPlatform() === 'android' && instCan() && !INST.never && (INST.asks || 0) < 4 && INST.n >= (INST.next || 1) && !INST_NUDGED && !!g.intro
     && Object.values(g.q || {}).includes('done') && Date.now() - INST_T0 > INST_WAIT;
 }
 setInterval(() => {
@@ -56,8 +58,9 @@ const INST_STEPS = {
 function dlgInstall(D) {
   const one = D.p === 'android' && (INST_EVT || D.demoEvt), steps = INST_STEPS[D.p] || INST_STEPS.ios;
   const head = `<div class="dh"><span class="in-pt">${phoneIcon(28)}</span><div class="plate">Ana ekrana ekle<small>Plays best from your home screen</small></div><button class="x" data-act="g-close" aria-label="Kapat · Close">×</button></div>`;
+  const warning = D.p.startsWith('ios') ? `<p class="sv-p"><b>Önce kayıt kodunu sakla.</b><small>iPhone may start a separate game. Save your code in Ayarlar › Kayıt, then choose Kodum var on the new title screen.</small></p>` : '';
   const body = one ? `<p class="sv-p"><b>Tam ekran, tek dokunuşla açılır.</b><small>Full screen, no browser bars, one tap to open.</small></p>`
-    : `<p class="sv-p"><b>Tam ekran, tek dokunuşla açılır.</b><small>Full screen, no browser bars, one tap to open.</small></p><ol class="in-steps">${steps.map(s => `<li><span>${s[0]}</span><small>${esc(s[1])}</small></li>`).join('')}</ol>`;
+    : `${warning || '<p class="sv-p"><b>Tam ekran, tek dokunuşla açılır.</b><small>Full screen, no browser bars, one tap to open.</small></p>'}<ol class="in-steps">${steps.map(s => `<li><span>${s[0]}</span><small>${esc(s[1])}</small></li>`).join('')}</ol>`;
   const foot = D.back ? `<button class="btn alt" data-act="g-close">‹ Geri<span class="bg-dk"> · Back</span></button>${one ? '<button class="btn co" data-act="g-inst-go">Yükle ▶</button>' : ''}`
     : `<button class="btn link" data-act="g-inst-never">Bir daha sorma</button><button class="btn alt" data-act="g-inst-later" title="Later">Sonra</button>${one ? '<button class="btn co" data-act="g-inst-go">Yükle ▶</button>' : '<button class="btn co" data-act="g-inst-ok">Tamam ▶</button>'}`;
   return `${head}${body}<div class="row end in-foot">${foot}</div>`;
