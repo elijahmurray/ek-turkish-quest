@@ -13,7 +13,14 @@ function game() {
   return g;
 }
 let gpT = null;
-const persistGame = () => { saveLocal(); clearTimeout(gpT); gpT = setTimeout(() => { gpT = null; persistSettings(); }, 1500); };
+// A host can remove the iframe without dispatching pagehide. Send changes
+// in the same turn, coalesced by push(), except for repeated walking steps.
+function persistGame(positionOnly = false) {
+  clearTimeout(gpT); gpT = null;
+  if (!positionOnly && window.parent !== window && DB?.writeBatch) { persistSettings(); return; }
+  saveLocal();
+  gpT = setTimeout(() => { gpT = null; persistSettings(); }, 1500);
+}
 // Before a handoff, send a pending position/quest update now. Never claim
 // cloud success if this tab lost its revision or the network is unavailable.
 async function flushGameSave(force = false) {
@@ -398,7 +405,7 @@ function step(dt) {
       else if (!DLG && onTile(p.x, p.y)) { p.path = []; p.pend = null; }
       else if (!DLG && HELD.length && glowHere(p)) p.path = [];
       if (!p.path.length && HELD.length && !DLG && keyStep(p)) { const [ax, ay] = p.path[0], ex = ax * 16 - p.px, ey = ay * 16 - p.py, ed = Math.hypot(ex, ey), r = Math.min(sp - d, ed); if (ed) { p.px += ex / ed * r; p.py += ey / ed * r; } }
-      if (!p.path.length) { const g = game(); g.pos = { x: p.x, y: p.y }; persistGame(); const n = p.pend; p.pend = null; if (n) openNpc(n); else if (W.doorGo) { const b = W.doorGo; W.doorGo = null; if (p.x === b.door && p.y === b.y + b.h) openDoor(b); } else if (W.spotGo) { const s = W.spotGo; W.spotGo = null; if (s.k === 'glow' ? (p.x === s.x && p.y === s.y) : adj(s, p.x, p.y)) searchSpot(s); } }
+      if (!p.path.length) { const g = game(); g.pos = { x: p.x, y: p.y }; persistGame(true); const n = p.pend; p.pend = null; if (n) openNpc(n); else if (W.doorGo) { const b = W.doorGo; W.doorGo = null; if (p.x === b.door && p.y === b.y + b.h) openDoor(b); } else if (W.spotGo) { const s = W.spotGo; W.spotGo = null; if (s.k === 'glow' ? (p.x === s.x && p.y === s.y) : adj(s, p.x, p.y)) searchSpot(s); } }
     } else { p.px += dx / d * sp; p.py += dy / d * sp; p.face = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); }
     p.anim += dt; p.moving = true;
   } else p.moving = false;

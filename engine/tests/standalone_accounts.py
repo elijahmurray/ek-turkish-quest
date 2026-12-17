@@ -152,7 +152,7 @@ async def main():
             if not blocked:
                 assert await f.evaluate("localStorage.getItem('ek.frame.session').length === 43 && !localStorage.getItem('ek.v1')")
             await page.screenshot(path=f'shots/sa-portal-restored-{width}.png')
-            await f.evaluate(E("game().xp += 7; persistSettings()"))
+            assert await f.evaluate(E("game().xp += 7; persistGame(); gpT === null"))  # host may close immediately
             await f.wait_for_function(E("!qBusy && !Q.size && SYNC === 'cloud'"))
             target = sa['xp'] + 5 + (14 if blocked else 7)
             assert (await pc.evaluate("fetch('/api/save').then(r => r.json())"))['docs']['settings']['game']['xp'] == target
