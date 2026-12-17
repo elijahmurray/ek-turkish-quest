@@ -49,6 +49,9 @@ async def main():
         a = json.loads(menu)
         check(all(x >= 0 for x in a) and a[0] < a[1] and a[2] < a[3] < a[4], f'trainer menu (train, rest) and practice (train, trials, listen) from activities {a}')
         await ev("travel('liman'); closeDlg()"); await pg.wait_for_timeout(300)
+        # The main hand-off wins when a daily pick is also the objective.
+        check(await ev("objective().npc === 'zeynep' && npcMarker('zeynep') === '!'"), 'Zeynep points to the story first')
+        await ev("QUESTS.filter(q=>q.map==='liman').forEach(q=>game().q[q.id]='done'); hud()")
         star = await ev("const p = dailyPicks(); JSON.stringify(p.map(d => [d.npc, npcMarker(d.npc)]))")
         check(all(m == '★' for _, m in json.loads(star)) and len(json.loads(star)) == 2, f'★ on today\'s two requests in Limanlı {star}')
         check(await ev("requestsToday().list.length") == 2, 'requestsToday in Limanlı')
