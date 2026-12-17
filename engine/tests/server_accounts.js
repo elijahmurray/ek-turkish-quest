@@ -110,9 +110,11 @@ async function main() {
   const S1 = browser('5.5.5.1');
   const empty = await S1.req('GET', '/api/save');
   check(empty.status === 200 && empty.j.rev === 0 && JSON.stringify(empty.j.docs) === '{}' && !empty.setCookie, 'GET /api/save for a stranger: empty, no player');
+  const player = (await S1.req('POST', '/api/session')).j.player;
   const doc = { newPerDay: 10, t: 123, game: { intro: 1, xp: 640, q: { q1: 'done' } } };
-  check((await S1.req('PUT', '/api/save/doc/settings', doc)).status === 200, 'PUT a doc');
-  check((await S1.req('PUT', '/api/save/doc/cabc12', { id: 'z:ekmek', t: 5 })).status === 200, 'PUT a card doc');
+  check((await S1.req('PUT', '/api/save/doc/settings', doc)).status === 409, 'blind writes cannot replace progress');
+  check((await S1.req('PUT', '/api/save/doc/settings?rev=0&player=' + player, doc)).status === 200, 'PUT a doc');
+  check((await S1.req('PUT', '/api/save/doc/cabc12?rev=1&player=' + player, { id: 'z:ekmek', t: 5 })).status === 200, 'PUT a card doc');
   check((await S1.req('PUT', '/api/save/doc/bad%2Fid', {})).status === 400, 'bad doc id rejected');
   check((await S1.req('PUT', '/api/save/doc/x', 'not json{', true)).status === 400, 'non-JSON rejected');
   check((await S1.req('PUT', '/api/save/doc/x', '{"a":1}', true, 'text/plain')).status === 415, 'non-JSON content type rejected (415)');
@@ -137,7 +139,9 @@ async function main() {
   check(ok.status === 200 && !!ok.setCookie, 'restore with the code (upper case, spaces, Turkish İ) works');
   const nsv = await N.req('GET', '/api/save');
   check(nsv.j.docs.settings && nsv.j.docs.settings.game.xp === 640 && nsv.j.docs.cabc12, 'new browser loads the same save');
-  await N.req('PUT', '/api/save/doc/log', { days: {}, t: 9 });
+  check((await S1.req('PUT', '/api/save/doc/settings?rev=1&player=' + player, {})).status === 409, 'stale doc refused');
+  check((await N.req('PATCH', '/api/save?rev=2&player=wrong', {settings:{}})).status === 409, 'wrong player refused');
+  await N.req('PUT', '/api/save/doc/log?rev=2&player=' + player, { days: {}, t: 9 });
   check(!!(await S1.req('GET', '/api/save')).j.docs.log, 'writes from the restored browser reach the same save');
 
   const rot = await S1.req('POST', '/api/save-code?rotate=1');

@@ -31,23 +31,75 @@ const SCRIPT0 = [
   ['Tekrar eder misin?', 'Could you say that again?'], ['Bu kelime ne demek?', 'What does this word mean?'],
 ].map(([tr, en]) => ({ tr, en }));
 let S = { cards: {}, settings: { newPerDay: 10, focus: [...FOCUS0], interests: '', auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', script: SCRIPT0, v: 2, t: 0 }, log: {} };
+const localKey = PACK.storage + '.v1';
+let frozen = false;
+function backupLocal(raw) {
+  try { if (raw) localStorage.setItem(localKey + '.bak', raw); } catch (e) {}
+}
 try {
-  const o = JSON.parse(localStorage.getItem(PACK.storage + '.v1') || 'null');
-  if (o && o.cards) {
+  const raw = localStorage.getItem(localKey);
+  const o = JSON.parse(raw || 'null');
+  if (raw && (!o || !o.cards || typeof o.cards !== 'object')) backupLocal(raw);
+  if (o && o.cards && typeof o.cards === 'object') {
+    if (o.cloud) S.cloud = o.cloud;
     S.cards = o.cards; S.log = o.log || {};
     S.settings = { ...S.settings, ...o.settings };
     migrateSettings(o.settings);
   }
-} catch (e) {}
+} catch (e) { try { backupLocal(localStorage.getItem(localKey)); } catch (_) {} }
 /* old settings (v1) get the glue and script focus; runs on the local save and again on a save that came from the cloud */
 function migrateSettings(raw) { if (!raw || raw.v !== 2) { S.settings.focus = [...new Set(['glue', 'script', ...(S.settings.focus || [])])]; S.settings.v = 2; S.settings.script = S.settings.script || SCRIPT0; } }
-const saveLocal = () => { try { localStorage.setItem(PACK.storage + '.v1', JSON.stringify(S)); } catch (e) {} };
+function saveLocal() {
+  if (frozen) return;
+  try {
+    // Another tab may already have saved a newer snapshot in this same browser.
+    let other;
+    try { other = JSON.parse(localStorage.getItem(localKey))?.cloud; } catch (_) {}
+    if (S.cloud && other && S.cloud.player === other.player && S.cloud.rev < other.rev) return;
+    localStorage.setItem(localKey, JSON.stringify(S));
+  } catch (e) {}
+}
+function saveConflict() {
+  if (frozen) return;
+  frozen = true; Q.clear(); SYNC = 'error';
+  backupLocal(JSON.stringify(S));
+  const box = document.createElement('dialog');
+  box.id = 'saveConflict';
+  box.style.cssText = 'width:min(90vw,420px);background:#fdf3dc;color:#3b2a20;border:3px solid #5b3a24;border-radius:12px';
+  box.innerHTML = `<p class="sv-p"><b>Başka bir yerde oynadın. Son kaydı açalım.</b><small>Your save changed in another tab or device. This turn didn’t sync. Reload to continue from the latest save.</small></p><button class="btn co">Yenile · Reload</button>`;
+  box.oncancel = e => e.preventDefault();
+  box.querySelector('button').onclick = () => location.reload();
+  window.addEventListener('keydown', e => { e.stopImmediatePropagation(); if (e.key === 'Enter') location.reload(); }, true);
+  document.body.append(box); box.showModal(); sfx('no');
+}
 
 let DB = null, UID = null, SYNC = 'local', SAMPLE = null, SAMPLE_ST = 'wait', TTS = null, DICT = null;
 const Q = new Map(); let qBusy = false;
-function push(id, data) { if (!DB) return; Q.set(id, data); if (!qBusy) drain(); }
+function push(id, data) {
+  if (!DB || frozen) return;
+  Q.set(id, data);
+  if (!qBusy) { qBusy = true; queueMicrotask(drain); }
+}
 async function drain() {
-  qBusy = true;
+  if (DB.writeBatch) {
+    // One user action can change settings, log and several cards. Commit them together.
+    while (Q.size && !frozen) {
+      const docs = Object.fromEntries(Q); Q.clear();
+      try {
+        const base = await DB.writeBatch(docs);
+        if (frozen) break;
+        S.cloud = { ...base, t: docs.settings?.t ?? S.cloud?.t ?? 0 };
+        SYNC = 'cloud'; saveLocal();
+      } catch (e) {
+        SYNC = 'error';
+        if (e.code === 'conflict') saveConflict();
+        else for (const [k, data] of Object.entries(docs)) if (!Q.has(k)) Q.set(k, data);
+        break;
+      }
+    }
+    qBusy = false;
+    return;
+  }
   while (Q.size) { const [id, data] = Q.entries().next().value; Q.delete(id); try { await DB.doc(`data/users/${UID}/${id}`).set(data); SYNC = 'cloud'; } catch (e) { SYNC = 'error'; } }
   qBusy = false;
 }
@@ -161,14 +213,28 @@ async function initCloud() {
     UID = uid; DB = db;
     const remote = {};
     for (const d of snap.docs || []) remote[d.id] = typeof d.data === 'function' ? d.data() : d.data;
+    let divergent = false;
+    if (snap.activate) {
+      const base = snap.activate(), prev = S.cloud;
+      // A disconnected tab may have a *later clock* than a newer remote save.
+      // Keep local-only play if the cloud didn't advance, including pre-revision saves.
+      if (prev && remote.settings && (prev.player !== base.player || (prev.rev !== base.rev && prev.t !== remote.settings.t))) {
+        divergent = S.settings.t !== prev.t && S.settings.t !== remote.settings.t;
+        if (divergent) backupLocal(JSON.stringify(S));
+        S.settings = { ...remote.settings }; S.cards = {}; S.log = {};
+        migrateSettings(remote.settings);
+      }
+      S.cloud = { ...base, t: remote.settings?.t || 0 };
+    }
     const { pushSettings } = mergeRemote(remote);
     SYNC = 'cloud'; saveLocal();
     afterMerge();
     if (!(snap.metadata && snap.metadata.fromCache)) {
       for (const c of Object.values(S.cards)) { const r = remote[cardDoc(c.id)]; if (!r || (c.t || 0) > (r.t || 0)) persistCard(c); }
       if (pushSettings) push('settings', JSON.parse(JSON.stringify(S.settings)));
-      persistLog();
+      if (!snap.activate || JSON.stringify(remote.log?.days || {}) !== JSON.stringify(S.log)) persistLog();
     }
+    if (divergent) setTimeout(() => toast('Son kayıt açıldı · Loaded newer cloud save. Local copy backed up.'), 600);
   } catch (e) { SYNC = DB ? 'cloud' : 'local'; }
   bootWorld(); refresh();
 }

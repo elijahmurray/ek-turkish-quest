@@ -22,23 +22,33 @@
   };
   // One player row per browser: make sure the cookie exists before the first write or paid call,
   // so parallel first requests don't each create a player.
-  let sess = null;
+  let sess = null, player = null, rev = 0;
   // after a restore this page still holds the old player's game: don't let its queued writes reach the restored save
   let switched = false;
-  const ensure = () => sess || (sess = api('POST', '/api/session').then(r => { if (!r.ok) throw 0; }).catch(e => { sess = null; throw { code: 'error' }; }));
+  const ensure = () => sess || (sess = api('POST', '/api/session').then(r => { if (!r.ok) throw 0; return r.j.player; }).catch(e => { sess = null; throw { code: 'error' }; }));
 
   const docId = path => String(path).split('/').filter(Boolean).pop();
   const db = {
+    async writeBatch(docs) {
+      if (switched) throw { code: 'error' };
+      const r = await api('PATCH', '/api/save?player=' + player + '&rev=' + rev, docs);
+      if (r.status === 409) { switched = true; throw { code: 'conflict' }; }
+      if (!r.ok || !Number.isInteger(r.j.rev)) throw { code: 'error' };
+      rev = r.j.rev;
+      return { player, rev };
+    },
     collection() {
       return { async get() {
-        const r = await api('GET', '/api/save'); if (!r.ok) throw { code: 'error' };
-        return { docs: Object.entries(r.j.docs || {}).map(([id, data]) => ({ id, data: () => data })), metadata: { fromCache: false } };
+        await ensure();
+        const r = await api('GET', '/api/save'); if (!r.ok || !r.j.player) throw { code: 'error' };
+        // Only activate a read selected by initCloud (a timed-out retry can arrive late).
+        return { activate() { player = r.j.player; rev = r.j.rev; return { player, rev }; }, docs: Object.entries(r.j.docs || {}).map(([id, data]) => ({ id, data: () => data })), metadata: { fromCache: false } };
       } };
     },
     doc(path) {
       const id = docId(path);
       return {
-        async set(data) { if (switched) throw { code: 'error' }; await ensure(); const r = await api('PUT', '/api/save/doc/' + encodeURIComponent(id), data); if (!r.ok) throw { code: r.status === 413 ? 'too_big' : 'error' }; },
+        set(data) { return db.writeBatch({ [id]: data }); },
         async get() { const r = await api('GET', '/api/save'); if (!r.ok) throw { code: 'error' }; const d = (r.j.docs || {})[id]; return { id, exists: d !== undefined, data: () => d }; },
       };
     },
@@ -70,6 +80,7 @@
     async rotate() { await ensure(); const r = await api('POST', '/api/save-code?rotate=1'); if (!r.ok) throw { code: 'error' }; return r.j; },
     async newPlayer() {
       let r; try { r = await api('POST', '/api/signout', {}); } catch (e) { return { ok: false }; }
+      if (r.ok) switched = true;
       sess = null; return { ok: r.ok };
     },
     async restore(code) {

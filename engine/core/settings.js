@@ -65,6 +65,12 @@ function newGameCardHtml(acct, T, pfx) {
 async function freshStart(toTitle) {
   let fresh = false; const a = ACCT();
   if (a && a.newPlayer) { try { fresh = !!(await a.newPlayer()).ok; } catch (e) {} }
+  if (a && !fresh) { toast('Bağlantı yok · Could not sign out. Your game is unchanged.'); return; }
+  if (fresh && DB?.writeBatch) {
+    frozen = true; Q.clear();
+    localStorage.removeItem(localKey); localStorage.removeItem(PACK.storage + '.gloss');
+    location.reload(); return;
+  }
   newGame({ fresh });
   game().saveAsk = 0;
   sfx('close'); TITLE_DONE = !toTitle; CRED = null;

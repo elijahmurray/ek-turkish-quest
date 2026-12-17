@@ -17,6 +17,7 @@ from playwright.async_api import async_playwright
 # a copy of dist/ whose page has the test hook (window.__ek), served by the real server code
 TMP = tempfile.mkdtemp(prefix='ek-sa-')
 shutil.copytree('dist/server', os.path.join(TMP, 'server'))
+shutil.copy('dist/game.json', TMP)
 h = open('dist/index.html').read(); i = h.rindex('initCloud();')
 open(os.path.join(TMP, 'index.html'), 'w').write(h[:i] + 'window.__ek=s=>eval(s);' + h[i:])
 def E(s): return "__ek(%s)" % json.dumps(s)
@@ -93,6 +94,16 @@ async def main():
         await pc.screenshot(path='shots/sa-restored.png')
         # progress made after restoring reaches the other browser
         await pc.evaluate(E("game().xp += 5; persistSettings()")); await pc.wait_for_timeout(1200)
+        # A is stale. Its clock is later, but its snapshot must not replace C's.
+        await pa.evaluate(E("game().xp = 12; persistSettings()"))
+        await pa.wait_for_selector('#saveConflict', timeout=5000)
+        cloud = await pc.evaluate("fetch('/api/save').then(r => r.json())")
+        assert cloud['docs']['settings']['game']['xp'] == sa['xp'] + 5
+        await pa.screenshot(path='shots/sa-conflict.png')
+        await pa.click('#saveConflict button')
+        await pa.wait_for_function("window.__ek && __ek('BOOTED') && !document.querySelector('#saveConflict')")
+        assert json.loads(await state(pa))['xp'] == sa['xp'] + 5
+        assert await pa.evaluate("!!localStorage.getItem('ek.v1.bak')")
         pa2 = await open_page(A)
         if json.loads(await state(pa2))['xp'] != sa['xp'] + 5: errs.append('A did not see C\'s later progress')
 
@@ -119,6 +130,13 @@ async def main():
         se = json.loads(await state(pe)); print('E restored after D\'s New game', se)
         if not (r.get('ok') and se['xp'] >= sa['xp']): errs.append('the save code no longer restores after New game elsewhere ' + str(se))
 
+        # Old ek.v1 without revision metadata is uploaded intact to an empty account.
+        old = await b.new_context()
+        await old.add_init_script('''if (!localStorage.getItem("ek.v1")) localStorage.setItem("ek.v1", JSON.stringify({
+            settings:{game:{intro:1,xp:354,q:{q1:"done"},words:{su:{t:1}}},t:321},cards:{},log:{}}));''')
+        po = await open_page(old)
+        assert await po.evaluate(E("game().xp >= 354 && !!game().words.su && S.cloud.rev > 0"))
+        assert (await po.evaluate("fetch('/api/save').then(r=>r.json())"))['docs']['settings']['game']['words']['su']
         # 4. file:// page: no account capability, local-only, boots at once
         F = await b.new_context()
         pf = await F.new_page(); pf.on('pageerror', lambda e: errs.append('PAGEERR file ' + str(e)))

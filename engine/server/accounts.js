@@ -171,7 +171,7 @@ module.exports = function makeAccounts({ url, freeUsd, ipMult, budgetUsd, ipOf }
   async function route(req, res) {
     const u = new URL(req.url, 'http://x'), m = req.method, pth = u.pathname;
     if (m === 'GET' && pth === '/api/me') { const p = await find(req); return send(res, 200, await creditsLeft(req, p)); }
-    if (m === 'POST' && pth === '/api/session') { await ensure(req, res); return send(res, 200, { ok: true }); }
+    if (m === 'POST' && pth === '/api/session') { const p = await ensure(req, res); return send(res, 200, { ok: true, player: p.id }); }
     // "New game" on a device: forget this browser's player (drop the cookie). The old save stays on the server,
     // reachable only with its save code; the next write makes a new anonymous player.
     if (m === 'POST' && pth === '/api/signout') {
@@ -214,16 +214,27 @@ module.exports = function makeAccounts({ url, freeUsd, ipMult, budgetUsd, ipOf }
     if (m === 'GET' && pth === '/api/save') {
       const p = await find(req); if (!p) return send(res, 200, { rev: 0, docs: {} });
       const r = await pool.query(`SELECT save, save_rev FROM players WHERE id = $1`, [p.id]);
-      return send(res, 200, { rev: r.rows[0].save_rev, docs: r.rows[0].save });
+      return send(res, 200, { player: p.id, rev: r.rows[0].save_rev, docs: r.rows[0].save });
     }
     const dm = /^\/api\/save\/doc\/([^/]+)$/.exec(pth);
-    if (m === 'PUT' && dm) { // set one document (what the game's db.doc(path).set(data) does)
-      const id = decodeURIComponent(dm[1]); if (!DOC_ID.test(id)) return send(res, 400, { error: 'bad id' });
-      const data = await readJson(req, SAVE_MAX);
-      const p = await ensure(req, res);
-      const r = await pool.query(`UPDATE players SET save = save || jsonb_build_object($2::text, $3::jsonb), save_rev = save_rev + 1
-        WHERE id = $1 AND octet_length((save || jsonb_build_object($2::text, $3::jsonb))::text) <= $4 RETURNING save_rev`, [p.id, id, JSON.stringify(data), SAVE_MAX]);
-      return r.rows.length ? send(res, 200, { rev: r.rows[0].save_rev }) : send(res, 413, { error: 'too big' });
+    if ((m === 'PUT' && dm) || (m === 'PATCH' && pth === '/api/save')) {
+      // Compare and update under the same row lock. A cookie can change in another tab,
+      // so a matching revision alone is insufficient. Reject pre-upgrade blind writes too.
+      const id = dm && decodeURIComponent(dm[1]);
+      if (dm && !DOC_ID.test(id)) return send(res, 400, { error: 'bad id' });
+      const body = await readJson(req, SAVE_MAX);
+      const docs = dm ? { [id]: body } : body;
+      if (!docs || Array.isArray(docs) || typeof docs !== 'object' || !Object.keys(docs).every(k => DOC_ID.test(k)))
+        return send(res, 400, { error: 'bad docs' });
+      const p = await find(req), rev = u.searchParams.get('rev');
+      if (!p || p.id !== u.searchParams.get('player') || !/^[0-9]{1,10}$/.test(rev) || Number(rev) > 2147483647)
+        return send(res, 409, { error: 'conflict' });
+      const r = await pool.query(`UPDATE players SET save = save || $2::jsonb, save_rev = save_rev + 1
+        WHERE id = $1 AND save_rev = $3 AND octet_length((save || $2::jsonb)::text) <= $4 RETURNING save_rev`,
+        [p.id, JSON.stringify(docs), rev, SAVE_MAX]);
+      if (r.rowCount) return send(res, 200, { rev: r.rows[0].save_rev });
+      const cur = await pool.query('SELECT save_rev FROM players WHERE id = $1', [p.id]);
+      return cur.rows[0]?.save_rev === Number(rev) ? send(res, 413, { error: 'too big' }) : send(res, 409, { error: 'conflict' });
     }
     if (m === 'PUT' && pth === '/api/save') { // replace the whole save, only if `rev` is still current
       const b = await readJson(req, SAVE_MAX + 100);
