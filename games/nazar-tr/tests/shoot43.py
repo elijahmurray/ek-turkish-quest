@@ -185,6 +185,14 @@ async def main():
         t = await text(); print('letter |', t.replace('\n', ' | '))
         if '{ad}' in t: errs.append('token left in the letter')
         await shot('letter')
+        if await ev("letterPages().length>1"):
+            await pg.click('[data-act=g-l2]')
+            await pg.click('#dlg .x')
+            await pg.wait_for_timeout(500)
+            assert await ev("objective().resume && !DLG && !$('#gq').hidden")
+            await shot('resume')
+            await pg.click('#gq')
+            assert await ev("DLG.kind==='letter2' && DLG.i===1 && !isHeld('ending')")
         for i in range(12):
             if await kind() != 'letter2': break
             await pg.keyboard.press('Enter'); await pg.wait_for_timeout(250)

@@ -303,6 +303,7 @@ hooks.on('nextSetup', () => {
 }, { order: -20, id: 'book:ending' });
 hooks.on('objective', o => {
   try {
+    if (isHeld('ending') && !game().endSeen) return { resume: 1, text: 'Kaldığın yerden devam et · Continue reading Nermin’s book' };
     if (o.done && game().endSeen) o.text = END_OBJ;
     else if (o.gated && o.q && !o.travel) { const v = vouchOf(o.q); if (v && v.hint) o.text = `${v.hint[0]} · ${v.hint[1]}`; }
   } catch (e) {}

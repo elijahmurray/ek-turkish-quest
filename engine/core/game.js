@@ -519,13 +519,17 @@ function holdScene(D) {
   const g = game();
   if (D.kind === 'cut' && D.b && !(g.seen || {})[D.b.id]) SCENEHOLD = { k: 'cut:' + D.b.id, n: D.b.n || null, i: D.i || 0, then: D.then };
   else if (D.kind === 'career' && !g.career) SCENEHOLD = { k: 'career', n: null };
-  else if ((D.kind === 'letter2' || D.kind === 'epi') && !D.replay && !g.endSeen) SCENEHOLD = { k: 'ending', n: D.kind === 'letter2' && D.n ? D.n.id : null };
+  else if ((D.kind === 'letter2' || D.kind === 'epi') && !D.replay && !g.endSeen) SCENEHOLD = { k: 'ending', dialog: D, n: D.kind === 'letter2' && D.n ? D.n.id : null };
 }
 const isHeld = k => !!SCENEHOLD && SCENEHOLD.k === k;
 /* tapping someone releases a held scene (only its own person, when it has one); true when it then opened */
 function resumeHeld(n) {
   if (!SCENEHOLD || (SCENEHOLD.n && n && SCENEHOLD.n !== n.id)) return false;
-  const h = SCENEHOLD; SCENEHOLD = null; nextSetup();
+  const h = SCENEHOLD; SCENEHOLD = null;
+  if (h.k === 'ending' && h.dialog && !game().endSeen) {
+    DLG = h.dialog; dlgRender(); sfx('page'); return true;
+  }
+  nextSetup();
   if (DLG && DLG.kind === 'cut' && 'cut:' + DLG.b.id === h.k) { if (h.then) DLG.then = h.then; if (h.i && h.i < DLG.b.pages.length) { DLG.i = h.i; dlgRender(); } }
   return !!DLG;
 }

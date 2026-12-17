@@ -195,7 +195,7 @@ function openHint() { if (DLG) return; PILL0 = SESSW; PILLK = null; const o = ob
 /* "Beni götür" walks you to the person, or (a walk objective with an exit tile, road.js) to the end of the lane */
 function dlgHint(D) {
   if (D.kind !== 'nhint') return '';
-  const o = D.o, hintAction = (o.exit || o.spot || o.review) && !o.npc ? 'g-hintexit' : o.npc && !o.done ? 'g-hintgo' : '';
+  const o = D.o, hintAction = (o.exit || o.spot || o.review || o.resume) && !o.npc ? 'g-hintexit' : o.npc && !o.done ? 'g-hintgo' : '';
   return `<div class="nzrow">${NAZAR}<div><p class="story" style="margin:0"><b>Nazarın parlıyor…</b> Your nazar glows.</p><p class="story" style="margin:6px 0 0">${esc(o.text)}</p></div></div><div class="row end">${hintAction ? `<button class="btn alt" data-act="${hintAction}">Beni götür</button>` : ''}<button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
 }
 
