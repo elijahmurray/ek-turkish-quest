@@ -10,6 +10,24 @@ https://nazar.elijahmurray.com/?from=whimsia&return=<encodeURIComponent('https:/
 
 Whimsia's Town portal sends `from=whimsia`; `from=whimia` (older links) is accepted too. Player-facing text says **Whimsia**.
 
+## Full-screen frame
+
+```html
+<iframe src="https://nazar.elijahmurray.com/?from=whimsia&amp;embed=whimsia&amp;return=https://whimsia.vandraventures.com/town.html"
+        allow="autoplay; microphone; fullscreen"></iframe>
+```
+
+The server sends `frame-ancestors 'self' https://whimsia.vandraventures.com`. Local development with
+`NODE_ENV=development` outside Railway also allows `http://localhost:*`. The old alias can receive a return
+link but cannot frame the game. No X-Frame-Options header overrides this policy.
+
+Only a framed page with `embed=whimsia` hides the Back buttons on arrival, title, bag and settings.
+Town draws its own Back button. Nazar posts `{type: 'nazar:ready'}` once at the title and
+`{type: 'nazar:exit'}` on return (B on arrival, title or bag). Both go only to
+`https://whimsia.vandraventures.com`. Town should check both `event.origin === 'https://nazar.elijahmurray.com'`
+and `event.source === iframe.contentWindow`. Neither message contains identity or game data.
+The same URL opened at the top level keeps the same-tab flow.
+
 ## The one setting
 
 `games/nazar-tr/game.json`:

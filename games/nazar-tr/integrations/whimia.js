@@ -27,6 +27,10 @@ const whimiaAllowReturn = raw => whimiaCheck(raw, WHIMIA_DEV);
 const ssGet = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
 const ssSet = (k, v) => { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} };
 
+const WHIMIA_EMBED = typeof window !== 'undefined' && window.parent !== window &&
+  typeof location !== 'undefined' && new URLSearchParams(location.search).get('embed') === 'whimsia';
+const whimiaPost = type => window.parent.postMessage({ type }, WHIMIA_ORIGIN);
+let whimiaReady = false;
 let WHIMIA_ENTRY = false; /* this page load came through the portal (?from=whimia or whimsia) */
 function whimiaEntryConsume() {
   if (typeof location === 'undefined' || typeof URLSearchParams === 'undefined') return;
@@ -39,7 +43,7 @@ function whimiaEntryConsume() {
   const rest = q.toString();
   try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + (location.hash || '')); } catch (e) {}
 }
-const whimiaFromTown = () => ssGet(WHIMIA_SS.from) === '1';
+const whimiaFromTown = () => WHIMIA_EMBED || WHIMIA_ENTRY || ssGet(WHIMIA_SS.from) === '1';
 /* where "Back" goes: the checked return URL, else Whimsia's town; null when you didn't come from Whimsia */
 function whimiaReturnUrl() {
   if (!whimiaFromTown()) return null;
@@ -53,6 +57,7 @@ const WHIMIA_BACK = { act: 'g-whimia-return', tr: 'Whimsia’ya dön', en: 'Back
 
 /* the button: title screen and the bag's top level, only for players who came from Whimsia (or a storybook state that asks) */
 hooks.on('outLinks', (list, ctx) => {
+  if (WHIMIA_EMBED) return list;
   const demo = ctx.where === 'bag' ? ctx.D && ctx.D.demoWhimia : ctx.opt && ctx.opt.demoWhimia;
   return demo || whimiaFromTown() ? list.concat(WHIMIA_BACK) : list;
 }, { id: 'whimia:out' });
@@ -66,11 +71,15 @@ function whimiaArriveHtml(back, again = false) {
     <h2 class="sv-h">Kapıdan geçtin!<small>Through the portal</small></h2>
     <p class="wp-p">${scene} “${welcome}”<small>${gloss}</small></p>
     <p class="wp-answer">“Hoş bulduk!”<small>Glad to be here!</small></p></div>
-    <div class="sv-btns"><button class="btn alt wp-back" data-act="g-whimia-return" aria-keyshortcuts="B">${WHIMIA_PORT_IC}<span>Whimsia’ya dön<small>Back to Whimsia</small></span></button><button class="btn co" data-tt="go">${back ? 'Devam et ▶<small>Continue</small>' : 'Başla ▶<small>Start</small>'}</button></div>`;
+    <div class="sv-btns">${WHIMIA_EMBED ? '' : `<button class="btn alt wp-back" data-act="g-whimia-return" aria-keyshortcuts="B">${WHIMIA_PORT_IC}<span>Whimsia’ya dön<small>Back to Whimsia</small></span></button>` }<button class="btn co" data-tt="go">${back ? 'Devam et ▶<small>Continue</small>' : 'Başla ▶<small>Start</small>'}</button></div>`;
 }
 /* a portal entry always shows the title (its card and the Back button), even in automated runs that skip it otherwise */
-hooks.on('titleWanted', () => WHIMIA_ENTRY || null, { id: 'whimia:title' });
+hooks.on('titleWanted', () => WHIMIA_ENTRY || WHIMIA_EMBED || null, { id: 'whimia:title' });
 hooks.on('titleArrive', ({ back }) => {
+  if (WHIMIA_EMBED && !whimiaReady) {
+    whimiaReady = true;
+    requestAnimationFrame(() => whimiaPost('nazar:ready'));
+  }
   const seen = ssGet(WHIMIA_SS.seen);
   if (!whimiaFromTown() || (seen && !(WHIMIA_ENTRY && seen === 'away'))) return null;
   ssSet(WHIMIA_SS.seen, '1'); try { sfx('quest'); } catch (e) {}
@@ -78,7 +87,7 @@ hooks.on('titleArrive', ({ back }) => {
 }, { id: 'whimia:arrive' });
 
 hooks.on('settingsSaveRows', (rows) => {
-  if (!whimiaFromTown()) return rows;
+  if (WHIMIA_EMBED || !whimiaFromTown()) return rows;
   const out = rows.slice();
   const noteAt = out.findIndex(r => r[0] === 'g-sv-new');
   const insert = noteAt >= 0 ? noteAt : out.length;
@@ -105,11 +114,19 @@ action('g-whimia-return', () => {
   Promise.all([wait(1150), Promise.race([sent, wait(2400)])]).then(() => {
     if (frozen) { veil.remove(); return; }
     ssSet(WHIMIA_SS.seen, 'away');
-    location.href = u;
+    if (WHIMIA_EMBED) { veil.remove(); whimiaPost('nazar:exit'); }
+    else location.href = u;
   });
   // A browser may restore this page without reloading it when going Back.
   window.addEventListener('pageshow', () => veil.remove(), { once: true });
 });
+
+// Keep the keyboard shortcut in the frame, where Town supplies the touch control.
+if (WHIMIA_EMBED) window.addEventListener('keydown', e => {
+  if (e.key.toLowerCase() !== 'b' || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (!$('#title .tt-arrive, #title .tt-go') && !(DLG?.kind === 'bag' && !DLG.card)) return;
+  e.preventDefault(); e.stopPropagation(); actRun('g-whimia-return', document.body);
+}, true);
 
 /* storybook: the arrival card (new and returning player), the button on the title and in the bag */
 {

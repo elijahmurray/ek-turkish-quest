@@ -119,6 +119,7 @@
   },
   "integrations": {
     "whimia": {
+      "embed": true,
       "origin": "https://whimsia.vandraventures.com",
       "alsoAllow": ["https://whimia.vandraventures.com"],
       "home": "/town.html",

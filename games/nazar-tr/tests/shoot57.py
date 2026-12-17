@@ -49,6 +49,40 @@ async def main():
             await pg.wait_for_timeout(1100)
             return lambda s: pg.evaluate(E(s))
 
+        # The real cross-origin frame contract, served entirely from local fixtures.
+        frame_url = 'https://nazar.elijahmurray.com/?embed=whimsia&' + q(TOWN, 'whimsia')
+        for w, h in [(390, 844), (1280, 800)]:
+            ctx, pg = await ctx_page(w, h)
+            await pg.route('https://nazar.elijahmurray.com/**', lambda r: r.fulfill(path=PAGE, content_type='text/html'))
+            await pg.goto(TOWN)
+            await pg.evaluate('''url => {
+              window.received = [];
+              const f = document.createElement('iframe');
+              addEventListener('message', e => {
+                if (e.source === f.contentWindow && e.origin === new URL(url).origin) received.push(e.data);
+              });
+              f.style = 'position:fixed;inset:0;border:none;width:100%;height:100%';
+              f.src = url; document.body.append(f);
+            }''', frame_url)
+            await pg.wait_for_function('received.length > 0', timeout=6000)
+            frame = pg.frames[1]
+            await frame.wait_for_selector('.tt-arrive')
+            check(not await frame.query_selector('[data-act=g-whimia-return]'), f'{w} embedded arrival has no back button')
+            await pg.screenshot(path=f'shots/whimia-embed-{w}.png')
+            await frame.click('.tt-x')
+            check(not await frame.query_selector('.tt-ob'), 'no second Back on title')
+            await frame.locator('.tt-go').evaluate('el => el.click()')  # animated button
+            await pg.wait_for_timeout(800)
+            await frame.evaluate(E(BASE + "bagOpen('settings','save')"))
+            check(not await frame.query_selector('[data-act=g-whimia-return]'), 'no Back in bag or settings')
+            await frame.press('body', 'b')
+            await pg.wait_for_function('received.length === 2', timeout=5000)
+            check(await pg.evaluate('received') == [{'type': 'nazar:ready'}, {'type': 'nazar:exit'}]
+                  and pg.url == TOWN and frame.url.startswith('https://nazar.elijahmurray.com/'), 'exact messages once each without navigation')
+            await pg.goto(frame_url)
+            await pg.wait_for_selector('.tt-arrive .wp-back', timeout=5000)
+            await ctx.close()
+
         # ---- direct entry: nothing Whimsia anywhere
         ctx, pg = await ctx_page()
         ev = await go(pg, '')
@@ -104,7 +138,7 @@ async def main():
             ctx, pg = await ctx_page(w, h_)
             ev = await go(pg, '')
             await ev(BASE + "game().words = game().words || {}; game().xp = 321; persistGame();")
-            await pg.wait_for_timeout(300)
+            await pg.wait_for_timeout(1200)  # let pending writes from the fixture settle
             before = await ev("localStorage.getItem('ek.v1')")
             ev = await go(pg, 'title&' + q(TOWN))
             card = await ev("$('#title .tt-arrive') ? $('#title .tt-arrive').textContent : ''")

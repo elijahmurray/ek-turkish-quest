@@ -46,7 +46,13 @@ function pageEncoding(req) {
   const ok = n => ae.split(',').some(p => { const [name, ...ps] = p.trim().split(';'); const q = ps.find(x => x.trim().startsWith('q=')); return name.trim() === n && !(q && +q.trim().slice(2) === 0); });
   return ok('br') ? 'br' : ok('gzip') ? 'gzip' : '';
 }
+// Only explicitly enabled pack integrations can frame the game. The legacy
+// return-link allowlist does not confer permission to embed it.
+const frameParents = Object.values(PACK.integrations || {}).filter(i => i.embed === true).map(i => new URL(i.origin).origin);
+const framePolicy = "frame-ancestors 'self'" + frameParents.map(o => ' ' + o).join('') +
+  (process.env.NODE_ENV === 'development' && !process.env.RAILWAY_ENVIRONMENT_ID ? ' http://localhost:*' : '');
 function sendPage(req, res) {
+  res.setHeader('Content-Security-Policy', framePolicy);
   const origin = originOf(req), enc = pageEncoding(req);
   let mt = 0; try { mt = fs.statSync(path.join(__dirname, '..', 'index.html')).mtimeMs; } catch (e) {}
   const key = enc + '|' + origin; let hit = PAGE_CACHE.get(key);
