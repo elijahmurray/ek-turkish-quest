@@ -1059,23 +1059,33 @@ window.EK_STORAGE = "ek";
   };
   // One player row per browser: make sure the cookie exists before the first write or paid call,
   // so parallel first requests don't each create a player.
-  let sess = null;
+  let sess = null, player = null, rev = 0;
   // after a restore this page still holds the old player's game: don't let its queued writes reach the restored save
   let switched = false;
-  const ensure = () => sess || (sess = api('POST', '/api/session').then(r => { if (!r.ok) throw 0; }).catch(e => { sess = null; throw { code: 'error' }; }));
+  const ensure = () => sess || (sess = api('POST', '/api/session').then(r => { if (!r.ok) throw 0; return r.j.player; }).catch(e => { sess = null; throw { code: 'error' }; }));
 
   const docId = path => String(path).split('/').filter(Boolean).pop();
   const db = {
+    async writeBatch(docs) {
+      if (switched) throw { code: 'error' };
+      const r = await api('PATCH', '/api/save?player=' + player + '&rev=' + rev, docs);
+      if (r.status === 409) { switched = true; throw { code: 'conflict' }; }
+      if (!r.ok || !Number.isInteger(r.j.rev)) throw { code: 'error' };
+      rev = r.j.rev;
+      return { player, rev };
+    },
     collection() {
       return { async get() {
-        const r = await api('GET', '/api/save'); if (!r.ok) throw { code: 'error' };
-        return { docs: Object.entries(r.j.docs || {}).map(([id, data]) => ({ id, data: () => data })), metadata: { fromCache: false } };
+        await ensure();
+        const r = await api('GET', '/api/save'); if (!r.ok || !r.j.player) throw { code: 'error' };
+        // Only activate a read selected by initCloud (a timed-out retry can arrive late).
+        return { activate() { player = r.j.player; rev = r.j.rev; return { player, rev }; }, docs: Object.entries(r.j.docs || {}).map(([id, data]) => ({ id, data: () => data })), metadata: { fromCache: false } };
       } };
     },
     doc(path) {
       const id = docId(path);
       return {
-        async set(data) { if (switched) throw { code: 'error' }; await ensure(); const r = await api('PUT', '/api/save/doc/' + encodeURIComponent(id), data); if (!r.ok) throw { code: r.status === 413 ? 'too_big' : 'error' }; },
+        set(data) { return db.writeBatch({ [id]: data }); },
         async get() { const r = await api('GET', '/api/save'); if (!r.ok) throw { code: 'error' }; const d = (r.j.docs || {})[id]; return { id, exists: d !== undefined, data: () => d }; },
       };
     },
@@ -1105,8 +1115,15 @@ window.EK_STORAGE = "ek";
     async me() { const r = await api('GET', '/api/me'); if (!r.ok) throw { code: 'error' }; return r.j; },
     async saveCode() { await ensure(); const r = await api('POST', '/api/save-code'); if (!r.ok) throw { code: 'error' }; return r.j; },
     async rotate() { await ensure(); const r = await api('POST', '/api/save-code?rotate=1'); if (!r.ok) throw { code: 'error' }; return r.j; },
+    async deletePlayer() {
+      if (switched || !player) return false;
+      const r = await api('DELETE', '/api/account', { player, rev, confirm: 'delete' });
+      if (r.ok && r.j.ok) { switched = true; return true; }
+      return false;
+    },
     async newPlayer() {
       let r; try { r = await api('POST', '/api/signout', {}); } catch (e) { return { ok: false }; }
+      if (r.ok) switched = true;
       sess = null; return { ok: r.ok };
     },
     async restore(code) {
@@ -1872,7 +1889,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 </script>
 <script>
 const PACK = {"id": "nazar-tr", "version": "0.6.0", "storage": "ek", "start": {"area": "village", "pos": [17, 7]}, "branding": {"name": "Nazar", "title": "Nazar · Türkçe konuşarak öğren", "description": "A cozy pixel-art village where you learn Turkish by talking to the people who live there. Free to play.", "shortDescription": "A cozy pixel-art village where you learn Turkish by talking. Free to play.", "shareTitle": "Nazar · Learn Turkish by talking", "ogAlt": "Nazar: a pixel-art Turkish village with the evil-eye bead logo", "search": "A Turkish speaking and conversation trainer. You explore a pixel-art Turkish village, level up a character and finish quests by talking to villagers in Turkish, role-play conversations with an AI partner, drill by listening, tapping and speaking instead of typing, follow a daily three-step path with XP and streaks, run a hands-free Pimsleur-style audio lesson, and look up plain-English grammar rules and a suffix-building lab. Mobile-first app in Iznik-tile blue, coral and turquoise. Like Duolingo, Pimsleur or Anki, but conversation-focused.", "themeColor": "#0b1222", "public": "public/", "copy": "branding/copy.js", "logo": "branding/logo.js", "credits": [["Kelime sıklığı: Hermit Dave, FrequencyWords (OpenSubtitles 2018), CC-BY-SA 4.0", "Word frequencies: Hermit Dave's FrequencyWords, the Turkish OpenSubtitles 2018 list (opensubtitles.org via opus.nlpl.eu), CC-BY-SA 4.0 · github.com/hermitdave/FrequencyWords"], ["Kültür kelimeleri: Nazar için elle seçildi ve açıklandı", "Culture words (simit, ayran, vapur, baklava, imece…): chosen and glossed by hand for Nazar"]]}, "lang": {"target": "tr", "bcp47": "tr-TR", "nameEn": "Turkish", "nameSelf": "Türkçe", "support": "en", "core": "lang/core.js", "tts": {"voices": {"tr": "tr-TR-Chirp3-HD-Aoede", "en": "en-US-Chirp3-HD-Aoede"}}}, "chapters": ["village", "liman", "istanbul"], "areas": ["village", "nhouse", "road", "liman", "kadikoy"], "integrations": {"whimia": {"origin": "https://whimsia.vandraventures.com", "alsoAllow": ["https://whimia.vandraventures.com"], "home": "/town.html", "from": ["whimia", "whimsia"]}}};
-const EK_BUILD = '2026-12-17 05:11 · d90d4e1*';
+const EK_BUILD = '2026-12-17 05:33 · 6688803';
 /* @@file engine/ui/app.js */
 {
 const E = EK;
@@ -1907,23 +1924,75 @@ const SCRIPT0 = [
   ['Tekrar eder misin?', 'Could you say that again?'], ['Bu kelime ne demek?', 'What does this word mean?'],
 ].map(([tr, en]) => ({ tr, en }));
 let S = { cards: {}, settings: { newPerDay: 10, focus: [...FOCUS0], interests: '', auto: 1, slow: 0, sfx: 1, goal: 100, showEn: 0, level: 'simple', script: SCRIPT0, v: 2, t: 0 }, log: {} };
+const localKey = PACK.storage + '.v1';
+let frozen = false;
+function backupLocal(raw) {
+  try { if (raw) localStorage.setItem(localKey + '.bak', raw); } catch (e) {}
+}
 try {
-  const o = JSON.parse(localStorage.getItem(PACK.storage + '.v1') || 'null');
-  if (o && o.cards) {
+  const raw = localStorage.getItem(localKey);
+  const o = JSON.parse(raw || 'null');
+  if (raw && (!o || !o.cards || typeof o.cards !== 'object')) backupLocal(raw);
+  if (o && o.cards && typeof o.cards === 'object') {
+    if (o.cloud) S.cloud = o.cloud;
     S.cards = o.cards; S.log = o.log || {};
     S.settings = { ...S.settings, ...o.settings };
     migrateSettings(o.settings);
   }
-} catch (e) {}
+} catch (e) { try { backupLocal(localStorage.getItem(localKey)); } catch (_) {} }
 /* old settings (v1) get the glue and script focus; runs on the local save and again on a save that came from the cloud */
 function migrateSettings(raw) { if (!raw || raw.v !== 2) { S.settings.focus = [...new Set(['glue', 'script', ...(S.settings.focus || [])])]; S.settings.v = 2; S.settings.script = S.settings.script || SCRIPT0; } }
-const saveLocal = () => { try { localStorage.setItem(PACK.storage + '.v1', JSON.stringify(S)); } catch (e) {} };
+function saveLocal() {
+  if (frozen) return;
+  try {
+    // Another tab may already have saved a newer snapshot in this same browser.
+    let other;
+    try { other = JSON.parse(localStorage.getItem(localKey))?.cloud; } catch (_) {}
+    if (S.cloud && other && S.cloud.player === other.player && S.cloud.rev < other.rev) return;
+    localStorage.setItem(localKey, JSON.stringify(S));
+  } catch (e) {}
+}
+function saveConflict() {
+  if (frozen) return;
+  frozen = true; Q.clear(); SYNC = 'error';
+  backupLocal(JSON.stringify(S));
+  const box = document.createElement('dialog');
+  box.id = 'saveConflict';
+  box.style.cssText = 'width:min(90vw,420px);background:#fdf3dc;color:#3b2a20;border:3px solid #5b3a24;border-radius:12px';
+  box.innerHTML = `<p class="sv-p"><b>Başka bir yerde oynadın. Son kaydı açalım.</b><small>Your save changed in another tab or device. This turn didn’t sync. Reload to continue from the latest save.</small></p><button class="btn co">Yenile · Reload</button>`;
+  box.oncancel = e => e.preventDefault();
+  box.querySelector('button').onclick = () => location.reload();
+  window.addEventListener('keydown', e => { e.stopImmediatePropagation(); if (e.key === 'Enter') location.reload(); }, true);
+  document.body.append(box); box.showModal(); sfx('no');
+}
 
 let DB = null, UID = null, SYNC = 'local', SAMPLE = null, SAMPLE_ST = 'wait', TTS = null, DICT = null;
 const Q = new Map(); let qBusy = false;
-function push(id, data) { if (!DB) return; Q.set(id, data); if (!qBusy) drain(); }
+function push(id, data) {
+  if (!DB || frozen) return;
+  Q.set(id, data);
+  if (!qBusy) { qBusy = true; queueMicrotask(drain); }
+}
 async function drain() {
-  qBusy = true;
+  if (DB.writeBatch) {
+    // One user action can change settings, log and several cards. Commit them together.
+    while (Q.size && !frozen) {
+      const docs = Object.fromEntries(Q); Q.clear();
+      try {
+        const base = await DB.writeBatch(docs);
+        if (frozen) break;
+        S.cloud = { ...base, t: docs.settings?.t ?? S.cloud?.t ?? 0 };
+        SYNC = 'cloud'; saveLocal();
+      } catch (e) {
+        SYNC = 'error';
+        if (e.code === 'conflict') saveConflict();
+        else for (const [k, data] of Object.entries(docs)) if (!Q.has(k)) Q.set(k, data);
+        break;
+      }
+    }
+    qBusy = false;
+    return;
+  }
   while (Q.size) { const [id, data] = Q.entries().next().value; Q.delete(id); try { await DB.doc(`data/users/${UID}/${id}`).set(data); SYNC = 'cloud'; } catch (e) { SYNC = 'error'; } }
   qBusy = false;
 }
@@ -2037,14 +2106,35 @@ async function initCloud() {
     UID = uid; DB = db;
     const remote = {};
     for (const d of snap.docs || []) remote[d.id] = typeof d.data === 'function' ? d.data() : d.data;
+    let divergent = false;
+    if (snap.activate) {
+      const base = snap.activate(), prev = S.cloud;
+      // A revoked or deleted session may leave a copy on another device.
+      // Never upload it into the new anonymous account without the player's knowledge.
+      if (prev && prev.player !== base.player && !remote.settings) {
+        DB = null; SYNC = 'error'; bootWorld();
+        setTimeout(() => toast('Oturum kapandı · Local only. Restore with your code in Ayarlar.'), 600);
+        return;
+      }
+      // A disconnected tab may have a *later clock* than a newer remote save.
+      // Keep local-only play if the cloud didn't advance, including pre-revision saves.
+      if (prev && remote.settings && (prev.player !== base.player || (prev.rev !== base.rev && prev.t !== remote.settings.t))) {
+        divergent = S.settings.t !== prev.t && S.settings.t !== remote.settings.t;
+        if (divergent) backupLocal(JSON.stringify(S));
+        S.settings = { ...remote.settings }; S.cards = {}; S.log = {};
+        migrateSettings(remote.settings);
+      }
+      S.cloud = { ...base, t: remote.settings?.t || 0 };
+    }
     const { pushSettings } = mergeRemote(remote);
     SYNC = 'cloud'; saveLocal();
     afterMerge();
     if (!(snap.metadata && snap.metadata.fromCache)) {
       for (const c of Object.values(S.cards)) { const r = remote[cardDoc(c.id)]; if (!r || (c.t || 0) > (r.t || 0)) persistCard(c); }
       if (pushSettings) push('settings', JSON.parse(JSON.stringify(S.settings)));
-      persistLog();
+      if (!snap.activate || JSON.stringify(remote.log?.days || {}) !== JSON.stringify(S.log)) persistLog();
     }
+    if (divergent) setTimeout(() => toast('Son kayıt açıldı · Loaded newer cloud save. Local copy backed up.'), 600);
   } catch (e) { SYNC = DB ? 'cloud' : 'local'; }
   bootWorld(); refresh();
 }
@@ -12861,6 +12951,12 @@ function newGameCardHtml(acct, T, pfx) {
 async function freshStart(toTitle) {
   let fresh = false; const a = ACCT();
   if (a && a.newPlayer) { try { fresh = !!(await a.newPlayer()).ok; } catch (e) {} }
+  if (a && !fresh) { toast('Bağlantı yok · Could not sign out. Your game is unchanged.'); return; }
+  if (fresh && a.deletePlayer) {
+    frozen = true; Q.clear();
+    localStorage.removeItem(localKey); localStorage.removeItem(PACK.storage + '.gloss');
+    location.reload(); return;
+  }
   newGame({ fresh });
   game().saveAsk = 0;
   sfx('close'); TITLE_DONE = !toTitle; CRED = null;
@@ -12951,10 +13047,17 @@ const buildLine = () => `<button class="st-build" data-act="g-sv-build" title="S
 /* the pack's credits (game.json branding.credits: [[tr, en], …]), behind a small link next to the build line */
 const CREDITS = () => (PACK.branding && PACK.branding.credits) || [];
 const creditsLink = () => CREDITS().length ? `<button class="st-build st-cred" data-act="g-sv-credits" title="Emeği geçenler · Credits">Emeği geçenler · Credits</button>` : '';
-const SV_TITLE = { code: 'Kayıt kodu', have: 'Kayıt kodu', rotate: 'Yeni kod', restore: 'Kodla devam et', new: 'Yeni oyun', studied: 'Daha önce çalıştın mı?', backup: 'Yedek', aikey: 'Yapay zekâ anahtarı' };
+const SV_TITLE = { privacy: 'Gizlilik · Privacy', remove: 'Verilerimi sil', code: 'Kayıt kodu', have: 'Kayıt kodu', rotate: 'Yeni kod', restore: 'Kodla devam et', new: 'Yeni oyun', studied: 'Daha önce çalıştın mı?', backup: 'Yedek', aikey: 'Yapay zekâ anahtarı' };
 function setCard(D) {
   const c = D.card, back = `<button class="btn alt" data-act="g-bag-back">‹ Geri<span class="bg-dk"> · Back</span></button>`;
   switch (c.t) {
+    case 'privacy': return { html: `
+      <p class="sv-p"><b>Adın, şehrin ve oyunun kaydedilir.</b><small>This device and our server store your name, town, answers and progress. We record visits, daily usage and IP limits.</small></p>
+      <p class="sv-p"><b>Yazdıkların ve sesli okuma</b><small>Chat text and context go to Anthropic. Lines read aloud go to Google Text-to-Speech. Google also supplies fonts.</small></p>
+      <p class="sv-p"><b>Silme</b><small>Delete your account and this copy below. Clear other devices separately. Backups, voice cache, IP limits and feedback logs may remain.</small></p>`,
+      foot: `${back}<button class="btn bad" data-act="g-sv-remove">Verilerimi sil · Delete</button>` };
+    case 'remove': return { html: `<p class="sv-p"><b>Hesabın ve bu cihazdaki kayıt silinsin mi?</b><small>Delete this account, its game and this device’s copy? This is permanent. All devices will sign out and your code will stop working.</small></p>${c.err ? '<p class="sv-err">Silinemedi · Could not delete. Reload and try again.</p>' : ''}`,
+      foot: `<button class="btn co" data-act="g-bag-back">Vazgeç · Keep</button><button class="btn bad" data-act="g-sv-remove-go" ${c.busy ? 'disabled' : ''}>Kalıcı sil · Delete</button>` };
     case 'code': return { html: codeShowHtml(c.code), foot: `<button class="btn alt" data-act="g-sv-copy" data-v="${esc(c.code)}">Kopyala<span class="bg-dk"> · Copy</span></button><button class="btn co" data-act="g-bag-back">Tamam ▶</button>` };
     case 'have': return { html: `<p class="sv-p"><b>Kodun var.</b><small>You already have a save code. For safety it’s shown only once. If you lost it, get a new one.</small></p>`,
       foot: `<button class="btn alt" data-act="g-sv-rotate">Yeni kod al<span class="bg-dk"> · Get a new code</span></button><button class="btn co" data-act="g-bag-back">Tamam ▶</button>` };
@@ -12981,7 +13084,7 @@ definePocket({
     if (D.card) { const r = setCard(D); if (r) return Object.assign({ pages: 1 }, r); }
     if (D.chip === 'save') {
       if (!D.demo) credFetch();
-      return { html: `${syncLine(D)}${bagRows(saveRows(D))}${credHtml(D)}`, pages: 1, foot: buildLine() + creditsLink() };
+      return { html: `${syncLine(D)}${bagRows(saveRows(D))}${credHtml(D)}`, pages: 1, foot: buildLine() + (acctOn(D) ? '<button class="st-build" style="flex:none;color:#5b3a24" data-act="g-sv-privacy">Gizlilik · Privacy</button>' : '') + creditsLink() };
     }
     const rows = SETROWS[D.chip] || SETROWS.sound, per = Math.max(3, rowsPer('st', 56, 214)), pages = Math.ceil(rows.length / per), p = Math.min(D.page || 0, pages - 1);
     return { html: `<div class="st-rows">${rows.slice(p * per, p * per + per).map(setRowHtml).join('')}</div>`, pages };
@@ -12995,6 +13098,20 @@ async function svAct(a, t) {
   switch (a) {
     case 'g-set-cyc': setStep(v, 0); return;
     case 'g-set-step': setStep(v, +t.dataset.d); return;
+    case 'g-sv-privacy': card('privacy'); return;
+    case 'g-sv-remove': card('remove'); return;
+    case 'g-sv-remove-go': {
+      if (!D || D.demo || D.card?.t !== 'remove' || D.card.busy || !ACCT()?.deletePlayer) return;
+      D.card.busy = 1; dlgRender();
+      let ok = false;
+      try { ok = await ACCT().deletePlayer(); } catch (e) {}
+      if (!ok) { if (DLG === D) card('remove', { err: 1 }); return; }
+      frozen = true; Q.clear(); clearTimeout(gpT);
+      for (const k of ['.v1', '.v1.bak', '.gloss', '.a2hs', '.ai']) {
+        try { localStorage.removeItem(PACK.storage + k); } catch (e) {}
+      }
+      sfx('close'); location.reload(); return;
+    }
     case 'g-sv-code': {
       if (!D || D.demo || !ACCT()) return card('have');
       if (t) t.disabled = true;
@@ -13164,6 +13281,7 @@ document.addEventListener('keydown', e => {
 #dlg .bag .st-tea{flex:none;display:flex;gap:2px}
 #dlg .bag .bg-rows.list .bg-row{min-height:48px;padding:4px 10px}
 #dlg .bag .bg-ic svg.nazar{width:18px;height:18px}
+#dlg .bag .bg-foot [data-act=g-sv-privacy]{min-height:40px}
 #dlg .bag .bg-foot>.btn:first-child{margin-left:auto}
 #dlg .bag .bg-foot .st-build{margin:0 auto 0 0;padding:4px 2px;border:0;background:none;font-size:14px;font-weight:500;color:#8a6e55;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#dlg .bag .bg-foot .st-cred{margin:0;flex:none;color:#5b3a24;text-decoration:underline}
 .sv-code{margin:4px 0 10px;padding:12px 14px;background:#fffaf0;border:3px dashed #5b3a24;border-radius:8px;font-size:20px;font-weight:800;letter-spacing:.08em;line-height:1.4;color:#3b2a20;text-align:center;user-select:all;-webkit-user-select:all}
@@ -13256,7 +13374,9 @@ const instCan = () => !!instPlatform() && !instInstalled() && !!window.ekStandal
 /* the auto card: once a quest is done, after 8 quiet seconds in the world, not in the session the save prompt showed */
 function instDue() {
   const g = game();
-  return instCan() && !INST.never && (INST.asks || 0) < 4 && INST.n >= (INST.next || 1) && !INST_NUDGED && !!g.intro
+  // An iOS home-screen app may start with a separate cookie jar. Never nudge
+  // people out of their game there. Keep explicit instructions in Settings.
+  return instPlatform() === 'android' && instCan() && !INST.never && (INST.asks || 0) < 4 && INST.n >= (INST.next || 1) && !INST_NUDGED && !!g.intro
     && Object.values(g.q || {}).includes('done') && Date.now() - INST_T0 > INST_WAIT;
 }
 setInterval(() => {
@@ -13282,8 +13402,9 @@ const INST_STEPS = {
 function dlgInstall(D) {
   const one = D.p === 'android' && (INST_EVT || D.demoEvt), steps = INST_STEPS[D.p] || INST_STEPS.ios;
   const head = `<div class="dh"><span class="in-pt">${phoneIcon(28)}</span><div class="plate">Ana ekrana ekle<small>Plays best from your home screen</small></div><button class="x" data-act="g-close" aria-label="Kapat · Close">×</button></div>`;
+  const warning = D.p.startsWith('ios') ? `<p class="sv-p"><b>Önce kayıt kodunu sakla.</b><small>iPhone may start a separate game. Save your code in Ayarlar › Kayıt, then choose Kodum var on the new title screen.</small></p>` : '';
   const body = one ? `<p class="sv-p"><b>Tam ekran, tek dokunuşla açılır.</b><small>Full screen, no browser bars, one tap to open.</small></p>`
-    : `<p class="sv-p"><b>Tam ekran, tek dokunuşla açılır.</b><small>Full screen, no browser bars, one tap to open.</small></p><ol class="in-steps">${steps.map(s => `<li><span>${s[0]}</span><small>${esc(s[1])}</small></li>`).join('')}</ol>`;
+    : `${warning || '<p class="sv-p"><b>Tam ekran, tek dokunuşla açılır.</b><small>Full screen, no browser bars, one tap to open.</small></p>'}<ol class="in-steps">${steps.map(s => `<li><span>${s[0]}</span><small>${esc(s[1])}</small></li>`).join('')}</ol>`;
   const foot = D.back ? `<button class="btn alt" data-act="g-close">‹ Geri<span class="bg-dk"> · Back</span></button>${one ? '<button class="btn co" data-act="g-inst-go">Yükle ▶</button>' : ''}`
     : `<button class="btn link" data-act="g-inst-never">Bir daha sorma</button><button class="btn alt" data-act="g-inst-later" title="Later">Sonra</button>${one ? '<button class="btn co" data-act="g-inst-go">Yükle ▶</button>' : '<button class="btn co" data-act="g-inst-ok">Tamam ▶</button>'}`;
   return `${head}${body}<div class="row end in-foot">${foot}</div>`;
@@ -13555,11 +13676,11 @@ const adjOwned = id => !!(game().adjs || {})[id];
 const verbsOwned = () => Object.keys(game().verbs || {}).filter(id => VERB[id]);
 const adjsOwned = () => Object.keys(game().adjs || {}).filter(id => ADJ[id]);
 
-/* ---- what fits: a verb's or an adjective's nouns (its own list, plus nouns with one of its topics) ---- */
+/* ---- what fits: verbs use only reviewed objects. Only adjectives expand by topic ---- */
 const fitsTopic = (w, topics) => topics.length && (w.topics || []).some(t => topics.includes(t));
 function fitNouns(x, owned) {
   const set = new Set(x.objs || x.nouns);
-  if (x.topics.length) for (const w of WORDS) if (fitsTopic(w, x.topics)) set.add(w.tr);
+  if (!x.objs && x.topics.length) for (const w of WORDS) if (fitsTopic(w, x.topics)) set.add(w.tr);
   return [...set].filter(tr => WDX[tr] && (!owned || caught(tr)));
 }
 const vObjects = (v, owned = true) => fitNouns(v, owned);
@@ -13599,7 +13720,7 @@ function aSent(a, tr) { if (typeof a === 'string') a = ADJ[a]; const w = WDX[tr]
 function vUnit(id) {
   if (id.startsWith('v:')) {
     const v = VERB[id.slice(2)]; if (!v || (v.c !== 'acc' && !hasRune('cases'))) return null; /* to / from / at: not before the cases stone */
-    const objs = vObjects(v), rec = (game().verbs || {})[v.id] || {}, tr = pickDay(objs, id) || (WDX[rec.n] ? rec.n : v.objs.find(t => WDX[t]));
+    const objs = vObjects(v), rec = (game().verbs || {})[v.id] || {}, tr = pickDay(objs, id) || (v.objs.includes(rec.n) && WDX[rec.n] ? rec.n : v.objs.find(t => WDX[t]));
     const fs = vSayForms(), f = pickDay(fs.length > 1 ? fs.filter(x => x !== 'aor1') : fs, id + 'f') || 'aor1', s = vSent(v, tr, f, f === 'di1');
     return { id, rule: 'verb', kind: 'sent', tr: s.tr, en: s.en, why: `${v.root.w}- · to ${v.base}`, verb: v.id, obj: tr, form: f };
   }
@@ -13614,6 +13735,7 @@ function vUnit(id) {
 /* catching: the first time a person's request (or a shop's question) uses it */
 function catchVerb(id, src, noun, quiet) {
   const v = VERB[id], g = game(); if (!v || verbOwned(id)) return null;
+  if (!v.objs.includes(noun)) noun = '';
   g.verbs = g.verbs || {}; g.verbs[id] = { t: Date.now(), src: src || '', n: noun || '' };
   const s = vSent(v, noun || vObjects(v)[0] || v.objs[0], 'aor1');
   addCustom('v:' + id, 'verb', { kind: 'sent', tr: s.tr, en: s.en });
@@ -13874,7 +13996,7 @@ function verbCard(D) {
       pages: 1, foot: `<button class="btn co" data-act="g-vb-train" data-v="${esc(id)}">Çalış ▶</button>` };
   }
   const v = VERB[id]; if (!v) { D.card = null; return verbsBody(D); }
-  const u = vUnit('v:' + id), obj = (u && u.obj) || (D.demo ? 'ekmek' : null), lv = cardLv('v:' + id);
+  const u = vUnit('v:' + id), obj = (u && u.obj) || (D.demo ? v.objs[0] : null), lv = cardLv('v:' + id);
   const rows = ['imp', 'aor1', 'iyor1', 'di1', 'acak1', 'abilq'].map(f => {
     const F = E.VFORMS[f], s = vSent(v, obj, f, f === 'di1'), lab = f === 'imp' ? ['rica', 'asking someone'] : VFORM_LABEL[f];
     if (vFormOpen(f) || (D.demo && f !== 'acak1' && f !== 'abilq')) return `<div class="bg-fr"><b>${esc(s.tr)}</b><small>${esc(s.en)} · ${esc(lab[0])}</small>${spk(s.tr)}</div>`;
@@ -16006,7 +16128,7 @@ defineFreq({
      case     what the object takes: acc (an object: Ekmek alırım / Ekmeği aldım), dat (to: Pazara gidiyorum),
               abl (from: Limandan geliyorum), loc (at / in: Bahçede oturuyorum)
      objects  nouns that obviously fit (a space-separated list; any noun the pack has)
-     topics   everyday words (words/freq.js) with one of these topics fit too
+     topics   legacy column, ignored for verbs
      soft     the stem softens (git → gidiyorum); yi: its y-stem (ye → yiyecek); stat: a state verb (want, like, see), so
               the -iyor form reads "I want", not "I'm wanting"; prep: the English word after the verb with a dat/abl/loc place
    The launch set: 30 of the most common verbs with obvious objects (owner's decision, 2026-12-15).
@@ -16303,7 +16425,7 @@ action('g-whimia-return', () => {
   document.head.append(st);
 }
 
-/* @@file engine/ui/app.js:913 */
+/* @@file engine/ui/app.js:986 */
 /* ---------------- events ---------------- */
 document.addEventListener('click', e => {
   const sp = e.target.closest('[data-say]'); if (sp) { say(sp.dataset.say, { lang: sp.dataset.lang, who: sp.closest('.opts') ? 'me' : undefined }); return; }
