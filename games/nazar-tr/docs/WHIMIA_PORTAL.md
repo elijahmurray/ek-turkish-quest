@@ -1,28 +1,32 @@
 # Whimsia → Nazar portal
 
-Whimsia (the Whimia Town game, `agent-office` / `town.js`) sends players to Nazar in the **same tab** with exactly two
+Whimsia (`agent-office` / `town.js`, at https://whimsia.vandraventures.com since 2026-12-16; the old
+https://whimia.vandraventures.com 301-redirects there) sends players to Nazar in the **same tab** with exactly two
 parameters. No token, id or name is sent.
 
 ```text
-https://nazar.elijahmurray.com/?from=whimia&return=<encodeURIComponent('https://whimia.vandraventures.com/town.html')>
+https://nazar.elijahmurray.com/?from=whimsia&return=<encodeURIComponent('https://whimsia.vandraventures.com/town.html')>
 ```
 
-`from=whimia` is the stable id; `from=whimsia` is accepted too. Player-facing text says **Whimsia**.
+Whimsia's Town portal sends `from=whimsia`; `from=whimia` (older links) is accepted too. Player-facing text says **Whimsia**.
 
 ## The one setting
 
 `games/nazar-tr/game.json`:
 
 ```json
-"integrations": { "whimia": { "origin": "https://whimia.vandraventures.com", "home": "/town.html", "from": ["whimia", "whimsia"] } }
+"integrations": { "whimia": { "origin": "https://whimsia.vandraventures.com", "alsoAllow": ["https://whimia.vandraventures.com"],
+  "home": "/town.html", "from": ["whimia", "whimsia"] } }
 ```
 
-If the domain is renamed, change `origin` (one line) and rebuild.
+`origin` is Whimsia's home (the fallback Back goes to `<origin>/town.html`); `alsoAllow` lists older origins whose return
+URLs are still accepted, so old links keep working. If the domain is renamed again, change `origin`, move the old one into
+`alsoAllow`, and rebuild.
 
 ## What Nazar does
 
 - **On load** with `from=whimia` (or `whimsia`): sets `ek.whimia.from` in `sessionStorage`, keeps `return` only if its
-  origin equals `origin` exactly (scheme, host and port), with the query and fragment dropped; otherwise nothing is kept and
+  origin equals `origin` or one in `alsoAllow` exactly (scheme, host and port), with the query and fragment dropped; otherwise nothing is kept and
   "Back" goes to `<origin>/town.html`. A later entry with a bad or missing `return` clears an older good one.
   `from` and `return` are removed from the address bar (`history.replaceState`).
 - **Local testing:** `http(s)://localhost` and `127.0.0.1` returns are accepted only when Nazar itself runs locally

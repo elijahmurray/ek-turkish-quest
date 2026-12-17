@@ -118,7 +118,8 @@
   },
   "integrations": {
     "whimia": {
-      "origin": "https://whimia.vandraventures.com",
+      "origin": "https://whimsia.vandraventures.com",
+      "alsoAllow": ["https://whimia.vandraventures.com"],
       "home": "/town.html",
       "from": ["whimia", "whimsia"]
     }

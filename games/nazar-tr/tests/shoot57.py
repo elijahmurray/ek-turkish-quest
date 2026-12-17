@@ -1,4 +1,4 @@
-"""Whimsia portal: ?from=whimia|whimsia&return=…, the one allowed origin and its fallback, a bad origin, the
+"""Whimsia portal: ?from=whimia|whimsia&return=…, the allowed origins (whimsia.vandraventures.com, and the old whimia one) and the fallback, a bad origin, the
 "Whimsia'ya dön · Back to Whimsia" button (title + bag, tap and key B, same tab), the arrival card once per session
 (new player → the letter, returning player → Continue), the save untouched, Ayarlar › Kayıt rows, direct entry unchanged.
 Screenshots at 390px and desktop width to shots/whimia-*.png."""
@@ -14,7 +14,10 @@ make_page()
 os.makedirs('shots', exist_ok=True)
 BASE = ("closeDlg(); const g = game(); g.intro = 1; g.gender = 'f'; g.name = 'Ada'; g.hiName = 1; g.hiDone = 1; g.start = 'new'; "
         "g.career = 'chef'; g.tips = {move:1,grass:1,sparkle:1,talk:1,catch:1,menu:1,pouch:1}; persistGame(); ")
-ORIGIN = json.load(open(os.path.join(ROOT, 'games', 'nazar-tr', 'game.json')))['integrations']['whimia']['origin']
+CFG = json.load(open(os.path.join(ROOT, 'games', 'nazar-tr', 'game.json')))['integrations']['whimia']
+ORIGIN = CFG['origin']
+OLD = 'https://whimia.vandraventures.com'  # the old domain (301s to the new one): its return links still work
+assert ORIGIN == 'https://whimsia.vandraventures.com' and OLD in CFG['alsoAllow'], CFG
 TOWN = ORIGIN + '/town.html'
 LOCAL = 'http://127.0.0.1:4870/town.html'
 q = lambda ret, frm='whimia': f'from={frm}' + ('' if ret is None else '&return=' + quote(ret, safe=''))
@@ -33,10 +36,11 @@ async def main():
 
         async def ctx_page(w=390, h=844, touch=False):
             ctx = await b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=touch, is_mobile=touch)
-            await ctx.route(ORIGIN + '/**', lambda r: r.fulfill(status=200, content_type='text/html', body='<title>Whimsia town</title>town'))
+            for o in (ORIGIN, OLD):
+                await ctx.route(o + '/**', lambda r: r.fulfill(status=200, content_type='text/html', body='<title>Whimsia town</title>town'))
             pg = await ctx.new_page()
             pg.on('pageerror', lambda e: errs.append('PAGEERR ' + str(e)))
-            pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'whimia.vandraventures' not in m.text else None)
+            pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'vandraventures' not in m.text else None)
             await pg.add_init_script(MOCK12)
             return ctx, pg
 
@@ -63,14 +67,19 @@ async def main():
         check(await ev("sessionStorage.getItem('ek.whimia.from')") == '1', 'session marks the arrival')
         check(await ev("sessionStorage.getItem('ek.whimia.return')") == TOWN, 'return on the allowed origin kept, token query and fragment stripped')
         check(await ev("whimiaReturnUrl()") == TOWN, 'whimiaReturnUrl is the checked return')
-        for bad in ['https://evil.example/town.html', 'https://whimia.vandraventures.com.evil.example/town.html', 'http://whimia.vandraventures.com/town.html',
-                    'https://whimia.vandraventures.com:8443/town.html', 'javascript:alert(1)', '//whimia.vandraventures.com/town.html', 'not a url']:
+        for bad in ['https://evil.example/town.html', 'not a url', 'javascript:alert(1)', 'https://vandraventures.com/town.html',
+                    'https://whimsia.vandraventures.com.evil.example/town.html', 'http://whimsia.vandraventures.com/town.html',
+                    'https://whimsia.vandraventures.com:8443/town.html', '//whimsia.vandraventures.com/town.html',
+                    'https://whimia.vandraventures.com.evil.example/town.html', 'http://whimia.vandraventures.com/town.html',
+                    'https://whimia.vandraventures.com:8443/town.html', '//whimia.vandraventures.com/town.html']:
             check(await ev(f"whimiaCheck({json.dumps(bad)}, false)") is None, f'rejects {bad}')
         check(await ev(f"whimiaCheck({json.dumps(ORIGIN + '/home?pass=1')}, false)") == ORIGIN + '/home', 'any path on the allowed origin, query dropped')
+        check(await ev(f"whimiaCheck({json.dumps(OLD + '/town.html?x=1#y')}, false)") == OLD + '/town.html', 'the old whimia origin is still allowed (old links)')
         check(await ev(f"whimiaCheck({json.dumps(LOCAL)}, false)") is None, 'localhost rejected outside a dev build')
         check(await ev(f"whimiaCheck({json.dumps(LOCAL)}, true)") == LOCAL, 'localhost allowed in a dev build (file:/localhost page)')
         check(await ev("WHIMIA_DEV") is True, 'a file:// page counts as a dev build')
         check(await ev("WHIMIA_ORIGIN") == ORIGIN and await ev("WHIMIA_HOME") == TOWN, 'origin comes from game.json integrations.whimia.origin')
+        check(TOWN == 'https://whimsia.vandraventures.com/town.html', 'the fallback is the new town.html')
         await ctx.close()
 
         # ---- bad origin and missing return: fall back to <origin>/town.html
@@ -203,6 +212,23 @@ async def main():
         async with pg.expect_navigation(url=TOWN, timeout=4000):
             await pg.click('#dlg .bg-ob')
         check(pg.url == TOWN, 'tap on the bag button goes back in the same tab')
+        await ctx.close()
+
+        # ---- old links: from=whimia with a return on the old whimia origin; Back goes there (it redirects to the new one)
+        ctx, pg = await ctx_page()
+        ev = await go(pg, q(OLD + '/town.html'))
+        check(await ev("!!$('#title .tt-arrive')") and await ev("whimiaReturnUrl()") == OLD + '/town.html', 'old origin, from=whimia: arrival card, return kept')
+        async with pg.expect_navigation(url=OLD + '/town.html', timeout=4000):
+            await pg.click('#title .tt-arrive [data-act="g-whimia-return"]')
+        check(pg.url == OLD + '/town.html', 'old origin: Back goes to the old town.html')
+        await ctx.close()
+        # ---- the live portal link: from=whimsia, return on the new origin
+        ctx, pg = await ctx_page()
+        ev = await go(pg, q(TOWN, 'whimsia'))
+        check(await ev("!!$('#title .tt-arrive')") and await ev("whimiaReturnUrl()") == TOWN, 'new origin, from=whimsia: arrival card, return kept')
+        async with pg.expect_navigation(url=TOWN, timeout=4000):
+            await pg.click('#title .tt-arrive [data-act="g-whimia-return"]')
+        check(pg.url == TOWN, 'new origin, from=whimsia: Back goes to the new town.html')
         await ctx.close()
 
         # ---- storybook states exist and render

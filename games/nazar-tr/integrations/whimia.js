@@ -1,30 +1,33 @@
 /* Whimsia portal: Whimsia (Whimia Town) opens Nazar in the same tab with ?from=whimia&return=<its town URL>.
    Session only: nothing goes into the save (ek.v1) or the cloud save. See games/nazar-tr/docs/WHIMIA_PORTAL.md.
-   - the allowed origin is one setting, game.json integrations.whimia.origin (rename the domain there);
-     a return URL is kept only when its origin matches it exactly (query and fragment dropped), else <origin>/town.html;
+   - the home origin is one setting, game.json integrations.whimia.origin (rename the domain there); alsoAllow lists older
+     origins still accepted as return URLs (whimia.vandraventures.com, which now redirects to whimsia.vandraventures.com);
+     a return URL is kept only when its origin matches one of them exactly (query and fragment dropped), else <origin>/town.html;
      http(s)://localhost and 127.0.0.1 are allowed only when Nazar itself runs locally (file:, localhost, 127.0.0.1)
    - a "Whimsia'ya dön · Back to Whimsia" button (key B) on the title screen and the bag's top level (outLinks hook),
      plus the Ayarlar › Kayıt rows (settingsSaveRows)
    - once per session, the title opens with an arrival card: Nermin's nazar bead glows (titleArrive) */
 const WHIMIA_CFG = (PACK.integrations && PACK.integrations.whimia) || {};
-const WHIMIA_ORIGIN = (() => { try { return new URL(WHIMIA_CFG.origin || 'https://whimia.vandraventures.com').origin; } catch (e) { return ''; } })();
+const whimiaOrigin = s => { try { return new URL(s).origin; } catch (e) { return ''; } };
+const WHIMIA_ORIGIN = whimiaOrigin(WHIMIA_CFG.origin || 'https://whimsia.vandraventures.com');
+const WHIMIA_ORIGINS = [WHIMIA_ORIGIN].concat((WHIMIA_CFG.alsoAllow || []).map(whimiaOrigin)).filter(o => o && o !== 'null');
 const WHIMIA_HOME = WHIMIA_ORIGIN + (WHIMIA_CFG.home || '/town.html');
 const WHIMIA_FROM = (WHIMIA_CFG.from || ['whimia']).map(s => String(s).toLowerCase());
 const WHIMIA_SS = { from: PACK.storage + '.whimia.from', ret: PACK.storage + '.whimia.return', seen: PACK.storage + '.whimia.seen' };
 const WHIMIA_DEV = (() => { try { return location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname); } catch (e) { return false; } })();
 const WHIMIA_LOCAL = /^(localhost|127\.0\.0\.1)$/;
 
-/* the return URL Nazar keeps, or null: exact origin match (or a local one in a dev build), no query, no fragment */
+/* the return URL Nazar keeps, or null: exact match of an allowed origin (or a local one in a dev build), no query, no fragment */
 function whimiaCheck(raw, dev) {
   let u; try { u = new URL(String(raw || '')); } catch (e) { return null; }
-  const ok = (WHIMIA_ORIGIN && u.origin === WHIMIA_ORIGIN) || (dev && /^https?:$/.test(u.protocol) && WHIMIA_LOCAL.test(u.hostname));
+  const ok = WHIMIA_ORIGINS.includes(u.origin) || (dev && /^https?:$/.test(u.protocol) && WHIMIA_LOCAL.test(u.hostname));
   return ok ? u.origin + u.pathname : null;
 }
 const whimiaAllowReturn = raw => whimiaCheck(raw, WHIMIA_DEV);
 const ssGet = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
 const ssSet = (k, v) => { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} };
 
-let WHIMIA_ENTRY = false; /* this page load came through the portal (?from=whimia) */
+let WHIMIA_ENTRY = false; /* this page load came through the portal (?from=whimia or whimsia) */
 function whimiaEntryConsume() {
   if (typeof location === 'undefined' || typeof URLSearchParams === 'undefined') return;
   const q = new URLSearchParams(location.search);
