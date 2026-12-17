@@ -30,6 +30,7 @@ defineRica({
   objs: ['hamsi', 'çipura', 'levrek', 'lüfer', 'balık', 'midye'],
   lead: ['Bugün balık çok! Akşama misafirim var.', 'So much fish today! I have guests tonight.'],
   thanks: ['Süper! Zeynep’in mutfağı boş, ona söyle.', 'Great! Zeynep’s kitchen is free. Tell her.'],
+  doAskEarly: ['Mutfak senin! Ne pişirirsin?', 'The kitchen’s yours! What will you cook?'],
   doAsk: ['Mutfak senin! Ne pişiriyorsun?', 'The kitchen’s yours! What are you cooking?'],
   doDone: ['Mmm, kokusu çok güzel!', 'Mmm, it smells wonderful!'],
   done: ['Ellerine sağlık! Misafirler bayılacak.', 'Bless your hands! The guests will love it.'],
@@ -74,15 +75,15 @@ defineQuestVerbs({
 const RICA_DAY = [
   /* Çamlıköy, once you've had tea with Hasan */
   ['hasan', 'iç', ['çay', 'su', 'ayran'], ['Otur, evlat, otur!', 'Sit, kid, sit!'], ['Aferin! Çaydanlık hep sıcak.', 'Well done! The teapot’s always hot.']],
-  ['huseyin', 'taşı', ['kutu', 'poşet', 'karpuz', 'çanta'], ['Of, bu sabah çok mal geldi.', 'Ugh, so much stock came this morning.'], ['Çok sağ olun! Kolay gelsin bana.', 'Thanks so much! What a help.']],
+  ['huseyin', 'taşı', ['kutu', 'poşet', 'karpuz', 'çanta'], ['Of, bu sabah çok mal geldi.', 'Ugh, so much stock came this morning.'], ['Çok sağ olun! İşim kolaylaştı.', 'Thanks so much! What a help.']],
   ['kemal', 'tut', ['balık', 'hamsi', 'levrek', 'lüfer', 'çipura'], ['Oltayı al, bak!', 'Take the rod, look!'], ['Hah! İşte balıkçı!', 'Ha! There’s a fisherman!']],
   ['fadime', 'yıka', ['domates', 'elma', 'salatalık', 'üzüm'], ['Bahçeden yeni topladım.', 'I just picked these from the garden.'], ['Eline sağlık, canım!', 'Bless your hands, dear!']],
   ['ali', 'getir', ['top', 'su', 'simit'], ['Maç başlıyor! Çabuk!', 'The match is starting! Quick!'], ['Süpersin! Hadi, oyna bizimle!', 'You’re great! Come on, play with us!']],
   /* Limanlı, once you've met Zeynep */
   ['burak', 'getir', ['çay', 'su', 'simit', 'ayran', 'midye'], ['Of, iskelede bütün gün çalıştım.', 'Ugh, I worked on the pier all day.'], ['Sen bir harikasın!', 'You’re a star!']],
-  ['zeynep', 'aç', ['pencere', 'kapı', 'kutu', 'kavanoz'], ['Burası çok sıcak!', 'It’s so hot in here!'], ['Oh, hava geldi. Sağ ol!', 'Ah, some air. Thanks!']],
+  ['zeynep', 'aç', ['pencere', 'kapı'], ['Burası çok sıcak!', 'It’s so hot in here!'], ['Oh, serinledik. Sağ ol!', 'Ah, that’s cooler. Thanks!']],
   ['selin', 'iç', ['su', 'çay', 'ayran'], ['Biraz yorgun görünüyorsun.', 'You look a little tired.'], ['Aferin. Sağlık her şeyden önce gelir.', 'Good. Health comes first.']],
-  ['cem', 'izle', ['maç', 'film', 'deniz', 'vapur'], ['Bu akşam boşum.', 'I’m free tonight.'], ['Tamam! Ben de geliyorum.', 'Great! I’m coming too.']],
+  ['cem', 'izle', ['maç', 'film'], ['Bu akşam boşum.', 'I’m free tonight.'], ['Tamam! Ben de geliyorum.', 'Great! I’m coming too.']],
   /* Kadıköy */
   ['nur', 'kes', ['domates', 'ekmek', 'salatalık', 'limon', 'karpuz'], ['Mutfakta yardım lazım!', 'I need help in the kitchen!'], ['Ellerine sağlık! Bugün yemek benden.', 'Bless your hands! Lunch is on me today.']],
   ['hatice', 'ye', ['peynir', 'zeytin', 'sucuk', 'pastırma', 'bal'], ['Bunu bir dene!', 'Try this!'], ['Nasıl? Köyden geldi!', 'Well? It came from the village!']],

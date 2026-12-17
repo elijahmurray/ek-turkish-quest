@@ -40,7 +40,7 @@ async def main():
         check(got == 'true,Pazara giderim.', f'gitmek trains only with the cases stone ({got})')
 
         # ---- daily requests for everyone
-        bad = json.loads(await ev("(() => { const out = []; for (const r of RICAS) { if (!NPC[r.npc]) { out.push(r.id + ': no person'); continue; } if (r.adjs) continue; const v = VERB[r.v]; const o = r.objs.find(t => WDX[t]); if (!o) { out.push(r.id + ': no noun'); continue; } const a = ricaAskLine(r, o)[0], m = a.match(/(\\S+) (m[ıiuü])\\S*\\?$/); if (!m || E.mI(m[1]) !== m[2]) out.push(r.id + ': ' + a); for (const t of r.objs) if (!WDX[t]) out.push(r.id + ': unknown ' + t); } return JSON.stringify(out); })()"))
+        bad = json.loads(await ev("(() => { const out = []; for (const r of RICAS) { if (!NPC[r.npc]) { out.push(r.id + ': no person'); continue; } if (r.adjs) continue; const v = VERB[r.v]; const o = r.objs.find(t => WDX[t]); if (!o) { out.push(r.id + ': no noun'); continue; } const a = ricaAskLine(r, o)[0], m = a.match(/(\\S+) (m[ıiuü])\\S*\\?$/); if (!m || E.mI(m[1]) !== m[2]) out.push(r.id + ': ' + a); for (const t of r.objs) if (!WDX[t] || !v.objs.includes(t)) out.push(r.id + ': unknown ' + t); } return JSON.stringify(out); })()"))
         check(bad == [], f'every request builds its ask with harmony ({bad})')
         check(await ev("RICAS.filter(r => r.daily).map(r => r.npc).filter((x, i, a) => a.indexOf(x) === i).length") >= 15, 'at least 15 people have daily requests')
         got = json.loads(await ev("(() => { const r = ricaById('zeynep-aç'); const a = [ricaAskLine(r, 'pencere')[0], ricaTiles(r, 'pencere', 'ask').tr]; game().runes = { accusative: 1 }; a.push(ricaTiles(r, 'pencere', 'ask').tr); game().runes = {}; return JSON.stringify(a); })()"))

@@ -17,12 +17,14 @@ function defineVerbs(d) {
     const [base, ing, past] = String(en).split('|'), known = E.findRoot(w, 'verb') || {};
     const root = { w, en: base, kind: 'verb', soft: !!(o.soft || known.soft), yi: o.yi || known.yi };
     const v = { id: w, root, base, ing, past, c, objs: String(objs || '').split(/\s+/).filter(Boolean), topics: topics ? topics.split(',') : [], stat: !!o.stat, prep: o.prep || '' };
+    v.specific = new Set(o.specific === true ? v.objs : o.specific || []);
     VLIST.push(v); VERB[w] = v;
   }
   for (const [a, en, b, enb, topics, nouns] of d.adjs || []) {
     const t = topics ? topics.split(',') : [], ns = String(nouns || '').split(/\s+/).filter(Boolean);
     ADJ[a] = { id: a, en, opp: b, topics: t, nouns: ns }; ADJ[b] = { id: b, en: enb, opp: a, topics: t, nouns: ns }; APAIRS.push([a, b]);
   }
+  for (const [tr, en] of Object.entries(d.frameEnglish || {})) if (WDX[tr]) WDX[tr].frameEnglish = en;
   for (const [tr, t] of Object.entries(d.topics || {})) { const w = WDX[tr]; if (w && !w.topics) w.topics = t.split(','); }
 }
 const verbOwned = id => !!(game().verbs || {})[id];
@@ -40,7 +42,8 @@ function fitNouns(x, owned) {
 const vObjects = (v, owned = true) => fitNouns(v, owned);
 const aNouns = (a, owned = true) => fitNouns(a, owned);
 /* a verb you can use now: an object you own, and (for to / from / at) the cases stone */
-const verbReady = v => (v.c === 'acc' || hasRune('cases')) && vObjects(v).length > 0;
+const practiceObjects = v => vObjects(v).filter(t => !v.specific.has(t) || hasRune('accusative'));
+const verbReady = v => (v.c === 'acc' || hasRune('cases')) && practiceObjects(v).length > 0;
 /* a stable pick for today (training shows the same sentence for a card all day) */
 function pickDay(list, salt) { if (!list.length) return null; let h = 0; for (const c of dkey() + salt) h = (h * 31 + c.charCodeAt(0)) >>> 0; return list[h % list.length]; }
 
@@ -52,7 +55,7 @@ const VFORM_LABEL = { aor1: ['söz', 'a promise'], iyor1: ['şimdi', 'now'], di1
 
 /* ---- English for a frame (Turkish is E.frame) ---- */
 const enNoun = w => w.culture ? w.tr : String(w.en).split(/[,(;]/)[0].trim();
-function enObj(w, def) { const n = enNoun(w); if (def || w.culture) return (w.culture ? '' : 'the ') + n; return w.pl && w.ch !== 'M' ? (/^[aeiou]/i.test(n) ? 'an ' : 'a ') + n : n; } /* a mass noun (chain M) takes no article: I want tea */
+function enObj(w, def) { const n = w.frameEnglish?.[0] || enNoun(w); if (!def && w.frameEnglish?.[1]) return w.frameEnglish[1]; if (def || w.culture) return (w.culture ? '' : 'the ') + n; return w.pl && w.ch !== 'M' ? (/^[aeiou]/i.test(n) ? 'an ' : 'a ') + n : n; } /* a mass noun (chain M) takes no article: I want tea */
 function vEn(v, w, f, def) {
   const place = v.c !== 'acc', o = w ? ' ' + (place && v.prep ? v.prep + ' ' : '') + enObj(w, def || place) : '', b = v.base;
   return ({
@@ -64,7 +67,7 @@ function vEn(v, w, f, def) {
 /* one sentence: { tr, en } — the verb v with the noun tr in form f; def: a specific object (accusative), only with its stone */
 function vSent(v, tr, f, def, heard) {
   if (typeof v === 'string') v = VERB[v];
-  const w = tr ? WDX[tr] : null, d = !!def && v.c === 'acc' && (heard || hasRune('accusative')); /* heard: a line someone says to you can use any grammar */
+  const w = tr ? WDX[tr] : null, d = v.c === 'acc' && (v.specific.has(tr) || (!!def && (heard || hasRune('accusative')))); /* heard: a line someone says to you can use any grammar */
   return { tr: E.frame(v.root, w ? wroot(w) : null, v.c, f, d), en: vEn(v, w, f, d) };
 }
 /* an adjective on a noun: "soğuk ayran" (more endings come from the noun's own chain later) */
@@ -74,8 +77,8 @@ function aSent(a, tr) { if (typeof a === 'string') a = ADJ[a]; const w = WDX[tr]
 function vUnit(id) {
   if (id.startsWith('v:')) {
     const v = VERB[id.slice(2)]; if (!v || (v.c !== 'acc' && !hasRune('cases'))) return null; /* to / from / at: not before the cases stone */
-    const objs = vObjects(v), rec = (game().verbs || {})[v.id] || {}, tr = pickDay(objs, id) || (v.objs.includes(rec.n) && WDX[rec.n] ? rec.n : v.objs.find(t => WDX[t]));
-    const fs = vSayForms(), f = pickDay(fs.length > 1 ? fs.filter(x => x !== 'aor1') : fs, id + 'f') || 'aor1', s = vSent(v, tr, f, f === 'di1');
+    const tr = pickDay(practiceObjects(v), id); if (!tr) return null;
+    const fs = vSayForms().filter(f => !v.stat || !['acak1', 'abilq'].includes(f)), f = pickDay(fs.length > 1 ? fs.filter(x => x !== 'aor1') : fs, id + 'f') || 'aor1', s = vSent(v, tr, f, f === 'di1');
     return { id, rule: 'verb', kind: 'sent', tr: s.tr, en: s.en, why: `${v.root.w}- · to ${v.base}`, verb: v.id, obj: tr, form: f };
   }
   if (id.startsWith('a:')) {
@@ -176,7 +179,7 @@ function ricaTiles(r, o, step) {
     const f = E.vform(v.root, 'aor1');
     if (r.def && !hasRune('accusative')) return { f: 'aor1', noObj: 1, words: ['Tabii', f], tr: `Tabii, ${f}.`, en: `Sure, I’ll ${v.base} it.` }; /* "Pencereyi açar mısın?" → "Tabii, açarım." until the accusative stone */
     const on = r.def ? E.ncase(wroot(w), 'acc', 1) : obj;
-    return { f: 'aor1', words: ['Tabii', on, f], tr: `Tabii, ${on} ${f}.`, en: `Sure, ${lowFirst(vEn(v, w, 'aor1', r.def))}` };
+    return { f: 'aor1', words: ['Tabii', on, f], tr: `Tabii, ${on} ${f}.`, en: `Sure, ${vEn(v, w, 'aor1', r.def)}` };
   }
   if (step === 'do') {
     const want = r.doForm || 'abilq';
@@ -207,7 +210,7 @@ function ricaOpen(n) {
   return ricaShow(n, nr, o, 'ask');
 }
 function ricaShow(n, r, o, step) {
-  const t = ricaTiles(r, o, step), line = step === 'ask' ? ricaAskLine(r, o) : step === 'do' ? (r.doAsk || ['Buyurun, ne lazım?', 'Here you are. What do you need?']) : ricaReportAsk(r, o);
+  const t = ricaTiles(r, o, step), line = step === 'ask' ? ricaAskLine(r, o) : step === 'do' ? (r.doAskEarly && !vFormOpen(r.doForm) ? r.doAskEarly : r.doAsk || ['Buyurun, ne lazım?', 'Here you are. What do you need?']) : ricaReportAsk(r, o);
   W.pl.path = []; W.pl.pend = null;
   DLG = { kind: 'rica', n, r, o, step, line, lead: step === 'ask' ? r.lead : null, t, order: shuffle(t.words.map((_, i) => i)), built: [], miss: 0, phase: 'build', draft: '' };
   if (step === 'ask' && r.v && !verbOwned(r.v)) DLG.newVerb = 1;
@@ -247,7 +250,7 @@ function ricaCheck(ok, typed) {
   }
   if (D.newVerb) { catchVerb(r.v, 'rica:' + r.id, D.o); D.caught = 1; }
   if (D.t.f) verbUsed(D.t.f);
-  if (S.cards['v:' + r.v]) record('v:' + r.v, vUnit('v:' + r.v), D.miss ? 'again' : 'good');
+  if (metCard('v:' + r.v)) record('v:' + r.v, vUnit('v:' + r.v), D.miss ? 'again' : 'good');
   if (D.step === 'ask') {
     D.reply = r.thanks || ['Sağ ol!', 'Thank you!'];
     if (r.at) g.rica = { id: r.id, v: r.v, o: D.o, step: 'do', d: dkey() }; else ricaFinish(D);
@@ -298,7 +301,7 @@ hooks.on('openNpc', n => ricaOpen(n) || undefined, { order: 0, id: 'verbs:rica' 
 function ricaDemo(step, opt = {}) {
   const r = ricaById(opt.id || 'bakkal') || RICAS[0]; if (!r || !(VERB[r.v] || r.adjs) || !E.VFORMS) return null; /* a pack with no requests */
   const o = opt.o || r.objs.find(t => WDX[t]) || 'ekmek', n = NPC[step === 'do' ? r.at : r.npc] || NPC[r.npc];
-  const t = ricaTiles(r, o, step), line = step === 'ask' ? ricaAskLine(r, o) : step === 'do' ? (r.doAsk || ['Buyurun, ne lazım?', 'Here you are. What do you need?']) : ricaReportAsk(r, o);
+  const t = ricaTiles(r, o, step), line = step === 'ask' ? ricaAskLine(r, o) : step === 'do' ? (r.doAskEarly && !vFormOpen(r.doForm) ? r.doAskEarly : r.doAsk || ['Buyurun, ne lazım?', 'Here you are. What do you need?']) : ricaReportAsk(r, o);
   return Object.assign({ kind: 'rica', n, r, o, step, line, lead: step === 'ask' ? r.lead : null, t, order: t.words.map((_, i) => i).reverse(), built: [], miss: 0, phase: 'build', draft: '', newVerb: step === 'ask' && !!r.v }, opt.D || {});
 }
 const RICA_CSS = `
@@ -347,11 +350,11 @@ function verbCard(D) {
       <div class="bg-meta"><span>${esc(u.en)} <i class="bg-tag">SIFAT</i></span><span>${esc(a.id)} ↔ ${esc(a.opp)} · ${esc(a.en)} ↔ ${esc(ADJ[a.opp].en)}</span></div></div>
       <p class="bg-micro">KELİMELERİNLE · WITH YOUR WORDS</p><div class="bg-forms">${on.map(tr => { const s = aSent(a, tr); return `<div class="bg-fr"><b>${esc(s.tr)}</b><small>${esc(s.en)}</small>${spk(s.tr)}</div>`; }).join('')}
       ${adjOwned(a.opp) ? '' : `<div class="bg-fr lock">${lockIcon(12)}<b>? ? ? ${esc(first)}</b><small>Karşıtı · its opposite: choose it next time</small></div>`}</div>`,
-      pages: 1, foot: bagReady('practice', D) ? `<button class="btn co" data-act="g-vb-train" data-v="${esc(id)}">Çalış ▶</button>` : '' };
+      pages: 1, foot: u && bagReady('practice', D) ? `<button class="btn co" data-act="g-vb-train" data-v="${esc(id)}">Çalış ▶</button>` : '' };
   }
   const v = VERB[id]; if (!v) { D.card = null; return verbsBody(D); }
   const u = vUnit('v:' + id), obj = (u && u.obj) || (D.demo ? v.objs[0] : null), lv = cardLv('v:' + id);
-  const rows = ['imp', 'aor1', 'iyor1', 'di1', 'acak1', 'abilq'].map(f => {
+  const rows = ['imp', 'aor1', 'iyor1', 'di1', 'acak1', 'abilq'].filter(f => !v.stat || !['imp', 'acak1', 'abilq'].includes(f)).map(f => {
     const F = E.VFORMS[f], s = vSent(v, obj, f, f === 'di1'), lab = f === 'imp' ? ['rica', 'asking someone'] : VFORM_LABEL[f];
     if (vFormOpen(f) || (D.demo && f !== 'acak1' && f !== 'abilq')) return `<div class="bg-fr"><b>${esc(s.tr)}</b><small>${esc(s.en)} · ${esc(lab[0])}</small>${spk(s.tr)}</div>`;
     if (!D.demo) return `<div class="bg-fr lock">${lockIcon(12)}<b>? ? ?</b><small>${esc(lab[1])}</small></div>`;
@@ -360,7 +363,7 @@ function verbCard(D) {
   return { html: `<div class="bg-wc"><div class="bg-wtop"><b class="bg-w">${esc(u ? u.tr : v.root.w)}</b>${u ? spk(u.tr) : ''}</div>
     <div class="bg-meta"><span>${esc(u ? u.en : v.base)} <i class="bg-tag">FİİL</i></span><span>${esc(E.build(v.root, ['mak']).w)} · to ${esc(v.base)} · Lv ${lv}</span></div></div>
     <p class="bg-micro">ŞEKİLLER · FORMS</p><div class="bg-forms">${rows}</div>`, pages: 1,
-    foot: bagReady('practice', D) ? `<button class="btn co" data-act="g-vb-train" data-v="v:${esc(id)}">Çalış ▶</button>` : '' };
+    foot: u && bagReady('practice', D) ? `<button class="btn co" data-act="g-vb-train" data-v="v:${esc(id)}">Çalış ▶</button>` : '' };
 }
 /* the adjectives you caught that fit a noun: its card's extra forms (soğuk ayran) */
 function nounAdjRows(tr) {

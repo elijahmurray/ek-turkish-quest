@@ -23,7 +23,7 @@ FRAMES = [
     ('git', 'pazar', 'iyor1', 0, ['iyor', 'cases'], 'Pazara gidiyorum.'),
     ('gel', 'liman', 'di1', 0, ['past', 'cases'], 'Limandan geldim.'),
     ('otur', 'bahçe', 'iyor1', 0, ['iyor', 'cases'], 'Bahçede oturuyorum.'),
-    ('kapat', 'kapı', 'aor2q', 0, [], 'Kapı kapatır mısın?'),
+    ('kapat', 'kapı', 'aor2q', 0, [], 'Kapıyı kapatır mısın?'),
     ('oku', 'mektup', 'di2q', 1, ['past', 'accusative'], 'Mektubu okudun mu?'),
     ('gör', 'kedi', 'iyor2q', 0, ['iyor'], 'Kedi görüyor musun?'),
     ('tut', 'balık', 'imp', 0, [], 'Balık tut!'),
@@ -48,12 +48,14 @@ async def main():
 
         check(await ev("VLIST.every(v => vObjects(v, false).every(t => v.objs.includes(t)))"), 'only reviewed verb objects, across the full dictionary')
         check(await ev("!['ayran','çay','tarif','garson'].some(t => vObjects(VERB.ye, false).includes(t))"), 'no eating drinks, recipes or waiters')
-        check(await ev("game().verbs.ye = {n:'ayran'}; const obj = vUnit('v:ye').obj; delete game().verbs.ye; VERB.ye.objs.includes(obj)"), 'old saves cannot reintroduce an invalid pairing')
+        check(await ev("game().verbs.ye = {n:'ayran'}; const u = vUnit('v:ye'); delete game().verbs.ye; u === null"), 'old saves cannot reintroduce an invalid pairing')
 
         # ---- frames
         for v, tr, f, d, runes, want in FRAMES:
             got = await ev(f"(() => {{ game().runes = Object.fromEntries({json.dumps(runes)}.map(r => [r, 1])); return vSent('{v}', '{tr}', '{f}', {d}).tr; }})()")
             check(got == want, f'{v} + {tr} · {f} → {got} (want {want})')
+        check(await ev("vSent('ye','ekmek','aor1').en === 'I’ll eat bread.' && vSent('gel','fırın','iyor2q').en.includes('the bakery') && vSent('gör','deniz','di1').tr === 'Denizi gördüm.'"), 'natural nouns and specific objects')
+        check(await ev("game().runes={}; catchWord('kapı','x'); !verbReady(VERB.aç) && vUnit('v:aç') === null"), 'wait for accusative before practising a specific object')
         en = await ev("(() => { game().runes = { past: 1, accusative: 1 }; return [vSent('al', 'ekmek', 'di1', 1).en, vSent('al', 'kitap', 'aor1').en, vSent('iste', 'çay', 'iyor1').en, vSent('git', 'pazar', 'acak1').en, vSent('al', 'ayran', 'abilq').en].join(' | '); })()")
         check(en == 'I bought the bread. | I’ll buy a book. | I want tea. | I’m going to go to the market. | Can I buy ayran?', f'English frames ({en})')
         # harmony: every question frame of every verb with every fitting noun agrees with E.mI

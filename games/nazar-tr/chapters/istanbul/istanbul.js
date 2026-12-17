@@ -61,9 +61,9 @@ const KQ = [
     nudge: ['Nasıl olsun? Sütlü mü, şekerli mi?', 'How do you want it? With milk? With sugar?'],
     learn: [['Şekersiz olsun.', 'No sugar, please.'], ['İnternet şifresi nedir?', 'What’s the Wi-Fi password?'], ['Ne içmek istersin?', 'What would you like to drink?']], words: ['süt', 'şeker'] },
   { id: 'k4', map: 'kadikoy', tier: 1, npc: 'emre', after: ['k1'], lv: 6, xp: 140, title: 'Dürüm', goal: 'Order a döner wrap your way (spicy or not, no onions?) and pay by card.', success: 'the learner ordered a dürüm or döner with at least one preference and asked to pay by card (kartla)',
-    open: ['Buyur abi, ne yapalım? Dürüm mü, ekmek arası mı?', 'Go ahead, what are we making? A wrap or in bread?'],
+    open: ['Buyur {abi}, ne yapalım? Dürüm mü, ekmek arası mı?', 'Go ahead, what are we making? A wrap or in bread?'],
     opts: [['Bir dürüm, acısız ve soğansız olsun. Kartla ödeyebilir miyim?', 'One wrap, not spicy and no onions. Can I pay by card?', 1], ['Döner güzel.', 'Döner is nice.', 0], ['Acı mı?', 'Is it spicy?', 0]],
-    win: ['Tamamdır abi, acısız, soğansız! Kart olur, buyur.', 'All right, no spice, no onions! Card’s fine, here you go.'],
+    win: ['Tamamdır {abi}, acısız, soğansız! Kart olur, buyur.', 'All right, no spice, no onions! Card’s fine, here you go.'],
     nudge: ['Nasıl olsun? Acılı mı, acısız mı? Ödeme nasıl?', 'How do you want it? Spicy or not? How are you paying?'],
     learn: [['Acısız olsun.', 'Not spicy, please.'], ['Soğansız', 'Without onions'], ['Kartla ödeyebilir miyim?', 'Can I pay by card?']], words: ['dürüm', 'döner'] },
   { id: 'k5', map: 'kadikoy', tier: 1, npc: 'nur', after: ['k2'], lv: 7, xp: 160, title: 'Lokantada', goal: 'Ask what today’s dishes are, choose one, and ask for the bill at the end.', success: 'the learner asked what there is today, chose a dish, and asked for the bill (hesap)',
@@ -79,7 +79,7 @@ const KQ = [
     nudge: ['Poşet ister misiniz? Nasıl ödeyeceksiniz?', 'Do you want a bag? How will you pay?'],
     learn: [['Poşet ister misiniz?', 'Would you like a bag?'], ['Fiş lazım değil.', 'I don’t need the receipt.'], ['Nakit ödeyeceğim.', 'I’ll pay cash.']], words: ['poşet', 'fiş', 'kasa'] },
   { id: 'k7', map: 'kadikoy', tier: 2, npc: 'hatice', after: ['k5', 'k6'], lv: 8, xp: 200, title: 'Tadım', goal: 'Taste two cheeses, say which you prefer and why, and buy 250 grams.', success: 'the learner compared the cheeses, gave a preference with a reason (daha … / çünkü) and asked for 250 grams',
-    open: ['Gel kızım/oğlum, tadına bak! Bu ezine, bu da tulum. Hangisini beğendin?', 'Come, taste! This one’s Ezine, this one’s tulum. Which did you like?'],
+    open: ['Gel {oğlum}, tadına bak! Bu ezine, bu da tulum. Hangisini beğendin?', 'Come, taste! This one’s Ezine, this one’s tulum. Which did you like?'],
     opts: [['Tulum daha tuzlu ama bence daha lezzetli. Ondan iki yüz elli gram alayım.', 'Tulum is saltier, but I think it’s tastier. I’ll take 250 grams of it.', 1], ['Peynir güzel.', 'Cheese is nice.', 0], ['Ne kadar?', 'How much?', 0]],
     win: ['Damak zevkin varmış! İki yüz elli gram tulum, üstüne de birkaç zeytin hediye.', 'You’ve got good taste! 250 grams of tulum, and a few olives on the house.'],
     nudge: ['Hangisi daha güzel sence? Neden?', 'Which one do you think is better? Why?'],
@@ -105,7 +105,7 @@ Object.assign(ENC, {
   mert: ['Mert is restocking shelves all alone.', 'Of, bugün çok yoğun.', ['Kolay gelsin!', 'Afiyet olsun!', 'Çok yaşa!'], '“Kolay gelsin” to anyone who’s busy working.'],
   nur: ['You just finished Nur Hanım’s stuffed peppers.', 'Beğendiniz mi?', ['Ellerinize sağlık, çok lezzetliydi!', 'Kolay gelsin!', 'Hoş bulduk!'], 'After a meal, thank the cook: “Ellerinize sağlık.”'],
   hatice: ['Hatice Teyze says her granddaughter just got engaged.', 'Torunum nişanlandı!', ['Allah mesut etsin!', 'Geçmiş olsun.', 'Afiyet olsun!'], 'For an engagement or wedding: “Allah mesut etsin” — may God make them happy.'],
-  emre: ['Emre sneezes right over the grill.', 'Hapşu! Pardon abi.', ['Çok yaşa!', 'Afiyet olsun!', 'Kolay gelsin!'], 'After a sneeze: “Çok yaşa!”'],
+  emre: ['Emre sneezes right over the grill.', 'Hapşu! Pardon {abi}.', ['Çok yaşa!', 'Afiyet olsun!', 'Kolay gelsin!'], 'After a sneeze: “Çok yaşa!”'],
   kenan: ['Kenan says the ferry is twenty minutes late.', 'Vapur yirmi dakika rötarlı.', ['Olsun, beklerim.', 'Hayırlı olsun!', 'Ellerine sağlık!'], '“Olsun” — never mind, that’s fine.'],
 });
 Object.assign(ENCW, { selim: 'sofra', gul: 'nane', can: 'fincan', mert: 'kasa', nur: 'tatlı', hatice: 'lokum', emre: 'kaşık', kenan: 'menü' });
@@ -116,7 +116,7 @@ Object.assign(AMB, {
   mert: ['Kasa burada, buyurun.', 'The checkout is here, go ahead.'],
   nur: ['Bugün kuru fasulye ve pilav var.', 'Today there’s white beans and rice.'],
   hatice: ['Tadına bakmadan alma, evladım!', 'Don’t buy without tasting, my dear!'],
-  emre: ['Dürüm mü, porsiyon mu abi?', 'A wrap or a plate?'],
+  emre: ['Dürüm mü, porsiyon mu {abi}?', 'A wrap or a plate?'],
   kenan: ['Vapur her yarım saatte bir kalkıyor.', 'The ferry leaves every half hour.'],
 });
 Object.assign(REST, { selim: ['Bir çay iç', 'Have a tea with Selim', 3], can: ['Bir kahve iç', 'Have a coffee', 3], nur: ['Bir kâse çorba iç', 'Have a bowl of soup', 3], emre: ['Bir dürüm ye', 'Eat a wrap', 2] });
