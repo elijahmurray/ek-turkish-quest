@@ -46,6 +46,10 @@ async def main():
         check(bad == [], f'verbCheck is clean ({bad[:8]})')
         check(await ev("WDX.ayran.topics.includes('food') && WDX.ekmek.topics.includes('food')"), 'hand-made nouns have topics (from the list, or the pack’s table)')
 
+        check(await ev("VLIST.every(v => vObjects(v, false).every(t => v.objs.includes(t)))"), 'only reviewed verb objects, across the full dictionary')
+        check(await ev("!['ayran','çay','tarif','garson'].some(t => vObjects(VERB.ye, false).includes(t))"), 'no eating drinks, recipes or waiters')
+        check(await ev("game().verbs.ye = {n:'ayran'}; const obj = vUnit('v:ye').obj; delete game().verbs.ye; VERB.ye.objs.includes(obj)"), 'old saves cannot reintroduce an invalid pairing')
+
         # ---- frames
         for v, tr, f, d, runes, want in FRAMES:
             got = await ev(f"(() => {{ game().runes = Object.fromEntries({json.dumps(runes)}.map(r => [r, 1])); return vSent('{v}', '{tr}', '{f}', {d}).tr; }})()")
@@ -53,7 +57,7 @@ async def main():
         en = await ev("(() => { game().runes = { past: 1, accusative: 1 }; return [vSent('al', 'ekmek', 'di1', 1).en, vSent('al', 'kitap', 'aor1').en, vSent('iste', 'çay', 'iyor1').en, vSent('git', 'pazar', 'acak1').en, vSent('al', 'ayran', 'abilq').en].join(' | '); })()")
         check(en == 'I bought the bread. | I’ll buy a book. | I want tea. | I’m going to go to the market. | Can I buy ayran?', f'English frames ({en})')
         # harmony: every question frame of every verb with every fitting noun agrees with E.mI
-        bad = json.loads(await ev("(() => { game().runes = { iyor: 1, past: 1, future: 1, abil: 1, cases: 1, accusative: 1 }; const out = []; for (const v of VLIST) for (const tr of vObjects(v, false).slice(0, 12)) for (const f of Object.keys(E.VFORMS)) { const s = vSent(v, tr, f, 1).tr, m = s.match(/(\\S+) (m[ıiuü])\\S*\\?$/); if (E.VFORMS[f].q && (!m || E.mI(m[1]) !== m[2])) out.push(s); if (/undefined|  /.test(s)) out.push(s); } return JSON.stringify(out.slice(0, 10)); })()"))
+        bad = json.loads(await ev("(() => { game().runes = { iyor: 1, past: 1, future: 1, abil: 1, cases: 1, accusative: 1 }; const out = []; for (const v of VLIST) for (const tr of vObjects(v, false)) for (const f of Object.keys(E.VFORMS)) { const s = vSent(v, tr, f, 1).tr, m = s.match(/(\\S+) (m[ıiuü])\\S*\\?$/); if (E.VFORMS[f].q && (!m || E.mI(m[1]) !== m[2])) out.push(s); if (/undefined|  /.test(s)) out.push(s); } return JSON.stringify(out.slice(0, 10)); })()"))
         check(bad == [], f'every question particle agrees ({bad})')
 
         # ---- stones gate the forms and the verbs

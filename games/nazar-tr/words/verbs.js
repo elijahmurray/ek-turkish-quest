@@ -6,7 +6,7 @@
      case     what the object takes: acc (an object: Ekmek alırım / Ekmeği aldım), dat (to: Pazara gidiyorum),
               abl (from: Limandan geliyorum), loc (at / in: Bahçede oturuyorum)
      objects  nouns that obviously fit (a space-separated list; any noun the pack has)
-     topics   everyday words (words/freq.js) with one of these topics fit too
+     topics   legacy column, ignored for verbs
      soft     the stem softens (git → gidiyorum); yi: its y-stem (ye → yiyecek); stat: a state verb (want, like, see), so
               the -iyor form reads "I want", not "I'm wanting"; prep: the English word after the verb with a dat/abl/loc place
    The launch set: 30 of the most common verbs with obvious objects (owner's decision, 2026-12-15).

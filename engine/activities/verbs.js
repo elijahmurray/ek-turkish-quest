@@ -30,11 +30,11 @@ const adjOwned = id => !!(game().adjs || {})[id];
 const verbsOwned = () => Object.keys(game().verbs || {}).filter(id => VERB[id]);
 const adjsOwned = () => Object.keys(game().adjs || {}).filter(id => ADJ[id]);
 
-/* ---- what fits: a verb's or an adjective's nouns (its own list, plus nouns with one of its topics) ---- */
+/* ---- what fits: verbs use only reviewed objects. Only adjectives expand by topic ---- */
 const fitsTopic = (w, topics) => topics.length && (w.topics || []).some(t => topics.includes(t));
 function fitNouns(x, owned) {
   const set = new Set(x.objs || x.nouns);
-  if (x.topics.length) for (const w of WORDS) if (fitsTopic(w, x.topics)) set.add(w.tr);
+  if (!x.objs && x.topics.length) for (const w of WORDS) if (fitsTopic(w, x.topics)) set.add(w.tr);
   return [...set].filter(tr => WDX[tr] && (!owned || caught(tr)));
 }
 const vObjects = (v, owned = true) => fitNouns(v, owned);
@@ -74,7 +74,7 @@ function aSent(a, tr) { if (typeof a === 'string') a = ADJ[a]; const w = WDX[tr]
 function vUnit(id) {
   if (id.startsWith('v:')) {
     const v = VERB[id.slice(2)]; if (!v || (v.c !== 'acc' && !hasRune('cases'))) return null; /* to / from / at: not before the cases stone */
-    const objs = vObjects(v), rec = (game().verbs || {})[v.id] || {}, tr = pickDay(objs, id) || (WDX[rec.n] ? rec.n : v.objs.find(t => WDX[t]));
+    const objs = vObjects(v), rec = (game().verbs || {})[v.id] || {}, tr = pickDay(objs, id) || (v.objs.includes(rec.n) && WDX[rec.n] ? rec.n : v.objs.find(t => WDX[t]));
     const fs = vSayForms(), f = pickDay(fs.length > 1 ? fs.filter(x => x !== 'aor1') : fs, id + 'f') || 'aor1', s = vSent(v, tr, f, f === 'di1');
     return { id, rule: 'verb', kind: 'sent', tr: s.tr, en: s.en, why: `${v.root.w}- · to ${v.base}`, verb: v.id, obj: tr, form: f };
   }
@@ -89,6 +89,7 @@ function vUnit(id) {
 /* catching: the first time a person's request (or a shop's question) uses it */
 function catchVerb(id, src, noun, quiet) {
   const v = VERB[id], g = game(); if (!v || verbOwned(id)) return null;
+  if (!v.objs.includes(noun)) noun = '';
   g.verbs = g.verbs || {}; g.verbs[id] = { t: Date.now(), src: src || '', n: noun || '' };
   const s = vSent(v, noun || vObjects(v)[0] || v.objs[0], 'aor1');
   addCustom('v:' + id, 'verb', { kind: 'sent', tr: s.tr, en: s.en });
@@ -349,7 +350,7 @@ function verbCard(D) {
       pages: 1, foot: `<button class="btn co" data-act="g-vb-train" data-v="${esc(id)}">Çalış ▶</button>` };
   }
   const v = VERB[id]; if (!v) { D.card = null; return verbsBody(D); }
-  const u = vUnit('v:' + id), obj = (u && u.obj) || (D.demo ? 'ekmek' : null), lv = cardLv('v:' + id);
+  const u = vUnit('v:' + id), obj = (u && u.obj) || (D.demo ? v.objs[0] : null), lv = cardLv('v:' + id);
   const rows = ['imp', 'aor1', 'iyor1', 'di1', 'acak1', 'abilq'].map(f => {
     const F = E.VFORMS[f], s = vSent(v, obj, f, f === 'di1'), lab = f === 'imp' ? ['rica', 'asking someone'] : VFORM_LABEL[f];
     if (vFormOpen(f) || (D.demo && f !== 'acak1' && f !== 'abilq')) return `<div class="bg-fr"><b>${esc(s.tr)}</b><small>${esc(s.en)} · ${esc(lab[0])}</small>${spk(s.tr)}</div>`;
