@@ -246,6 +246,8 @@ function routeHint(from, to) {
 /* go where the objective points: its person, or its exit tile */
 function goObjective(o) {
   if (!o || o.done || !W) return false;
+  if (o.spot) { walkToSpot(o.spot); return true; }
+  if (o.review?.length) { trainStart({ words: o.review, only: true }); return true; }
   if (o.npc && NPC[o.npc]) { const n = NPC[o.npc]; toast(`${n.name}: ${n.where}`); walkToNpc(n); return true; }
   if (o.exit) { const p = W.pl, [ex, ey] = o.exit, path = pathTo(p.x, p.y, (x, y) => x === ex && y === ey); if (path && path.length) { p.path = path; p.pend = null; W.tap = { x: ex, y: ey, t: W.t }; } return true; }
   return false;

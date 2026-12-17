@@ -108,7 +108,7 @@ function cleanEn(en) {
    whenever the objective changes (a new quest, a quest done, another area) or you tap the HUD (pillShow) ---- */
 let SESSW = 0, PILL0 = 0, PILLK = null; /* PILL0: the world-time (SESSW) the pill last (re)started */
 const PILL_S = 20;
-const pillKey = o => o ? [CURMAP, o.q ? o.q.id : '', o.q ? questState(o.q) : '', o.done ? 1 : 0, o.goal ? 1 : 0].join('|') : '';
+const pillKey = o => o ? [CURMAP, o.q ? o.q.id : '', o.q ? questState(o.q) : '', o.done ? 1 : 0, o.goal ? 1 : 0, o.spot?.w || '', o.review?.join(',') || ''].join('|') : '';
 function pillShow() { PILL0 = SESSW; PILLK = null; hud(); }
 const pillAge = () => SESSW >= PILL0 ? SESSW - PILL0 : SESSW; /* (SESSW set back: count from the session start) */
 const loopPill = o => {

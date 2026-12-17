@@ -433,7 +433,7 @@ Object.assign(NPCX, {
 Object.assign(STORY.find(s => s.id === 'selim1'), { pages: [
   ['n', 'Sen Nermin’in torunusun! Necati haber verdi. Gel buraya, sarılayım!', 'You’re Nermin’s grandchild! Necati sent word. Come here, let me hug you!'],
   ['n', 'Muhtarın mektubu mu? “Nermin Hanım’ın torunu, iyi bir insan.” Biliyorum, biliyorum!', 'The muhtar’s letter? “Nermin Hanım’s grandchild, a good person.” I know, I know!'],
-  ['n', 'Ben Selim, Nermin’in küçük kardeşi. Bu günü yıllardır bekliyordum.', 'I’m Selim, Nermin’s little brother. I’ve waited years for this day.'],
+  ['n', 'Ben Selim, Nermin’in küçük kardeşi. Bugünü yıllardır bekliyordum.', 'I’m Selim, Nermin’s little brother. I’ve waited years for this day.'],
   ['n', 'Ablam gençken burada, Kadıköy’de yaşadı. Kitabın son sayfaları İstanbul’a uçtu.', 'My sister lived here in Kadıköy when she was young. The book’s last pages flew to Istanbul.'],
   ['n', 'Önce Kadıköy. Burada herkes yemekten konuşur, hem de hızlı! Sen de konuşacaksın.', 'Kadıköy first. Everyone here talks about food, and fast! And so will you.'],
   ['nar', 'Istanbul is made of <b>districts</b>, each one a chapter of Nermin’s book. People here talk at real speed: that’s the lesson now. Do a district’s quests and calm its words and it <b>levels up</b>. Selim is your trainer: sit with him on the quay bench to practice.'] ] });

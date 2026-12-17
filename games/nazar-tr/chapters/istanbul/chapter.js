@@ -7,7 +7,7 @@ defineChapter({
   quests: { prefix: 'k' },
   greeter: 'selim', morning: ['Günaydın{n}! Hadi, bugün ne yapıyoruz?', 'Good morning{n}! So, what are we doing today?'],
   trainer: { npc: 'selim', place: 'Selim Bey’s bench on the quay' },
-  doneText: () => `Kadıköy Level ${'I'.repeat(dtier('kadikoy'))} — calm more of its words, or try another district`,
+  doneText: () => `Kadıköy Level ${'I'.repeat(dtier('kadikoy'))} · Sofra hazır! The table is set.`,
   cards: { end: { lead: K3CARD.end.lead, h2: K3CARD.end.h2, p: K3CARD.end.p, note: K3CARD.end.note, btn: 'Tamam ▶' } },
   map: { en: 'the city · after Limanlı', act: 'g-imap' }, book: { name: 'Kadıköy' },
 });

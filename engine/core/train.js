@@ -47,12 +47,12 @@ function trainStart(opt = {}) {
   let ids = opt && opt.focus ? focusIds(opt.focus).slice(0, 8) : trainIds();
   if (opt && opt.focus && ids.length < 8) ids = [...ids, ...trainIds().filter(id => !ids.includes(id))].slice(0, 8);
   if (opt && opt.ids) { const x = opt.ids.filter(id => unitOf(id)); ids = [...x, ...trainIds().filter(id => !x.includes(id))].slice(0, 8); } /* a round that starts with these cards (a verb's or adjective's Çalış) */
-  if (opt && opt.words) { const w = opt.words.map(tr => 'z:' + tr).filter(id => unitOf(id)); ids = [...w, ...trainIds().filter(id => !w.includes(id))].slice(0, 8); } /* a round that starts with these words (the word card's Çalış) */
+  if (opt && opt.words) { const w = opt.words.map(tr => 'z:' + tr).filter(id => unitOf(id)); ids = opt.only ? shuffle(w).slice(0, 8) : [...w, ...trainIds().filter(id => !w.includes(id))].slice(0, 8); } /* a round that starts with these words (the word card's Çalış) */
   ids = ids.filter(metCard);
   if (opt.first) ids = shuffle(Object.keys(game().words || {}).filter(tr => WDX[tr]).map(tr => 'z:' + tr)).slice(0, 3);
   if (DLG) closeDlg();
   if (!ids.length) { toast('Nothing to practice yet — catch some words first.'); return; }
-  DLG = { kind: 'train', first: opt.first, ids, i: 0, right: 0, streak: 0, best: 0, xp: 0, calmed: 0, again: [] }; trainLoad(); dlgRender(); sfx('menu');
+  DLG = { kind: 'train', first: opt.first, focused: opt.only, ids, i: 0, right: 0, streak: 0, best: 0, xp: 0, calmed: 0, again: [] }; trainLoad(); dlgRender(); sfx('menu');
 }
 function trainLoad() {
   const D = DLG, id = D.ids[D.i], u = unitOf(id);
@@ -100,7 +100,7 @@ function dlgTrain(D) {
   if (D.kind !== 'train') return '';
   const u = D.u, n = D.ids.length, pct = Math.round(100 * Math.min(D.i + (D.phase === 'ask' ? 0 : 1), n) / n);
   const top = `<div class="trtop"><div class="plate solo">Çalışma</div><span class="trprog"><i style="width:${pct}%"></i></span><span class="trc">${Math.min(D.i + 1, n)}/${n}</span>${D.streak >= 2 ? `<span class="trs">${flameIcon()} ${D.streak}</span>` : ''}<button class="x" data-act="g-close" aria-label="Stop">×</button></div>`;
-  if (D.phase === 'done') return `${top}<div class="qdone"><p class="qd-t">${D.first ? 'Çantanda Çalış açıldı · Practise from your bag anytime' : 'Bugünlük bu kadar · Done for today'}</p><b class="qd-n">Bugünlük tamam!</b><p class="note" style="margin:4px 0 0">${trainCount(D)}</p>${D.again.length ? `<p class="note" style="margin:4px 0 0">${D.again.length} tanesi bir sonraki tura kaldı · ${D.again.length} saved for next round</p>` : ''}<div class="qd-r"><span>+${D.xp} XP</span>${D.calmed ? `<span>${D.calmed} word${D.calmed > 1 ? 's' : ''} calmer</span>` : ''}${D.best >= 3 ? `<span>${flameIcon()} best streak ${D.best}</span>` : ''}</div></div><div class="row end"><button class="btn alt" data-act="g-trstart">Bir tur daha</button><button class="btn co" data-act="g-close">Bitir ▶</button></div>`;
+  if (D.phase === 'done') return `${top}<div class="qdone"><p class="qd-t">${D.first ? 'Çantanda Çalış açıldı · Practise from your bag anytime' : D.focused ? 'Kelime avı · Word hunt' : 'Bugünlük bu kadar · Done for today'}</p><b class="qd-n">${D.focused ? 'Tur tamam!' : 'Bugünlük tamam!'}</b><p class="note" style="margin:4px 0 0">${trainCount(D)}</p>${D.again.length ? `<p class="note" style="margin:4px 0 0">${D.again.length} tanesi bir sonraki tura kaldı · ${D.again.length} saved for next round</p>` : ''}<div class="qd-r"><span>+${D.xp} XP</span>${D.calmed ? `<span>${D.calmed} word${D.calmed > 1 ? 's' : ''} calmer</span>` : ''}${D.best >= 3 ? `<span>${flameIcon()} best streak ${D.best}</span>` : ''}</div></div><div class="row end"><button class="btn alt" data-act="g-trstart">Bir tur daha</button><button class="btn co" data-act="g-close">Bitir ▶</button></div>`;
   if (D.phase === 'res') {
     const r = D.res, d = r.v && !r.ok && D.mode !== 'pick' ? wdiff(r.v, u.tr) : null;
     const head = r.ok ? (r.typo ? 'Close enough!' : ['Doğru!', 'Harika!', 'Aferin!', 'Süper!'][D.i % 4]) : r.idk ? 'Şimdi biliyorsun' : r.close ? 'Çok yakın!' : 'Olmadı';
@@ -195,8 +195,8 @@ function openHint() { if (DLG) return; PILL0 = SESSW; PILLK = null; const o = ob
 /* "Beni götür" walks you to the person, or (a walk objective with an exit tile, road.js) to the end of the lane */
 function dlgHint(D) {
   if (D.kind !== 'nhint') return '';
-  const o = D.o, go = o.exit && !o.npc ? 'g-hintexit' : o.npc && !o.done ? 'g-hintgo' : '';
-  return `<div class="nzrow">${NAZAR}<div><p class="story" style="margin:0"><b>Nazarın parlıyor…</b> Your nazar glows.</p><p class="story" style="margin:6px 0 0">${esc(o.text)}</p></div></div><div class="row end">${go ? `<button class="btn alt" data-act="${go}">Beni götür</button>` : ''}<button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+  const o = D.o, hintAction = (o.exit || o.spot || o.review) && !o.npc ? 'g-hintexit' : o.npc && !o.done ? 'g-hintgo' : '';
+  return `<div class="nzrow">${NAZAR}<div><p class="story" style="margin:0"><b>Nazarın parlıyor…</b> Your nazar glows.</p><p class="story" style="margin:6px 0 0">${esc(o.text)}</p></div></div><div class="row end">${hintAction ? `<button class="btn alt" data-act="${hintAction}">Beni götür</button>` : ''}<button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
 }
 
 /* people stroll around their spot now and then */

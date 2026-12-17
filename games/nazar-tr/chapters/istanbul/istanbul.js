@@ -12,9 +12,9 @@ const DISTRICTS = [
 KNPCS.forEach(n => { NPC[n.id] = n; });
 /* district levels */
 const dtier = id => (game().dtier || {})[id] || 1;
-const KWORDS = () => WORDS.filter(w => w.d === 'kadikoy' && (!w.career || w.career === (game().career || 'ent')));
+const KWORDS = () => marketWords.filter(w => !w.career || w.career === (game().career || 'ent'));
 function tierReady(id) {
-  if (id !== 'kadikoy' || dtier(id) >= 2) return false;
+  if (id !== 'kadikoy' || CURMAP !== id || dtier(id) >= 2) return false;
   const t1 = QUESTS.filter(q => q.map === 'kadikoy' && q.tier === 1);
   const ws = KWORDS(), calm = ws.filter(w => caught(w.tr) && mood(w.tr).s >= 1).length;
   return t1.every(q => qDone(q.id)) && calm >= Math.ceil(ws.length * .5);
@@ -34,7 +34,33 @@ WORDS.push(...[
   Wd('baharat', 'spice', 'spices', 1, 'C'), Wd('lokum', 'Turkish delight', '', 1, 'M'), Wd('nane', 'mint', '', 1, 'M'), Wd('çatal', 'fork', 'forks', 1, 'C'), Wd('bıçak', 'knife', 'knives', 1, 'C', { soft: 1 }),
   Wd('hatır', 'the lasting regard owed for a kindness', '', 3, 'L', { drop: 'hatr' }), Wd('nasip', 'one’s allotted share, fate', '', 3, 'L', { soft: 1 }),
 ].map(w => ({ ...w, d: 'kadikoy' })));
-WORDS.filter(w => w.d === 'kadikoy').forEach(w => { WDX[w.tr] = w; });
+const marketWords = WORDS.filter(w => w.d === 'kadikoy');
+marketWords.forEach(w => { WDX[w.tr] = w; });
+
+// Once the first six errands are done, make the remaining word requirement
+// playable from the quest button. Progress comes entirely from existing cards.
+function marketHunt() {
+  if (CURMAP !== 'kadikoy' || dtier('kadikoy') > 1 || qDone('k7')) return null;
+  const p = tierProgress('kadikoy'), target = Math.ceil(p.wn / 2);
+  if (p.qd !== p.qn || p.wc >= target) return null;
+  const fresh = KWORDS().filter(w => caught(w.tr) && mood(w.tr).s < 1).map(w => w.tr);
+  const spot = SPOTS.find(s => s.m === CURMAP && !caught(s.w) && spotLive(s) && marketWords.some(w => w.tr === s.w));
+  const progress = `Kadıköy II · ${p.wc}/${target} · `;
+  if (fresh.length && (fresh.length >= target - p.wc || pouchFull() || !spot || !energy())) {
+    return { review: fresh.slice(0, target - p.wc), text: progress + 'Pazar kelimelerini çalış · Practise your market finds' };
+  }
+  if (pouchFull()) return { review: pouchWords().slice(0, 3), text: progress + 'Yer aç · Practise to make room' };
+  if (!energy()) {
+    const friend = ['selim', 'nur', 'can'].find(id => !(game().rest || {})[id]);
+    if (friend) return { npc: friend, text: progress + REST[friend][0] + ' · ' + REST[friend][1] };
+  }
+  if (spot) {
+    const clue = { basket: ['Sepete bak', 'Search the basket'], barrel: ['Fıçıya bak', 'Search the barrel'], pot: ['Küpe bak', 'Search the pot'], bush: ['Çalıya bak', 'Search the bush'], glow: ['Parıltıyı bul', 'Follow the sparkle'] }[spot.k];
+    return { spot, text: progress + clue.join(' · ') };
+  }
+  return { exit: [3, 3], text: progress + 'Parkı ara · Look for words in the tall grass' };
+}
+hooks.on('objective', o => o.done ? marketHunt() || o : o, { order: -10, id: 'istanbul:market' });
 
 /* spots and the park’s tall grass: world/areas/kadikoy.js (resources; beats.js makes the spots solid) */
 
@@ -139,6 +165,9 @@ STORY.push(
     ['n', 'Nermin İstanbul’da da yaşadı. Kitabın son bölümleri burada, semt semt dağıldı.', 'Nermin lived in Istanbul too. The book’s last chapters scattered here, district by district.'],
     ['n', 'Önce Kadıköy. Burada herkes yemekten konuşur — sen de konuşacaksın!', 'Kadıköy first. Everyone here talks about food — and so will you!'],
     ['nar', 'Istanbul is made of <b>districts</b>, each one a chapter of Nermin’s book with a theme you’ll use every day. Do its quests and calm its words and the district <b>levels up</b>: new quests, faster talk, new words. Kenan at the pier can take you to the others.'] ] },
+  { id: 'k_market', n: 'selim', when: () => !!marketHunt(), pages: [
+    ['n', 'Ablam pazardan her gün yeni bir kelimeyle dönerdi. Bir gün sepetten “baharat” çıktı!', 'My sister came home from the market with a new word every day. Once, “baharat” popped out of a basket!'],
+    ['n', 'Sen de ara. Sonra bulduğun kelimeleri bana söyle.', 'Go hunting too. Tap the quest to search, then practise your finds. Calm 14 Kadıköy words for Level II.'] ] },
   { id: 'kadikoy2', n: 'selim', when: () => tierReady('kadikoy'), pages: [
     ['n', 'Kadıköy seni sevdi! Esnaf artık seninle gerçekten konuşacak — yavaşlamadan.', 'Kadıköy has taken to you! The shopkeepers will talk to you for real now — no slowing down.'],
     ['nar', '<b>Kadıköy is now Level II.</b> New quests: tasting, complaining politely, planning a dinner. New words and decorations have appeared.'] ],
