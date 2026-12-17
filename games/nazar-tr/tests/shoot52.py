@@ -66,7 +66,8 @@ async def main():
         check(json.loads(await ev("JSON.stringify(__H)")) == [['hasan', 1], ['hasan', 2], ['hasan', 3]], 'each new heart emits heart(id, n)')
         await ev("hud()")
         check(await ev("!!goalRec('friend:hasan')"), '3 hearts with Hasan: friend:hasan is done')
-        await ev("closeDlg(); nextSetup()"); await pg.wait_for_timeout(300)
+        # closeDlg schedules nextSetup too. Do not dismiss the scene if it already opened.
+        await ev("if (!DLG) nextSetup()"); await pg.wait_for_timeout(300)
         b = json.loads(await ev("JSON.stringify(DLG ? [DLG.kind, DLG.b && DLG.b.id] : null)"))
         check(b == ['cut', 'friend:hasan'], f"Hasan's friendship event plays {b}")
         await pg.screenshot(path=f'shots/s5-goals-friend-{tag}.png')
