@@ -113,14 +113,14 @@ async def main():
 
         # ---- 2. the objective pill: back on a change, and on a tap of the HUD
         await ev(BASE + "g.start = 'some'; ['q1','q2','q2b','q3','q4','q5','q6'].forEach(k => g.q[k] = 'done'); delete g.q.q7; delete g.q.q8; persistGame(); closeDlg(); SESSW = 40; PILL0 = 0; PILLK = null; hud(); hud()")
-        check(await ev("$('#gq').hidden"), 'past the first 20 s: the pill is hidden')
+        check(await ev("!$('#gq').hidden && $('#gq').classList.contains('compact')"), 'past the first 20 s: a compact quest button stays available')
         await ev("game().q.q7 = 'done'; persistGame(); hud()")
-        check(not await ev("$('#gq').hidden"), 'the objective changed (q7 done, Erol next): the pill shows again')
+        check(await ev("!$('#gq').hidden && !$('#gq').classList.contains('compact')"), 'the objective changed (q7 done, Erol next): the pill shows again')
         await pg.screenshot(path='shots/pt-2-pill.png')
         await ev("SESSW += 21; hud()")
-        check(await ev("$('#gq').hidden"), '…and goes after ~20 s')
+        check(await ev("!$('#gq').hidden && $('#gq').classList.contains('compact')"), '…and shrinks after ~20 s')
         await pg.click('#hud .hcol'); await pg.wait_for_timeout(200)
-        check(not await ev("$('#gq').hidden"), 'a tap on the HUD shows it again')
+        check(await ev("!$('#gq').hidden && !$('#gq').classList.contains('compact')"), 'a tap on the HUD shows it again')
         # stale tips are dropped; one at a time
         await ev("closeDlg(); $('#tip').hidden = true; TIPQ = []; const g = game(); g.tips = {move: 1}; g.q.q2 = 'done'; g.en = 6; persistGame(); ['first', 'grass', 'pouch', 'energy', 'restless'].forEach(tip)"); await pg.wait_for_timeout(300)
         check(await ev("$('#tip').hidden && !TIPQ.length"), f'stale tips (bakery done, words caught, energy full, nothing restless) never show: {await ev("TIPQ.join()")}')

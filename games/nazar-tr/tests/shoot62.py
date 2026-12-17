@@ -40,6 +40,13 @@ async def play(b, w, h):
         ['ev','ayran','su'].forEach(t=>catchWord(t,'q1')); bagOpen('words')""")
     assert not await ev("!!$('#dlg [data-act=g-bag-train],#dlg [data-v=phr],#dlg .more')")
     await shot('pouch')
+    await ev("closeDlg(); game().start='some'; game().xp=235; IDLE=80; SESSW=80; PILLK=null; PILL0=0; hud()")
+    await pg.wait_for_timeout(2300)
+    await shot('quest')
+    await ev("openNpc(NPC.mehmet)")
+    assert await ev("$('#gnz').hidden && !!$('#dlg [data-act=g-sugg]')")
+    await shot('bakery')
+    await ev("game().start='new'")
     await ev("""closeDlg(); DLG={kind:'quest',q:QMAP.q2,n:NPC.mehmet,msgs:[{who:'me',tr:'ekmek'}]};
       questWin(['Buyurun, sıcak sıcak!', 'Here you go!']); closeDlg(); bagOpen('words')""")
     assert await ev("metPhrases().join()") == 'Buyurun.'
@@ -51,6 +58,7 @@ async def play(b, w, h):
     assert 'Ayran ye' not in await pg.inner_text('#dlg')
     await pg.wait_for_timeout(2400)
     await shot('verb')
+    assert await ev("const test={given:{},q:{}}; QMAP.q4.bagLine(test); !!test.given.q5")
     await ev("closeDlg(); openNpc(NPC.desk)")
     await shot('desk')
     await choose('[data-act=g-trstart]')

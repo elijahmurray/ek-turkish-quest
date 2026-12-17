@@ -71,7 +71,7 @@ async def main():
         if not await ev("!$('#gq').hidden"): errs.append('objective pill not shown at session start')
         await pg.screenshot(path='shots/l42-pill.png')
         await ev("SESSW = 21; hud()")
-        if not await ev("$('#gq').hidden"): errs.append('objective pill still shown after 20s')
+        if not await ev("!$('#gq').hidden && $('#gq').classList.contains('compact')"): errs.append('no compact quest button after 20s')
         # only once a day
         await pg.reload(); await pg.wait_for_timeout(2000)
         if await kind() == 'morning': errs.append('morning card twice on one day')

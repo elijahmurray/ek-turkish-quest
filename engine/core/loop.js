@@ -104,7 +104,7 @@ function cleanEn(en) {
   return noPl.find(p => !/[^s]s$/i.test(p)) || noPl[0] || pool[0];
 }
 
-/* ---- the objective pill: shown for 20 seconds of world time at the start of each session, and again for 20 seconds
+/* ---- the objective pill: full for 20 seconds of world time, then compact at the start of each session, and again for 20 seconds
    whenever the objective changes (a new quest, a quest done, another area) or you tap the HUD (pillShow) ---- */
 let SESSW = 0, PILL0 = 0, PILLK = null; /* PILL0: the world-time (SESSW) the pill last (re)started */
 const PILL_S = 20;
@@ -113,7 +113,7 @@ function pillShow() { PILL0 = SESSW; PILLK = null; hud(); }
 const pillAge = () => SESSW >= PILL0 ? SESSW - PILL0 : SESSW; /* (SESSW set back: count from the session start) */
 const loopPill = o => {
   const k = pillKey(o); if (PILLK !== null && k !== PILLK) PILL0 = SESSW; PILLK = k; /* it changed: show it again */
-  return SESSW > 0 && pillAge() < PILL_S && !DLG && !!o && (!o.done || !!o.goal) && !$('#title') && VIEW === 'world'; /* goals.js: a done thread shows its next goal */
+  return SESSW > 0 && !DLG && !!o && (!o.done || !!o.goal) && !$('#title') && VIEW === 'world'; /* goals.js: a done thread shows its next goal */
 };
 document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#hud .hcol')) pillShow(); });
 setInterval(() => {

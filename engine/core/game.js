@@ -451,7 +451,15 @@ function hudDraw() {
   const g = game(), L = level(), a = lvXP(L), b = lvXP(L + 1), pct = Math.round(100 * (g.xp - a) / (b - a)), o = objective(), st = steps().filter(x => x.done).length;
   h.innerHTML = `<div class="hcol"><div class="lv"><b>Lv ${L}</b><span class="xpw" title="Experience: ${g.xp - a} of ${b - a} XP to Lv ${L + 1}"><span class="xpl">XP</span><span class="xpb"><i style="width:${pct}%"></i></span></span><span class="en" title="Energy (${energy()}/${EMAX}): searching a spot or a wrong guess costs one glass of tea. Drink tea, eat, or nap to refill — it's full again every morning." aria-label="Energy ${energy()} of ${EMAX}">${[...Array(EMAX)].map((_, i) => teaGlass(i < energy())).join('')}</span></div>${hudChips()}</div>
     <div class="hb"><button data-act="g-mute" class="mute" aria-label="${audioOn() ? 'Turn sound off' : 'Turn sound on'}" title="${audioOn() ? 'Sound on — click to mute' : 'Sound off — click to unmute'}">${pxIcon(audioOn() ? SPK_PX : MUTE_PX, '#5b3a24', 18)}</button><button data-act="g-pmenu" class="satchel" aria-label="Çanta · Bag" title="Çanta · Bag (Esc)">${bagIcon(26)}${g.newPhr && bagReady('phr') ? `<i class="newb">+${Math.min(99, g.newPhr)}</i>` : ''}</button></div>`;
-  const q = $('#gq'); if (q) { q.textContent = o.text; q.classList.toggle('gated', !!o.gated); q.hidden = !loopPill(o); }
+  const q = $('#gq');
+  if (q) {
+    q.hidden = !loopPill(o);
+    const compact = pillAge() >= PILL_S;
+    q.textContent = compact ? (o.goal ? 'Hedef · Goal' : 'Görev · Quest') : o.text;
+    q.setAttribute('aria-label', o.text);
+    q.classList.toggle('compact', compact);
+    q.classList.toggle('gated', !!o.gated);
+  }
   hintBtn();
 }
 
@@ -519,6 +527,7 @@ function line(tr, en, showEn) { return `<div class="nl"><div class="row" style="
 function dlgRender() { hooks.emit('dlg:before'); dlgDraw(); hooks.emit('dlg:after'); }
 function dlgDraw() {
   const d = $('#dlg'); if (!d || !DLG) return;
+  const bead = $('#gnz'); if (bead) bead.hidden = true;
   if (DLG.kind === 'boss') { d.hidden = true; d.innerHTML = ''; renderBattle(DLG); return; }
   if ($('#battle') && !$('#battle').hidden) battleOff();
   const D = DLG, R = DIALOGS[D.kind];
@@ -549,7 +558,7 @@ function dlgReact(D) {
   const e = D.kind === 'enc' ? ENC[n.id] : null, opts = D.kind === 'enc' ? e[2] : D.q.opts.map(o => o[0]), right = opts[0];
   const situ = D.kind === 'enc' ? `<p class="story">${esc(e[0])}</p>` : '';
   const ln = D.kind === 'enc' ? line(e[1], tier() === 0 || S.settings.showEn ? (e[5] || '') : '', true).replace('<div class="mute"></div>', '') : line(D.q.open[0], D.q.open[1], showEn);
-  return `${head}${situ}${ln}<p class="lead">Ne dersin? · What do you say?</p>${S.settings.typeReact && SAMPLE ? (D.pick ? typedResult(D) : typedBox(D, 'g-retyped')) : ''}<div class="opts" ${S.settings.typeReact && SAMPLE ? 'hidden' : ''}>${D.order.map(i => `<button data-act="g-react" data-v="${esc(opts[i])}" class="${D.pick ? (opts[i] === right ? 'ok' : opts[i] === D.pick ? 'no' : '') : ''}" ${D.pick ? 'disabled' : ''}><b>${esc(opts[i])}</b></button>`).join('')}</div>
+  return `${head}${situ}${ln}<p class="lead"><span lang="tr">Ne dersin?</span> · What do you say?</p>${S.settings.typeReact && SAMPLE ? (D.pick ? typedResult(D) : typedBox(D, 'g-retyped')) : ''}<div class="opts" ${S.settings.typeReact && SAMPLE ? 'hidden' : ''}>${D.order.map(i => `<button data-act="g-react" data-v="${esc(opts[i])}" class="${D.pick ? (opts[i] === right ? 'ok' : opts[i] === D.pick ? 'no' : '') : ''}" ${D.pick ? 'disabled' : ''}><b>${esc(opts[i])}</b></button>`).join('')}</div>
     ${D.pick ? `<div class="encres ${D.pick === right ? 'ok' : D.kind === 'enc' ? 'soft' : 'no'}"><b>${D.pick === right ? 'Doğru!' : D.kind === 'enc' ? `Şimdi biliyorsun: ${esc(right)}` : 'Not quite'}</b>${D.pick === right ? `<span>+${D.kind === 'enc' ? 15 : D.q.xp} XP</span>` : ''}</div><p class="story">${esc(D.kind === 'enc' ? e[3] : D.q.why)}</p><div class="row end"><button class="btn co" data-act="${D.kind === 'enc' ? 'g-encnext' : 'g-close'}">Devam ▶</button></div>` : ''}`;
 }
 function dlgMenu(D) {
@@ -563,7 +572,7 @@ function dlgMenu(D) {
 }
 function dlgQuest(D) {
   const n = D.n, showEn = !!S.settings.showEn, head = dlgHeadOf(D);
-  const ideas = !!(D.ideas || !produce() || D.hint || !SAMPLE || aiOff(D)), canHint = !D.busy && D.opts.length && !ideas && !D.showLog && !D.errOut; /* ideas = the numbered reply ideas are on show */
+  const ideas = !!(D.ideas || (D.q?.starterIdeas && level() <= 2 && S.settings.produce == null) || !produce() || D.hint || !SAMPLE || aiOff(D)), canHint = !D.busy && D.opts.length && !ideas && !D.showLog && !D.errOut; /* ideas = the numbered reply ideas are on show */
   return `${head}${D.kind === 'quest' ? questWhyHead(D.q) : ''}${showGoal(D) && !D.hello ? `<div class="goal">${esc(D.q.goal)}</div>` : ''}${D.kind === 'quest' ? notesFor(D.q, D.have) : ''}<div class="dlog">${exchange(D, showEn)}${D.err ? errBox(D) : ''}</div>${D.idiom ? idiomCard(n, D.idiom) : ''}
     ${D.hello ? (!D.busy && !D.showLog && !D.errOut ? helloBody(D, showEn) : '') : !D.busy && !D.showLog && D.opts.length && ideas && !D.errOut ? `<div class="chs talk ${showEn || D.enT ? 'en-on' : ''}">${D.opts.map((o, i) => `<button class="ch ${D.pickI === i ? 'sel' : ''}" data-act="g-sugg" data-i="${i}"><b>${esc(o.tr)}</b><small>${esc(o.en)}</small></button>`).join('')}</div>` : ''}
     ${D.ended ? `<div class="row end"><button class="btn co" data-act="g-bye">Görüşürüz ▶</button></div>` : D.errOut || (D.hello && !(helloTyping(D) && SAMPLE && !aiOff(D))) ? '' : SAMPLE && !aiOff(D) ? `<div class="inrow">${DICT ? `<button class="mic ${DSTATE === 'listening' ? 'on' : ''}" data-act="g-mic" aria-label="Speak">${MIC}</button>` : ''}<input type="text" id="gIn" value="${esc(D.draft || '')}" placeholder="${!D.busy && D.opts.length && ideas ? '…ya da kendin söyle / or your way' : 'Kendin söyle / say it your way'}" autocomplete="off" enterkeyhint="send"><button class="send" data-act="g-send" aria-label="Send" ${D.busy ? 'disabled' : ''}>${SEND}</button></div>`
@@ -701,7 +710,8 @@ function questWin(win) {
   D.learned = met.length ? learnPhrases(met) : 0;
   D.caught = (q.words || []).filter(w => catchWord(w, q.id));
   if (q.rune && grantRune(q.rune)) D.rune = q.rune;
-  if (q.bagLine) win = win.map((text, i) => `${text} ${q.bagLine[i]}`);
+  const bagLine = typeof q.bagLine === 'function' ? q.bagLine(g) : q.bagLine;
+  if (bagLine) win = win.map((text, i) => `${text} ${bagLine[i]}`);
   D.kind = 'reward'; D.win = win; D.busy = false;
   sfx('quest');
   persistGame(); dlgRender(); if (S.settings.auto) say(win[0]); hud();

@@ -80,6 +80,7 @@
   Q('q1').learn[2] = ['Evimiz senin evin.', 'Our home is your home.'];
 
   Object.assign(Q('q2'), {
+    starterIdeas: 1,
     bagLine: ['Sözleri de fiilleri de çantana koy!', 'Keep phrases and verbs in your bag too!'],
     give: ['Kesen hazır! Bahçede, yolda kelimeler var. Birkaç tane topla, sonra fırına uğra: akşam sofrası için ekmek lazım.', 'Your pouch is ready! There are words in the garden and along the lane. Catch a few, then stop by the bakery: we need bread for tonight’s dinner.'],
     accept: ['Tamam, hemen!', 'Okay, right away!'],
@@ -107,6 +108,7 @@
   });
 
   Object.assign(Q('q3'), {
+    starterIdeas: 1,
     goal: 'Order a tea, then talk to Hasan Amca about Nermin. One word at a time is fine: “çay”, “Nermin”.',
     success: 'the learner ordered tea in Turkish (just "çay" counts) AND brought up Nermin: asked whether he knew her (Nermin’i tanıyor musunuz?) or told him she is their grandmother (just "Nermin" in answer to "whose grandchild are you?" counts)',
     open: ['Hoş geldin, evlat! Otur, otur. Ne içersin? Çay mı, kahve mi?', 'Welcome, kid! Sit, sit. What’ll you have? Tea or coffee?'],
@@ -135,7 +137,11 @@
     chef: ['Ben aşçıyım. Türk yemekleri yapıyorum.', 'I’m a chef. I cook Turkish food.', 'Vay be! Aşçısın, yani yemek yapıyorsun! Ayşe Teyze’den iyi mi? Ona söylemem!', 'Wow! You’re a chef, so you cook! Better than Ayşe Teyze? I won’t tell her!'],
   });
   Object.assign(Q('q4'), {
-    bagLine: ['Bak, kitabın sayfaları çantanda!', 'Look, the pages are in your bag!'],
+    bagLine(g) {
+      if (g.q.q5 === 'done') return ['Bak, kitabın sayfaları çantanda!', 'Look, the pages are in your bag!'];
+      g.given.q5 = 1;
+      return ['Sayfalar çantanda! Şarjın mı bitti? Hüseyin’e sor, onda Ek Taşı da var!', 'The pages are in your bag! Battery dead? Ask Hüseyin. He has an Ek stone too!'];
+    },
     goal: 'Ali wants to know what you do. Tell him.',
     success: 'the learner said what they do: their job with "-(y)Im" (e.g. "girişimciyim", "aşçıyım") is enough, or a sentence about their work',
     open: ['{abi}! Muhtar Bey seni arıyor. Ama önce söyle: ne iş yapıyorsun? Futbolcu musun? Aşçı mısın?', 'Hey, {bro}! The muhtar is looking for you. But first, tell me: what do you do? Are you a footballer? A cook?'],
