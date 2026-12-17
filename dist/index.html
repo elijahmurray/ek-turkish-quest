@@ -1116,6 +1116,12 @@ window.EK_STORAGE = "ek";
     async me() { const r = await api('GET', '/api/me'); if (!r.ok) throw { code: 'error' }; return r.j; },
     async saveCode() { await ensure(); const r = await api('POST', '/api/save-code'); if (!r.ok) throw { code: 'error' }; return r.j; },
     async rotate() { await ensure(); const r = await api('POST', '/api/save-code?rotate=1'); if (!r.ok) throw { code: 'error' }; return r.j; },
+    async transfer() {
+      if (switched || !player) throw { code: 'offline' };
+      const r = await api('POST', '/api/transfer', { player, rev });
+      if (!r.ok || !r.j.code) throw { code: r.status === 409 ? 'conflict' : 'offline' };
+      return r.j.code;
+    },
     async deletePlayer() {
       if (switched || !player) return false;
       const r = await api('DELETE', '/api/account', { player, rev, confirm: 'delete' });
@@ -1890,7 +1896,7 @@ if (typeof module !== 'undefined') module.exports = EK;
 </script>
 <script>
 const PACK = {"id": "nazar-tr", "version": "0.6.0", "storage": "ek", "start": {"area": "village", "pos": [17, 7]}, "branding": {"name": "Nazar", "title": "Nazar · Türkçe konuşarak öğren", "description": "A cozy pixel-art village where you learn Turkish by talking to the people who live there. Free to play.", "shortDescription": "A cozy pixel-art village where you learn Turkish by talking. Free to play.", "shareTitle": "Nazar · Learn Turkish by talking", "ogAlt": "Nazar: a pixel-art Turkish village with the evil-eye bead logo", "search": "A Turkish speaking and conversation trainer. You explore a pixel-art Turkish village, level up a character and finish quests by talking to villagers in Turkish, role-play conversations with an AI partner, drill by listening, tapping and speaking instead of typing, follow a daily three-step path with XP and streaks, run a hands-free Pimsleur-style audio lesson, and look up plain-English grammar rules and a suffix-building lab. Mobile-first app in Iznik-tile blue, coral and turquoise. Like Duolingo, Pimsleur or Anki, but conversation-focused.", "themeColor": "#0b1222", "public": "public/", "copy": "branding/copy.js", "logo": "branding/logo.js", "creditsLicense": "https://creativecommons.org/licenses/by-sa/4.0/", "credits": [["Kelime listesi ve anlamları Hermit Dave’in FrequencyWords listesinden uyarlandı (CC-BY-SA 4.0)", "Adapted list and glosses shared under CC-BY-SA 4.0. Source: Hermit Dave, FrequencyWords (Turkish OpenSubtitles 2018 via opus.nlpl.eu) · github.com/hermitdave/FrequencyWords"], ["Kültür kelimeleri: Nazar için elle seçildi ve açıklandı", "Culture words (simit, ayran, vapur, baklava, imece…): chosen and glossed by hand for Nazar"]]}, "lang": {"target": "tr", "bcp47": "tr-TR", "nameEn": "Turkish", "nameSelf": "Türkçe", "support": "en", "core": "lang/core.js", "tts": {"voices": {"tr": "tr-TR-Chirp3-HD-Aoede", "en": "en-US-Chirp3-HD-Aoede"}}}, "chapters": ["village", "liman", "istanbul"], "areas": ["village", "nhouse", "road", "liman", "kadikoy"], "integrations": {"whimia": {"origin": "https://whimsia.vandraventures.com", "alsoAllow": ["https://whimia.vandraventures.com"], "home": "/town.html", "from": ["whimia", "whimsia"]}}};
-const EK_BUILD = '2026-12-17 05:48 · b82500b*';
+const EK_BUILD = '2026-12-17 06:01 · 17b9b41*';
 /* @@file engine/ui/app.js */
 {
 const E = EK;
@@ -3280,7 +3286,15 @@ function game() {
   return g;
 }
 let gpT = null;
-const persistGame = () => { saveLocal(); clearTimeout(gpT); gpT = setTimeout(persistSettings, 1500); };
+const persistGame = () => { saveLocal(); clearTimeout(gpT); gpT = setTimeout(() => { gpT = null; persistSettings(); }, 1500); };
+// Before a handoff, send a pending position/quest update now. Never claim
+// cloud success if this tab lost its revision or the network is unavailable.
+async function flushGameSave(force = false) {
+  if (frozen) return false;
+  if (gpT || force) { clearTimeout(gpT); gpT = null; persistSettings(); }
+  for (let i = 0; qBusy && i < 100; i++) await wait(50);
+  return !qBusy && !Q.size && !frozen && SYNC === 'cloud';
+}
 const lvXP = n => 100 * n * (n - 1);
 const level = (xp = game().xp) => { let n = 1; while (xp >= lvXP(n + 1)) n++; return n; };
 function gainXP(n) {
@@ -3778,13 +3792,17 @@ function holdScene(D) {
   const g = game();
   if (D.kind === 'cut' && D.b && !(g.seen || {})[D.b.id]) SCENEHOLD = { k: 'cut:' + D.b.id, n: D.b.n || null, i: D.i || 0, then: D.then };
   else if (D.kind === 'career' && !g.career) SCENEHOLD = { k: 'career', n: null };
-  else if ((D.kind === 'letter2' || D.kind === 'epi') && !D.replay && !g.endSeen) SCENEHOLD = { k: 'ending', n: D.kind === 'letter2' && D.n ? D.n.id : null };
+  else if ((D.kind === 'letter2' || D.kind === 'epi') && !D.replay && !g.endSeen) SCENEHOLD = { k: 'ending', dialog: D, n: D.kind === 'letter2' && D.n ? D.n.id : null };
 }
 const isHeld = k => !!SCENEHOLD && SCENEHOLD.k === k;
 /* tapping someone releases a held scene (only its own person, when it has one); true when it then opened */
 function resumeHeld(n) {
   if (!SCENEHOLD || (SCENEHOLD.n && n && SCENEHOLD.n !== n.id)) return false;
-  const h = SCENEHOLD; SCENEHOLD = null; nextSetup();
+  const h = SCENEHOLD; SCENEHOLD = null;
+  if (h.k === 'ending' && h.dialog && !game().endSeen) {
+    DLG = h.dialog; dlgRender(); sfx('page'); return true;
+  }
+  nextSetup();
   if (DLG && DLG.kind === 'cut' && 'cut:' + DLG.b.id === h.k) { if (h.then) DLG.then = h.then; if (h.i && h.i < DLG.b.pages.length) { DLG.i = h.i; dlgRender(); } }
   return !!DLG;
 }
@@ -4155,7 +4173,8 @@ function gameAct(a, t) {
     case 'g-wpick': wildPick(t.dataset.v); break;
     case 'g-widk': { const D = DLG; if (D && D.kind === 'wild' && D.phase === 'ask') { wildMiss(D, false); dlgRender(); hud(); } break; }
     case 'g-wtype': wildType($('#gWi')?.value); break;
-    case 'g-wsay': wildType(t.dataset.v); break;
+    case 'g-wremember': { if (DLG?.kind === 'wild' && DLG.recall) { DLG.ready = 1; sfx('flip'); dlgRender(); } break; }
+    case 'g-wsay': wildType(t.dataset.v, true); break;
     case 'g-wpick2': wildPick2(t.dataset.v); break;
     case 'g-talkp': closeDlg(); go('talk'); break;
     case 'g-settings': closeDlg(); go('me'); break;
@@ -4419,6 +4438,9 @@ function routeHint(from, to) {
 /* go where the objective points: its person, or its exit tile */
 function goObjective(o) {
   if (!o || o.done || !W) return false;
+  if (o.resume) return resumeHeld(null);
+  if (o.spot) { walkToSpot(o.spot); return true; }
+  if (o.review?.length) { trainStart({ words: o.review, only: true }); return true; }
   if (o.npc && NPC[o.npc]) { const n = NPC[o.npc]; toast(`${n.name}: ${n.where}`); walkToNpc(n); return true; }
   if (o.exit) { const p = W.pl, [ex, ey] = o.exit, path = pathTo(p.x, p.y, (x, y) => x === ex && y === ey); if (path && path.length) { p.path = path; p.pend = null; W.tap = { x: ex, y: ey, t: W.t }; } return true; }
   return false;
@@ -6103,9 +6125,9 @@ function wildPick(v) {
 function wildPick2(v) { const D = DLG; if (v === D.w.tr) { D.stage2 = 0; D.got = D.need - 1; wildPick(D.w.en); } else { D.phase = 'fled'; spendEnergy(1); sfx('no'); dlgRender(); hud(); } }
 /* catching = recall: you see the English and type the Turkish; a miss shows you the word, then it escapes until tomorrow */
 function lev(a, b) { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i, ...new Array(n).fill(0)]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
-function wildType(v) {
+function wildType(v, picked = false) {
   const D = DLG; if (!D || D.kind !== 'wild' || D.phase !== 'ask') return; v = (v || '').trim(); if (!v) return;
-  const a = E.loose(v), b = E.loose(D.w.tr), dist = lev(a, b), ok = a === b || (b.length >= 5 && dist <= 1);
+  const a = E.loose(v), b = E.loose(D.w.tr), dist = lev(a, b), ok = picked ? v === D.w.tr : a === b || (b.length >= 5 && dist <= 1);
   D.tried = v; D.typo = ok && a !== b;
   if (ok) {
     if (D.src === 'review') { const id = 'z:' + D.w.tr, before = mood(D.w.tr).s; record(id, zUnit(id), 'good'); D.after = mood(D.w.tr).s; D.up = D.after > before; D.phase = 'known'; addXP(8); hud(); sfx('calm'); }
@@ -6124,14 +6146,25 @@ function wildMiss(D, guessed) {
 function dlgWild(D) {
   const w = D.w, title = D.src === 'review' ? (mood(w.tr).s < 1 && !mood(w.tr).restless ? 'Yabani kelimen kaçmak istiyor!' : 'Kelimen seni özledi!') : w.r === 3 ? 'Efsanevi bir kelime!' : w.r === 2 ? 'Nadir bir kelime!' : 'Yabani bir kelime!';
   const card = `<div class="wcard r${w.r}"><div class="cw">${esc(w.tr)}</div>${spk(w.tr)}</div>`;
+  if (D.phase === 'full' && !bagReady('practice')) return `<div class="plate solo">Çantan doldu!</div>${card}<p class="story">Önce görevine dön. <span class="mute">Follow the quest to learn how to practise and make room. This word will wait.</span></p><div class="row end"><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
   if (D.phase === 'full') return `<div class="plate solo">Çantan doldu!</div>${card}<p class="story">Çantan yeni kelimelerle dolu (Yeni ${pouchWords().length}/${pouchCap()}). <span class="mute">Your bag is full of new words. Practise them (Çalış) at ${esc(trainerPlace())} or from your bag to make room. This one will still be here.</span></p><div class="row end"><button class="btn alt" data-act="g-nazar">Çalış</button><button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
   const blanks = `<div class="wcard hide r${w.r}"><div class="blk">${[...w.tr].map(c => c === ' ' ? '<i class="sp"></i>' : '<i></i>').join('')}</div></div>`;
   const reveal = `<div class="wcard r${w.r}"><div><div class="cw">${esc(w.tr)}</div><small class="cwe">${esc(w.en)} <span class="pos">noun</span></small></div>${spk(w.tr)}</div>`;
-  /* a word you've never caught is always met first: see it, hear it, then pick it out of two (any level, even if you
+  /* Show and speak a word before testing. Once practice is unlocked, hide
+     it on the learner's cue and mix it with two familiar nouns (even if you
      glimpsed it on a chip or it fled before). Typed recall ("How do you say…?") is only for words you've caught. */
   if (D.phase === 'ask' && D.src !== 'review' && !caught(w.tr)) {
-    if (!D.two) { const others = (typeof myWords === 'function' ? myWords() : []).map(x => x.tr).filter(t => t && t !== w.tr); D.two = shuffle([w.tr, others[Math.floor(Math.random() * others.length)] || 'kapı']); setTimeout(() => say(w.tr), 80); }
-    return `<div class="plate solo">${title}</div><p class="note" style="text-align:center;margin:4px 0 0">Bak! · Look — a new word.</p>${reveal}<p class="wq">Hangisi <b>“${esc(w.en)}”</b>? <span class="pos">Which one is it?</span></p><div class="opts">${D.two.map(t => `<button data-act="g-wsay" data-v="${esc(t)}"><b>${esc(t)}</b></button>`).join('')}</div>`;
+    if (!D.two) {
+      const others = myWords().filter(x => x.tr !== w.tr && x.en !== w.en);
+      const familiar = shuffle(others.filter(x => caught(x.tr)));
+      D.recall = bagReady('practice') && familiar.length >= 2;
+      const options = D.recall ? familiar.slice(0, 2) : shuffle(others).slice(0, 1);
+      D.two = shuffle([w.tr, ...options.map(x => x.tr)]);
+      setTimeout(() => { if (DLG === D && !D.ready) say(w.tr); }, 80);
+    }
+    const first = `<p class="note" style="text-align:center;margin:4px 0 0">Bak! · Look — a new word.</p>${reveal}`;
+    if (D.recall && !D.ready) return `<div class="plate solo">${title}</div>${first}<div class="row end"><button class="btn co" data-act="g-wremember">Aklımda · Got it ▶</button></div>`;
+    return `<div class="plate solo">${title}</div>${D.recall ? '' : first}<p class="wq">Hangisi <b>“${esc(w.en)}”</b>? <span class="pos">Which one is it?</span></p><div class="opts">${D.two.map(t => `<button data-act="g-wsay" data-v="${esc(t)}"><b>${esc(t)}</b></button>`).join('')}</div>`;
   }
   if (D.phase === 'ask') return `<div class="plate solo">${title}</div>${D.src === 'review' ? '<p class="note" style="text-align:center;margin:4px 0 0">Seni özledi · One of yours missed you — calm it for +8 XP.</p>' : ''}${blanks}<p class="wq">How do you say <b>“${esc(w.en)}”</b>? <span class="pos">noun</span></p>${D.seen ? '<p class="note" style="text-align:center;margin:0 0 4px">You’ve seen this one before.</p>' : ''}<div class="inrow"><input type="text" id="gWi" placeholder="Type it in Turkish" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button class="send" data-act="g-wtype" aria-label="Catch">${SEND}</button></div><div class="row wrow"><button class="btn alt" data-act="g-widk">Bilmiyorum</button><button class="btn alt" data-act="g-close">Kaç</button></div>`;
   if (D.phase === 'caught' && D.knew) return `<div class="wtop"><div class="plate solo">Zaten biliyorsun!</div><div class="wgain"><span>+${KNOWN_XP} XP</span></div></div>${reveal}<p class="note" style="text-align:center;margin:4px 0 0">You already know this one — it goes straight in as calm, no pouch slot.</p><div class="row end"><button class="btn co" data-act="g-close">Devam ▶</button></div>`;
@@ -6215,9 +6248,9 @@ const DISTRICTS = [
 KNPCS.forEach(n => { NPC[n.id] = n; });
 /* district levels */
 const dtier = id => (game().dtier || {})[id] || 1;
-const KWORDS = () => WORDS.filter(w => w.d === 'kadikoy' && (!w.career || w.career === (game().career || 'ent')));
+const KWORDS = () => marketWords.filter(w => !w.career || w.career === (game().career || 'ent'));
 function tierReady(id) {
-  if (id !== 'kadikoy' || dtier(id) >= 2) return false;
+  if (id !== 'kadikoy' || CURMAP !== id || dtier(id) >= 2) return false;
   const t1 = QUESTS.filter(q => q.map === 'kadikoy' && q.tier === 1);
   const ws = KWORDS(), calm = ws.filter(w => caught(w.tr) && mood(w.tr).s >= 1).length;
   return t1.every(q => qDone(q.id)) && calm >= Math.ceil(ws.length * .5);
@@ -6237,7 +6270,33 @@ WORDS.push(...[
   Wd('baharat', 'spice', 'spices', 1, 'C'), Wd('lokum', 'Turkish delight', '', 1, 'M'), Wd('nane', 'mint', '', 1, 'M'), Wd('çatal', 'fork', 'forks', 1, 'C'), Wd('bıçak', 'knife', 'knives', 1, 'C', { soft: 1 }),
   Wd('hatır', 'the lasting regard owed for a kindness', '', 3, 'L', { drop: 'hatr' }), Wd('nasip', 'one’s allotted share, fate', '', 3, 'L', { soft: 1 }),
 ].map(w => ({ ...w, d: 'kadikoy' })));
-WORDS.filter(w => w.d === 'kadikoy').forEach(w => { WDX[w.tr] = w; });
+const marketWords = WORDS.filter(w => w.d === 'kadikoy');
+marketWords.forEach(w => { WDX[w.tr] = w; });
+
+// Once the first six errands are done, make the remaining word requirement
+// playable from the quest button. Progress comes entirely from existing cards.
+function marketHunt() {
+  if (CURMAP !== 'kadikoy' || dtier('kadikoy') > 1 || qDone('k7')) return null;
+  const p = tierProgress('kadikoy'), target = Math.ceil(p.wn / 2);
+  if (p.qd !== p.qn || p.wc >= target) return null;
+  const fresh = KWORDS().filter(w => caught(w.tr) && mood(w.tr).s < 1).map(w => w.tr);
+  const spot = SPOTS.find(s => s.m === CURMAP && !caught(s.w) && spotLive(s) && marketWords.some(w => w.tr === s.w));
+  const progress = `Kadıköy II · ${p.wc}/${target} · `;
+  if (fresh.length && (fresh.length >= target - p.wc || pouchFull() || !spot || !energy())) {
+    return { review: fresh.slice(0, target - p.wc), text: progress + 'Pazar kelimelerini çalış · Practise your market finds' };
+  }
+  if (pouchFull()) return { review: pouchWords().slice(0, 3), text: progress + 'Yer aç · Practise to make room' };
+  if (!energy()) {
+    const friend = ['selim', 'nur', 'can'].find(id => !(game().rest || {})[id]);
+    if (friend) return { npc: friend, text: progress + REST[friend][0] + ' · ' + REST[friend][1] };
+  }
+  if (spot) {
+    const clue = { basket: ['Sepete bak', 'Search the basket'], barrel: ['Fıçıya bak', 'Search the barrel'], pot: ['Küpe bak', 'Search the pot'], bush: ['Çalıya bak', 'Search the bush'], glow: ['Parıltıyı bul', 'Follow the sparkle'] }[spot.k];
+    return { spot, text: progress + clue.join(' · ') };
+  }
+  return { exit: [3, 3], text: progress + 'Parkı ara · Look for words in the tall grass' };
+}
+hooks.on('objective', o => o.done ? marketHunt() || o : o, { order: -10, id: 'istanbul:market' });
 
 /* spots and the park’s tall grass: world/areas/kadikoy.js (resources; beats.js makes the spots solid) */
 
@@ -6342,6 +6401,9 @@ STORY.push(
     ['n', 'Nermin İstanbul’da da yaşadı. Kitabın son bölümleri burada, semt semt dağıldı.', 'Nermin lived in Istanbul too. The book’s last chapters scattered here, district by district.'],
     ['n', 'Önce Kadıköy. Burada herkes yemekten konuşur — sen de konuşacaksın!', 'Kadıköy first. Everyone here talks about food — and so will you!'],
     ['nar', 'Istanbul is made of <b>districts</b>, each one a chapter of Nermin’s book with a theme you’ll use every day. Do its quests and calm its words and the district <b>levels up</b>: new quests, faster talk, new words. Kenan at the pier can take you to the others.'] ] },
+  { id: 'k_market', n: 'selim', when: () => !!marketHunt(), pages: [
+    ['n', 'Ablam pazardan her gün yeni bir kelimeyle dönerdi. Bir gün sepetten “baharat” çıktı!', 'My sister came home from the market with a new word every day. Once, “baharat” popped out of a basket!'],
+    ['n', 'Sen de ara. Sonra bulduğun kelimeleri bana söyle.', 'Go hunting too. Tap the quest to search, then practise your finds. Calm 14 Kadıköy words for Level II.'] ] },
   { id: 'kadikoy2', n: 'selim', when: () => tierReady('kadikoy'), pages: [
     ['n', 'Kadıköy seni sevdi! Esnaf artık seninle gerçekten konuşacak — yavaşlamadan.', 'Kadıköy has taken to you! The shopkeepers will talk to you for real now — no slowing down.'],
     ['nar', '<b>Kadıköy is now Level II.</b> New quests: tasting, complaining politely, planning a dinner. New words and decorations have appeared.'] ],
@@ -6949,12 +7011,12 @@ function trainStart(opt = {}) {
   let ids = opt && opt.focus ? focusIds(opt.focus).slice(0, 8) : trainIds();
   if (opt && opt.focus && ids.length < 8) ids = [...ids, ...trainIds().filter(id => !ids.includes(id))].slice(0, 8);
   if (opt && opt.ids) { const x = opt.ids.filter(id => unitOf(id)); ids = [...x, ...trainIds().filter(id => !x.includes(id))].slice(0, 8); } /* a round that starts with these cards (a verb's or adjective's Çalış) */
-  if (opt && opt.words) { const w = opt.words.map(tr => 'z:' + tr).filter(id => unitOf(id)); ids = [...w, ...trainIds().filter(id => !w.includes(id))].slice(0, 8); } /* a round that starts with these words (the word card's Çalış) */
+  if (opt && opt.words) { const w = opt.words.map(tr => 'z:' + tr).filter(id => unitOf(id)); ids = opt.only ? shuffle(w).slice(0, 8) : [...w, ...trainIds().filter(id => !w.includes(id))].slice(0, 8); } /* a round that starts with these words (the word card's Çalış) */
   ids = ids.filter(metCard);
   if (opt.first) ids = shuffle(Object.keys(game().words || {}).filter(tr => WDX[tr]).map(tr => 'z:' + tr)).slice(0, 3);
   if (DLG) closeDlg();
   if (!ids.length) { toast('Nothing to practice yet — catch some words first.'); return; }
-  DLG = { kind: 'train', first: opt.first, ids, i: 0, right: 0, streak: 0, best: 0, xp: 0, calmed: 0, again: [] }; trainLoad(); dlgRender(); sfx('menu');
+  DLG = { kind: 'train', first: opt.first, focused: opt.only, ids, i: 0, right: 0, streak: 0, best: 0, xp: 0, calmed: 0, again: [] }; trainLoad(); dlgRender(); sfx('menu');
 }
 function trainLoad() {
   const D = DLG, id = D.ids[D.i], u = unitOf(id);
@@ -7002,7 +7064,7 @@ function dlgTrain(D) {
   if (D.kind !== 'train') return '';
   const u = D.u, n = D.ids.length, pct = Math.round(100 * Math.min(D.i + (D.phase === 'ask' ? 0 : 1), n) / n);
   const top = `<div class="trtop"><div class="plate solo">Çalışma</div><span class="trprog"><i style="width:${pct}%"></i></span><span class="trc">${Math.min(D.i + 1, n)}/${n}</span>${D.streak >= 2 ? `<span class="trs">${flameIcon()} ${D.streak}</span>` : ''}<button class="x" data-act="g-close" aria-label="Stop">×</button></div>`;
-  if (D.phase === 'done') return `${top}<div class="qdone"><p class="qd-t">${D.first ? 'Çantanda Çalış açıldı · Practise from your bag anytime' : 'Bugünlük bu kadar · Done for today'}</p><b class="qd-n">Bugünlük tamam!</b><p class="note" style="margin:4px 0 0">${trainCount(D)}</p>${D.again.length ? `<p class="note" style="margin:4px 0 0">${D.again.length} tanesi bir sonraki tura kaldı · ${D.again.length} saved for next round</p>` : ''}<div class="qd-r"><span>+${D.xp} XP</span>${D.calmed ? `<span>${D.calmed} word${D.calmed > 1 ? 's' : ''} calmer</span>` : ''}${D.best >= 3 ? `<span>${flameIcon()} best streak ${D.best}</span>` : ''}</div></div><div class="row end"><button class="btn alt" data-act="g-trstart">Bir tur daha</button><button class="btn co" data-act="g-close">Bitir ▶</button></div>`;
+  if (D.phase === 'done') return `${top}<div class="qdone"><p class="qd-t">${D.first ? 'Çantanda Çalış açıldı · Practise from your bag anytime' : D.focused ? 'Kelime avı · Word hunt' : 'Bugünlük bu kadar · Done for today'}</p><b class="qd-n">${D.focused ? 'Tur tamam!' : 'Bugünlük tamam!'}</b><p class="note" style="margin:4px 0 0">${trainCount(D)}</p>${D.again.length ? `<p class="note" style="margin:4px 0 0">${D.again.length} tanesi bir sonraki tura kaldı · ${D.again.length} saved for next round</p>` : ''}<div class="qd-r"><span>+${D.xp} XP</span>${D.calmed ? `<span>${D.calmed} word${D.calmed > 1 ? 's' : ''} calmer</span>` : ''}${D.best >= 3 ? `<span>${flameIcon()} best streak ${D.best}</span>` : ''}</div></div><div class="row end"><button class="btn alt" data-act="g-trstart">Bir tur daha</button><button class="btn co" data-act="g-close">Bitir ▶</button></div>`;
   if (D.phase === 'res') {
     const r = D.res, d = r.v && !r.ok && D.mode !== 'pick' ? wdiff(r.v, u.tr) : null;
     const head = r.ok ? (r.typo ? 'Close enough!' : ['Doğru!', 'Harika!', 'Aferin!', 'Süper!'][D.i % 4]) : r.idk ? 'Şimdi biliyorsun' : r.close ? 'Çok yakın!' : 'Olmadı';
@@ -7097,8 +7159,8 @@ function openHint() { if (DLG) return; PILL0 = SESSW; PILLK = null; const o = ob
 /* "Beni götür" walks you to the person, or (a walk objective with an exit tile, road.js) to the end of the lane */
 function dlgHint(D) {
   if (D.kind !== 'nhint') return '';
-  const o = D.o, go = o.exit && !o.npc ? 'g-hintexit' : o.npc && !o.done ? 'g-hintgo' : '';
-  return `<div class="nzrow">${NAZAR}<div><p class="story" style="margin:0"><b>Nazarın parlıyor…</b> Your nazar glows.</p><p class="story" style="margin:6px 0 0">${esc(o.text)}</p></div></div><div class="row end">${go ? `<button class="btn alt" data-act="${go}">Beni götür</button>` : ''}<button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
+  const o = D.o, hintAction = (o.exit || o.spot || o.review || o.resume) && !o.npc ? 'g-hintexit' : o.npc && !o.done ? 'g-hintgo' : '';
+  return `<div class="nzrow">${NAZAR}<div><p class="story" style="margin:0"><b>Nazarın parlıyor…</b> Your nazar glows.</p><p class="story" style="margin:6px 0 0">${esc(o.text)}</p></div></div><div class="row end">${hintAction ? `<button class="btn alt" data-act="${hintAction}">Beni götür</button>` : ''}<button class="btn co" data-act="g-close">Tamam ▶</button></div>`;
 }
 
 /* people stroll around their spot now and then */
@@ -7565,7 +7627,9 @@ function showTitle(next, opt) {
   const g = game(), back = opt.demo ? opt.demo === 'back' : !!g.intro, acct = opt.demo ? true : !!ACCT(), el = document.createElement('div');
   el.id = 'title'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', BRAND.name); if (opt.demo) el.classList.add('demo');
   const arrive = opt.demo ? opt.arrive || '' : hooks.first('titleArrive', { back }) || '';
-  const T = { card: opt.card || (arrive ? 'arrive' : ''), err: opt.err ? codeErrText(opt.err) : '', input: opt.input || '', busy: 0, ok: 0, code: '', saved: opt.demo ? false : null };
+  const ios = !opt.demo && !!ACCT()?.transfer;
+  const resume = ios && !back && instInstalled() && instPlatform()?.startsWith('ios');
+  const T = { card: opt.card || (arrive ? 'arrive' : resume ? 'resume' : ''), err: opt.err ? codeErrText(opt.err) : '', input: opt.input || '', busy: 0, ok: 0, code: '', saved: opt.demo ? false : null };
   let OUTS = [];
   const outsHtml = () => { OUTS = hooks.filter('outLinks', [], { where: 'title', back, opt });
     return OUTS.length ? `<div class="tt-out">${OUTS.map((o, i) => `<button class="btn alt tt-ob" data-tt="out:${i}" data-act="${esc(o.act)}" aria-label="${esc(o.tr)} · ${esc(o.en)}"${o.key ? ` aria-keyshortcuts="${esc(o.key.toUpperCase())}"` : ''}>${o.icon || ''}<span>${esc(o.tr)}<small>${esc(o.en)}</small></span>${o.key && KB ? `<u class="tt-kh">${esc(o.key.toUpperCase())}</u>` : ''}</button>`).join('')}</div>` : ''; };
@@ -7576,10 +7640,15 @@ function showTitle(next, opt) {
     ${back ? `<button class="btn co tt-go" data-tt="go">Devam et ▶<small>Continue</small></button>
     <div class="tt-prog"><b>${p.name ? esc(p.name) + ' · ' : ''}Lv ${p.lv}</b><span>${p.words} word${p.words === 1 ? '' : 's'} · ${esc(p.area)} · ${p.pct}% of the story</span><i class="tt-bar"><i style="width:${Math.max(2, p.pct)}%"></i></i></div>`
       : `<button class="btn co tt-go" data-tt="go">Başla ▶<small>Start</small></button><p class="tt-hint">Hazır mısın? · Ready?</p>`}
-    <div class="tt-links">${acct ? `<button data-tt="restore"><u>Kodum var</u><small>${back ? 'Restore with a code' : 'I have a save code'}</small></button>` : ''}${back ? '<button data-tt="new"><u>Yeni oyun</u><small>New game</small></button>' : ''}</div>${outsHtml()}`;
+    <div class="tt-links">${ios && iosBrowser() ? '<button data-tt="install"><u>Ana ekrana ekle</u><small>Install on iPhone</small></button>' : ''}${acct ? `<button data-tt="restore"><u>Kodum var</u><small>${back ? 'Restore with a code' : 'I have a save code'}</small></button>` : ''}${back ? '<button data-tt="new"><u>Yeni oyun</u><small>New game</small></button>' : ''}</div>${outsHtml()}`;
   };
   const card = () => {
     if (T.card === 'arrive') return `<div class="tt-card sv tt-arrive"><button class="x tt-x" data-tt="back" aria-label="Kapat · Close">×</button>${arrive}</div>`;
+    if (T.card === 'resume') return `<div class="tt-card sv">
+      <h2 class="sv-h">Bu oyuna devam mı ediyorsun?<small>Are you continuing a game?</small></h2>
+      <p class="sv-p"><b>Kodunu buraya getir.</b><small>Use your save code, or open Nazar in your original browser and tap Ana ekrana ekle to get a transfer code.</small></p>
+      <div class="sv-btns"><button class="btn alt" data-tt="go">İlk oyunum<small>Start fresh</small></button><button class="btn co" data-tt="restore">Devam et<small>Use a code</small></button></div></div>`;
+    if (T.card === 'install') return `<div class="tt-card sv"><h2 class="sv-h">Ana ekrana ekle<small>Add to Home Screen</small></h2>${installBody(T, back, true)}<div class="sv-btns"><button class="btn alt" data-tt="back">‹ Geri · Back</button></div></div>`;
     if (T.card === 'restore') return `<div class="tt-card sv">${restoreCardHtml(T, 'tt')}</div>`;
     if (T.card === 'code') return `<div class="tt-card sv">${codeShowHtml(T.code)}<div class="sv-btns"><button class="btn alt" data-tt="copy">Kopyala<small>Copy</small></button><button class="btn co" data-tt="new">Tamam ▶</button></div></div>`;
     return `<div class="tt-card sv">${newGameCardHtml(acct, T, 'tt')}</div>`;
@@ -7605,9 +7674,18 @@ function showTitle(next, opt) {
   const act = async a => {
     if (a === 'go') return go();
     if (a.startsWith('out:')) { const o = OUTS[+a.slice(4)]; if (!o) return; if (opt.demo) { try { sfx('select'); } catch (e) {} return; } actRun(o.act, el.querySelector(`[data-tt="${a}"]`)); return; }
+    if (a === 'install') return open('install');
+    if (a === 'transfer-copy') return codeCopy(T.code);
+    if (a === 'transfer') {
+      if (opt.demo || T.busy) return;
+      T.busy = 1; T.err = ''; paint(); sfx('select');
+      try { T.code = await installTransfer(); sfx('quest'); }
+      catch (_) { T.err = 1; sfx('no'); }
+      T.busy = 0; return paint();
+    }
     if (a === 'restore') return open('restore');
     if (a === 'new') return open('new');
-    if (a === 'back') return open('');
+    if (a === 'back') return open(resume && T.card === 'restore' ? 'resume' : '');
     if (a === 'copy') return codeCopy(T.code);
     if (a === 'getcode') {
       if (opt.demo || T.busy) return; T.busy = 1; paint();
@@ -8130,7 +8208,7 @@ function cleanEn(en) {
    whenever the objective changes (a new quest, a quest done, another area) or you tap the HUD (pillShow) ---- */
 let SESSW = 0, PILL0 = 0, PILLK = null; /* PILL0: the world-time (SESSW) the pill last (re)started */
 const PILL_S = 20;
-const pillKey = o => o ? [CURMAP, o.q ? o.q.id : '', o.q ? questState(o.q) : '', o.done ? 1 : 0, o.goal ? 1 : 0].join('|') : '';
+const pillKey = o => o ? [CURMAP, o.q ? o.q.id : '', o.q ? questState(o.q) : '', o.done ? 1 : 0, o.goal ? 1 : 0, o.resume || o.spot?.w || '', o.review?.join(',') || ''].join('|') : '';
 function pillShow() { PILL0 = SESSW; PILLK = null; hud(); }
 const pillAge = () => SESSW >= PILL0 ? SESSW - PILL0 : SESSW; /* (SESSW set back: count from the session start) */
 const loopPill = o => {
@@ -10496,7 +10574,7 @@ Object.assign(NPCX, {
 Object.assign(STORY.find(s => s.id === 'selim1'), { pages: [
   ['n', 'Sen Nermin’in torunusun! Necati haber verdi. Gel buraya, sarılayım!', 'You’re Nermin’s grandchild! Necati sent word. Come here, let me hug you!'],
   ['n', 'Muhtarın mektubu mu? “Nermin Hanım’ın torunu, iyi bir insan.” Biliyorum, biliyorum!', 'The muhtar’s letter? “Nermin Hanım’s grandchild, a good person.” I know, I know!'],
-  ['n', 'Ben Selim, Nermin’in küçük kardeşi. Bu günü yıllardır bekliyordum.', 'I’m Selim, Nermin’s little brother. I’ve waited years for this day.'],
+  ['n', 'Ben Selim, Nermin’in küçük kardeşi. Bugünü yıllardır bekliyordum.', 'I’m Selim, Nermin’s little brother. I’ve waited years for this day.'],
   ['n', 'Ablam gençken burada, Kadıköy’de yaşadı. Kitabın son sayfaları İstanbul’a uçtu.', 'My sister lived here in Kadıköy when she was young. The book’s last pages flew to Istanbul.'],
   ['n', 'Önce Kadıköy. Burada herkes yemekten konuşur, hem de hızlı! Sen de konuşacaksın.', 'Kadıköy first. Everyone here talks about food, and fast! And so will you.'],
   ['nar', 'Istanbul is made of <b>districts</b>, each one a chapter of Nermin’s book. People here talk at real speed: that’s the lesson now. Do a district’s quests and calm its words and it <b>levels up</b>. Selim is your trainer: sit with him on the quay bench to practice.'] ] });
@@ -11459,7 +11537,7 @@ defineChapter({
   quests: { prefix: 'k' },
   greeter: 'selim', morning: ['Günaydın{n}! Hadi, bugün ne yapıyoruz?', 'Good morning{n}! So, what are we doing today?'],
   trainer: { npc: 'selim', place: 'Selim Bey’s bench on the quay' },
-  doneText: () => `Kadıköy Level ${'I'.repeat(dtier('kadikoy'))} — calm more of its words, or try another district`,
+  doneText: () => `Kadıköy Level ${'I'.repeat(dtier('kadikoy'))} · Sofra hazır! The table is set.`,
   cards: { end: { lead: K3CARD.end.lead, h2: K3CARD.end.h2, p: K3CARD.end.p, note: K3CARD.end.note, btn: 'Tamam ▶' } },
   map: { en: 'the city · after Limanlı', act: 'g-imap' }, book: { name: 'Kadıköy' },
 });
@@ -11998,6 +12076,7 @@ hooks.on('nextSetup', () => {
 }, { order: -20, id: 'book:ending' });
 hooks.on('objective', o => {
   try {
+    if (isHeld('ending') && !game().endSeen) return { resume: 1, text: 'Kaldığın yerden devam et · Continue reading Nermin’s book' };
     if (o.done && game().endSeen) o.text = END_OBJ;
     else if (o.gated && o.q && !o.travel) { const v = vouchOf(o.q); if (v && v.hint) o.text = `${v.hint[0]} · ${v.hint[1]}`; }
   } catch (e) {}
@@ -13029,7 +13108,7 @@ const svBtn = (pfx, a) => pfx === 'tt' ? `data-tt="${a}"` : `data-act="g-sv-${a}
 function restoreCardHtml(T, pfx) {
   if (T.ok) return `<div class="sv-ok">${NAZAR}<b>Hoş geldin!</b><small>Welcome back. Loading your game…</small></div>`;
   return `${pfx === 'tt' ? '<h2 class="sv-h">Kodunla devam et<small>Restore with a code</small></h2>' : ''}
-    <p class="sv-p"><b>Diğer cihazındaki kayıt kodunu yaz.</b><small>Type the six-word save code from your other device. This replaces the game on this device.</small></p>
+    <p class="sv-p"><b>Diğer cihazındaki kayıt kodunu yaz.</b><small>Paste your six-word save or transfer code. This replaces the game on this device.</small></p>
     <input id="${pfx === 'tt' ? 'ttCode' : 'svCode'}" class="sv-in" type="text" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="80" placeholder="kemo-tusa-bira-lugo-defi-nopa" value="${esc(T.input || '')}" aria-label="Kayıt kodu · Save code">
     ${T.err ? `<p class="sv-err" role="alert">${T.err}</p>` : ''}
     ${pfx === 'tt' ? `<div class="sv-btns"><button class="btn alt" ${svBtn(pfx, 'back')}>‹ Geri<small>Back</small></button><button class="btn co" ${svBtn(pfx, 'restore-go')} ${T.busy ? 'disabled' : ''}>${T.busy ? 'Bakıyorum…' : 'Devam et ▶<small>Restore</small>'}</button></div>` : ''}`;
@@ -13496,10 +13575,32 @@ const INST_STEPS = {
   'ios-other': [[`${shareIcon()} <b>Paylaş</b> menüsünü aç`, 'Open this browser’s Share menu'], ['<b>Ana Ekrana Ekle</b>’yi seç', 'Choose Add to Home Screen'], ['Yoksa bu sayfayı <b>Safari</b>’de aç', 'Not there? Open this page in Safari']],
   android: [['<b>⋮</b> menüsüne dokun', 'Tap the ⋮ menu (top right)'], ['<b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>', 'Add to Home screen, or Install app'], ['<b>Yükle</b>’ye dokun', 'Tap Install']],
 };
+// The home-screen app has its own storage on iPhone. The transfer is a
+// single-use code, never a URL, and never replaces a player's recovery code.
+const iosBrowser = () => instCan() && instPlatform().startsWith('ios');
+async function installTransfer() {
+  if (!ACCT()?.transfer || !DB?.writeBatch || frozen) throw new Error('offline');
+  if (!await flushGameSave(true)) throw new Error('unsynced');
+  return ACCT().transfer();
+}
+function installBody(T, back, title) {
+  const btn = (id, tr, en, cls = 'co') => `<button class="btn ${cls}" ${title ? 'data-tt' : 'data-act'}="${title ? id : 'g-inst-' + id}" ${T.busy ? 'disabled' : ''}>${tr}<small>${en}</small></button>`;
+  if (back && !T.code) return `<p class="sv-p"><b>Oyununu da taşı.</b><small>Your home screen has separate storage. Get a private, one-use code first. Your regular save code stays valid.</small></p>
+    ${T.err ? '<p class="sv-err">Önce kaydı eşitle · Reload online to sync, then try again.</p>' : ''}
+    <div class="sv-btns">${btn('transfer', T.busy ? 'Kaydediliyor…' : 'Aktarım kodu al', 'Save and get a code')}</div>`;
+  const tr = T.code ? `<div class="sv-code" data-code="${esc(T.code)}">${codeLines(T.code)}</div>
+    <p class="sv-p"><b>Kodu kopyala. 15 dakika geçerli.</b><small>Copy this private code. Open the new app, choose “Devam et” and paste it within 15 minutes.</small></p>
+    <div class="sv-btns">${btn('transfer-copy', 'Kopyala', 'Copy code')}</div>` :
+    '<p class="sv-p"><b>İlk kez mi oynuyorsun?</b><small>Install first, then start your game from the new icon. Already playing? Get a code from the browser where you played.</small></p>';
+  return tr + `<p class="sv-p"><b>${shareIcon()} Paylaş → Ana Ekrana Ekle → Ekle</b><small>Share → Add to Home Screen → Add. If missing, use Safari.</small></p>`;
+}
 function dlgInstall(D) {
   const one = D.p === 'android' && (INST_EVT || D.demoEvt), steps = INST_STEPS[D.p] || INST_STEPS.ios;
   const head = `<div class="dh"><span class="in-pt">${phoneIcon(28)}</span><div class="plate">Ana ekrana ekle<small>Plays best from your home screen</small></div><button class="x" data-act="g-close" aria-label="Kapat · Close">×</button></div>`;
-  const warning = D.p.startsWith('ios') ? `<p class="sv-p"><b>Önce kayıt kodunu sakla.</b><small>iPhone may start a separate game. Save your code in Ayarlar › Kayıt, then choose Kodum var on the new title screen.</small></p>` : '';
+  if (D.p.startsWith('ios') && ACCT()?.transfer && !W?.sbk) {
+    return head + installBody(D, !!game().intro, false) + '<div class="row end"><button class="btn alt" data-act="g-close">‹ Geri · Back</button></div>';
+  }
+  const warning = D.p.startsWith('ios') ? `<p class="sv-p"><b>Önce kayıt kodunu sakla.</b><small>The app has separate storage. Keep a backup in Ayarlar › Kayıt. For a save code, choose Kodum var when you open the app.</small></p>` : '';
   const body = one ? `<p class="sv-p"><b>Tam ekran, tek dokunuşla açılır.</b><small>Full screen, no browser bars, one tap to open.</small></p>`
     : `${warning || '<p class="sv-p"><b>Tam ekran, tek dokunuşla açılır.</b><small>Full screen, no browser bars, one tap to open.</small></p>'}<ol class="in-steps">${steps.map(s => `<li><span>${s[0]}</span><small>${esc(s[1])}</small></li>`).join('')}</ol>`;
   const foot = D.back ? `<button class="btn alt" data-act="g-close">‹ Geri<span class="bg-dk"> · Back</span></button>${one ? '<button class="btn co" data-act="g-inst-go">Yükle ▶</button>' : ''}`
@@ -13523,6 +13624,14 @@ action('g-inst-go', () => {
   INST_EVT = null; e.prompt();
   Promise.resolve(e.userChoice).then(r => { if (r && r.outcome === 'accepted') { INST.never = 1; instSave(INST); toast('Ana ekranda! · On your home screen'); sfx('quest'); } else instLater(5); }, () => {});
   closeDlg();
+});
+action('g-inst-transfer-copy', () => { if (DLG?.code) codeCopy(DLG.code); });
+action('g-inst-transfer', async () => {
+  const D = DLG; if (D?.kind !== 'install' || D.busy || W?.sbk) return;
+  D.busy = 1; D.err = ''; dlgRender(); sfx('select');
+  try { D.code = await installTransfer(); sfx('quest'); }
+  catch (_) { D.err = 1; sfx('no'); }
+  D.busy = 0; if (DLG === D) dlgRender();
 });
 action('g-inst', () => { instOpen('settings'); });
 /* × on the card: the same as Later (from Ayarlar: back to the bag) */
@@ -16466,18 +16575,23 @@ hooks.on('outLinks', (list, ctx) => {
 }, { id: 'whimia:out' });
 
 /* the arrival card, once per session; the title's own button under it (Başla → the letter, Devam et → your save) */
-function whimiaArriveHtml(back) {
+function whimiaArriveHtml(back, again = false) {
+  const welcome = again ? 'Yine hoş geldin!' : 'Hoş geldin!';
+  const scene = again ? 'Nazar boncuğu yeniden parlıyor.' : 'Nermin’in boncuğundan bir ses geliyor.';
+  const gloss = again ? 'The bead glows again. “Welcome back!”' : 'A voice calls from Nermin’s bead. “Welcome!”';
   return `<div class="wp-arr"><div class="wp-nz">${NAZAR}</div>
     <h2 class="sv-h">Kapıdan geçtin!<small>Through the portal</small></h2>
-    <p class="wp-p">Nermin’in nazar boncuğu parlıyor. Whimsia’dan hoş geldin!<small>Nermin’s nazar bead glows as you step through a portal from Whimsia. Welcome!</small></p></div>
+    <p class="wp-p">${scene} “${welcome}”<small>${gloss}</small></p>
+    <p class="wp-answer">“Hoş bulduk!”<small>Glad to be here!</small></p></div>
     <div class="sv-btns"><button class="btn alt wp-back" data-act="g-whimia-return" aria-keyshortcuts="B">${WHIMIA_PORT_IC}<span>Whimsia’ya dön<small>Back to Whimsia</small></span></button><button class="btn co" data-tt="go">${back ? 'Devam et ▶<small>Continue</small>' : 'Başla ▶<small>Start</small>'}</button></div>`;
 }
 /* a portal entry always shows the title (its card and the Back button), even in automated runs that skip it otherwise */
 hooks.on('titleWanted', () => WHIMIA_ENTRY || null, { id: 'whimia:title' });
 hooks.on('titleArrive', ({ back }) => {
-  if (!whimiaFromTown() || ssGet(WHIMIA_SS.seen)) return null;
+  const seen = ssGet(WHIMIA_SS.seen);
+  if (!whimiaFromTown() || (seen && !(WHIMIA_ENTRY && seen === 'away'))) return null;
   ssSet(WHIMIA_SS.seen, '1'); try { sfx('quest'); } catch (e) {}
-  return whimiaArriveHtml(back);
+  return whimiaArriveHtml(back, seen === 'away');
 }, { id: 'whimia:arrive' });
 
 hooks.on('settingsSaveRows', (rows) => {
@@ -16485,7 +16599,7 @@ hooks.on('settingsSaveRows', (rows) => {
   const out = rows.slice();
   const noteAt = out.findIndex(r => r[0] === 'g-sv-new');
   const insert = noteAt >= 0 ? noteAt : out.length;
-  out.splice(insert, 0, ['', WHIMIA_PORT_IC, 'Whimsia’dan geldin', 'Came from Whimsia · Nazar save stays here on this device'],
+  out.splice(insert, 0, ['', WHIMIA_PORT_IC, 'Whimsia’dan geldin', 'Your game stays in Nazar when you go back'],
     ['g-whimia-return', WHIMIA_PORT_IC, 'Whimsia’ya dön', 'Back to Whimsia']);
   return out;
 }, { id: 'whimia:save' });
@@ -16496,7 +16610,22 @@ action('g-whimia-return', () => {
   if (!u) { toast('Geri dönüş bağlantısı yok · No return link'); sfx('no'); return; }
   sfx('select');
   if (typeof W !== 'undefined' && W && W.sbk) { toast('Whimsia’ya dönülecek · Would go back to Whimsia'); return; }
-  setTimeout(() => { location.href = u; }, 160);
+  if ($('#wp-away') || frozen) return;
+  const veil = document.createElement('div');
+  veil.id = 'wp-away'; veil.setAttribute('role', 'status');
+  veil.innerHTML = `<div>${NAZAR}<b>Görüşürüz!</b><small>See you soon!</small><p>Whimsia’ya dönüyorsun.</p></div>`;
+  document.body.append(veil);
+  sfx('door');
+  // A quest can still be in the normal save debounce window when B is pressed.
+  // Wait briefly for sync and keep a local copy if the player is offline.
+  const sent = DB?.writeBatch ? flushGameSave() : Promise.resolve();
+  Promise.all([wait(1150), Promise.race([sent, wait(2400)])]).then(() => {
+    if (frozen) { veil.remove(); return; }
+    ssSet(WHIMIA_SS.seen, 'away');
+    location.href = u;
+  });
+  // A browser may restore this page without reloading it when going Back.
+  window.addEventListener('pageshow', () => veil.remove(), { once: true });
 });
 
 /* storybook: the arrival card (new and returning player), the button on the title and in the bag */
@@ -16515,6 +16644,13 @@ action('g-whimia-return', () => {
   const st = document.createElement('style');
   st.textContent = `
 #title .tt-arrive{text-align:center}
+#title .wp-answer{color:#2c6747;font-size:20px;font-weight:800;margin:12px auto 16px}
+#title .wp-answer small,#wp-away small{display:block;font-size:14px;font-weight:500;margin-top:4px}
+#wp-away{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;text-align:center;color:#fdf3dc;background:#0b1222ed}
+#wp-away svg{display:block;width:72px;height:72px;margin:0 auto 20px;border-radius:50%}
+#wp-away b{font-size:24px}
+#wp-away p{font-size:14px;color:#e0c896}
+@media (prefers-reduced-motion:no-preference){#wp-away svg{animation:wpglow 1s ease-in-out}}
 #title .tt-arrive .wp-nz{display:inline-block;margin:4px 0 10px;border-radius:50%;animation:wpglow 1.6s ease-in-out infinite}
 #title .tt-arrive .wp-nz svg{display:block;width:56px;height:56px}
 #title .tt-arrive .wp-p{margin:0 0 4px;font-size:16px;font-weight:800;color:#3b2a20;line-height:1.3}
